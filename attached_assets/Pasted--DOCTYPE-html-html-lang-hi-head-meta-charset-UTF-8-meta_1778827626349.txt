@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sankatharan — ज्योतिष & पूजा</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          saffron: { 50:'#fff8f0', 100:'#fff0dc', 200:'#ffd9a0', 300:'#ffbb5c', 400:'#ff9a1f', 500:'#f97316', 600:'#ea6000', DEFAULT:'#f97316' },
+          crimson: { 50:'#fff0f0', 100:'#ffe0e0', 200:'#ffa8a8', 300:'#ff6b6b', 400:'#d93030', 500:'#b91c1c', 600:'#991b1b', 700:'#7f1d1d', 800:'#5c0a0a', DEFAULT:'#b91c1c' },
+          maroon:  { DEFAULT:'#7f1d1d', deep:'#4a0505' },
+          gold:    { light:'#fbbf24', DEFAULT:'#d97706', dark:'#92400e' },
+          divine:  { bg:'#fff7ed', card:'#ffffff', muted:'#fef3e2' }
+        },
+        fontFamily: {
+          hindi: ['"Noto Serif Devanagari"', 'serif'],
+          sans2: ['"Noto Sans Devanagari"', 'sans-serif'],
+          pop:   ['Poppins', 'sans-serif'],
+        },
+        boxShadow: {
+          card: '0 2px 16px 0 rgba(180,60,0,0.10)',
+          glow: '0 0 20px rgba(249,115,22,0.25)',
+          deep: '0 8px 32px rgba(127,29,29,0.15)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  body { background: #fff7ed; font-family: 'Poppins', sans-serif; overflow-x:hidden; }
+  .hindi { font-family: 'Noto Serif Devanagari', serif; }
+  .hindi-sans { font-family: 'Noto Sans Devanagari', sans-serif; }
+
+  .hero-grad {
+    background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 35%, #dc2626 55%, #ea580c 80%, #f97316 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grad::before {
+    content:'';
+    position:absolute; inset:0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    opacity:0.4;
+  }
+
+  .offer-banner {
+    background: linear-gradient(90deg, #b91c1c, #ea580c, #f59e0b, #ea580c, #b91c1c);
+    background-size: 300% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { 0%{background-position:100% 0} 100%{background-position:-100% 0} }
+
+  .feat-icon { transition: transform .2s, box-shadow .2s; }
+  .feat-icon:hover { transform: translateY(-4px) scale(1.08); box-shadow: 0 8px 24px rgba(185,28,28,0.2); }
+
+  .ast-card { transition: transform .2s, box-shadow .2s; }
+  .ast-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(180,60,0,0.18); }
+
+  .online-dot {
+    width:9px; height:9px; border-radius:50%; background:#22c55e;
+    box-shadow: 0 0 0 0 rgba(34,197,94,0.5);
+    animation: pulse-online 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse-online {
+    0%,100%{ box-shadow:0 0 0 0 rgba(34,197,94,0.5); }
+    50%{ box-shadow:0 0 0 6px rgba(34,197,94,0); }
+  }
+
+  .nav-item.active .nav-icon { color: #b91c1c; }
+  .nav-item.active .nav-label { color: #b91c1c; font-weight:600; }
+  .nav-item .nav-icon { color:#9ca3af; transition:color .15s; }
+  .nav-item .nav-label { color:#9ca3af; font-size:10px; transition:color .15s; }
+
+  .scroll-x { overflow-x:auto; scrollbar-width:none; -ms-overflow-style:none; }
+  .scroll-x::-webkit-scrollbar { display:none; }
+
+  .badge-new {
+    background: linear-gradient(90deg,#7f1d1d,#b91c1c);
+    color:#fff; font-size:9px; font-weight:700;
+    padding:1px 6px; border-radius:99px;
+    letter-spacing:.04em;
+  }
+
+  .stars-row { color:#f59e0b; font-size:12px; letter-spacing:1px; }
+
+  .marquee-wrap { overflow:hidden; }
+  .marquee { display:flex; gap:2rem; animation:marquee 18s linear infinite; white-space:nowrap; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  .panch-row:not(:last-child) { border-bottom:1px solid rgba(185,28,28,0.08); }
+
+  .divider { height:2px; background:linear-gradient(90deg,transparent,#f97316,transparent); }
+
+  .float-om { animation:floatY 3s ease-in-out infinite; }
+  @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+  .chat-bubble {
+    background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25);
+    border-radius:16px 16px 16px 4px; backdrop-filter:blur(8px);
+    padding:8px 14px; color:#fff; font-size:12px;
+    animation:bubblePop .5s ease both;
+  }
+  @keyframes bubblePop { from{transform:scale(0.8) translateY(10px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
+
+  .main-content { padding-bottom: 76px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="sticky top-0 z-50 bg-white shadow-sm border-b border-orange-100">
+  <div class="flex items-center justify-between px-4 py-3 max-w-lg mx-auto">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#7f1d1d,#ea580c)">
+        <span class="text-white font-bold text-sm hindi">ॐ</span>
+      </div>
+      <div>
+        <h1 class="text-base font-bold hindi leading-tight" style="color:#7f1d1d">संकटहरण</h1>
+        <p class="text-[9px] text-orange-500 font-medium tracking-wide uppercase">Sankatharan</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button><i class="fas fa-search text-base" style="color:#7f1d1d"></i></button>
+      <button class="relative">
+        <i class="fas fa-bell text-base" style="color:#7f1d1d"></i>
+        <span class="absolute -top-1 -right-1 w-4 h-4 rounded-full text-white text-[9px] flex items-center justify-center font-bold" style="background:#b91c1c">3</span>
+      </button>
+      <button><i class="fas fa-wallet text-base" style="color:#7f1d1d"></i></button>
+      <button><i class="fas fa-receipt text-base" style="color:#7f1d1d"></i></button>
+    </div>
+  </div>
+</header>
+
+<!-- TICKER -->
+<div class="offer-banner py-1.5 text-white text-[11px] font-medium">
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <span>🪔 पहली चैट बिल्कुल मुफ़्त!</span>&nbsp;&nbsp;&nbsp;
+      <span>✨ पहले रिचार्ज पर 100% कैशबैक</span>&nbsp;&nbsp;&nbsp;
+      <span>🔯 AI आचार्य से तुरंत पूजा मार्गदर्शन</span>&nbsp;&nbsp;&nbsp;
+      <span>🌙 आज का राहुकाल: 12:00 - 1:30 PM</span>&nbsp;&nbsp;&nbsp;
+      <span>💫 10,000+ ज्योतिषाचार्य उपलब्ध</span>&nbsp;&nbsp;&nbsp;
+      <span>🪔 पहली चैट बिल्कुल मुफ़्त!</span>&nbsp;&nbsp;&nbsp;
+      <span>✨ पहले रिचार्ज पर 100% कैशबैक</span>&nbsp;&nbsp;&nbsp;
+      <span>🔯 AI आचार्य से तुरंत पूजा मार्गदर्शन</span>&nbsp;&nbsp;&nbsp;
+      <span>🌙 आज का राहुकाल: 12:00 - 1:30 PM</span>&nbsp;&nbsp;&nbsp;
+      <span>💫 10,000+ ज्योतिषाचार्य उपलब्ध</span>&nbsp;&nbsp;&nbsp;
+    </div>
+  </div>
+</div>
+
+<main class="main-content max-w-lg mx-auto">
+
+  <!-- HERO -->
+  <section class="hero-grad px-5 pt-8 pb-10 relative">
+    <div class="absolute top-6 right-6 float-om opacity-60">
+      <span class="text-5xl hindi text-white/80" style="text-shadow:0 0 20px rgba(255,200,100,0.8)">ॐ</span>
+    </div>
+    <div class="relative z-10">
+      <div class="chat-bubble inline-block mb-4">
+        <span class="mr-1">🙏</span> नमस्ते! आपका स्वागत है
+      </div>
+      <h2 class="text-white text-2xl font-bold hindi leading-snug mb-1">
+        दिव्य मार्गदर्शन<br/>अब आपकी मुट्ठी में
+      </h2>
+      <p class="text-orange-100 text-sm mb-5 leading-relaxed hindi-sans">
+        1 लाख+ ज्योतिषाचार्यों से जुड़ें — ज्योतिष, कुंडली, पूजा, उपाय
+      </p>
+      <div class="flex gap-3 flex-wrap">
+        <button class="flex items-center gap-2 bg-white font-bold text-sm px-5 py-3 rounded-2xl shadow-lg" style="color:#7f1d1d">
+          <i class="fas fa-comments text-orange-500"></i>
+          <span class="hindi">पहली चैट Free!</span>
+        </button>
+        <button class="flex items-center gap-2 border-2 border-white/60 text-white font-semibold text-sm px-5 py-3 rounded-2xl">
+          <i class="fas fa-phone-alt"></i>
+          <span class="hindi">कॉल करें</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-4 mt-5">
+        <div class="flex items-center gap-1 bg-white/15 rounded-xl px-3 py-1.5 backdrop-blur-sm">
+          <i class="fas fa-star text-yellow-300 text-xs"></i>
+          <span class="text-white text-xs font-semibold">4.9 Rating</span>
+        </div>
+        <div class="flex items-center gap-1 bg-white/15 rounded-xl px-3 py-1.5 backdrop-blur-sm">
+          <i class="fas fa-users text-yellow-300 text-xs"></i>
+          <span class="text-white text-xs font-semibold hindi">50L+ यूज़र</span>
+        </div>
+        <div class="flex items-center gap-1 bg-white/15 rounded-xl px-3 py-1.5 backdrop-blur-sm">
+          <i class="fas fa-shield-alt text-yellow-300 text-xs"></i>
+          <span class="text-white text-xs font-semibold">Trusted</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES GRID -->
+  <section class="px-4 pt-6 pb-2">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-base hindi" style="color:#7f1d1d">हमारी सेवाएं</h3>
+      <span class="text-xs text-orange-500 font-medium cursor-pointer">सभी देखें →</span>
+    </div>
+    <div class="grid grid-cols-4 gap-3">
+      <div class="feat-icon flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 shadow-card cursor-pointer">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🔯</div>
+        <span class="text-[11px] font-semibold text-center hindi leading-tight" style="color:#7f1d1d">कुंडली</span>
+      </div>
+      <div class="feat-icon flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 shadow-card cursor-pointer">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)">💑</div>
+        <span class="text-[11px] font-semibold text-center hindi leading-tight" style="color:#7f1d1d">मिलान</span>
+      </div>
+      <div class="feat-icon flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 shadow-card cursor-pointer">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)">♈</div>
+        <span class="text-[11px] font-semibold text-center hindi leading-tight" style="color:#7f1d1d">राशिफल</span>
+      </div>
+      <div class="feat-icon flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 shadow-card cursor-pointer">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0)">🧘</div>
+        <span class="text-[11px] font-semibold text-center hindi leading-tight" style="color:#7f1d1d">ज्योतिषी</span>
+      </div>
+      <div class="feat-icon col-span-2 flex flex-row items-center gap-3 bg-white rounded-2xl p-3 shadow-card cursor-pointer relative overflow-hidden">
+        <div class="absolute top-1 right-2"><span class="badge-new">NEW</span></div>
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style="background:linear-gradient(135deg,#fff7ed,#fed7aa)">🪔</div>
+        <div>
+          <p class="text-[11px] font-bold hindi leading-tight" style="color:#7f1d1d">AI आचार्य से</p>
+          <p class="text-[11px] font-bold hindi leading-tight" style="color:#7f1d1d">त्वरित पूजा</p>
+          <p class="text-[10px] text-orange-500 mt-0.5">Guided Pooja</p>
+        </div>
+      </div>
+      <div class="feat-icon col-span-2 flex flex-row items-center gap-3 bg-white rounded-2xl p-3 shadow-card cursor-pointer">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🙏</div>
+        <div>
+          <p class="text-[11px] font-bold hindi leading-tight" style="color:#7f1d1d">पंडित जी</p>
+          <p class="text-[11px] font-bold hindi leading-tight" style="color:#7f1d1d">बुक करें</p>
+          <p class="text-[10px] text-orange-500 mt-0.5">Book Pandit</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="mx-4 my-5 divider"></div>
+
+  <!-- CASHBACK OFFER -->
+  <section class="px-4 mb-5">
+    <div class="rounded-2xl overflow-hidden shadow-deep relative" style="background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#ea580c 100%)">
+      <div class="absolute right-0 top-0 bottom-0 w-32 opacity-10">
+        <div class="text-8xl font-bold text-white p-2">₹</div>
+      </div>
+      <div class="p-5 relative z-10">
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <span class="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Special Offer</span>
+            <h4 class="text-white text-xl font-bold mt-2 hindi leading-tight">पहले रिचार्ज पर<br/>100% कैशबैक!</h4>
+            <p class="text-orange-200 text-xs mt-1 hindi-sans">₹100 रिचार्ज करें और पाएं ₹100 वापस</p>
+            <span class="text-yellow-300 text-xs font-medium">⏰ सीमित समय का ऑफर</span>
+          </div>
+          <div class="text-right">
+            <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/30">
+              <p class="text-white text-3xl font-black">₹100</p>
+              <p class="text-orange-200 text-[10px] mt-0.5">CASHBACK</p>
+            </div>
+          </div>
+        </div>
+        <button class="mt-4 w-full bg-white font-bold text-sm py-2.5 rounded-xl hindi" style="color:#7f1d1d">
+          अभी रिचार्ज करें →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANCHANG -->
+  <section class="px-4 mb-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-base hindi" style="color:#7f1d1d">📅 आज का पंचांग</h3>
+      <span class="text-xs text-orange-500 font-medium cursor-pointer">विस्तार से →</span>
+    </div>
+    <div class="bg-white rounded-2xl shadow-card overflow-hidden border border-orange-100">
+      <div class="px-4 py-3 flex items-center justify-between" style="background:linear-gradient(90deg,#fff7ed,#fef3e2)">
+        <div>
+          <p class="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
+          <p class="font-bold hindi text-base" style="color:#7f1d1d">ज्येष्ठ शुक्ल तृतीया, वि. सं. २०८२</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-gray-500">15 May 2025</p>
+          <p class="text-xs text-orange-600 font-medium hindi">गुरुवार</p>
+        </div>
+      </div>
+      <div class="px-4 py-1">
+        <div class="panch-row flex items-center justify-between py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background:#fff7ed">🌅</span>
+            <span class="text-sm text-gray-600 hindi-sans">सूर्योदय</span>
+          </div>
+          <span class="text-sm font-semibold" style="color:#7f1d1d">05:30 AM</span>
+        </div>
+        <div class="panch-row flex items-center justify-between py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background:#fff7ed">🌇</span>
+            <span class="text-sm text-gray-600 hindi-sans">सूर्यास्त</span>
+          </div>
+          <span class="text-sm font-semibold" style="color:#7f1d1d">07:15 PM</span>
+        </div>
+        <div class="panch-row flex items-center justify-between py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background:#fff7ed">🌙</span>
+            <span class="text-sm text-gray-600 hindi-sans">नक्षत्र</span>
+          </div>
+          <span class="text-sm font-semibold" style="color:#7f1d1d">रोहिणी</span>
+        </div>
+        <div class="panch-row flex items-center justify-between py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style="background:#fff7ed">🪐</span>
+            <span class="text-sm text-gray-600 hindi-sans">योग</span>
+          </div>
+          <span class="text-sm font-semibold" style="color:#7f1d1d">सौभाग्य</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
+        <div class="rounded-xl p-3 text-center border-2 border-green-100" style="background:#f0fdf4">
+          <p class="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ शुभ मुहूर्त</p>
+          <p class="text-sm font-bold text-green-800 hindi">07:15 - 08:45</p>
+          <p class="text-[10px] text-green-600 mt-0.5">AM</p>
+          <p class="text-[11px] text-green-700 font-medium hindi mt-1">अमृत काल</p>
+        </div>
+        <div class="rounded-xl p-3 text-center border-2 border-red-100" style="background:#fff5f5">
+          <p class="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ राहुकाल</p>
+          <p class="text-sm font-bold text-red-800 hindi">12:00 - 01:30</p>
+          <p class="text-[10px] text-red-500 mt-0.5">PM</p>
+          <p class="text-[11px] text-red-600 font-medium hindi mt-1">बचें इस समय</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZODIAC SCROLL -->
+  <section class="mb-5">
+    <div class="flex items-center justify-between px-4 mb-3">
+      <h3 class="font-bold text-base hindi" style="color:#7f1d1d">♈ राशिफल</h3>
+      <span class="text-xs text-orange-500 font-medium cursor-pointer">सभी →</span>
+    </div>
+    <div class="scroll-x px-4">
+      <div class="flex gap-3 pb-2" style="width:max-content">
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white border-2 border-red-200">♈</div>
+          <span class="text-[10px] font-medium hindi" style="color:#7f1d1d">मेष</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♉</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">वृषभ</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♊</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">मिथुन</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♋</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">कर्क</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♌</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">सिंह</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♍</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">कन्या</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♎</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">तुला</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♏</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">वृश्चिक</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♐</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">धनु</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♑</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">मकर</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♒</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">कुम्भ</span>
+        </div>
+        <div class="flex flex-col items-center gap-1 cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-xl shadow-card bg-white">♓</div>
+          <span class="text-[10px] font-medium hindi text-gray-500">मीन</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASTROLOGERS -->
+  <section class="px-4 mb-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-base hindi" style="color:#7f1d1d">🧘 शीर्ष ज्योतिषाचार्य</h3>
+      <span class="text-xs text-orange-500 font-medium cursor-pointer">सभी देखें →</span>
+    </div>
+    <div class="flex flex-col gap-3">
+
+      <!-- Card 1 -->
+      <div class="ast-card bg-white rounded-2xl shadow-card p-4 border border-orange-50">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="w-16 h-16 rounded-2xl border-2 border-orange-200 flex items-center justify-center text-3xl" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🧙</div>
+            <div class="absolute -bottom-1 -right-1 online-dot border-2 border-white"></div>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-bold text-sm hindi" style="color:#7f1d1d">पं. राजेश शर्मा</h4>
+                <p class="text-xs text-gray-500 hindi-sans">वैदिक ज्योतिष • 18 वर्ष</p>
+                <div class="flex items-center gap-1 mt-0.5">
+                  <span class="stars-row">★★★★★</span>
+                  <span class="text-xs text-gray-500">(4.9) • 12.4K sessions</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-gray-400 line-through">₹25/min</p>
+                <p class="text-sm font-bold" style="color:#b91c1c">₹15/min</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5 mt-2 flex-wrap">
+              <span class="text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full border border-orange-200">कुंडली</span>
+              <span class="text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full border border-orange-200">विवाह</span>
+              <span class="text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full border border-orange-200">करियर</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)">
+            <i class="fas fa-comments text-xs"></i><span class="hindi">चैट करें</span>
+          </button>
+          <button class="flex-1 py-2.5 rounded-xl text-sm font-bold border-2 flex items-center justify-center gap-1.5" style="border-color:#b91c1c;color:#b91c1c">
+            <i class="fas fa-phone text-xs"></i><span class="hindi">कॉल करें</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="ast-card bg-white rounded-2xl shadow-card p-4 border border-orange-50">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="w-16 h-16 rounded-2xl border-2 border-orange-200 flex items-center justify-center text-3xl" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)">🧝‍♀️</div>
+            <div class="absolute -bottom-1 -right-1 online-dot border-2 border-white"></div>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-bold text-sm hindi" style="color:#7f1d1d">आचार्या सुनीता देवी</h4>
+                <p class="text-xs text-gray-500 hindi-sans">नुमेरोलॉजी • 12 वर्ष</p>
+                <div class="flex items-center gap-1 mt-0.5">
+                  <span class="stars-row">★★★★★</span>
+                  <span class="text-xs text-gray-500">(4.8) • 8.2K sessions</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-bold" style="color:#b91c1c">₹20/min</p>
+                <span class="badge-new">Popular</span>
+              </div>
+            </div>
+            <div class="flex gap-1.5 mt-2 flex-wrap">
+              <span class="text-[10px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full border border-pink-200">अंक ज्योतिष</span>
+              <span class="text-[10px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full border border-pink-200">वास्तु</span>
+              <span class="text-[10px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full border border-pink-200">रत्न</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)">
+            <i class="fas fa-comments text-xs"></i><span class="hindi">चैट करें</span>
+          </button>
+          <button class="flex-1 py-2.5 rounded-xl text-sm font-bold border-2 flex items-center justify-center gap-1.5" style="border-color:#b91c1c;color:#b91c1c">
+            <i class="fas fa-phone text-xs"></i><span class="hindi">कॉल करें</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="ast-card bg-white rounded-2xl shadow-card p-4 border border-orange-50">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="w-16 h-16 rounded-2xl border-2 border-orange-200 flex items-center justify-center text-3xl" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0)">👳</div>
+            <div class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-yellow-400 border-2 border-white"></div>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="font-bold text-sm hindi" style="color:#7f1d1d">पं. विनोद त्रिपाठी</h4>
+                <p class="text-xs text-gray-500 hindi-sans">तंत्र-मंत्र • 25 वर्ष</p>
+                <div class="flex items-center gap-1 mt-0.5">
+                  <span class="stars-row">★★★★☆</span>
+                  <span class="text-xs text-gray-500">(4.7) • 20K sessions</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <p class="text-xs text-yellow-600 font-medium">Busy</p>
+                <p class="text-sm font-bold" style="color:#b91c1c">₹30/min</p>
+              </div>
+            </div>
+            <div class="flex gap-1.5 mt-2 flex-wrap">
+              <span class="text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-200">उपाय</span>
+              <span class="text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-200">मंत्र</span>
+              <span class="text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-200">पूजा</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 opacity-60" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c)">
+            <i class="fas fa-comments text-xs"></i><span class="hindi">व्यस्त</span>
+          </button>
+          <button class="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5" style="background:linear-gradient(135deg,#ea580c,#f97316)">
+            <i class="fas fa-bell text-xs"></i><span class="hindi">नोटिफाई करें</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- REMEDIES -->
+  <section class="px-4 mb-5">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-bold text-base hindi" style="color:#7f1d1d">🌿 आज के उपाय</h3>
+      <span class="text-xs text-orange-500 font-medium">और देखें →</span>
+    </div>
+    <div class="scroll-x">
+      <div class="flex gap-3 pb-2" style="width:max-content">
+        <div class="w-44 bg-white rounded-2xl shadow-card p-3 cursor-pointer border border-orange-50">
+          <div class="text-2xl mb-2">💛</div>
+          <p class="text-xs font-bold hindi" style="color:#7f1d1d">धन प्राप्ति उपाय</p>
+          <p class="text-[11px] text-gray-400 mt-0.5 hindi-sans">शुक्रवार का विशेष उपाय</p>
+          <span class="inline-block mt-2 text-[10px] bg-yellow-50 text-yellow-700 px-2 py-0.5 rounded-full border border-yellow-200">लक्ष्मी उपाय</span>
+        </div>
+        <div class="w-44 bg-white rounded-2xl shadow-card p-3 cursor-pointer border border-orange-50">
+          <div class="text-2xl mb-2">❤️</div>
+          <p class="text-xs font-bold hindi" style="color:#7f1d1d">प्रेम संबंध उपाय</p>
+          <p class="text-[11px] text-gray-400 mt-0.5 hindi-sans">वीनस की कृपा पाएं</p>
+          <span class="inline-block mt-2 text-[10px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full border border-pink-200">शुक्र उपाय</span>
+        </div>
+        <div class="w-44 bg-white rounded-2xl shadow-card p-3 cursor-pointer border border-orange-50">
+          <div class="text-2xl mb-2">🏆</div>
+          <p class="text-xs font-bold hindi" style="color:#7f1d1d">करियर सफलता</p>
+          <p class="text-[11px] text-gray-400 mt-0.5 hindi-sans">शनि के उपाय</p>
+          <span class="inline-block mt-2 text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200">शनि उपाय</span>
+        </div>
+        <div class="w-44 bg-white rounded-2xl shadow-card p-3 cursor-pointer border border-orange-50">
+          <div class="text-2xl mb-2">🏥</div>
+          <p class="text-xs font-bold hindi" style="color:#7f1d1d">स्वास्थ्य उपाय</p>
+          <p class="text-[11px] text-gray-400 mt-0.5 hindi-sans">सूर्य की कृपा से</p>
+          <span class="inline-block mt-2 text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full border border-green-200">सूर्य उपाय</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI ACHARYA BANNER -->
+  <section class="px-4 mb-6">
+    <div class="rounded-2xl overflow-hidden shadow-card border border-orange-200 relative" style="background:linear-gradient(135deg,#fff7ed,#fef3c7)">
+      <div class="absolute right-3 top-3 text-4xl opacity-30">🪔</div>
+      <div class="p-4 relative z-10">
+        <span class="badge-new mb-2 inline-block">AI Powered</span>
+        <h4 class="font-bold text-base hindi leading-tight mb-1" style="color:#7f1d1d">AI आचार्य से पूजा मार्गदर्शन</h4>
+        <p class="text-xs text-gray-600 hindi-sans mb-3">कोई भी पूजा, कहीं भी — AI आचार्य आपको चरण-दर-चरण मार्गदर्शन देंगे</p>
+        <div class="flex gap-2 flex-wrap">
+          <button class="text-xs py-2 px-4 rounded-xl font-bold text-white hindi" style="background:linear-gradient(135deg,#7f1d1d,#ea580c)">🪔 पूजा शुरू करें</button>
+          <button class="text-xs py-2 px-4 rounded-xl font-semibold border border-orange-300 text-orange-700 hindi">पंडित बुक करें</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-100 z-50" style="box-shadow:0 -4px 20px rgba(180,60,0,0.1)">
+  <div class="max-w-lg mx-auto flex items-center justify-around py-2 px-2">
+    <button class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl" style="background:rgba(185,28,28,0.07)">
+      <i class="nav-icon fas fa-home text-lg"></i>
+      <span class="nav-label hindi">होम</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl" onclick="setActive(this)">
+      <i class="nav-icon fas fa-comments text-lg"></i>
+      <span class="nav-label hindi">चैट</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl" onclick="setActive(this)">
+      <i class="nav-icon fas fa-phone-alt text-lg"></i>
+      <span class="nav-label hindi">कॉल</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl" onclick="setActive(this)">
+      <i class="nav-icon fas fa-calendar-alt text-lg"></i>
+      <span class="nav-label hindi">पंचांग</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl" onclick="setActive(this)">
+      <i class="nav-icon fas fa-leaf text-lg"></i>
+      <span class="nav-label hindi">उपाय</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl" onclick="setActive(this)">
+      <i class="nav-icon fas fa-user text-lg"></i>
+      <span class="nav-label hindi">प्रोफाइल</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.remove('active');
+      n.style.background = '';
+    });
+    el.classList.add('active');
+    el.style.background = 'rgba(185,28,28,0.07)';
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('section').forEach(s => {
+    s.style.opacity = '0';
+    s.style.transform = 'translateY(20px)';
+    s.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(s);
+  });
+</script>
+</body>
+</html>

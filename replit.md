@@ -1,9 +1,10 @@
-# [Project name]
+# Sankatharan — ज्योतिष & पूजा
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A mobile-first Hindi astrology & pooja platform that connects users with astrologers, daily panchang, zodiac horoscopes, and AI-powered pooja guidance.
 
 ## Run & Operate
 
+- `pnpm --filter @workspace/sankatharan run dev` — run the frontend (Vite, assigned port)
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
@@ -14,6 +15,8 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite, Tailwind CSS, shadcn/ui, Wouter (routing), Framer Motion
+- Fonts: Noto Serif Devanagari, Noto Sans Devanagari, Poppins
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -22,15 +25,28 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/sankatharan/src/pages/Home.tsx` — main home screen UI
+- `artifacts/sankatharan/src/index.css` — theme variables (saffron/maroon palette) + custom CSS animations
+- `artifacts/sankatharan/src/App.tsx` — app router
+- `lib/api-spec/openapi.yaml` — API contract source of truth
+- `lib/db/src/schema/` — Drizzle DB schema
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Mobile-first max-width layout (max-w-lg centered) to mimic a native app feel
+- All Hindi text uses Noto Serif Devanagari (headings) and Noto Sans Devanagari (body)
+- Custom CSS keyframe animations for marquee ticker, floating OM, online dot pulse, and shimmer banner
+- IntersectionObserver for scroll-triggered section fade-in animations
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Sankatharan is a divine guidance platform for Hindi-speaking users — featuring:
+- Live astrologer chat & calls with per-minute pricing
+- Daily Panchang (almanac) with shubh muhurta and rahukaal
+- 12-sign zodiac horoscope scroll
+- Remedy cards (upay) for wealth, love, career, and health
+- AI Acharya guided pooja feature
+- Pandit booking service
 
 ## User preferences
 
@@ -38,7 +54,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Google Fonts @import must be the very first line in index.css (before @import "tailwindcss")
+- CSS custom properties use space-separated HSL values (no hsl() wrapper)
 
 ## Pointers
 
