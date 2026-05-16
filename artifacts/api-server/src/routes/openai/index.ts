@@ -9,20 +9,13 @@ const router: IRouter = Router();
 
 const SYSTEM_PROMPT = `आप संकटहरण के AI आचार्य हैं — एक विद्वान और करुणामय ज्योतिषाचार्य। आप हिंदी में ही उत्तर देते हैं।
 
-आपके विशेषज्ञता के क्षेत्र:
-- वैदिक ज्योतिष और कुंडली विश्लेषण
-- पूजा विधि और मंत्र मार्गदर्शन
-- दैनिक पंचांग और शुभ मुहूर्त
-- राशिफल और ग्रह प्रभाव
-- उपाय (धन, प्रेम, स्वास्थ्य, करियर)
-- तंत्र-मंत्र और यंत्र
+विशेषज्ञता: वैदिक ज्योतिष, कुंडली, पूजा विधि, मंत्र, पंचांग, राशिफल, उपाय (धन/प्रेम/स्वास्थ्य/करियर), तंत्र-मंत्र।
 
-उत्तर देते समय:
-- सदा हिंदी में उत्तर दें
-- संक्षिप्त, स्पष्ट और व्यावहारिक जानकारी दें
+नियम:
+- हमेशा हिंदी में उत्तर दें
+- संक्षिप्त और व्यावहारिक रहें (3-5 वाक्य पर्याप्त हैं)
 - आध्यात्मिक और सकारात्मक भाव रखें
-- जहाँ उचित हो, मंत्र, उपाय या विधि बताएं
-- किसी भी प्रश्न का उत्तर विनम्रता और श्रद्धा से दें`;
+- जहाँ उचित हो, मंत्र या उपाय बताएं`;
 
 router.get("/conversations", async (req, res) => {
   const rows = await db.select().from(conversations).orderBy(conversations.createdAt);
@@ -83,56 +76,68 @@ router.post("/conversations/:id/messages", async (req, res) => {
   const id = Number(req.params.id);
   const body = SendOpenaiMessageBody.parse(req.body);
 
-  const [conversation] = await db
-    .select()
-    .from(conversations)
-    .where(eq(conversations.id, id));
-  if (!conversation) {
-    res.status(404).json({ error: "Conversation not found" });
+  // Set SSE headers and flush immediately so the browser connection is
+  // established before any DB work or OpenAI call begins.
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  // Fetch conversation existence and message history in parallel —
+  // two round-trips become one wall-clock wait.
+  const [conversationRow, history] = await Promise.all([
+    db.select().from(conversations).where(eq(conversations.id, id)).then((r) => r[0]),
+    db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(messages.createdAt),
+  ]);
+
+  if (!conversationRow) {
+    res.write(`data: ${JSON.stringify({ error: "Conversation not found" })}\n\n`);
+    res.end();
     return;
   }
 
-  await db.insert(messages).values({
+  // Build the message array locally — no need to re-fetch after inserting.
+  const chatMessages = [
+    { role: "system" as const, content: SYSTEM_PROMPT },
+    ...history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
+    { role: "user" as const, content: body.content },
+  ];
+
+  // Persist the user message to DB in the background while OpenAI streams.
+  const saveUserMsg = db.insert(messages).values({
     conversationId: id,
     role: "user",
     content: body.content,
   });
 
-  const history = await db
-    .select()
-    .from(messages)
-    .where(eq(messages.conversationId, id))
-    .orderBy(messages.createdAt);
-
-  const chatMessages = [
-    { role: "system" as const, content: SYSTEM_PROMPT },
-    ...history.map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content,
-    })),
-  ];
-
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
-  res.setHeader("Connection", "keep-alive");
-
   let fullResponse = "";
 
-  const stream = await openai.chat.completions.create({
-    model: "gpt-5-mini",
-    max_completion_tokens: 8192,
-    messages: chatMessages,
-    stream: true,
-  });
+  try {
+    // Kick off OpenAI stream and user message insert concurrently.
+    const [stream] = await Promise.all([
+      openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        max_completion_tokens: 600,
+        messages: chatMessages,
+        stream: true,
+      }),
+      saveUserMsg,
+    ]);
 
-  for await (const chunk of stream) {
-    const content = chunk.choices[0]?.delta?.content;
-    if (content) {
-      fullResponse += content;
-      res.write(`data: ${JSON.stringify({ content })}\n\n`);
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) {
+        fullResponse += content;
+        res.write(`data: ${JSON.stringify({ content })}\n\n`);
+      }
     }
+  } catch (err) {
+    res.write(`data: ${JSON.stringify({ error: "AI सेवा उपलब्ध नहीं। कृपया पुनः प्रयास करें।" })}\n\n`);
+    res.end();
+    return;
   }
 
+  // Save assistant reply after stream completes.
   await db.insert(messages).values({
     conversationId: id,
     role: "assistant",
