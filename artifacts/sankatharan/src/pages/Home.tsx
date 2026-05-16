@@ -1,11 +1,77 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Search, Bell, Wallet, Receipt, MessageCircle, Phone, Home as HomeIcon, Calendar, Leaf, User } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  Search, Bell, Wallet, Receipt, MessageCircle, Phone,
+  Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot
+} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+}
+
+async function createConversation(title: string): Promise<{ id: number }> {
+  const res = await fetch("/api/openai/conversations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title }),
+  });
+  return res.json();
+}
+
+async function* streamMessage(
+  conversationId: number,
+  content: string
+): AsyncGenerator<string> {
+  const res = await fetch(`/api/openai/conversations/${conversationId}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content }),
+  });
+
+  if (!res.body) return;
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.startsWith("data: ")) continue;
+      try {
+        const json = JSON.parse(line.slice(6));
+        if (json.content) yield json.content as string;
+        if (json.done) return;
+      } catch {
+        // skip malformed chunks
+      }
+    }
+  }
+}
+
 export default function Home() {
   const [activeTab, setActiveTab] = useState("home");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
+    {
+      id: "welcome",
+      role: "assistant",
+      content: "🙏 नमस्ते! मैं AI आचार्य हूँ। पूजा, राशिफल, उपाय — किसी भी विषय में पूछें।",
+    },
+  ]);
+  const [inputText, setInputText] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [conversationId, setConversationId] = useState<number | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -19,13 +85,21 @@ export default function Home() {
       },
       { threshold: 0.1 }
     );
-
     sectionRefs.current.forEach((ref) => {
       if (ref) observer.observe(ref);
     });
-
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatMessages, isTyping]);
+
+  useEffect(() => {
+    if (chatOpen) {
+      setTimeout(() => inputRef.current?.focus(), 300);
+    }
+  }, [chatOpen]);
 
   const addToRefs = (el: HTMLElement | null) => {
     if (el && !sectionRefs.current.includes(el)) {
@@ -33,430 +107,760 @@ export default function Home() {
     }
   };
 
+  const openChat = () => setChatOpen(true);
+
+  const handleSend = async (text?: string) => {
+    const content = (text ?? inputText).trim();
+    if (!content || isTyping) return;
+
+    setInputText("");
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: "user",
+      content,
+    };
+    setChatMessages((prev) => [...prev, userMsg]);
+    setIsTyping(true);
+
+    let convId = conversationId;
+    if (!convId) {
+      try {
+        const conv = await createConversation("AI आचार्य संवाद");
+        convId = conv.id;
+        setConversationId(convId);
+      } catch {
+        setIsTyping(false);
+        return;
+      }
+    }
+
+    const botMsgId = `bot-${Date.now()}`;
+    setChatMessages((prev) => [
+      ...prev,
+      { id: botMsgId, role: "assistant", content: "" },
+    ]);
+
+    try {
+      for await (const chunk of streamMessage(convId, content)) {
+        setChatMessages((prev) =>
+          prev.map((m) =>
+            m.id === botMsgId ? { ...m, content: m.content + chunk } : m
+          )
+        );
+      }
+    } catch {
+      setChatMessages((prev) =>
+        prev.map((m) =>
+          m.id === botMsgId
+            ? { ...m, content: "क्षमा करें, कुछ तकनीकी समस्या आई। कृपया पुनः प्रयास करें।" }
+            : m
+        )
+      );
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const quickSuggestions = [
+    "आज कौन सी पूजा करें?",
+    "मेरा राशिफल बताएं",
+    "धन प्राप्ति का उपाय",
+    "घर में शांति के मंत्र",
+  ];
+
   return (
     <div className="min-h-screen bg-background w-full flex justify-center pb-20">
-      <div className="w-full max-w-lg bg-background shadow-xl relative overflow-hidden">
-        
+      <div className="w-full max-w-lg bg-background shadow-xl relative">
+
         {/* 1. Sticky Header */}
-        <header className="sticky top-0 z-50 bg-background/90 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white hindi-title text-xl shadow-md">
-              ॐ
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 py-3 flex items-center justify-between shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center"
+              style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
+            >
+              <span className="text-white font-bold text-sm hindi-title">ॐ</span>
             </div>
             <div>
-              <h1 className="hindi-title text-xl font-bold text-primary leading-none">संकटहरण</h1>
-              <span className="text-[10px] uppercase text-secondary font-bold tracking-widest">Sankatharan</span>
+              <h1 className="hindi-title text-base font-bold leading-tight" style={{ color: "#7f1d1d" }}>
+                संकटहरण
+              </h1>
+              <p className="text-[9px] text-orange-500 font-semibold tracking-widest uppercase">
+                Sankatharan.in
+              </p>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-primary">
-            <Search className="w-5 h-5 cursor-pointer" data-testid="icon-search" />
+          <div className="flex items-center gap-4" style={{ color: "#7f1d1d" }}>
+            <Search className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-search" />
             <div className="relative">
-              <Bell className="w-5 h-5 cursor-pointer" data-testid="icon-bell" />
-              <span className="absolute -top-1 -right-1 bg-destructive text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold">3</span>
+              <Bell className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-bell" />
+              <span className="absolute -top-1 -right-1 bg-[#b91c1c] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">3</span>
             </div>
-            <Wallet className="w-5 h-5 cursor-pointer" data-testid="icon-wallet" />
-            <Receipt className="w-5 h-5 cursor-pointer" data-testid="icon-receipt" />
+            <Wallet className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-wallet" />
+            <Receipt className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-receipt" />
           </div>
         </header>
 
         {/* 2. Animated Marquee Ticker */}
-        <div className="bg-gradient-to-r from-[#b91c1c] via-[#ea580c] to-[#b91c1c] animate-shimmer-bg text-white py-1.5 overflow-hidden whitespace-nowrap">
-          <div className="inline-block animate-marquee hindi-body text-xs font-medium">
-            <span className="mx-4">🪔 पहली चैट बिल्कुल मुफ़्त!</span>|
-            <span className="mx-4">✨ पहले रिचार्ज पर 100% कैशबैक</span>|
-            <span className="mx-4">🔯 AI आचार्य से तुरंत पूजा मार्गदर्शन</span>|
-            <span className="mx-4">🌙 आज का राहुकाल: 12:00 - 1:30 PM</span>|
-            <span className="mx-4">💫 10,000+ ज्योतिषाचार्य उपलब्ध</span>
-            <span className="mx-4">🪔 पहली चैट बिल्कुल मुफ़्त!</span>|
-            <span className="mx-4">✨ पहले रिचार्ज पर 100% कैशबैक</span>|
-            <span className="mx-4">🔯 AI आचार्य से तुरंत पूजा मार्गदर्शन</span>|
-            <span className="mx-4">🌙 आज का राहुकाल: 12:00 - 1:30 PM</span>|
-            <span className="mx-4">💫 10,000+ ज्योतिषाचार्य उपलब्ध</span>
+        <div
+          className="animate-shimmer-bg py-1.5 overflow-hidden"
+          style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c,#ea580c,#f59e0b,#ea580c,#b91c1c,#7f1d1d)", backgroundSize: "300% 100%" }}
+        >
+          <div className="marquee-wrap overflow-hidden">
+            <div className="animate-marquee flex gap-0 whitespace-nowrap w-max text-white text-[11px] font-medium hindi-body">
+              <span className="px-6">🪔 पहली चैट बिल्कुल मुफ़्त!</span>
+              <span className="px-6">✨ पहले रिचार्ज पर 100% कैशबैक</span>
+              <span className="px-6">🤖 AI आचार्य अभी उपलब्ध है!</span>
+              <span className="px-6">🌙 आज राहुकाल: 12:00–1:30 PM</span>
+              <span className="px-6">💫 10,000+ ज्योतिषाचार्य Live</span>
+              <span className="px-6">🪔 पहली चैट बिल्कुल मुफ़्त!</span>
+              <span className="px-6">✨ पहले रिचार्ज पर 100% कैशबैक</span>
+              <span className="px-6">🤖 AI आचार्य अभी उपलब्ध है!</span>
+              <span className="px-6">🌙 आज राहुकाल: 12:00–1:30 PM</span>
+              <span className="px-6">💫 10,000+ ज्योतिषाचार्य Live</span>
+            </div>
           </div>
         </div>
 
         {/* 3. Hero Section */}
-        <section ref={addToRefs} className="relative px-5 py-8 opacity-0 translate-y-4 transition-all duration-700 ease-out" style={{ background: 'linear-gradient(135deg, #7f1d1d 0%, #b91c1c 35%, #dc2626 55%, #ea580c 80%, #f97316 100%)' }}>
-          <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at center, white 1px, transparent 1px)', backgroundSize: '20px 20px' }}></div>
-          
-          <div className="absolute top-4 right-4 hindi-title text-6xl text-white/80 animate-floatY" style={{ textShadow: '0 0 20px rgba(255,255,255,0.5)' }}>
+        <section
+          ref={addToRefs}
+          className="relative px-5 pt-8 pb-10 opacity-0 translate-y-4 transition-all duration-700"
+          style={{ background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)" }}
+        >
+          <div
+            className="absolute inset-0 pointer-events-none opacity-[0.04]"
+            style={{
+              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E")`,
+              backgroundRepeat: "repeat",
+            }}
+          />
+          <div className="absolute top-6 right-6 hindi-title text-5xl text-white/70 animate-floatY" style={{ textShadow: "0 0 20px rgba(255,200,100,0.8)" }}>
             ॐ
           </div>
-
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md rounded-full px-3 py-1 text-white text-xs hindi-body mb-4 border border-white/30">
-              <span>🙏</span> नमस्ते! आपका स्वागत है
+            <div
+              className="inline-block mb-4 px-3 py-2 text-white text-xs rounded-2xl hindi-body"
+              style={{ background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(8px)" }}
+            >
+              🙏 नमस्ते! आपका स्वागत है
             </div>
-            
-            <h2 className="hindi-title text-3xl font-bold text-white mb-2 leading-tight">
-              दिव्य मार्गदर्शन अब<br />आपकी मुट्ठी में
+            <h2 className="hindi-title text-white text-2xl font-bold leading-snug mb-1">
+              दिव्य मार्गदर्शन<br />अब आपकी मुट्ठी में
             </h2>
-            <p className="hindi-body text-orange-100 text-sm mb-6 max-w-[280px]">
+            <p className="hindi-body text-orange-100 text-sm mb-5">
               1 लाख+ ज्योतिषाचार्यों से जुड़ें — ज्योतिष, कुंडली, पूजा, उपाय
             </p>
-
-            <div className="flex gap-3 mb-8">
-              <Button className="bg-white text-primary hover:bg-orange-50 rounded-full font-bold hindi-body" data-testid="button-free-chat">
-                <MessageCircle className="w-4 h-4 mr-2 text-orange-500" />
-                पहली चैट Free!
-              </Button>
-              <Button variant="outline" className="border-white text-white hover:bg-white/10 rounded-full hindi-body" data-testid="button-call">
-                <Phone className="w-4 h-4 mr-2" />
-                कॉल करें
-              </Button>
+            <div className="flex gap-3 flex-wrap">
+              <button
+                onClick={openChat}
+                className="flex items-center gap-2 bg-white font-bold text-sm px-5 py-3 rounded-2xl shadow-lg cursor-pointer"
+                style={{ color: "#7f1d1d" }}
+                data-testid="button-ai-chat"
+              >
+                <Bot className="w-4 h-4 text-orange-500" />
+                <span className="hindi-body">AI आचार्य से पूछें</span>
+              </button>
+              <button
+                className="flex items-center gap-2 border-2 text-white font-semibold text-sm px-5 py-3 rounded-2xl"
+                style={{ borderColor: "rgba(255,255,255,0.6)" }}
+                data-testid="button-call"
+              >
+                <Phone className="w-4 h-4" />
+                <span className="hindi-body">कॉल करें</span>
+              </button>
             </div>
-
-            <div className="flex gap-2">
-              <div className="bg-white/20 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1.5 text-white text-xs flex items-center gap-1 font-medium">
-                <span>⭐</span> 4.9 Rating
-              </div>
-              <div className="bg-white/20 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1.5 text-white text-xs flex items-center gap-1 font-medium hindi-body">
-                <span>👥</span> 50L+ यूज़र
-              </div>
-              <div className="bg-white/20 backdrop-blur-md border border-white/20 rounded-lg px-2 py-1.5 text-white text-xs flex items-center gap-1 font-medium">
-                <span>🛡</span> Trusted
-              </div>
+            <div className="flex items-center gap-3 mt-5 flex-wrap">
+              {[
+                { icon: "⭐", label: "4.9 Rating" },
+                { icon: "🤖", label: "AI आचार्य Live", hindi: true },
+                { icon: "🛡", label: "Trusted" },
+              ].map((stat, i) => (
+                <div
+                  key={i}
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-xl ${stat.hindi ? "hindi-body" : ""} text-white text-xs font-semibold`}
+                  style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)" }}
+                >
+                  <span>{stat.icon}</span> {stat.label}
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 4. Services Grid */}
-        <section ref={addToRefs} className="px-4 py-6 opacity-0 translate-y-4 transition-all duration-700 delay-100">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="hindi-title font-bold text-primary text-lg">हमारी सेवाएं</h3>
-            <span className="text-secondary text-sm font-semibold hindi-body cursor-pointer">सभी देखें →</span>
-          </div>
-
-          <div className="grid grid-cols-4 gap-3 mb-3">
-            {[
-              { name: "कुंडली", icon: "🔯", bg: "from-amber-300 to-yellow-500" },
-              { name: "मिलान", icon: "💑", bg: "from-pink-400 to-rose-500" },
-              { name: "राशिफल", icon: "♈", bg: "from-purple-400 to-indigo-500" },
-              { name: "ज्योतिषी", icon: "🧘", bg: "from-emerald-400 to-teal-500" }
-            ].map((service, i) => (
-              <div key={i} className="flex flex-col items-center gap-2 cursor-pointer group" data-testid={`service-item-${i}`}>
-                <div className="w-14 h-14 rounded-2xl bg-card shadow-sm border border-card-border flex items-center justify-center transition-transform group-hover:-translate-y-1 group-hover:shadow-md">
-                  <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${service.bg} flex items-center justify-center text-xl`}>
-                    {service.icon}
-                  </div>
+        {/* 4. AI Acharya Highlight Card */}
+        <section ref={addToRefs} className="px-4 pt-5 opacity-0 translate-y-4 transition-all duration-700 delay-100">
+          <div
+            className="rounded-2xl overflow-hidden border-2 border-orange-200 shadow-lg"
+            style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)" }}
+          >
+            <div className="p-4 flex items-center gap-4">
+              <div
+                className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0"
+                style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)", boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+              >
+                🤖
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span
+                    className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full"
+                    style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}
+                  >
+                    AI Powered
+                  </span>
+                  <span className="text-[10px] text-green-600 font-semibold flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-green-500 inline-block animate-pulse-shadow" />
+                    अभी उपलब्ध
+                  </span>
                 </div>
-                <span className="hindi-body text-xs font-semibold text-foreground">{service.name}</span>
+                <h4 className="hindi-title font-bold text-sm leading-tight" style={{ color: "#7f1d1d" }}>
+                  AI आचार्य — संकटहरण
+                </h4>
+                <p className="hindi-body text-xs text-gray-500 mt-0.5">
+                  पूजा विधि, मंत्र, उपाय, राशिफल — सब हिंदी में
+                </p>
+              </div>
+            </div>
+            <div className="px-4 pb-4">
+              <div className="flex gap-2 flex-wrap mb-3">
+                {quickSuggestions.map((s, i) => (
+                  <button
+                    key={i}
+                    onClick={() => { openChat(); }}
+                    className="hindi-body text-[11px] bg-white px-3 py-1.5 rounded-full border border-orange-200 cursor-pointer transition-colors hover:bg-orange-50"
+                    style={{ color: "#7f1d1d" }}
+                    data-testid={`suggestion-chip-${i}`}
+                  >
+                    {["🪔","♈","💰","🕊️"][i]} {s}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={openChat}
+                className="w-full py-3 rounded-xl font-bold text-white text-sm hindi-body"
+                style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
+                data-testid="button-ai-acharya-open"
+              >
+                🤖 AI आचार्य से बात करें — निःशुल्क
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* 5. Services Grid */}
+        <section ref={addToRefs} className="px-4 pt-5 pb-2 opacity-0 translate-y-4 transition-all duration-700 delay-150">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>हमारी सेवाएं</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer">सभी देखें →</span>
+          </div>
+          <div className="grid grid-cols-4 gap-3">
+            {[
+              { name: "कुंडली", icon: "🔯", bg: "linear-gradient(135deg,#fef3c7,#fde68a)" },
+              { name: "मिलान", icon: "💑", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)" },
+              { name: "राशिफल", icon: "♈", bg: "linear-gradient(135deg,#ede9fe,#ddd6fe)" },
+              { name: "ज्योतिषी", icon: "🧘", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)" },
+            ].map((s, i) => (
+              <div
+                key={i}
+                className="flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
+                style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+                data-testid={`service-${i}`}
+              >
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style={{ background: s.bg }}>
+                  {s.icon}
+                </div>
+                <span className="hindi-body text-[11px] font-semibold text-center" style={{ color: "#7f1d1d" }}>{s.name}</span>
               </div>
             ))}
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Card className="rounded-2xl border-card-border shadow-sm hover:shadow-md transition-all cursor-pointer group" data-testid="service-ai">
-              <CardContent className="p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-lg shrink-0">
-                  🪔
-                </div>
-                <div className="relative">
-                  <span className="absolute -top-3 left-0 bg-gradient-to-r from-primary to-destructive text-[8px] text-white px-1.5 py-0.5 rounded-full font-bold">NEW</span>
-                  <div className="hindi-body text-xs font-bold leading-tight mt-1 group-hover:text-primary transition-colors">AI आचार्य से<br/>त्वरित पूजा</div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="rounded-2xl border-card-border shadow-sm hover:shadow-md transition-all cursor-pointer group" data-testid="service-pandit">
-              <CardContent className="p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center text-lg shrink-0">
-                  🙏
-                </div>
-                <div>
-                  <div className="hindi-body text-xs font-bold leading-tight group-hover:text-primary transition-colors">पंडित जी<br/>बुक करें</div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-2 gap-3 mt-3">
+            <div
+              className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer relative transition-all hover:-translate-y-1"
+              style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+              onClick={openChat}
+              data-testid="service-ai-acharya"
+            >
+              <div className="absolute top-1 right-2">
+                <span
+                  className="text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}
+                >NEW AI</span>
+              </div>
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>
+                🤖
+              </div>
+              <div>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI आचार्य</p>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>त्वरित पूजा</p>
+                <p className="text-[10px] text-orange-500 mt-0.5">Free Chat</p>
+              </div>
+            </div>
+            <div
+              className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
+              style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+              data-testid="service-pandit"
+            >
+              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>
+                🙏
+              </div>
+              <div>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>पंडित जी</p>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>बुक करें</p>
+                <p className="text-[10px] text-orange-500 mt-0.5">Book Pandit</p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* 5. Decorative Divider */}
-        <div className="w-full h-[1px] my-2" style={{ background: 'linear-gradient(90deg, transparent, #f97316, transparent)' }}></div>
+        {/* Divider */}
+        <div className="mx-4 my-5 h-[2px]" style={{ background: "linear-gradient(90deg,transparent,#f97316,transparent)" }} />
 
         {/* 6. Cashback Offer Banner */}
-        <section ref={addToRefs} className="px-4 py-6 opacity-0 translate-y-4 transition-all duration-700 delay-200">
-          <div className="rounded-2xl bg-gradient-to-r from-[#7f1d1d] via-[#b91c1c] to-[#ea580c] p-4 relative overflow-hidden shadow-lg" data-testid="cashback-banner">
-            <div className="absolute -right-4 -bottom-4 text-white/10 text-9xl font-black italic pointer-events-none">₹</div>
-            <div className="relative z-10 flex justify-between items-center">
-              <div>
-                <span className="bg-yellow-400 text-yellow-900 text-[10px] font-black uppercase px-2 py-1 rounded-sm mb-2 inline-block">Special Offer</span>
-                <h3 className="hindi-title text-white font-bold text-lg mb-1">पहले रिचार्ज पर 100% कैशबैक!</h3>
-                <p className="hindi-body text-orange-200 text-xs mb-3">₹100 रिचार्ज करें और पाएं ₹100 वापस</p>
-                <div className="flex items-center gap-4 text-white">
-                  <span className="text-yellow-300 text-[10px] font-bold">⏰ सीमित समय का ऑफर</span>
-                  <span className="hindi-body text-xs font-bold border-b border-white pb-0.5 cursor-pointer">अभी रिचार्ज करें →</span>
-                </div>
+        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-200">
+          <div
+            className="rounded-2xl overflow-hidden relative p-5"
+            style={{ background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#ea580c 100%)", boxShadow: "0 8px 32px rgba(127,29,29,0.15)" }}
+            data-testid="cashback-banner"
+          >
+            <div className="absolute right-0 top-0 bottom-0 flex items-center pr-2 opacity-10 pointer-events-none">
+              <span className="text-white text-8xl font-black">₹</span>
+            </div>
+            <div className="relative z-10 flex items-start justify-between">
+              <div className="flex-1">
+                <span className="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wide">Special Offer</span>
+                <h4 className="hindi-title text-white text-xl font-bold mt-2 leading-tight">पहले रिचार्ज पर<br />100% कैशबैक!</h4>
+                <p className="hindi-body text-orange-200 text-xs mt-1">₹100 रिचार्ज करें और पाएं ₹100 वापस</p>
+                <span className="text-yellow-300 text-xs font-medium">⏰ सीमित समय का ऑफर</span>
               </div>
-              <div className="bg-white/20 backdrop-blur-sm border border-white/30 rounded-xl p-2 text-center shrink-0">
-                <div className="text-white text-xs font-bold mb-1">₹100</div>
-                <div className="bg-white text-primary text-[8px] font-black px-1 py-0.5 rounded uppercase">CASHBACK</div>
+              <div
+                className="rounded-2xl p-3 text-center border ml-4 flex-shrink-0"
+                style={{ background: "rgba(255,255,255,0.2)", backdropFilter: "blur(8px)", borderColor: "rgba(255,255,255,0.3)" }}
+              >
+                <p className="text-white text-3xl font-black">₹100</p>
+                <p className="text-orange-200 text-[10px] mt-0.5">CASHBACK</p>
               </div>
             </div>
+            <button
+              className="mt-4 w-full bg-white font-bold text-sm py-2.5 rounded-xl hindi-body"
+              style={{ color: "#7f1d1d" }}
+              data-testid="button-recharge"
+            >
+              अभी रिचार्ज करें →
+            </button>
           </div>
         </section>
 
         {/* 7. Panchang Section */}
-        <section ref={addToRefs} className="px-4 py-4 opacity-0 translate-y-4 transition-all duration-700 delay-300">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="hindi-title font-bold text-primary text-lg">📅 आज का पंचांग</h3>
-            <span className="text-secondary text-sm font-semibold hindi-body cursor-pointer">विस्तार से →</span>
+        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 आज का पंचांग</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer">विस्तार से →</span>
           </div>
-
-          <Card className="rounded-2xl border-card-border overflow-hidden shadow-sm" data-testid="panchang-card">
-            <div className="bg-orange-50 px-4 py-3 flex justify-between items-center border-b border-orange-100">
+          <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }} data-testid="panchang-card">
+            <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
               <div>
-                <span className="text-[10px] font-bold text-primary bg-primary/10 px-1.5 py-0.5 rounded text-primary mb-1 inline-block">TODAY</span>
-                <div className="hindi-title font-bold text-sm text-foreground">ज्येष्ठ शुक्ल तृतीया, वि. सं. २०८२</div>
+                <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
+                <p className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>ज्येष्ठ शुक्ल तृतीया, वि. सं. २०८२</p>
               </div>
               <div className="text-right">
-                <div className="text-secondary font-bold text-xs">15 May 2026</div>
-                <div className="hindi-body text-secondary text-xs font-medium">गुरुवार</div>
+                <p className="text-xs text-gray-500">16 May 2026</p>
+                <p className="hindi-body text-xs text-orange-600 font-medium">शनिवार</p>
               </div>
             </div>
-            <CardContent className="p-0">
-              <div className="flex flex-col">
-                <div className="flex justify-between px-4 py-2.5 border-b border-border hindi-body text-sm">
-                  <span className="text-muted-foreground">🌅 सूर्योदय</span>
-                  <span className="font-semibold text-foreground">05:30 AM</span>
+            <div className="px-4 py-1">
+              {[
+                { icon: "🌅", label: "सूर्योदय", value: "05:30 AM" },
+                { icon: "🌇", label: "सूर्यास्त", value: "07:15 PM" },
+                { icon: "🌙", label: "नक्षत्र", value: "रोहिणी" },
+                { icon: "🪐", label: "योग", value: "सौभाग्य" },
+              ].map((row, i, arr) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between py-2.5"
+                  style={{ borderBottom: i < arr.length - 1 ? "1px solid rgba(185,28,28,0.08)" : "none" }}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
+                    <span className="hindi-body text-sm text-gray-600">{row.label}</span>
+                  </div>
+                  <span className="hindi-body text-sm font-semibold" style={{ color: "#7f1d1d" }}>{row.value}</span>
                 </div>
-                <div className="flex justify-between px-4 py-2.5 border-b border-border hindi-body text-sm">
-                  <span className="text-muted-foreground">🌇 सूर्यास्त</span>
-                  <span className="font-semibold text-foreground">07:15 PM</span>
-                </div>
-                <div className="flex justify-between px-4 py-2.5 border-b border-border hindi-body text-sm">
-                  <span className="text-muted-foreground">🌙 नक्षत्र</span>
-                  <span className="font-semibold text-foreground">रोहिणी</span>
-                </div>
-                <div className="flex justify-between px-4 py-2.5 border-b border-border hindi-body text-sm">
-                  <span className="text-muted-foreground">🪐 योग</span>
-                  <span className="font-semibold text-foreground">सौभाग्य</span>
-                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
+              <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
+                <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ शुभ मुहूर्त</p>
+                <p className="hindi-body text-sm font-bold text-green-800">07:15 - 08:45</p>
+                <p className="text-[10px] text-green-600 mt-0.5">AM</p>
+                <p className="hindi-body text-[11px] text-green-700 font-medium mt-1">अमृत काल</p>
               </div>
-              <div className="grid grid-cols-2 divide-x divide-border">
-                <div className="p-3 bg-green-50/50">
-                  <div className="text-green-600 text-xs font-bold mb-1">✦ शुभ मुहूर्त</div>
-                  <div className="text-foreground font-semibold text-xs">07:15-08:45 AM</div>
-                  <div className="hindi-body text-muted-foreground text-[10px] mt-0.5">"अमृत काल"</div>
-                </div>
-                <div className="p-3 bg-red-50/50">
-                  <div className="text-red-600 text-xs font-bold mb-1">⚠ राहुकाल</div>
-                  <div className="text-foreground font-semibold text-xs">12:00-01:30 PM</div>
-                  <div className="hindi-body text-muted-foreground text-[10px] mt-0.5">"बचें इस समय"</div>
-                </div>
+              <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: "#fff5f5" }}>
+                <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ राहुकाल</p>
+                <p className="hindi-body text-sm font-bold text-red-800">12:00 - 01:30</p>
+                <p className="text-[10px] text-red-500 mt-0.5">PM</p>
+                <p className="hindi-body text-[11px] text-red-600 font-medium mt-1">बचें इस समय</p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </section>
 
         {/* 8. Zodiac Scroll */}
-        <section ref={addToRefs} className="py-6 opacity-0 translate-y-4 transition-all duration-700 delay-300">
-          <div className="px-4 flex justify-between items-center mb-4">
-            <h3 className="hindi-title font-bold text-primary text-lg">♈ राशिफल</h3>
-            <span className="text-secondary text-sm font-semibold hindi-body cursor-pointer">सभी →</span>
+        <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
+          <div className="flex items-center justify-between px-4 mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>♈ राशिफल</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer">सभी →</span>
           </div>
-
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="zodiac-scroll">
             {[
               { icon: "♈", name: "मेष", selected: true },
-              { icon: "♉", name: "वृषभ" },
-              { icon: "♊", name: "मिथुन" },
-              { icon: "♋", name: "कर्क" },
-              { icon: "♌", name: "सिंह" },
-              { icon: "♍", name: "कन्या" },
-              { icon: "♎", name: "तुला" },
-              { icon: "♏", name: "वृश्चिक" },
-              { icon: "♐", name: "धनु" },
-              { icon: "♑", name: "मकर" },
-              { icon: "♒", name: "कुम्भ" },
-              { icon: "♓", name: "मीन" }
-            ].map((zodiac, i) => (
-              <div key={i} className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group" data-testid={`zodiac-${i}`}>
-                <div className={`w-14 h-14 rounded-2xl bg-card flex items-center justify-center text-2xl shadow-sm transition-transform group-hover:-translate-y-1 ${zodiac.selected ? 'border-2 border-red-600' : 'border border-card-border'}`}>
-                  {zodiac.icon}
+              { icon: "♉", name: "वृषभ" }, { icon: "♊", name: "मिथुन" },
+              { icon: "♋", name: "कर्क" }, { icon: "♌", name: "सिंह" },
+              { icon: "♍", name: "कन्या" }, { icon: "♎", name: "तुला" },
+              { icon: "♏", name: "वृश्चिक" }, { icon: "♐", name: "धनु" },
+              { icon: "♑", name: "मकर" }, { icon: "♒", name: "कुम्भ" },
+              { icon: "♓", name: "मीन" },
+            ].map((z, i) => (
+              <div key={i} className="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer" data-testid={`zodiac-${i}`}>
+                <div
+                  className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-xl"
+                  style={{
+                    boxShadow: "0 2px 16px rgba(180,60,0,0.10)",
+                    border: z.selected ? "2px solid #b91c1c" : "1px solid #f5d9c0",
+                  }}
+                >
+                  {z.icon}
                 </div>
-                <span className={`hindi-body text-xs font-semibold ${zodiac.selected ? 'text-red-700' : 'text-foreground'}`}>{zodiac.name}</span>
+                <span className="hindi-body text-[10px] font-semibold" style={{ color: z.selected ? "#7f1d1d" : "#6b7280" }}>
+                  {z.name}
+                </span>
               </div>
             ))}
           </div>
         </section>
 
         {/* 9. Astrologers Section */}
-        <section ref={addToRefs} className="px-4 py-4 opacity-0 translate-y-4 transition-all duration-700 delay-400">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="hindi-title font-bold text-primary text-lg">शीर्ष ज्योतिषाचार्य</h3>
-            <span className="text-secondary text-sm font-semibold hindi-body cursor-pointer">सभी देखें →</span>
+        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🧘 शीर्ष ज्योतिषाचार्य</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer">सभी देखें →</span>
           </div>
-
-          <div className="flex flex-col gap-4">
-            {/* Card 1 */}
-            <Card className="rounded-2xl border-card-border shadow-sm hover:shadow-md transition-all group" data-testid="astrologer-1">
-              <CardContent className="p-4">
-                <div className="flex gap-4">
-                  <div className="relative shrink-0">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-200 to-amber-400 flex items-center justify-center text-3xl">🧙</div>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white animate-pulse-shadow"></div>
+          <div className="flex flex-col gap-3">
+            {[
+              {
+                name: "पं. राजेश शर्मा", emoji: "🧙", bg: "linear-gradient(135deg,#fef3c7,#fde68a)",
+                sub: "वैदिक ज्योतिष • 18 वर्ष", rating: "(4.9) • 12.4K sessions",
+                stars: "★★★★★", oldPrice: "₹25/min", price: "₹15/min", busy: false,
+                tags: ["कुंडली", "विवाह", "करियर"], tagColor: "bg-orange-50 text-orange-700",
+                dot: "green",
+              },
+              {
+                name: "आचार्या सुनीता देवी", emoji: "🧝‍♀️", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)",
+                sub: "नुमेरोलॉजी • 12 वर्ष", rating: "(4.8) • 8.2K sessions",
+                stars: "★★★★★", price: "₹20/min", popular: true, busy: false,
+                tags: ["अंक ज्योतिष", "वास्तु", "रत्न"], tagColor: "bg-pink-50 text-pink-700",
+                dot: "green",
+              },
+              {
+                name: "पं. विनोद त्रिपाठी", emoji: "👳", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)",
+                sub: "तंत्र-मंत्र • 25 वर्ष", rating: "(4.7) • 20K sessions",
+                stars: "★★★★☆", price: "₹30/min", busy: true,
+                tags: ["उपाय", "मंत्र", "पूजा"], tagColor: "bg-green-50 text-green-700",
+                dot: "yellow",
+              },
+            ].map((ast, i) => (
+              <div
+                key={i}
+                className="bg-white rounded-2xl p-4 border border-orange-50 transition-all hover:-translate-y-1"
+                style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+                data-testid={`astrologer-${i}`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className="relative flex-shrink-0">
+                    <div className="w-16 h-16 rounded-2xl border-2 border-orange-200 flex items-center justify-center text-3xl" style={{ background: ast.bg }}>
+                      {ast.emoji}
+                    </div>
+                    <div
+                      className={`absolute -bottom-1 -right-1 w-[10px] h-[10px] rounded-full border-2 border-white ${ast.dot === "green" ? "bg-green-500 animate-pulse-shadow" : "bg-yellow-400"}`}
+                    />
                   </div>
-                  <div className="flex-1">
-                    <h4 className="hindi-title font-bold text-foreground text-base">पं. राजेश शर्मा</h4>
-                    <p className="hindi-body text-xs text-muted-foreground mb-1">वैदिक ज्योतिष • 18 वर्ष | ★★★★★ (4.9) • 12.4K sessions</p>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-bold text-muted-foreground line-through">₹25/min</span>
-                      <span className="text-sm font-bold text-destructive">₹15/min</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h4 className="hindi-title font-bold text-sm leading-tight" style={{ color: "#7f1d1d" }}>{ast.name}</h4>
+                        <p className="hindi-body text-xs text-gray-500 mt-0.5">{ast.sub}</p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          <span style={{ color: "#f59e0b" }}>{ast.stars}</span> {ast.rating}
+                        </p>
+                      </div>
+                      <div className="text-right flex-shrink-0 ml-2">
+                        {"oldPrice" in ast && <p className="text-xs text-gray-400 line-through">{ast.oldPrice}</p>}
+                        <p className="text-sm font-bold" style={{ color: "#b91c1c" }}>{ast.price}</p>
+                        {"popular" in ast && ast.popular && (
+                          <span className="text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>Popular</span>
+                        )}
+                        {ast.busy && <p className="text-xs text-yellow-600 font-medium">Busy</p>}
+                      </div>
                     </div>
-                    <div className="flex gap-1 mb-3">
-                      {['कुंडली', 'विवाह', 'करियर'].map((tag, i) => (
-                        <span key={i} className="hindi-body text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-full font-medium">{tag}</span>
+                    <div className="flex gap-1.5 mt-2 flex-wrap">
+                      {ast.tags.map((tag, j) => (
+                        <span key={j} className={`hindi-body text-[10px] px-2 py-0.5 rounded-full ${ast.tagColor}`}>{tag}</span>
                       ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" className="flex-1 bg-gradient-to-r from-primary to-destructive text-white rounded-full text-xs font-semibold hindi-body h-8">चैट करें</Button>
-                      <Button size="sm" variant="outline" className="flex-1 border-destructive text-destructive rounded-full text-xs font-semibold hindi-body h-8">कॉल करें</Button>
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Card 2 */}
-            <Card className="rounded-2xl border-card-border shadow-sm hover:shadow-md transition-all group" data-testid="astrologer-2">
-              <CardContent className="p-4">
-                <div className="flex gap-4">
-                  <div className="relative shrink-0">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-200 to-rose-400 flex items-center justify-center text-3xl">🧝‍♀️</div>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white animate-pulse-shadow"></div>
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex justify-between items-start">
-                      <h4 className="hindi-title font-bold text-foreground text-base">आचार्या सुनीता देवी</h4>
-                      <span className="text-[9px] bg-red-100 text-red-700 font-bold px-1.5 py-0.5 rounded">Popular</span>
-                    </div>
-                    <p className="hindi-body text-xs text-muted-foreground mb-1 mt-0.5">नुमेरोलॉजी • 12 वर्ष | ★★★★★ (4.8) • 8.2K sessions</p>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-sm font-bold text-foreground">₹20/min</span>
-                    </div>
-                    <div className="flex gap-1 mb-3">
-                      {['अंक ज्योतिष', 'वास्तु', 'रत्न'].map((tag, i) => (
-                        <span key={i} className="hindi-body text-[10px] bg-pink-50 text-pink-700 px-2 py-0.5 rounded-full font-medium">{tag}</span>
-                      ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" className="flex-1 bg-gradient-to-r from-primary to-destructive text-white rounded-full text-xs font-semibold hindi-body h-8">चैट करें</Button>
-                      <Button size="sm" variant="outline" className="flex-1 border-destructive text-destructive rounded-full text-xs font-semibold hindi-body h-8">कॉल करें</Button>
-                    </div>
-                  </div>
+                <div className="flex gap-2 mt-3">
+                  {ast.busy ? (
+                    <>
+                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 opacity-60 hindi-body" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
+                        व्यस्त
+                      </button>
+                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 hindi-body" style={{ background: "linear-gradient(135deg,#ea580c,#f97316)" }}>
+                        🔔 नोटिफाई करें
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 hindi-body" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
+                        <MessageCircle className="w-3 h-3" /> चैट करें
+                      </button>
+                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold border-2 flex items-center justify-center gap-1.5 hindi-body" style={{ borderColor: "#b91c1c", color: "#b91c1c" }}>
+                        <Phone className="w-3 h-3" /> कॉल करें
+                      </button>
+                    </>
+                  )}
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Card 3 */}
-            <Card className="rounded-2xl border-card-border shadow-sm hover:shadow-md transition-all group" data-testid="astrologer-3">
-              <CardContent className="p-4">
-                <div className="flex gap-4">
-                  <div className="relative shrink-0">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-200 to-emerald-400 flex items-center justify-center text-3xl">👳</div>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full border-2 border-white"></div>
-                  </div>
-                  <div className="flex-1">
-                     <div className="flex justify-between items-start">
-                      <h4 className="hindi-title font-bold text-foreground text-base">पं. विनोद त्रिपाठी</h4>
-                      <span className="text-[9px] bg-yellow-100 text-yellow-800 font-bold px-1.5 py-0.5 rounded">Busy</span>
-                    </div>
-                    <p className="hindi-body text-xs text-muted-foreground mb-1 mt-0.5">तंत्र-मंत्र • 25 वर्ष | ★★★★☆ (4.7) • 20K sessions</p>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-sm font-bold text-foreground">₹30/min</span>
-                    </div>
-                    <div className="flex gap-1 mb-3">
-                      {['उपाय', 'मंत्र', 'पूजा'].map((tag, i) => (
-                        <span key={i} className="hindi-body text-[10px] bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium">{tag}</span>
-                      ))}
-                    </div>
-                    <div className="flex gap-2">
-                      <Button size="sm" className="flex-1 bg-gradient-to-r from-primary to-destructive text-white rounded-full text-xs font-semibold hindi-body h-8 opacity-60">व्यस्त</Button>
-                      <Button size="sm" className="flex-1 bg-gradient-to-r from-orange-400 to-orange-600 text-white rounded-full text-xs font-semibold hindi-body h-8">नोटिफाई करें</Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* 10. Remedies Scroll */}
-        <section ref={addToRefs} className="py-6 opacity-0 translate-y-4 transition-all duration-700 delay-500">
-          <div className="px-4 flex justify-between items-center mb-4">
-            <h3 className="hindi-title font-bold text-primary text-lg">आज के उपाय</h3>
-            <span className="text-secondary text-sm font-semibold hindi-body cursor-pointer">और देखें →</span>
+        <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
+          <div className="flex items-center justify-between px-4 mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🌿 आज के उपाय</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer">और देखें →</span>
           </div>
-
-          <div className="flex gap-4 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="remedies-scroll">
+          <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="remedies-scroll">
             {[
-              { title: "धन प्राप्ति उपाय", subtitle: "शुक्रवार का विशेष उपाय", icon: "💛", badge: "लक्ष्मी उपाय", badgeColor: "bg-yellow-100 text-yellow-800" },
-              { title: "प्रेम संबंध उपाय", subtitle: "वीनस की कृपा पाएं", icon: "❤️", badge: "शुक्र उपाय", badgeColor: "bg-pink-100 text-pink-800" },
-              { title: "करियर सफलता", subtitle: "शनि के उपाय", icon: "🏆", badge: "शनि उपाय", badgeColor: "bg-blue-100 text-blue-800" },
-              { title: "स्वास्थ्य उपाय", subtitle: "सूर्य की कृपा से", icon: "🏥", badge: "सूर्य उपाय", badgeColor: "bg-green-100 text-green-800" }
-            ].map((remedy, i) => (
-              <Card key={i} className="w-44 shrink-0 rounded-2xl border-card-border shadow-sm group cursor-pointer hover:-translate-y-1 transition-transform" data-testid={`remedy-${i}`}>
-                <CardContent className="p-3">
-                  <div className={`text-[10px] font-bold px-1.5 py-0.5 rounded inline-block mb-2 ${remedy.badgeColor} hindi-body`}>{remedy.badge}</div>
-                  <div className="text-2xl mb-1">{remedy.icon}</div>
-                  <h4 className="hindi-title font-bold text-sm text-foreground mb-1 leading-tight">{remedy.title}</h4>
-                  <p className="hindi-body text-xs text-muted-foreground">{remedy.subtitle}</p>
-                </CardContent>
-              </Card>
+              { icon: "💛", title: "धन प्राप्ति उपाय", sub: "शुक्रवार का विशेष उपाय", badge: "लक्ष्मी उपाय", badgeCls: "bg-yellow-50 text-yellow-700 border-yellow-200" },
+              { icon: "❤️", title: "प्रेम संबंध उपाय", sub: "वीनस की कृपा पाएं", badge: "शुक्र उपाय", badgeCls: "bg-pink-50 text-pink-700 border-pink-200" },
+              { icon: "🏆", title: "करियर सफलता", sub: "शनि के उपाय", badge: "शनि उपाय", badgeCls: "bg-blue-50 text-blue-700 border-blue-200" },
+              { icon: "🏥", title: "स्वास्थ्य उपाय", sub: "सूर्य की कृपा से", badge: "सूर्य उपाय", badgeCls: "bg-green-50 text-green-700 border-green-200" },
+            ].map((r, i) => (
+              <div
+                key={i}
+                className="w-44 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform"
+                style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+                data-testid={`remedy-${i}`}
+              >
+                <div className="text-2xl mb-2">{r.icon}</div>
+                <p className="hindi-body text-xs font-bold" style={{ color: "#7f1d1d" }}>{r.title}</p>
+                <p className="hindi-body text-[11px] text-gray-400 mt-0.5">{r.sub}</p>
+                <span className={`inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full border ${r.badgeCls} hindi-body`}>{r.badge}</span>
+              </div>
             ))}
           </div>
         </section>
 
         {/* 11. AI Acharya Banner */}
-        <section ref={addToRefs} className="px-4 py-6 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-500">
-          <div className="rounded-2xl bg-gradient-to-br from-orange-50 via-[#fef3c7] to-yellow-100 p-5 relative overflow-hidden shadow-sm border border-orange-100">
-            <div className="absolute -right-8 -top-8 text-8xl opacity-[0.03] pointer-events-none">🪔</div>
-            <div className="relative z-10">
-              <span className="bg-gradient-to-r from-primary to-destructive text-white text-[10px] font-bold px-2 py-0.5 rounded-full mb-3 inline-block">AI Powered</span>
-              <h3 className="hindi-title text-foreground font-bold text-xl mb-2">AI आचार्य से पूजा मार्गदर्शन</h3>
-              <p className="hindi-body text-muted-foreground text-sm mb-4">आपके ग्रहों के अनुसार व्यक्तिगत पूजा विधि और मंत्रों का लाइव मार्गदर्शन।</p>
-              <div className="flex gap-3">
-                <Button className="flex-1 bg-gradient-to-r from-primary to-secondary text-white rounded-xl font-semibold hindi-body shadow-md">
+        <section ref={addToRefs} className="px-4 mb-6 opacity-0 translate-y-4 transition-all duration-700 delay-500">
+          <div
+            className="rounded-2xl overflow-hidden border border-orange-200 relative"
+            style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+          >
+            <div className="absolute right-3 top-3 text-4xl opacity-20 pointer-events-none">🪔</div>
+            <div className="p-4 relative z-10">
+              <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>
+                AI Powered
+              </span>
+              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#7f1d1d" }}>AI आचार्य से पूजा मार्गदर्शन</h4>
+              <p className="hindi-body text-xs text-gray-600 mb-3">कोई भी पूजा, कहीं भी — AI आचार्य आपको चरण-दर-चरण मार्गदर्शन देंगे</p>
+              <div className="flex gap-2 flex-wrap">
+                <button
+                  onClick={openChat}
+                  className="hindi-body text-xs py-2 px-4 rounded-xl font-bold text-white"
+                  style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
+                  data-testid="button-pooja-start"
+                >
                   🪔 पूजा शुरू करें
-                </Button>
-                <Button variant="outline" className="flex-1 border-primary text-primary hover:bg-orange-50 rounded-xl font-semibold hindi-body">
+                </button>
+                <button
+                  className="hindi-body text-xs py-2 px-4 rounded-xl font-semibold border border-orange-300 text-orange-700"
+                  data-testid="button-pandit-book"
+                >
                   पंडित बुक करें
-                </Button>
+                </button>
               </div>
             </div>
           </div>
         </section>
 
         {/* 12. Bottom Navigation Bar */}
-        <nav className="fixed bottom-0 w-full max-w-lg bg-background border-t border-border shadow-[0_-4px_20px_rgba(0,0,0,0.05)] px-2 py-2 pb-safe z-50">
-          <div className="flex justify-between items-center">
+        <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>
+          <div className="flex items-center justify-around">
             {[
-              { id: "home", label: "होम", icon: HomeIcon },
-              { id: "chat", label: "चैट", icon: MessageCircle },
-              { id: "call", label: "कॉल", icon: Phone },
-              { id: "panchang", label: "पंचांग", icon: Calendar },
-              { id: "remedies", label: "उपाय", icon: Leaf },
-              { id: "profile", label: "प्रोफाइल", icon: User }
-            ].map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
+              { id: "home", label: "होम", Icon: HomeIcon },
+              { id: "chat", label: "चैट", Icon: MessageCircle },
+              { id: "call", label: "कॉल", Icon: Phone },
+              { id: "panchang", label: "पंचांग", Icon: Calendar },
+              { id: "remedies", label: "उपाय", Icon: Leaf },
+              { id: "profile", label: "प्रोफाइल", Icon: User },
+            ].map(({ id, label, Icon }) => {
+              const isActive = activeTab === id;
               return (
-                <div 
-                  key={item.id} 
-                  className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl cursor-pointer transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`}
-                  onClick={() => setActiveTab(item.id)}
-                  data-testid={`nav-${item.id}`}
+                <button
+                  key={id}
+                  onClick={() => { setActiveTab(id); if (id === "chat") openChat(); }}
+                  className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
+                  style={{ background: isActive ? "rgba(185,28,28,0.07)" : "transparent" }}
+                  data-testid={`nav-${id}`}
                 >
-                  <div className={`flex flex-col items-center justify-center w-full h-full rounded-xl ${isActive ? 'bg-primary/10' : ''}`}>
-                    <Icon className={`w-5 h-5 mb-1 ${isActive ? 'text-primary' : ''}`} />
-                    <span className={`text-[10px] hindi-body ${isActive ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
-                  </div>
-                </div>
+                  <Icon className="w-5 h-5" style={{ color: isActive ? "#b91c1c" : "#9ca3af" }} />
+                  <span className="hindi-body text-[10px]" style={{ color: isActive ? "#b91c1c" : "#9ca3af", fontWeight: isActive ? 600 : 400 }}>
+                    {label}
+                  </span>
+                </button>
               );
             })}
           </div>
         </nav>
+      </div>
 
+      {/* AI Chat FAB */}
+      <button
+        onClick={() => setChatOpen(!chatOpen)}
+        className="fixed bottom-[90px] right-4 z-50 w-14 h-14 rounded-full border-none cursor-pointer flex items-center justify-center"
+        style={{
+          background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+          boxShadow: "0 4px 20px rgba(127,29,29,0.45)",
+          animation: "fabPulse 2.5s ease-in-out infinite",
+        }}
+        data-testid="button-chat-fab"
+        aria-label="AI आचार्य"
+      >
+        <span className="hindi-title text-white text-2xl leading-none">ॐ</span>
+        <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-green-500 animate-pulse-shadow" />
+      </button>
+
+      {/* AI Chat Window */}
+      <div
+        className={`fixed z-50 bg-white rounded-2xl overflow-hidden flex flex-col transition-all duration-300 ${chatOpen ? "opacity-100 scale-100 pointer-events-auto" : "opacity-0 scale-90 pointer-events-none"}`}
+        style={{
+          bottom: "168px",
+          right: "12px",
+          width: "min(380px, calc(100vw - 24px))",
+          height: "min(540px, calc(100vh - 200px))",
+          boxShadow: "0 20px 60px rgba(0,0,0,0.2), 0 0 0 1px rgba(127,29,29,0.08)",
+          transformOrigin: "bottom right",
+        }}
+        data-testid="chat-window"
+      >
+        {/* Chat Header */}
+        <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", flexShrink: 0 }} className="px-4 py-3 flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-full flex items-center justify-center text-2xl border-2 flex-shrink-0"
+            style={{ background: "rgba(255,255,255,0.2)", borderColor: "rgba(255,255,255,0.4)" }}
+          >
+            🤖
+          </div>
+          <div className="flex-1">
+            <h4 className="hindi-title text-white text-sm font-bold leading-tight">AI आचार्य</h4>
+            <p className="text-white/80 text-[11px] flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+              अभी उपलब्ध है
+            </p>
+          </div>
+          <button
+            onClick={() => setChatOpen(false)}
+            className="w-7 h-7 rounded-full flex items-center justify-center border-none cursor-pointer transition-colors"
+            style={{ background: "rgba(255,255,255,0.2)", color: "#fff" }}
+            data-testid="button-chat-close"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Quick Suggestions */}
+        <div className="flex gap-2 px-3 pt-2 pb-1 overflow-x-auto hide-scrollbar flex-shrink-0">
+          {quickSuggestions.map((s, i) => (
+            <button
+              key={i}
+              onClick={() => handleSend(s)}
+              className="hindi-body text-[11px] px-3 py-1.5 rounded-full border flex-shrink-0 cursor-pointer transition-colors hover:bg-orange-50"
+              style={{ background: "#fff7ed", borderColor: "rgba(185,28,28,0.2)", color: "#7f1d1d" }}
+              data-testid={`chat-suggestion-${i}`}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2" style={{ scrollbarWidth: "thin", scrollbarColor: "#fde8d0 transparent" }}>
+          {chatMessages.map((msg) => (
+            <div key={msg.id} className={`flex gap-2 items-end max-w-[88%] ${msg.role === "user" ? "flex-row-reverse self-end" : "self-start"}`}>
+              {msg.role === "assistant" && (
+                <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🤖</div>
+              )}
+              <div
+                className="px-3 py-2 rounded-2xl text-[13px] leading-relaxed hindi-body"
+                style={
+                  msg.role === "user"
+                    ? { background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff", borderBottomRightRadius: 4 }
+                    : { background: "#fff7ed", color: "#3b1a08", borderBottomLeftRadius: 4, border: "1px solid rgba(185,28,28,0.1)" }
+                }
+              >
+                {msg.content || (msg.role === "assistant" && <span className="opacity-40">...</span>)}
+              </div>
+            </div>
+          ))}
+
+          {isTyping && (
+            <div className="flex gap-2 items-end self-start">
+              <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🤖</div>
+              <div className="px-3 py-2.5 rounded-2xl flex items-center gap-1" style={{ background: "#fff7ed", border: "1px solid rgba(185,28,28,0.1)", borderBottomLeftRadius: 4 }}>
+                {[0, 1, 2].map((i) => (
+                  <span
+                    key={i}
+                    className="w-1.5 h-1.5 rounded-full bg-[#b91c1c] opacity-50 inline-block"
+                    style={{ animation: `typingBounce 1.2s ease-in-out infinite ${i * 0.2}s` }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input */}
+        <div className="border-t border-orange-100 px-3 py-2.5 flex gap-2 items-center bg-white flex-shrink-0">
+          <input
+            ref={inputRef}
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+            placeholder="कुछ भी पूछें..."
+            className="flex-1 rounded-3xl px-4 py-2 text-[13px] outline-none hindi-body transition-colors"
+            style={{
+              border: "1.5px solid rgba(185,28,28,0.2)",
+              background: "#fff7ed",
+              color: "#3b1a08",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "#b91c1c")}
+            onBlur={(e) => (e.target.style.borderColor = "rgba(185,28,28,0.2)")}
+            data-testid="chat-input"
+          />
+          <button
+            onClick={() => handleSend()}
+            disabled={!inputText.trim() || isTyping}
+            className="w-9 h-9 rounded-full flex items-center justify-center border-none cursor-pointer flex-shrink-0 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-110"
+            style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff" }}
+            data-testid="chat-send"
+          >
+            <Send className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
