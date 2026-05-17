@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "wouter";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot
@@ -57,6 +58,7 @@ async function* streamMessage(
 }
 
 export default function Home() {
+  const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("home");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
@@ -509,7 +511,9 @@ export default function Home() {
         <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
           <div className="flex items-center justify-between px-4 mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>♈ राशिफल</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer">सभी →</span>
+            <button onClick={() => navigate("/horoscope")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">
+              जन्म कुंडली →
+            </button>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="zodiac-scroll">
             {[
@@ -521,7 +525,12 @@ export default function Home() {
               { icon: "♑", name: "मकर" }, { icon: "♒", name: "कुम्भ" },
               { icon: "♓", name: "मीन" },
             ].map((z, i) => (
-              <div key={i} className="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer" data-testid={`zodiac-${i}`}>
+              <button
+                key={i}
+                onClick={() => navigate("/horoscope")}
+                className="flex flex-col items-center gap-1 flex-shrink-0 cursor-pointer border-none bg-transparent p-0 hover:-translate-y-1 transition-transform"
+                data-testid={`zodiac-${i}`}
+              >
                 <div
                   className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-xl"
                   style={{
@@ -534,8 +543,35 @@ export default function Home() {
                 <span className="hindi-body text-[10px] font-semibold" style={{ color: z.selected ? "#7f1d1d" : "#6b7280" }}>
                   {z.name}
                 </span>
-              </div>
+              </button>
             ))}
+          </div>
+          {/* Horoscope CTA Banner */}
+          <div className="mx-4 mt-3">
+            <button
+              onClick={() => navigate("/horoscope")}
+              className="w-full rounded-2xl overflow-hidden border border-orange-200 text-left cursor-pointer"
+              style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)" }}
+              data-testid="button-horoscope-cta"
+            >
+              <div className="flex items-center gap-3 px-4 py-3">
+                <span className="text-3xl">🔮</span>
+                <div className="flex-1">
+                  <p className="hindi-title font-bold text-sm leading-tight" style={{ color: "#7f1d1d" }}>
+                    जन्म कुंडली राशिफल
+                  </p>
+                  <p className="hindi-body text-xs text-orange-500 mt-0.5">
+                    जन्म तिथि, समय व स्थान से व्यक्तिगत फलादेश पाएं →
+                  </p>
+                </div>
+                <span
+                  className="text-white text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0"
+                  style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}
+                >
+                  FREE
+                </span>
+              </div>
+            </button>
           </div>
         </section>
 
@@ -703,7 +739,7 @@ export default function Home() {
               { id: "home", label: "होम", Icon: HomeIcon },
               { id: "chat", label: "चैट", Icon: MessageCircle },
               { id: "call", label: "कॉल", Icon: Phone },
-              { id: "panchang", label: "पंचांग", Icon: Calendar },
+              { id: "horoscope", label: "राशिफल", Icon: Calendar },
               { id: "remedies", label: "उपाय", Icon: Leaf },
               { id: "profile", label: "प्रोफाइल", Icon: User },
             ].map(({ id, label, Icon }) => {
@@ -711,7 +747,11 @@ export default function Home() {
               return (
                 <button
                   key={id}
-                  onClick={() => { setActiveTab(id); if (id === "chat") openChat(); }}
+                  onClick={() => {
+                    setActiveTab(id);
+                    if (id === "chat") openChat();
+                    if (id === "horoscope") navigate("/horoscope");
+                  }}
                   className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
                   style={{ background: isActive ? "rgba(185,28,28,0.07)" : "transparent" }}
                   data-testid={`nav-${id}`}
