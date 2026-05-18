@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>जन्म कुंडली — संकटहरण</title>
+  <meta name="description" content="अपनी जन्म कुंडली बनाएं — जन्म तिथि, समय और स्थान से AI आधारित व्यक्तिगत फलादेश पाएं। Sankatharan.in" />
+  <meta property="og:title" content="जन्म कुंडली — संकटहरण" />
+  <meta property="og:description" content="AI वैदिक ज्योतिष — जन्म कुंडली व राशिफल" />
+  <meta property="og:url" content="https://www.sankatharan.in/kundli.html" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #fff8f0;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #fff8f0;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 60%, #c2410c 100%);
+      padding: 18px 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: "ॐ";
+      position: absolute;
+      right: 20px;
+      top: 10px;
+      font-size: 52px;
+      color: rgba(255,255,255,0.12);
+      font-family: 'Noto Serif Devanagari', serif;
+      pointer-events: none;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .back-btn {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,0.18);
+      border: none;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+    .header p {
+      color: rgba(255,255,255,0.82);
+      font-size: 13px;
+      margin-top: 2px;
+      padding-left: 46px;
+    }
+
+    /* ── Rashi Grid ── */
+    .section-label {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #7f1d1d;
+      padding: 18px 20px 10px;
+    }
+    .rashi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      padding: 0 16px;
+    }
+    .rashi-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1.5px solid #f5d9c0;
+      border-radius: 14px;
+      padding: 8px 4px 6px;
+      cursor: pointer;
+      transition: border-color .2s, transform .15s, box-shadow .2s;
+      user-select: none;
+    }
+    .rashi-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(180,60,0,.15); }
+    .rashi-btn.active {
+      border-color: #b91c1c;
+      background: #fff5f5;
+      box-shadow: 0 2px 12px rgba(185,28,28,.2);
+    }
+    .rashi-icon {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .rashi-name {
+      font-size: 9px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-weight: 600;
+      color: #6b7280;
+      line-height: 1;
+    }
+    .rashi-btn.active .rashi-name { color: #7f1d1d; }
+
+    /* ── Form Card ── */
+    .form-card {
+      margin: 16px 16px 0;
+      background: #fff;
+      border-radius: 20px;
+      border: 1px solid #f5d9c0;
+      box-shadow: 0 2px 18px rgba(180,60,0,.08);
+      overflow: hidden;
+    }
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #fef3e2;
+    }
+    .form-row:last-child { border-bottom: none; }
+    .form-icon { font-size: 18px; flex-shrink: 0; width: 22px; text-align: center; }
+    .form-field { flex: 1; }
+    .form-field label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: #b91c1c;
+      margin-bottom: 2px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+    .form-field input {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      color: #1f2937;
+      background: transparent;
+    }
+    .form-field input::placeholder { color: #9ca3af; }
+
+    /* ── Generate Button ── */
+    .gen-btn {
+      display: block;
+      width: calc(100% - 32px);
+      margin: 16px 16px 0;
+      padding: 16px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 50%, #c2410c 100%);
+      color: #fff;
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(185,28,28,.35);
+      transition: opacity .2s, transform .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .gen-btn:hover { opacity: .92; transform: translateY(-1px); }
+    .gen-btn:active { transform: translateY(0); opacity: 1; }
+    .gen-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+    .spin {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .disclaimer {
+      text-align: center;
+      font-size: 11px;
+      color: #9ca3af;
+      padding: 10px 20px 0;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    /* ── Result Area ── */
+    .result-wrap {
+      margin: 18px 16px 24px;
+      display: none;
+    }
+    .result-wrap.show { display: block; }
+    .result-card {
+      background: #fff;
+      border: 1px solid #f5d9c0;
+      border-radius: 20px;
+      box-shadow: 0 2px 18px rgba(180,60,0,.07);
+      overflow: hidden;
+    }
+    .result-head {
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .result-head-icon { font-size: 22px; }
+    .result-head-text { color: #fff; }
+    .result-head-text h2 {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .result-head-text p { font-size: 11px; opacity: .8; margin-top: 2px; }
+    .result-body {
+      padding: 16px 18px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13.5px;
+      color: #374151;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      min-height: 80px;
+    }
+    .result-body h2, .result-body h3 {
+      font-family: 'Noto Serif Devanagari', serif;
+      color: #7f1d1d;
+      margin: 14px 0 4px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .result-body strong { color: #7f1d1d; }
+    .result-body .cursor {
+      display: inline-block;
+      width: 2px; height: 15px;
+      background: #b91c1c;
+      animation: blink .8s step-start infinite;
+      vertical-align: middle;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .result-actions {
+      display: flex;
+      gap: 10px;
+      padding: 0 18px 18px;
+    }
+    .btn-regen {
+      flex: 1;
+      padding: 11px;
+      border: 1.5px solid #b91c1c;
+      border-radius: 12px;
+      background: transparent;
+      color: #b91c1c;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .18s;
+    }
+    .btn-regen:hover { background: #fff5f5; }
+    .btn-share {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c);
+      color: #fff;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .18s;
+    }
+    .btn-share:hover { opacity: .88; }
+
+    /* ── App CTA ── */
+    .app-cta {
+      margin: 0 16px 28px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #f5d9c0;
+      background: linear-gradient(135deg, #fff7ed, #fef3c7);
+    }
+    .app-cta-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      text-decoration: none;
+    }
+    .app-cta-icon { font-size: 30px; flex-shrink: 0; }
+    .app-cta-text { flex: 1; }
+    .app-cta-text h3 {
+      font-family: 'Noto Serif Devanagari', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #7f1d1d;
+      line-height: 1.3;
+    }
+    .app-cta-text p {
+      font-size: 11px;
+      color: #f97316;
+      margin-top: 2px;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+    .app-cta-badge {
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 20px;
+      flex-shrink: 0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      padding: 14px 20px 24px;
+      color: #9ca3af;
+      font-size: 11px;
+      font-family: 'Poppins', sans-serif;
+    }
+    .footer a { color: #b91c1c; text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <a href="https://www.sankatharan.in" class="back-btn" title="होम">&#8592;</a>
+      <h1>🪐 जन्म कुंडली राशिफल</h1>
+    </div>
+    <p>जन्म विवरण से व्यक्तिगत फलादेश</p>
+  </div>
+
+  <!-- Rashi Selector -->
+  <div class="section-label">राशि चुनें</div>
+  <div class="rashi-grid" id="rashiGrid">
+    <!-- filled by JS -->
+  </div>
+
+  <!-- Form -->
+  <div class="form-card">
+    <div class="form-row">
+      <span class="form-icon">👤</span>
+      <div class="form-field">
+        <input type="text" id="inp-name" placeholder="आपका नाम (वैकल्पिक)" autocomplete="given-name" />
+      </div>
+    </div>
+    <div class="form-row">
+      <span class="form-icon">📅</span>
+      <div class="form-field">
+        <label>जन्म तिथि *</label>
+        <input type="date" id="inp-dob" required />
+      </div>
+    </div>
+    <div class="form-row">
+      <span class="form-icon">🕐</span>
+      <div class="form-field">
+        <label>जन्म समय (वैकल्पिक)</label>
+        <input type="time" id="inp-tob" />
+      </div>
+    </div>
+    <div class="form-row">
+      <span class="form-icon">📍</span>
+      <div class="form-field">
+        <input type="text" id="inp-pob" placeholder="जन्म स्थान (वैकल्पिक) — जैसे: दिल्ली, मुंबई" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate Button -->
+  <button class="gen-btn" id="genBtn" onclick="generate()">
+    <span id="genBtnInner">✨ 🪐 राशिफल देखें</span>
+  </button>
+  <p class="disclaimer">🪔 यह राशिफल AI द्वारा वैदिक ज्योतिष के आधार पर तैयार किया गया है</p>
+
+  <!-- Result -->
+  <div class="result-wrap" id="resultWrap">
+    <div class="result-card">
+      <div class="result-head">
+        <span class="result-head-icon">🔮</span>
+        <div class="result-head-text">
+          <h2 id="resultTitle">आपकी जन्म कुंडली</h2>
+          <p id="resultSubtitle">AI वैदिक ज्योतिष</p>
+        </div>
+      </div>
+      <div class="result-body" id="resultBody"></div>
+      <div class="result-actions">
+        <button class="btn-regen" onclick="generate()">🔄 नया राशिफल</button>
+        <button class="btn-share" onclick="shareReading()">📤 शेयर करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App CTA -->
+  <div class="app-cta">
+    <a href="https://www.sankatharan.in" class="app-cta-inner">
+      <span class="app-cta-icon">🧘</span>
+      <div class="app-cta-text">
+        <h3>संकटहरण — दिव्य मार्गदर्शन</h3>
+        <p>Live ज्योतिषाचार्य · AI आचार्य · पूजा · उपाय</p>
+      </div>
+      <span class="app-cta-badge">FREE</span>
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    &copy; 2026 <a href="https://www.sankatharan.in">Sankatharan.in</a> — सर्वाधिकार सुरक्षित
+  </div>
+
+</div>
+
+<script>
+  const RASHIS = [
+    { icon: "♈", name: "मेष",     eng: "Aries",       bg: "#fee2e2", color: "#dc2626", months: [[3,21],[4,19]] },
+    { icon: "♉", name: "वृषभ",   eng: "Taurus",      bg: "#dcfce7", color: "#16a34a", months: [[4,20],[5,20]] },
+    { icon: "♊", name: "मिथुन",  eng: "Gemini",      bg: "#fef9c3", color: "#ca8a04", months: [[5,21],[6,20]] },
+    { icon: "♋", name: "कर्क",   eng: "Cancer",      bg: "#dbeafe", color: "#2563eb", months: [[6,21],[7,22]] },
+    { icon: "♌", name: "सिंह",   eng: "Leo",         bg: "#fef3c7", color: "#d97706", months: [[7,23],[8,22]] },
+    { icon: "♍", name: "कन्या",  eng: "Virgo",       bg: "#d1fae5", color: "#059669", months: [[8,23],[9,22]] },
+    { icon: "♎", name: "तुला",   eng: "Libra",       bg: "#ede9fe", color: "#7c3aed", months: [[9,23],[10,22]] },
+    { icon: "♏", name: "वृश्चिक",eng: "Scorpio",     bg: "#fce7f3", color: "#be185d", months: [[10,23],[11,21]] },
+    { icon: "♐", name: "धनु",    eng: "Sagittarius", bg: "#ffedd5", color: "#ea580c", months: [[11,22],[12,21]] },
+    { icon: "♑", name: "मकर",    eng: "Capricorn",   bg: "#e0f2fe", color: "#0284c7", months: [[12,22],[1,19]] },
+    { icon: "♒", name: "कुम्भ",  eng: "Aquarius",    bg: "#e0f2fe", color: "#0ea5e9", months: [[1,20],[2,18]] },
+    { icon: "♓", name: "मीन",    eng: "Pisces",      bg: "#f3e8ff", color: "#9333ea", months: [[2,19],[3,20]] },
+  ];
+
+  let selectedRashi = 0;
+
+  function buildGrid() {
+    const grid = document.getElementById('rashiGrid');
+    RASHIS.forEach((r, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'rashi-btn' + (i === 0 ? ' active' : '');
+      btn.id = 'rashi-' + i;
+      btn.innerHTML = `
+        <div class="rashi-icon" style="background:${r.bg}; color:${r.color}">${r.icon}</div>
+        <span class="rashi-name">${r.name}</span>
+      `;
+      btn.onclick = () => selectRashi(i);
+      grid.appendChild(btn);
+    });
+  }
+
+  function selectRashi(i) {
+    document.getElementById('rashi-' + selectedRashi).classList.remove('active');
+    selectedRashi = i;
+    document.getElementById('rashi-' + i).classList.add('active');
+  }
+
+  function rashiFromDob(dob) {
+    const d = new Date(dob);
+    const m = d.getMonth() + 1;
+    const day = d.getDate();
+    const pairs = [
+      [3,21],[4,20],[5,21],[6,21],[7,23],[8,23],[9,23],[10,23],[11,22],[12,22],[1,20],[2,19],[3,21]
+    ];
+    for (let i = 0; i < 12; i++) {
+      const [sm, sd] = pairs[i];
+      const [em, ed] = pairs[i + 1];
+      if ((m === sm && day >= sd) || (m === em && day < ed)) return i;
+    }
+    return 0;
+  }
+
+  document.getElementById('inp-dob').addEventListener('change', function () {
+    if (this.value) selectRashi(rashiFromDob(this.value));
+  });
+
+  function renderMarkdown(text) {
+    return text
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  }
+
+  async function generate() {
+    const dob = document.getElementById('inp-dob').value;
+    if (!dob) {
+      document.getElementById('inp-dob').focus();
+      return;
+    }
+    const name = document.getElementById('inp-name').value.trim();
+    const tob  = document.getElementById('inp-tob').value;
+    const pob  = document.getElementById('inp-pob').value.trim();
+    const rashi = RASHIS[selectedRashi];
+
+    const btn = document.getElementById('genBtn');
+    const inner = document.getElementById('genBtnInner');
+    btn.disabled = true;
+    inner.innerHTML = '<span class="spin"></span> तैयार हो रहा है…';
+
+    const wrap = document.getElementById('resultWrap');
+    const body = document.getElementById('resultBody');
+    wrap.classList.remove('show');
+    body.innerHTML = '';
+
+    document.getElementById('resultTitle').textContent = (name ? name + ' की' : 'आपकी') + ' जन्म कुंडली';
+    document.getElementById('resultSubtitle').textContent = rashi.icon + ' ' + rashi.name + ' राशि — AI वैदिक ज्योतिष';
+
+    try {
+      const res = await fetch('/api/horoscope/reading', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, dob, tob, pob, rashi: rashi.eng, rashiHindi: rashi.name }),
+      });
+
+      if (!res.ok || !res.body) throw new Error('Server error');
+
+      wrap.classList.add('show');
+      body.innerHTML = '<span class="cursor"></span>';
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+      let buf = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop();
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const data = line.slice(6);
+            if (data === '[DONE]') continue;
+            try {
+              const j = JSON.parse(data);
+              const token = j.choices?.[0]?.delta?.content ?? '';
+              accumulated += token;
+              body.innerHTML = renderMarkdown(accumulated) + '<span class="cursor"></span>';
+              body.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            } catch {}
+          }
+        }
+      }
+      body.innerHTML = renderMarkdown(accumulated);
+    } catch (e) {
+      wrap.classList.add('show');
+      body.innerHTML = '<span style="color:#ef4444">⚠️ कुछ गड़बड़ हुई। कृपया पुनः प्रयास करें।</span>';
+    }
+
+    btn.disabled = false;
+    inner.innerHTML = '✨ 🪐 राशिफल देखें';
+  }
+
+  async function shareReading() {
+    const text = document.getElementById('resultBody').innerText;
+    const rashi = RASHIS[selectedRashi];
+    const shareData = {
+      title: 'जन्म कुंडली राशिफल — संकटहरण',
+      text: rashi.icon + ' ' + rashi.name + ' राशि\n\n' + text.slice(0, 300) + '…\n\nपूरा राशिफल देखें:',
+      url: 'https://www.sankatharan.in/kundli.html',
+    };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch {}
+    } else {
+      navigator.clipboard.writeText(text + '\n\nhttps://www.sankatharan.in/kundli.html');
+      alert('राशिफल क्लिपबोर्ड पर कॉपी हो गया!');
+    }
+  }
+
+  buildGrid();
+</script>
+</body>
+</html>
