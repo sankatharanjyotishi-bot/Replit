@@ -457,7 +457,7 @@ export default function Home() {
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 आज का पंचांग</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer">विस्तार से →</span>
+            <button onClick={() => navigate("/panchang")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">विस्तार से →</button>
           </div>
           <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }} data-testid="panchang-card">
             <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
@@ -739,7 +739,7 @@ export default function Home() {
               { id: "home", label: "होम", Icon: HomeIcon },
               { id: "chat", label: "चैट", Icon: MessageCircle },
               { id: "call", label: "कॉल", Icon: Phone },
-              { id: "horoscope", label: "राशिफल", Icon: Calendar },
+              { id: "panchang", label: "पंचांग", Icon: Calendar },
               { id: "remedies", label: "उपाय", Icon: Leaf },
               { id: "profile", label: "प्रोफाइल", Icon: User },
             ].map(({ id, label, Icon }) => {
@@ -750,7 +750,7 @@ export default function Home() {
                   onClick={() => {
                     setActiveTab(id);
                     if (id === "chat") openChat();
-                    if (id === "horoscope") navigate("/horoscope");
+                    if (id === "panchang") navigate("/panchang");
                   }}
                   className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
                   style={{ background: isActive ? "rgba(185,28,28,0.07)" : "transparent" }}

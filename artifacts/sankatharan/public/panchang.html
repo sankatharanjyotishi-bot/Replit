@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>आज का पंचांग — संकटहरण</title>
+<meta name="description" content="आज का पंचांग — तिथि, नक्षत्र, योग, करण, शुभ मुहूर्त, राहुकाल और चौघड़िया। Sankatharan.in"/>
+<meta property="og:title" content="आज का पंचांग — संकटहरण"/>
+<meta property="og:url" content="https://www.sankatharan.in/panchang.html"/>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  *{-webkit-tap-highlight-color:transparent;box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff7ed;font-family:'Poppins',sans-serif;overflow-x:hidden;min-height:100vh;padding-bottom:90px}
+  .hindi{font-family:'Noto Serif Devanagari',serif}
+  .hindi-sans{font-family:'Noto Sans Devanagari',sans-serif}
+  .top-bar{background:#fff;border-bottom:1px solid rgba(185,28,28,0.1);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(180,60,0,0.08)}
+  .hero{background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 65%,#ea580c 85%,#f97316 100%);position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3C/g%3E%3C/svg%3E") repeat}
+  .card{background:#fff;border-radius:18px;box-shadow:0 3px 20px rgba(180,60,0,0.09);border:1px solid rgba(185,28,28,0.07)}
+  .section-title{font-family:'Noto Serif Devanagari',serif;font-size:14px;font-weight:700;color:#7f1d1d}
+  .badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:99px;display:inline-block}
+  .badge-saffron{background:linear-gradient(90deg,#7f1d1d,#ea580c);color:#fff}
+  .badge-green{background:linear-gradient(90deg,#15803d,#16a34a);color:#fff}
+  .badge-red{background:linear-gradient(90deg,#b91c1c,#dc2626);color:#fff}
+  .badge-gold{background:linear-gradient(90deg,#92400e,#d97706);color:#fff}
+  .panchang-row{display:flex;align-items:center;padding:11px 0;border-bottom:1px solid rgba(185,28,28,0.06)}
+  .panchang-row:last-child{border-bottom:none}
+  .muhurta-bar{height:6px;border-radius:3px;background:#f3f4f6;overflow:hidden;margin-top:4px}
+  .muhurta-fill{height:100%;border-radius:3px;transition:width .8s ease}
+  .choghadiya-cell{border-radius:12px;padding:8px 10px;text-align:center;border:1px solid rgba(185,28,28,0.08)}
+  .float-om{animation:floatY 4s ease-in-out infinite}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .pulse-dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid rgba(185,28,28,0.1);z-index:100;box-shadow:0 -4px 20px rgba(180,60,0,0.1)}
+  .nav-item .nav-icon{color:#9ca3af;font-size:18px;transition:color .15s}
+  .nav-item .nav-lbl{color:#9ca3af;font-size:10px;transition:color .15s}
+  .nav-item.active .nav-icon,.nav-item.active .nav-lbl{color:#b91c1c}
+  .nav-item.active .nav-lbl{font-weight:600}
+  .fade-in{animation:fadeIn .6s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .clock-ring{transform-origin:center;animation:rotate 60s linear infinite}
+  @keyframes rotate{to{transform:rotate(360deg)}}
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-thumb{background:#fde8d0;border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="top-bar">
+  <div style="max-width:500px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <a href="/" style="color:#7f1d1d;font-size:18px"><i class="fas fa-arrow-left"></i></a>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7f1d1d,#ea580c);display:flex;align-items:center;justify-content:center">
+          <span class="hindi" style="color:#fff;font-size:14px">ॐ</span>
+        </div>
+        <div>
+          <div class="hindi" style="color:#7f1d1d;font-weight:700;font-size:15px">आज का पंचांग</div>
+          <div style="font-size:9px;color:#ea580c;font-weight:500;text-transform:uppercase;letter-spacing:.05em">Daily Vedic Almanac</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <div style="display:flex;align-items:center;gap:5px;background:#fff7ed;border:1px solid rgba(185,28,28,0.15);border-radius:20px;padding:4px 10px">
+        <div class="pulse-dot" style="background:#16a34a"></div>
+        <span style="font-size:10px;color:#16a34a;font-weight:600">Live</span>
+      </div>
+      <button onclick="sharePage()" style="background:none;border:none;cursor:pointer;font-size:16px;color:#7f1d1d"><i class="fas fa-share-alt"></i></button>
+    </div>
+  </div>
+</header>
+
+<div style="max-width:500px;margin:0 auto">
+
+  <!-- HERO / DATE BANNER -->
+  <div class="hero" style="padding:20px 20px 24px;position:relative">
+    <div class="float-om" style="position:absolute;right:18px;top:12px;font-size:56px;font-family:'Noto Serif Devanagari',serif;color:rgba(255,255,255,0.12)">ॐ</div>
+    <div style="position:relative;z-index:1">
+      <span class="badge badge-gold" style="margin-bottom:10px" id="hero-samvat">विक्रम संवत् 2082</span>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+        <div>
+          <div class="hindi" style="color:#fff;font-size:26px;font-weight:900;line-height:1.1" id="hero-hindi-date">—</div>
+          <div style="color:rgba(255,255,255,0.75);font-size:12px;margin-top:4px" id="hero-eng-date">—</div>
+        </div>
+        <!-- Live Clock -->
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:22px;font-weight:700;color:#fff;font-family:'Poppins',sans-serif;letter-spacing:1px" id="live-time">--:--</div>
+          <div style="font-size:10px;color:rgba(255,255,255,0.7);margin-top:2px" id="live-day">—</div>
+        </div>
+      </div>
+      <!-- Quick tags -->
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap" id="hero-tags"></div>
+    </div>
+  </div>
+
+  <!-- PANCHANG FIVE ELEMENTS -->
+  <div style="padding:16px 16px 0">
+    <div class="card fade-in" style="padding:16px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <h3 class="section-title">📋 पंचांग — पाँच अंग</h3>
+        <span class="badge badge-saffron">Vedic</span>
+      </div>
+      <div id="pancha-list"></div>
+    </div>
+
+    <!-- SUN & MOON -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="card fade-in" style="padding:14px;text-align:center">
+        <div style="font-size:28px;margin-bottom:6px">☀️</div>
+        <div class="hindi" style="color:#7f1d1d;font-size:12px;font-weight:700;margin-bottom:6px">सूर्य</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:11px">
+            <span style="color:#9ca3af" class="hindi-sans">उदय</span>
+            <span style="color:#3b1a08;font-weight:600" id="sun-rise">--:--</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px">
+            <span style="color:#9ca3af" class="hindi-sans">अस्त</span>
+            <span style="color:#3b1a08;font-weight:600" id="sun-set">--:--</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px">
+            <span style="color:#9ca3af" class="hindi-sans">राशि</span>
+            <span style="color:#b91c1c;font-weight:600;font-family:'Noto Serif Devanagari',serif;font-size:12px" id="sun-rashi">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="card fade-in" style="padding:14px;text-align:center">
+        <div style="font-size:28px;margin-bottom:6px" id="moon-icon">🌒</div>
+        <div class="hindi" style="color:#7f1d1d;font-size:12px;font-weight:700;margin-bottom:6px">चंद्र</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="display:flex;justify-content:space-between;font-size:11px">
+            <span style="color:#9ca3af" class="hindi-sans">उदय</span>
+            <span style="color:#3b1a08;font-weight:600" id="moon-rise">--:--</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px">
+            <span style="color:#9ca3af" class="hindi-sans">अस्त</span>
+            <span style="color:#3b1a08;font-weight:600" id="moon-set">--:--</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px">
+            <span style="color:#9ca3af" class="hindi-sans">राशि</span>
+            <span style="color:#b91c1c;font-weight:600;font-family:'Noto Serif Devanagari',serif;font-size:12px" id="moon-rashi">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAHUKAAL + SHUBH MUHURTA -->
+    <div class="card fade-in" style="padding:16px;margin-bottom:14px">
+      <h3 class="section-title" style="margin-bottom:12px">⏰ शुभ मुहूर्त व राहुकाल</h3>
+      <div style="display:flex;flex-direction:column;gap:10px" id="muhurta-list"></div>
+    </div>
+
+    <!-- CHOGHADIYA -->
+    <div class="card fade-in" style="padding:16px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <h3 class="section-title">🕐 आज का चौघड़िया</h3>
+        <div style="display:flex;gap:6px">
+          <button id="btn-day" onclick="showChoghadiya('day',this)" style="font-size:10px;padding:3px 10px;border-radius:99px;border:1px solid #b91c1c;background:#b91c1c;color:#fff;cursor:pointer;font-family:'Noto Sans Devanagari',sans-serif;font-weight:600">दिन</button>
+          <button id="btn-night" onclick="showChoghadiya('night',this)" style="font-size:10px;padding:3px 10px;border-radius:99px;border:1px solid rgba(185,28,28,0.3);background:#fff;color:#7f1d1d;cursor:pointer;font-family:'Noto Sans Devanagari',sans-serif;font-weight:600">रात</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px" id="choghadiya-grid"></div>
+    </div>
+
+    <!-- AUSPICIOUS & INAUSPICIOUS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+      <div class="card fade-in" style="padding:14px">
+        <div style="font-size:16px;margin-bottom:6px">✅</div>
+        <div class="hindi" style="color:#15803d;font-size:12px;font-weight:700;margin-bottom:8px">शुभ कार्य</div>
+        <div style="display:flex;flex-direction:column;gap:5px" id="shubh-list"></div>
+      </div>
+      <div class="card fade-in" style="padding:14px">
+        <div style="font-size:16px;margin-bottom:6px">⛔</div>
+        <div class="hindi" style="color:#b91c1c;font-size:12px;font-weight:700;margin-bottom:8px">अशुभ कार्य</div>
+        <div style="display:flex;flex-direction:column;gap:5px" id="ashubh-list"></div>
+      </div>
+    </div>
+
+    <!-- FESTIVALS & VRAT -->
+    <div class="card fade-in" style="padding:16px;margin-bottom:14px" id="vrat-card">
+      <h3 class="section-title" style="margin-bottom:12px">🪔 व्रत एवं त्योहार</h3>
+      <div id="vrat-list"></div>
+    </div>
+
+    <!-- MANTRA OF THE DAY -->
+    <div class="fade-in" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c);border-radius:18px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden">
+      <div style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:52px;opacity:.12;font-family:'Noto Serif Devanagari',serif">ॐ</div>
+      <div style="position:relative;z-index:1">
+        <div style="font-size:11px;color:rgba(255,255,255,0.7);font-weight:600;margin-bottom:6px;font-family:'Poppins',sans-serif;text-transform:uppercase;letter-spacing:.06em">✨ आज का मंत्र</div>
+        <div class="hindi" style="color:#fbbf24;font-size:16px;font-weight:700;line-height:1.4;margin-bottom:6px" id="mantra-text">—</div>
+        <div class="hindi-sans" style="color:rgba(255,255,255,0.75);font-size:12px" id="mantra-meaning">—</div>
+      </div>
+    </div>
+
+    <!-- CONSULT CTA -->
+    <div style="background:linear-gradient(135deg,#fff7ed,#fef3c7);border-radius:16px;padding:16px;border:1.5px solid rgba(185,28,28,0.15);margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:22px">🧘</span>
+        <div class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700">आज के मुहूर्त में ज्योतिष परामर्श</div>
+      </div>
+      <p class="hindi-sans" style="font-size:12px;color:#6b7280;margin-bottom:10px;line-height:1.6">शुभ समय में विशेषज्ञ ज्योतिषाचार्य से मार्गदर्शन लें</p>
+      <a href="/" style="display:block;text-align:center;padding:11px;border-radius:12px;background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;font-weight:700;font-size:13px;font-family:'Noto Serif Devanagari',serif;text-decoration:none">🧘 अभी बात करें →</a>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div style="max-width:500px;margin:0 auto;display:flex;align-items:center;justify-content:space-around;padding:8px">
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1" onclick="location.href='/'">
+      <i class="nav-icon fas fa-home"></i><span class="nav-lbl hindi">होम</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1" onclick="location.href='/'">
+      <i class="nav-icon fas fa-robot"></i><span class="nav-lbl">AI</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1" onclick="location.href='/kundli.html'">
+      <i class="nav-icon fas fa-star"></i><span class="nav-lbl hindi">कुंडली</span>
+    </button>
+    <button class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1" style="background:rgba(185,28,28,0.07);border-radius:12px">
+      <i class="nav-icon fas fa-calendar-alt" style="color:#b91c1c"></i>
+      <span class="nav-lbl hindi" style="color:#b91c1c;font-weight:600">पंचांग</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1" onclick="location.href='/'">
+      <i class="nav-icon fas fa-leaf"></i><span class="nav-lbl hindi">उपाय</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1" onclick="location.href='/'">
+      <i class="nav-icon fas fa-user"></i><span class="nav-lbl hindi">प्रोफाइल</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+// ─── Data Tables ──────────────────────────────────────────────────────────────
+const TITHI=['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा/अमावस्या'];
+const NAKSHATRA=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वा फाल्गुनी','उत्तरा फाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
+const YOGA=['विष्कुम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','इन्द्र','वैधृति'];
+const KARAN=['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि','शकुनि','चतुष्पाद','नाग','किंस्तुघ्न'];
+const RASHI_HI=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुम्भ','मीन'];
+const VARA=['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+const VARA_LORD=['सूर्य','चंद्र','मंगल','बुध','गुरु','शुक्र','शनि'];
+const VARA_COLOR=['#f97316','#a855f7','#ef4444','#22c55e','#eab308','#ec4899','#6366f1'];
+
+// Choghadiya names, nature, color
+const CHOG_NAME=['उद्वेग','चर','लाभ','अमृत','काल','शुभ','रोग','उद्वेग','शुभ','रोग','उद्वेग','चर','लाभ','अमृत','काल','शुभ'];
+const CHOG_TYPE=['अशुभ','सामान्य','शुभ','अत्युत्तम','अशुभ','शुभ','अशुभ','अशुभ','शुभ','अशुभ','अशुभ','सामान्य','शुभ','अत्युत्तम','अशुभ','शुभ'];
+const CHOG_COLOR=['#ef4444','#f97316','#16a34a','#7c3aed','#dc2626','#2563eb','#ef4444','#ef4444','#2563eb','#ef4444','#ef4444','#f97316','#16a34a','#7c3aed','#dc2626','#2563eb'];
+
+// Rahukaal by weekday (fraction of day: start%, duration%)
+const RAHUKAAL_DAY=[
+  {start:0.875,dur:0.125},// Sun: 4:30–6:00 (last 1/8)
+  {start:0.875,dur:0.125},// Mon: morning
+  {start:0.375,dur:0.125},// Tue: midday
+  {start:0.75,dur:0.125}, // Wed
+  {start:0.125,dur:0.125},// Thu: early
+  {start:0.625,dur:0.125},// Fri
+  {start:0.25,dur:0.125}, // Sat
+];
+const RAHUKAAL_OFFSET=[7,1,6,5,6,4,3]; // 1/8 slot index from sunrise
+
+const MANTRAS=[
+  {text:'ॐ नमः शिवाय',meaning:'भगवान शिव को नमस्कार — सभी बाधाओं का नाश होता है'},
+  {text:'ॐ श्री गणेशाय नमः',meaning:'गणपति की कृपा से कार्य सिद्ध होते हैं'},
+  {text:'ॐ नमो भगवते वासुदेवाय',meaning:'भगवान विष्णु का स्मरण — संकटों से रक्षा'},
+  {text:'ॐ ऐं सरस्वत्यै नमः',meaning:'माँ सरस्वती की कृपा — विद्या और बुद्धि प्राप्त होती है'},
+  {text:'ॐ श्रीं महालक्ष्म्यै नमः',meaning:'माँ लक्ष्मी की कृपा — धन और समृद्धि आती है'},
+  {text:'ॐ दुं दुर्गायै नमः',meaning:'माँ दुर्गा की शक्ति — भय और संकट दूर होते हैं'},
+  {text:'ॐ हनुमते नमः',meaning:'श्री हनुमान की कृपा — बल, बुद्धि और शक्ति मिलती है'},
+];
+
+const SHUBH_KARYA=['विवाह संस्कार','गृह प्रवेश','व्यापार शुरू','वाहन खरीद','यात्रा आरंभ'];
+const ASHUBH_KARYA=['शस्त्र प्रयोग','कर्ज लेना','झगड़ा मोल लेना','नया उद्यम'];
+
+const VRAT_DB={
+  0:['रविवार व्रत — सूर्य पूजा'],
+  1:['सोमवार व्रत — शिव अभिषेक'],
+  2:['मंगलवार व्रत — हनुमान चालीसा पाठ'],
+  3:['बुधवार व्रत — गणेश पूजन'],
+  4:['गुरुवार व्रत — विष्णु सहस्रनाम'],
+  5:['शुक्रवार व्रत — माँ लक्ष्मी पूजन'],
+  6:['शनिवार व्रत — शनि शांति पाठ'],
+};
+
+// ─── Astronomical helpers ────────────────────────────────────────────────────
+function toJD(d){
+  const y=d.getFullYear(),m=d.getMonth()+1,day=d.getDate();
+  const h=d.getHours()+d.getMinutes()/60;
+  const a=Math.floor((14-m)/12);
+  const Y=y+4800-a,M=m+12*a-3;
+  return day+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045+(h-12)/24;
+}
+
+function calcPanchang(date){
+  const now=new Date(date);
+  const JD=toJD(now);
+  const D=JD-2451545.0;
+  const T=D/36525;
+  const ayanamsha=23.85+T*50.3/3600;
+
+  // Sun longitude
+  const g=(357.529+0.98560028*D)%360;
+  const q=(280.459+0.98564736*D)%360;
+  const sunTrop=(q+1.915*Math.sin(g*Math.PI/180)+0.020*Math.sin(2*g*Math.PI/180))%360;
+  const sunV=((sunTrop-ayanamsha)%360+360)%360;
+
+  // Moon longitude
+  const mML=(218.316+13.176396*D)%360;
+  const mMA=(134.963+13.064993*D)%360;
+  const mEv=1.274*Math.sin((2*(mML-sunTrop)-mMA)*Math.PI/180);
+  const moonTrop=(mML+6.289*Math.sin(mMA*Math.PI/180)+mEv)%360;
+  const moonV=((moonTrop-ayanamsha)%360+360)%360;
+
+  // Tithi: 1 tithi = 12° separation between moon and sun
+  const elongation=((moonV-sunV)+360)%360;
+  const tithiIdx=Math.floor(elongation/12);
+  const tithiPct=((elongation%12)/12*100).toFixed(0);
+
+  // Nakshatra: 27 nakshatras over 360°
+  const nkIdx=Math.floor(moonV/(360/27));
+  const nkPct=((moonV%(360/27))/(360/27)*100).toFixed(0);
+
+  // Yoga: (sun+moon)/13.333...
+  const yogaDeg=(sunV+moonV)%360;
+  const yogaIdx=Math.floor(yogaDeg/(360/27));
+
+  // Karan: half a tithi
+  const karanIdx=Math.floor(elongation/6)%11;
+
+  // Vara (weekday)
+  const vara=now.getDay();
+
+  // Sun rashi
+  const sunRashi=Math.floor(sunV/30);
+  // Moon rashi
+  const moonRashi=Math.floor(moonV/30);
+
+  // Moon phase icon
+  const phase=elongation/360;
+  let moonIcon='🌕';
+  if(phase<0.0625||phase>0.9375)moonIcon='🌑';
+  else if(phase<0.1875)moonIcon='🌒';
+  else if(phase<0.3125)moonIcon='🌓';
+  else if(phase<0.4375)moonIcon='🌔';
+  else if(phase<0.5625)moonIcon='🌕';
+  else if(phase<0.6875)moonIcon='🌖';
+  else if(phase<0.8125)moonIcon='🌗';
+  else moonIcon='🌘';
+
+  return{tithiIdx,tithiPct,nkIdx,nkPct,yogaIdx,karanIdx,vara,sunV,moonV,sunRashi,moonRashi,moonIcon,elongation};
+}
+
+function fmtTime(h,m){
+  const hh=Math.floor(h),mm=Math.round((h-hh)*60);
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+
+function getSunriseSunset(date,lat=28.6,lon=77.2){
+  // Simple sunrise/sunset for Delhi (default)
+  const doy=Math.floor((date-(new Date(date.getFullYear(),0,1)))/86400000);
+  const dec=23.45*Math.sin((360/365*(doy-81))*Math.PI/180);
+  const ha=Math.acos(-Math.tan(lat*Math.PI/180)*Math.tan(dec*Math.PI/180))*180/Math.PI;
+  const noon=12-(lon-75)/15; // IST offset
+  const rise=noon-ha/15;
+  const set=noon+ha/15;
+  return{rise,set};
+}
+
+function getRahukaal(vara,sunrise,sunset){
+  const dayLen=sunset-sunrise;
+  const slot=dayLen/8;
+  const offsets=[8,2,7,5,6,4,3]; // slot number from sunrise (1-indexed)
+  const start=sunrise+(offsets[vara]-1)*slot;
+  return{start,end:start+slot};
+}
+
+function getMuhurtas(sunrise,sunset){
+  const dayLen=sunset-sunrise;
+  const slot=dayLen/8;
+  return[
+    {name:'ब्रह्म मुहूर्त',start:sunrise-2*slot/3,end:sunrise-slot/3,type:'shubh',desc:'सर्वोत्तम — ध्यान, पूजा, अध्ययन'},
+    {name:'अभिजित मुहूर्त',start:sunrise+5.5*slot,end:sunrise+6.5*slot,type:'shubh',desc:'शुभ — नया कार्य, यात्रा'},
+    {name:'गोधूलि मुहूर्त',start:sunset-slot/4,end:sunset+slot/4,type:'shubh',desc:'शुभ — पूजा, संगीत'},
+    {name:'राहुकाल',start:null,end:null,type:'rahukaal',desc:'अशुभ — नया कार्य न करें'},
+    {name:'गुलिक काल',start:null,end:null,type:'ashubh',desc:'अशुभ — विवाद, यात्रा न करें'},
+  ];
+}
+
+function getChoghadiya(vara,sunrise,sunset,isDay){
+  // Day choghadiya sequence by weekday
+  const daySeq={
+    0:[4,2,6,1,0,5,3,4], // Sun
+    1:[2,6,1,0,5,3,4,2], // Mon
+    2:[6,1,0,5,3,4,2,6], // Tue
+    3:[1,0,5,3,4,2,6,1], // Wed
+    4:[0,5,3,4,2,6,1,0], // Thu
+    5:[5,3,4,2,6,1,0,5], // Fri
+    6:[3,4,2,6,1,0,5,3], // Sat
+  };
+  const nightSeq={
+    0:[5,3,4,2,6,1,0,5],
+    1:[3,4,2,6,1,0,5,3],
+    2:[4,2,6,1,0,5,3,4],
+    3:[2,6,1,0,5,3,4,2],
+    4:[6,1,0,5,3,4,2,6],
+    5:[1,0,5,3,4,2,6,1],
+    6:[0,5,3,4,2,6,1,0],
+  };
+  const NAMES=['उद्वेग','चर','लाभ','अमृत','काल','शुभ','रोग','उद्वेग'];
+  const TYPES=['अशुभ','सामान्य','शुभ','अत्युत्तम','अशुभ','शुभ','अशुभ','अशुभ'];
+  const COLORS=['#ef4444','#f97316','#16a34a','#7c3aed','#dc2626','#2563eb','#ef4444','#ef4444'];
+  const seq=isDay?daySeq[vara]:nightSeq[vara];
+  const start=isDay?sunrise:sunset;
+  const end=isDay?sunset:sunrise+24;
+  const slotLen=(end-start)/8;
+  return seq.map((idx,i)=>({
+    name:NAMES[idx],
+    type:TYPES[idx],
+    color:COLORS[idx],
+    start:start+i*slotLen,
+    end:start+(i+1)*slotLen,
+  }));
+}
+
+function getHindiDate(date){
+  const months=['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  const hindiNums=['०','१','२','३','४','५','६','७','८','९'];
+  const toHindi=n=>String(n).split('').map(d=>hindiNums[+d]).join('');
+  return`${toHindi(date.getDate())} ${months[date.getMonth()]} ${toHindi(date.getFullYear())}`;
+}
+
+function getSamvat(date){
+  return `विक्रम संवत् ${date.getFullYear()+57}`;
+}
+
+// ─── Render functions ────────────────────────────────────────────────────────
+function renderPanchang(){
+  const now=new Date();
+  const p=calcPanchang(now);
+  const {rise,set}=getSunriseSunset(now);
+  const rahukaal=getRahukaal(p.vara,rise,set);
+
+  // Hero
+  document.getElementById('hero-hindi-date').textContent=getHindiDate(now);
+  document.getElementById('hero-eng-date').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('hero-samvat').textContent=getSamvat(now);
+  document.getElementById('hero-tags').innerHTML=[
+    `${VARA[p.vara]}`,
+    `${TITHI[p.tithiIdx%15]}`,
+    `${NAKSHATRA[p.nkIdx]} नक्षत्र`,
+  ].map(t=>`<span style="background:rgba(255,255,255,0.18);border-radius:99px;padding:4px 10px;font-size:10px;color:#fff;font-family:'Noto Sans Devanagari',sans-serif">${t}</span>`).join('');
+
+  // Sun/Moon
+  document.getElementById('sun-rise').textContent=fmtTime(rise,0);
+  document.getElementById('sun-set').textContent=fmtTime(set,0);
+  document.getElementById('sun-rashi').textContent=RASHI_HI[p.sunRashi];
+  document.getElementById('moon-rise').textContent=fmtTime((rise+p.elongation/360*24.8)%24,0);
+  document.getElementById('moon-set').textContent=fmtTime((set+p.elongation/360*24.8)%24,0);
+  document.getElementById('moon-rashi').textContent=RASHI_HI[p.moonRashi];
+  document.getElementById('moon-icon').textContent=p.moonIcon;
+
+  // Five elements
+  const pancha=[
+    {icon:'🌙',label:'तिथि',value:TITHI[p.tithiIdx%15],sub:`${p.tithiPct}% समाप्त`,badge:p.tithiIdx>=14?'badge-red':'badge-saffron'},
+    {icon:'⭐',label:'नक्षत्र',value:NAKSHATRA[p.nkIdx],sub:`${p.nkPct}% समाप्त`,badge:'badge-gold'},
+    {icon:'🔯',label:'योग',value:YOGA[p.yogaIdx],sub:'आज का योग',badge:'badge-saffron'},
+    {icon:'⚡',label:'करण',value:KARAN[p.karanIdx],sub:'अर्ध तिथि',badge:'badge-gold'},
+    {icon:'🌞',label:'वार',value:VARA[p.vara],sub:`स्वामी: ${VARA_LORD[p.vara]}`,badge:'badge-saffron'},
+  ];
+  document.getElementById('pancha-list').innerHTML=pancha.map(e=>`
+    <div class="panchang-row">
+      <span style="font-size:20px;flex-shrink:0;width:32px">${e.icon}</span>
+      <div style="flex:1;margin:0 10px">
+        <div style="font-size:10px;color:#9ca3af;font-family:'Noto Sans Devanagari',sans-serif">${e.label}</div>
+        <div class="hindi" style="color:#3b1a08;font-size:14px;font-weight:700;margin-top:1px">${e.value}</div>
+        <div style="font-size:10px;color:#9ca3af;font-family:'Noto Sans Devanagari',sans-serif;margin-top:1px">${e.sub}</div>
+      </div>
+      <span class="badge ${e.badge}" style="flex-shrink:0">Vedic</span>
+    </div>`).join('');
+
+  // Muhurtas
+  const muhurtas=getMuhurtas(rise,set);
+  muhurtas[3].start=rahukaal.start; muhurtas[3].end=rahukaal.end;
+  // Gulik kaal
+  const gulikOffset=[7,6,5,4,3,2,1];
+  const slot=(set-rise)/8;
+  muhurtas[4].start=rise+(gulikOffset[p.vara]-1)*slot;
+  muhurtas[4].end=muhurtas[4].start+slot;
+
+  const nowH=now.getHours()+now.getMinutes()/60;
+  document.getElementById('muhurta-list').innerHTML=muhurtas.map(m=>{
+    const isActive=nowH>=m.start&&nowH<m.end;
+    const pct=Math.max(0,Math.min(100,((nowH-m.start)/(m.end-m.start))*100));
+    const color=m.type==='shubh'?'#16a34a':m.type==='rahukaal'?'#b91c1c':'#f97316';
+    const bg=m.type==='shubh'?'#dcfce7':m.type==='rahukaal'?'#fee2e2':'#ffedd5';
+    return`<div style="background:${isActive?bg:'#fff7ed'};border-radius:12px;padding:10px 12px;border:1.5px solid ${isActive?color:'rgba(185,28,28,0.08)'}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:14px">${m.type==='shubh'?'✅':m.type==='rahukaal'?'⛔':'⚠️'}</span>
+          <span class="hindi" style="font-size:12px;font-weight:700;color:${color}">${m.name}</span>
+          ${isActive?`<span style="background:${color};color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:99px">अभी</span>`:''}
+        </div>
+        <span style="font-size:11px;color:#6b7280;font-weight:600">${fmtTime(m.start,0)} – ${fmtTime(m.end,0)}</span>
+      </div>
+      <div class="hindi-sans" style="font-size:11px;color:#6b7280;margin-bottom:${isActive?'6px':'0'}">${m.desc}</div>
+      ${isActive?`<div class="muhurta-bar"><div class="muhurta-fill" style="width:${pct}%;background:${color}"></div></div>`:''}
+    </div>`;
+  }).join('');
+
+  // Choghadiya
+  showChoghadiya('day',document.getElementById('btn-day'));
+
+  // Shubh/Ashubh
+  document.getElementById('shubh-list').innerHTML=SHUBH_KARYA.map(k=>`<div class="hindi-sans" style="font-size:11px;color:#374151;display:flex;align-items:center;gap:5px"><span style="color:#16a34a">✓</span>${k}</div>`).join('');
+  document.getElementById('ashubh-list').innerHTML=ASHUBH_KARYA.map(k=>`<div class="hindi-sans" style="font-size:11px;color:#374151;display:flex;align-items:center;gap:5px"><span style="color:#b91c1c">✗</span>${k}</div>`).join('');
+
+  // Vrat
+  const vrat=VRAT_DB[p.vara]||[];
+  document.getElementById('vrat-list').innerHTML=vrat.length
+    ?vrat.map(v=>`<div style="display:flex;align-items:center;gap:10px;background:#fff7ed;border-radius:12px;padding:10px 12px;border:1px solid rgba(185,28,28,0.1)"><span style="font-size:20px">🪔</span><span class="hindi-sans" style="font-size:12px;color:#3b1a08;line-height:1.5">${v}</span></div>`).join('')
+    :`<div style="text-align:center;padding:14px;color:#9ca3af" class="hindi-sans">आज कोई विशेष व्रत नहीं</div>`;
+
+  // Mantra of day (based on vara)
+  const m2=MANTRAS[p.vara%MANTRAS.length];
+  document.getElementById('mantra-text').textContent=m2.text;
+  document.getElementById('mantra-meaning').textContent=m2.meaning;
+}
+
+let chogActive='day';
+function showChoghadiya(mode,btn){
+  chogActive=mode;
+  document.getElementById('btn-day').style.background=mode==='day'?'#b91c1c':'#fff';
+  document.getElementById('btn-day').style.color=mode==='day'?'#fff':'#7f1d1d';
+  document.getElementById('btn-night').style.background=mode==='night'?'#b91c1c':'#fff';
+  document.getElementById('btn-night').style.color=mode==='night'?'#fff':'#7f1d1d';
+
+  const now=new Date();
+  const p=calcPanchang(now);
+  const {rise,set}=getSunriseSunset(now);
+  const chog=getChoghadiya(p.vara,rise,set,mode==='day');
+  const nowH=now.getHours()+now.getMinutes()/60;
+
+  document.getElementById('choghadiya-grid').innerHTML=chog.map(c=>{
+    const isActive=nowH>=c.start&&nowH<c.end;
+    return`<div class="choghadiya-cell" style="background:${isActive?c.color+'22':'#fff7ed'};border-color:${isActive?c.color:'rgba(185,28,28,0.08)'}">
+      <div class="hindi" style="font-size:11px;font-weight:700;color:${c.color}">${c.name}</div>
+      <div style="font-size:9px;color:#9ca3af;margin-top:2px;font-family:'Noto Sans Devanagari',sans-serif">${c.type}</div>
+      <div style="font-size:9px;color:#6b7280;margin-top:2px;font-family:'Poppins',sans-serif">${fmtTime(c.start,0)}</div>
+      ${isActive?`<div style="font-size:8px;font-weight:700;color:${c.color};margin-top:2px">▶ अभी</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─── Live Clock ───────────────────────────────────────────────────────────────
+function updateClock(){
+  const now=new Date();
+  const h=String(now.getHours()).padStart(2,'0');
+  const m=String(now.getMinutes()).padStart(2,'0');
+  const s=String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('live-time').textContent=`${h}:${m}:${s}`;
+  document.getElementById('live-day').textContent=VARA[now.getDay()];
+}
+
+async function sharePage(){
+  const url='https://www.sankatharan.in/panchang.html';
+  if(navigator.share){try{await navigator.share({title:'आज का पंचांग — संकटहरण',text:'वैदिक पंचांग: तिथि, नक्षत्र, शुभ मुहूर्त, राहुकाल',url});}catch{}}
+  else{navigator.clipboard.writeText(url);alert('लिंक कॉपी हो गया!');}
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+renderPanchang();
+updateClock();
+setInterval(updateClock,1000);
+// Refresh choghadiya highlight every minute
+setInterval(()=>showChoghadiya(chogActive,null),60000);
+</script>
+</body>
+</html>
