@@ -740,7 +740,7 @@ export default function Home() {
             {[
               { id: "home", label: "होम", Icon: HomeIcon },
               { id: "chat", label: "चैट", Icon: MessageCircle },
-              { id: "call", label: "कॉल", Icon: Phone },
+              { id: "kundli", label: "कुंडली", Icon: Calendar },
               { id: "panchang", label: "पंचांग", Icon: Calendar },
               { id: "remedies", label: "उपाय", Icon: Leaf },
               { id: "profile", label: "प्रोफाइल", Icon: User },
@@ -752,6 +752,7 @@ export default function Home() {
                   onClick={() => {
                     setActiveTab(id);
                     if (id === "chat") openChat();
+                    if (id === "kundli") navigate("/horoscope");
                     if (id === "panchang") navigate("/panchang");
                     if (id === "profile") navigate(user ? "/profile" : "/login");
                   }}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Share2 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 // ── Data ───────────────────────────────────────────────────────────────────────
 const TITHI = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
@@ -125,6 +126,7 @@ function getHindiDate(date: Date) {
 // ── Component ──────────────────────────────────────────────────────────────────
 export default function Panchang() {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const [now, setNow] = useState(new Date());
   const [chogDay, setChogDay] = useState(true);
 
@@ -373,7 +375,7 @@ export default function Panchang() {
             { id: "kundli", label: "कुंडली", icon: "⭐", action: () => navigate("/horoscope") },
             { id: "panchang", label: "पंचांग", icon: "📅", action: () => {} },
             { id: "upay", label: "उपाय", icon: "🌿", action: () => navigate("/") },
-            { id: "profile", label: "प्रोफाइल", icon: "👤", action: () => navigate("/") },
+            { id: "profile", label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
           ].map(({ id, label, icon, action }) => {
             const active = id === "panchang";
             return (

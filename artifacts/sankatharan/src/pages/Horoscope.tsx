@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Sparkles, Calendar, Clock, MapPin, User, RefreshCw } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 const RASHIS = [
   { en: "Aries",       hi: "मेष",     icon: "♈", from: [3, 21], to: [4, 19] },
@@ -59,6 +60,7 @@ function renderReading(text: string) {
 
 export default function Horoscope() {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "" });
   const [selectedRashi, setSelectedRashi] = useState<(typeof RASHIS)[0] | null>(null);
   const [reading, setReading] = useState("");
@@ -389,6 +391,28 @@ export default function Horoscope() {
           </p>
         </div>
       </div>
+
+      {/* Bottom nav */}
+      <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>
+        <div className="flex items-center justify-around">
+          {[
+            { id: "home",     label: "होम",      icon: "🏠", action: () => navigate("/") },
+            { id: "chat",     label: "चैट",      icon: "💬", action: () => navigate("/") },
+            { id: "kundli",   label: "कुंडली",   icon: "⭐", action: () => {} },
+            { id: "panchang", label: "पंचांग",   icon: "📅", action: () => navigate("/panchang") },
+            { id: "upay",     label: "उपाय",     icon: "🌿", action: () => navigate("/") },
+            { id: "profile",  label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
+          ].map(({ id, label, icon, action }) => {
+            const active = id === "kundli";
+            return (
+              <button key={id} onClick={action} className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors border-none cursor-pointer" style={{ background: active ? "rgba(185,28,28,0.07)" : "transparent" }}>
+                <span className="text-lg">{icon}</span>
+                <span className="hindi-body text-[10px]" style={{ color: active ? "#b91c1c" : "#9ca3af", fontWeight: active ? 600 : 400 }}>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
