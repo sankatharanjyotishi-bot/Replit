@@ -3,6 +3,62 @@ import { useLocation } from "wouter";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
+// ── Festival Calendar 2025–2026 ────────────────────────────────────────────────
+const FESTIVALS: { date: string; name: string; icon: string; type: "major" | "vrat" | "ekadashi" | "purnima" | "amavasya" }[] = [
+  // 2025
+  { date: "2025-01-13", name: "लोहड़ी", icon: "🔥", type: "major" },
+  { date: "2025-01-14", name: "मकर संक्रांति", icon: "🌞", type: "major" },
+  { date: "2025-01-29", name: "मौनी अमावस्या", icon: "🌑", type: "amavasya" },
+  { date: "2025-02-03", name: "बसंत पंचमी — सरस्वती पूजा", icon: "🌸", type: "major" },
+  { date: "2025-02-12", name: "माघी पूर्णिमा", icon: "🌕", type: "purnima" },
+  { date: "2025-02-26", name: "महाशिवरात्रि", icon: "🔱", type: "major" },
+  { date: "2025-03-13", name: "होलिका दहन", icon: "🔥", type: "major" },
+  { date: "2025-03-14", name: "होली", icon: "🎨", type: "major" },
+  { date: "2025-03-30", name: "रामनवमी", icon: "🏹", type: "major" },
+  { date: "2025-04-06", name: "हनुमान जयंती", icon: "🙏", type: "major" },
+  { date: "2025-04-14", name: "बैसाखी", icon: "🌾", type: "major" },
+  { date: "2025-04-29", name: "अक्षय तृतीया", icon: "✨", type: "major" },
+  { date: "2025-05-12", name: "बुद्ध पूर्णिमा", icon: "🌕", type: "purnima" },
+  { date: "2025-06-11", name: "निर्जला एकादशी", icon: "💧", type: "ekadashi" },
+  { date: "2025-07-10", name: "गुरु पूर्णिमा", icon: "🌕", type: "purnima" },
+  { date: "2025-07-27", name: "हरियाली तीज", icon: "🌿", type: "vrat" },
+  { date: "2025-08-09", name: "नाग पंचमी", icon: "🐍", type: "major" },
+  { date: "2025-08-09", name: "श्रावण पूर्णिमा / रक्षाबंधन", icon: "🧵", type: "major" },
+  { date: "2025-08-16", name: "रक्षाबंधन", icon: "🧵", type: "major" },
+  { date: "2025-08-27", name: "जन्माष्टमी", icon: "🦚", type: "major" },
+  { date: "2025-09-02", name: "हरतालिका तीज", icon: "🌿", type: "vrat" },
+  { date: "2025-09-03", name: "गणेश चतुर्थी", icon: "🐘", type: "major" },
+  { date: "2025-10-02", name: "शारदीय नवरात्रि आरंभ", icon: "🪔", type: "major" },
+  { date: "2025-10-12", name: "महा नवमी", icon: "⚔️", type: "major" },
+  { date: "2025-10-13", name: "विजयादशमी — दशहरा", icon: "🏹", type: "major" },
+  { date: "2025-10-20", name: "करवा चौथ", icon: "🌙", type: "vrat" },
+  { date: "2025-10-28", name: "धनतेरस", icon: "💰", type: "major" },
+  { date: "2025-10-29", name: "नरक चतुर्दशी", icon: "🪔", type: "major" },
+  { date: "2025-10-30", name: "दीपावली", icon: "🎆", type: "major" },
+  { date: "2025-11-01", name: "भाई दूज", icon: "🤝", type: "major" },
+  { date: "2025-11-05", name: "छठ पूजा", icon: "🌅", type: "major" },
+  { date: "2025-11-27", name: "देव उठनी एकादशी", icon: "🙏", type: "ekadashi" },
+  { date: "2025-12-24", name: "क्रिसमस की पूर्व संध्या", icon: "⭐", type: "major" },
+  // 2026
+  { date: "2026-01-14", name: "मकर संक्रांति", icon: "🌞", type: "major" },
+  { date: "2026-02-17", name: "महाशिवरात्रि", icon: "🔱", type: "major" },
+  { date: "2026-03-02", name: "होलिका दहन", icon: "🔥", type: "major" },
+  { date: "2026-03-03", name: "होली", icon: "🎨", type: "major" },
+  { date: "2026-03-25", name: "अक्षय तृतीया", icon: "✨", type: "major" },
+  { date: "2026-03-30", name: "नवरात्रि आरंभ", icon: "🪔", type: "major" },
+  { date: "2026-04-06", name: "रामनवमी", icon: "🏹", type: "major" },
+  { date: "2026-05-01", name: "बुद्ध पूर्णिमा", icon: "🌕", type: "purnima" },
+  { date: "2026-07-29", name: "गुरु पूर्णिमा", icon: "🌕", type: "purnima" },
+  { date: "2026-08-05", name: "रक्षाबंधन", icon: "🧵", type: "major" },
+  { date: "2026-08-12", name: "जन्माष्टमी", icon: "🦚", type: "major" },
+  { date: "2026-08-23", name: "गणेश चतुर्थी", icon: "🐘", type: "major" },
+  { date: "2026-10-20", name: "शारदीय नवरात्रि आरंभ", icon: "🪔", type: "major" },
+  { date: "2026-10-30", name: "दशहरा", icon: "🏹", type: "major" },
+  { date: "2026-11-18", name: "दीपावली", icon: "🎆", type: "major" },
+];
+
+const MONTHS_HI = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+
 // ── Data ───────────────────────────────────────────────────────────────────────
 const TITHI = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
 const NAKSHATRA = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
@@ -10,6 +66,7 @@ const YOGA = ["विष्कुम्भ","प्रीति","आयुष�
 const KARAN = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि","शकुनि","चतुष्पाद","नाग","किंस्तुघ्न"];
 const RASHI_HI = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
 const VARA = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const VARA_SHORT = ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
 const VARA_LORD = ["सूर्य","चंद्र","मंगल","बुध","गुरु","शुक्र","शनि"];
 const MANTRAS = [
   { text: "ॐ नमः शिवाय", meaning: "भगवान शिव को नमस्कार — सभी बाधाओं का नाश" },
@@ -30,7 +87,7 @@ const VRAT_DB: Record<number, string[]> = {
   6: ["शनिवार व्रत — शनि शांति पाठ"],
 };
 
-// ── Astronomical ───────────────────────────────────────────────────────────────
+// ── Astronomy ─────────────────────────────────────────────────────────────────
 function toJD(d: Date) {
   const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
   const h = d.getHours() + d.getMinutes() / 60;
@@ -77,7 +134,7 @@ function calcPanchang(date: Date) {
 function getSunriseSunset(date: Date, lat = 28.6, lon = 77.2) {
   const doy = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 1).getTime()) / 86400000);
   const dec = 23.45 * Math.sin((360 / 365 * (doy - 81)) * Math.PI / 180);
-  const ha = Math.acos(-Math.tan(lat * Math.PI / 180) * Math.tan(dec * Math.PI / 180)) * 180 / Math.PI;
+  const ha = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat * Math.PI / 180) * Math.tan(dec * Math.PI / 180)))) * 180 / Math.PI;
   const noon = 12 - (lon - 75) / 15;
   return { rise: noon - ha / 15, set: noon + ha / 15 };
 }
@@ -85,6 +142,20 @@ function getSunriseSunset(date: Date, lat = 28.6, lon = 77.2) {
 function getRahukaal(vara: number, rise: number, set: number) {
   const slot = (set - rise) / 8;
   const offsets = [8, 2, 7, 5, 6, 4, 3];
+  const start = rise + (offsets[vara] - 1) * slot;
+  return { start, end: start + slot };
+}
+
+function getYamaghanta(vara: number, rise: number, set: number) {
+  const slot = (set - rise) / 8;
+  const offsets = [5, 4, 3, 2, 1, 7, 6];
+  const start = rise + (offsets[vara] - 1) * slot;
+  return { start, end: start + slot };
+}
+
+function getGulikKaal(vara: number, rise: number, set: number) {
+  const slot = (set - rise) / 8;
+  const offsets = [7, 6, 5, 4, 3, 2, 1];
   const start = rise + (offsets[vara] - 1) * slot;
   return { start, end: start + slot };
 }
@@ -117,18 +188,42 @@ function getChoghadiya(vara: number, rise: number, set: number, isDay: boolean) 
 }
 
 function getHindiDate(date: Date) {
-  const months = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
   const hindiNums = ["०","१","२","३","४","५","६","७","८","९"];
   const toHindi = (n: number) => String(n).split("").map(d => hindiNums[+d]).join("");
-  return `${toHindi(date.getDate())} ${months[date.getMonth()]} ${toHindi(date.getFullYear())}`;
+  return `${toHindi(date.getDate())} ${MONTHS_HI[date.getMonth()]} ${toHindi(date.getFullYear())}`;
 }
 
-// ── Component ──────────────────────────────────────────────────────────────────
+function getWeekDays(ref: Date) {
+  const days: Date[] = [];
+  const base = new Date(ref);
+  base.setHours(6, 0, 0, 0);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() - base.getDay() + i);
+    days.push(d);
+  }
+  return days;
+}
+
+function isoDate(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function daysUntil(dateStr: string, from: Date) {
+  const t = new Date(dateStr);
+  t.setHours(0,0,0,0);
+  const f = new Date(from); f.setHours(0,0,0,0);
+  return Math.round((t.getTime() - f.getTime()) / 86400000);
+}
+
+// ── Component ─────────────────────────────────────────────────────────────────
 export default function Panchang() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [now, setNow] = useState(new Date());
   const [chogDay, setChogDay] = useState(true);
+  const [tab, setTab] = useState<"today" | "week" | "festivals">("today");
+  const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -137,28 +232,30 @@ export default function Panchang() {
 
   const p = calcPanchang(now);
   const { rise, set } = getSunriseSunset(now);
-  const rahukaal = getRahukaal(p.vara, rise, set);
   const slot = (set - rise) / 8;
-  const gulikOffset = [7, 6, 5, 4, 3, 2, 1];
-  const gulikStart = rise + (gulikOffset[p.vara] - 1) * slot;
+  const rahukaal = getRahukaal(p.vara, rise, set);
+  const yamaghanta = getYamaghanta(p.vara, rise, set);
+  const gulikStart = getGulikKaal(p.vara, rise, set);
   const nowH = now.getHours() + now.getMinutes() / 60;
   const mantra = MANTRAS[p.vara % MANTRAS.length];
   const chog = getChoghadiya(p.vara, rise, set, chogDay);
 
   const muhurtas = [
     { name: "ब्रह्म मुहूर्त", icon: "🌅", start: rise - (2 * slot) / 3, end: rise - slot / 3, type: "shubh" as const, desc: "ध्यान, पूजा, अध्ययन" },
-    { name: "अभिजित मुहूर्त", icon: "☀️", start: rise + 5.5 * slot, end: rise + 6.5 * slot, type: "shubh" as const, desc: "नया कार्य, यात्रा" },
-    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - slot / 4, end: set + slot / 4, type: "shubh" as const, desc: "पूजा, संगीत" },
+    { name: "अभिजित मुहूर्त", icon: "☀️", start: rise + 5.5 * slot, end: rise + 6.5 * slot, type: "shubh" as const, desc: "नया कार्य, यात्रा, व्यापार" },
+    { name: "विजय मुहूर्त", icon: "⚡", start: rise + 6 * slot, end: rise + 6.5 * slot, type: "shubh" as const, desc: "शत्रु जय, महत्वपूर्ण कार्य" },
+    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - slot / 4, end: set + slot / 4, type: "shubh" as const, desc: "पूजा, संगीत, विवाह" },
     { name: "राहुकाल", icon: "⛔", start: rahukaal.start, end: rahukaal.end, type: "rahukaal" as const, desc: "नया कार्य न करें" },
-    { name: "गुलिक काल", icon: "⚠️", start: gulikStart, end: gulikStart + slot, type: "ashubh" as const, desc: "विवाद, यात्रा न करें" },
+    { name: "यमघंट काल", icon: "⚠️", start: yamaghanta.start, end: yamaghanta.end, type: "ashubh" as const, desc: "शुभ कार्य वर्जित" },
+    { name: "गुलिक काल", icon: "⚠️", start: gulikStart.start, end: gulikStart.end, type: "ashubh" as const, desc: "विवाद, यात्रा न करें" },
   ];
 
   const pancha = [
-    { icon: "🌙", label: "तिथि", value: TITHI[p.tithiIdx % 15], sub: `${p.tithiPct}% समाप्त` },
-    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[p.nkIdx], sub: `${p.nkPct}% समाप्त` },
-    { icon: "🔯", label: "योग", value: YOGA[p.yogaIdx], sub: "आज का योग" },
-    { icon: "⚡", label: "करण", value: KARAN[p.karanIdx], sub: "अर्ध तिथि" },
-    { icon: "🌞", label: "वार", value: VARA[p.vara], sub: `स्वामी: ${VARA_LORD[p.vara]}` },
+    { icon: "🌙", label: "तिथि", value: TITHI[p.tithiIdx % 15], sub: `${p.tithiPct}% समाप्त`, badge: (p.tithiIdx % 15 === 14) ? "#7c3aed" : (p.tithiIdx % 15 === 10) ? "#16a34a" : "#b91c1c" },
+    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[p.nkIdx], sub: `${p.nkPct}% समाप्त`, badge: "#92400e" },
+    { icon: "🔯", label: "योग", value: YOGA[p.yogaIdx], sub: "आज का योग", badge: "#7c3aed" },
+    { icon: "⚡", label: "करण", value: KARAN[p.karanIdx], sub: "अर्ध तिथि", badge: "#92400e" },
+    { icon: "🌞", label: "वार", value: VARA[p.vara], sub: `स्वामी: ${VARA_LORD[p.vara]}`, badge: "#b91c1c" },
   ];
 
   const hh = String(now.getHours()).padStart(2, "0");
@@ -172,8 +269,35 @@ export default function Panchang() {
     return type === "shubh" ? "#dcfce7" : type === "rahukaal" ? "#fee2e2" : "#ffedd5";
   }
 
+  // Weekly data
+  const weekDays = getWeekDays(now);
+  const todayIso = isoDate(now);
+
+  // Upcoming festivals (next 90 days from today, then rest of list)
+  const todayMs = new Date(now); todayMs.setHours(0,0,0,0);
+  const sortedFests = [...FESTIVALS].sort((a, b) => a.date.localeCompare(b.date));
+  const filteredFests = festFilter === "all" ? sortedFests : sortedFests.filter(f => f.type === festFilter || (festFilter === "major" && f.type === "major"));
+  const upcomingFests = filteredFests.filter(f => daysUntil(f.date, now) >= 0).slice(0, 30);
+  const pastFests = filteredFests.filter(f => daysUntil(f.date, now) < 0).slice(-5).reverse();
+
+  // Group upcoming by month
+  const grouped: Record<string, typeof filteredFests> = {};
+  for (const f of upcomingFests) {
+    const key = f.date.slice(0, 7);
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(f);
+  }
+
+  const festTypeColor: Record<string, string> = {
+    major: "#b91c1c", vrat: "#7c3aed", ekadashi: "#16a34a", purnima: "#2563eb", amavasya: "#374151"
+  };
+  const festTypeBg: Record<string, string> = {
+    major: "#fee2e2", vrat: "#ede9fe", ekadashi: "#dcfce7", purnima: "#dbeafe", amavasya: "#f3f4f6"
+  };
+
   return (
-    <div className="min-h-screen pb-24" style={{ background: "#fff7ed" }}>
+    <div className="min-h-screen pb-28" style={{ background: "#fff7ed" }}>
+
       {/* Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-orange-100" style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)" }}>
         <div className="max-w-lg mx-auto flex items-center justify-between px-4 py-3">
@@ -186,7 +310,7 @@ export default function Panchang() {
                 <span className="hindi-title text-white text-sm">ॐ</span>
               </div>
               <div>
-                <div className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>आज का पंचांग</div>
+                <div className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>पंचांग</div>
                 <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#ea580c" }}>Daily Vedic Almanac</div>
               </div>
             </div>
@@ -226,140 +350,343 @@ export default function Panchang() {
             </div>
           </div>
           <div className="flex gap-2 mt-3 flex-wrap">
-            {[VARA[p.vara], TITHI[p.tithiIdx % 15], `${NAKSHATRA[p.nkIdx]} नक्षत्र`].map(t => (
+            {[VARA[p.vara], TITHI[p.tithiIdx % 15], `${NAKSHATRA[p.nkIdx]} नक्षत्र`, `${YOGA[p.yogaIdx]} योग`].map(t => (
               <span key={t} className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.18)" }}>{t}</span>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="max-w-lg mx-auto px-4 pt-4 space-y-3.5">
-
-        {/* Five elements */}
-        <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>📋 पंचांग — पाँच अंग</h3>
-            <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "linear-gradient(90deg,#7f1d1d,#ea580c)", color: "#fff" }}>Vedic</span>
-          </div>
-          <div className="divide-y divide-orange-50">
-            {pancha.map(e => (
-              <div key={e.label} className="flex items-center py-2.5">
-                <span className="text-xl w-8 flex-shrink-0">{e.icon}</span>
-                <div className="flex-1 mx-2.5">
-                  <div className="text-[10px] hindi-body" style={{ color: "#9ca3af" }}>{e.label}</div>
-                  <div className="hindi-title font-bold text-sm mt-0.5" style={{ color: "#3b1a08" }}>{e.value}</div>
-                  <div className="text-[10px] hindi-body mt-0.5" style={{ color: "#9ca3af" }}>{e.sub}</div>
-                </div>
-              </div>
-            ))}
-          </div>
+      {/* Tabs */}
+      <div className="sticky z-30 bg-white border-b border-orange-100" style={{ top: "61px" }}>
+        <div className="max-w-lg mx-auto flex">
+          {([["today", "📋 आज"], ["week", "🗓 सप्ताह"], ["festivals", "🪔 त्योहार"]] as const).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setTab(id)}
+              className="flex-1 py-3 text-xs font-bold border-none cursor-pointer hindi-body transition-all"
+              style={{
+                background: "transparent",
+                color: tab === id ? "#b91c1c" : "#9ca3af",
+                borderBottom: tab === id ? "2.5px solid #b91c1c" : "2.5px solid transparent",
+              }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* Sun / Moon */}
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { icon: "☀️", title: "सूर्य", rise: fmtTime(rise), set: fmtTime(set), rashi: RASHI_HI[p.sunRashi] },
-            { icon: p.moonIcon, title: "चंद्र", rise: fmtTime((rise + p.elongation / 360 * 24.8) % 24), set: fmtTime((set + p.elongation / 360 * 24.8) % 24), rashi: RASHI_HI[p.moonRashi] },
-          ].map(s => (
-            <div key={s.title} className="bg-white rounded-2xl p-3.5 text-center border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <div className="text-3xl mb-1.5">{s.icon}</div>
-              <div className="hindi-title font-bold text-xs mb-2.5" style={{ color: "#7f1d1d" }}>{s.title}</div>
-              {[["उदय", s.rise], ["अस्त", s.set], ["राशि", s.rashi]].map(([l, v]) => (
-                <div key={l as string} className="flex justify-between text-[11px] mb-1">
-                  <span className="hindi-body" style={{ color: "#9ca3af" }}>{l}</span>
-                  <span className="font-semibold hindi-title" style={{ color: l === "राशि" ? "#b91c1c" : "#3b1a08" }}>{v}</span>
+      <div className="max-w-lg mx-auto px-4 pt-4">
+
+        {/* ══ TAB: TODAY ═══════════════════════════════════════════════════════ */}
+        {tab === "today" && (
+          <div className="space-y-3.5">
+
+            {/* Five elements */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>📋 पंचांग — पाँच अंग</h3>
+                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "linear-gradient(90deg,#7f1d1d,#ea580c)", color: "#fff" }}>Auto-Updated</span>
+              </div>
+              <div className="divide-y divide-orange-50">
+                {pancha.map(e => (
+                  <div key={e.label} className="flex items-center py-2.5">
+                    <span className="text-xl w-8 flex-shrink-0">{e.icon}</span>
+                    <div className="flex-1 mx-2.5">
+                      <div className="text-[10px] hindi-body" style={{ color: "#9ca3af" }}>{e.label}</div>
+                      <div className="hindi-title font-bold text-sm mt-0.5" style={{ color: "#3b1a08" }}>{e.value}</div>
+                      <div className="text-[10px] hindi-body mt-0.5" style={{ color: "#9ca3af" }}>{e.sub}</div>
+                    </div>
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white flex-shrink-0" style={{ background: e.badge }}>{e.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Sun / Moon */}
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { icon: "☀️", title: "सूर्य", rise: fmtTime(rise), set: fmtTime(set), rashi: RASHI_HI[p.sunRashi] },
+                { icon: p.moonIcon, title: "चंद्र", rise: fmtTime((rise + p.elongation / 360 * 24.8) % 24), set: fmtTime((set + p.elongation / 360 * 24.8) % 24), rashi: RASHI_HI[p.moonRashi] },
+              ].map(s => (
+                <div key={s.title} className="bg-white rounded-2xl p-3.5 text-center border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+                  <div className="text-3xl mb-1.5">{s.icon}</div>
+                  <div className="hindi-title font-bold text-xs mb-2.5" style={{ color: "#7f1d1d" }}>{s.title}</div>
+                  {[["उदय", s.rise], ["अस्त", s.set], ["राशि", s.rashi]].map(([l, v]) => (
+                    <div key={l as string} className="flex justify-between text-[11px] mb-1">
+                      <span className="hindi-body" style={{ color: "#9ca3af" }}>{l}</span>
+                      <span className="font-semibold hindi-title" style={{ color: l === "राशि" ? "#b91c1c" : "#3b1a08" }}>{v}</span>
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
-          ))}
-        </div>
 
-        {/* Muhurtas */}
-        <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>⏰ शुभ मुहूर्त व राहुकाल</h3>
-          <div className="space-y-2.5">
-            {muhurtas.map(m => {
-              const active = nowH >= m.start && nowH < m.end;
-              const pct = Math.max(0, Math.min(100, ((nowH - m.start) / (m.end - m.start)) * 100));
-              const col = colorFor(m.type);
-              const bg = bgFor(m.type);
-              return (
-                <div key={m.name} className="rounded-xl p-2.5" style={{ background: active ? bg : "#fff7ed", border: `1.5px solid ${active ? col : "rgba(185,28,28,0.08)"}` }}>
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm">{m.icon}</span>
-                      <span className="hindi-title font-bold text-xs" style={{ color: col }}>{m.name}</span>
-                      {active && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ background: col }}>अभी</span>}
+            {/* Shubh Muhurta */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>⏰ शुभ मुहूर्त व अशुभ काल</h3>
+              <div className="space-y-2.5">
+                {muhurtas.map(m => {
+                  const active = nowH >= m.start && nowH < m.end;
+                  const pct = Math.max(0, Math.min(100, ((nowH - m.start) / (m.end - m.start)) * 100));
+                  const col = colorFor(m.type);
+                  const bg = bgFor(m.type);
+                  return (
+                    <div key={m.name} className="rounded-xl p-2.5" style={{ background: active ? bg : "#fff7ed", border: `1.5px solid ${active ? col : "rgba(185,28,28,0.08)"}` }}>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm">{m.icon}</span>
+                          <span className="hindi-title font-bold text-xs" style={{ color: col }}>{m.name}</span>
+                          {active && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ background: col }}>अभी</span>}
+                        </div>
+                        <span className="text-[10px] font-semibold" style={{ color: "#6b7280", fontFamily: "Poppins" }}>{fmtTime(m.start)}–{fmtTime(m.end)}</span>
+                      </div>
+                      <div className="hindi-body text-[11px] mb-1" style={{ color: "#6b7280" }}>{m.desc}</div>
+                      {active && (
+                        <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: col }} />
+                        </div>
+                      )}
                     </div>
-                    <span className="text-[11px] font-semibold" style={{ color: "#6b7280" }}>{fmtTime(m.start)} – {fmtTime(m.end)}</span>
-                  </div>
-                  <div className="hindi-body text-[11px] mb-1.5" style={{ color: "#6b7280" }}>{m.desc}</div>
-                  {active && (
-                    <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
-                      <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: col }} />
-                    </div>
-                  )}
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Choghadiya */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>🕐 आज का चौघड़िया</h3>
+                <div className="flex gap-1.5">
+                  {[["दिन", true], ["रात", false]].map(([label, isDay]) => (
+                    <button key={label as string} onClick={() => setChogDay(isDay as boolean)} className="text-[10px] px-2.5 py-1 rounded-full border font-semibold hindi-body transition-colors cursor-pointer" style={{ background: chogDay === isDay ? "#b91c1c" : "#fff", color: chogDay === isDay ? "#fff" : "#7f1d1d", borderColor: chogDay === isDay ? "#b91c1c" : "rgba(185,28,28,0.3)" }}>
+                      {label as string}
+                    </button>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-        </div>
+              </div>
+              <div className="grid grid-cols-4 gap-2">
+                {chog.map((c, i) => {
+                  const active = nowH >= c.start && nowH < c.end;
+                  return (
+                    <div key={i} className="rounded-xl p-2 text-center border" style={{ background: active ? `${c.color}22` : "#fff7ed", borderColor: active ? c.color : "rgba(185,28,28,0.08)" }}>
+                      <div className="hindi-title font-bold text-[11px]" style={{ color: c.color }}>{c.name}</div>
+                      <div className="hindi-body text-[9px] mt-0.5" style={{ color: "#9ca3af" }}>{c.type}</div>
+                      <div className="text-[9px] mt-0.5" style={{ color: "#6b7280", fontFamily: "Poppins" }}>{fmtTime(c.start)}</div>
+                      {active && <div className="text-[8px] font-bold mt-0.5" style={{ color: c.color }}>▶ अभी</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
-        {/* Choghadiya */}
-        <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>🕐 आज का चौघड़िया</h3>
-            <div className="flex gap-1.5">
-              {[["दिन", true], ["रात", false]].map(([label, isDay]) => (
-                <button key={label as string} onClick={() => setChogDay(isDay as boolean)} className="text-[10px] px-2.5 py-1 rounded-full border font-semibold hindi-body transition-colors cursor-pointer" style={{ background: chogDay === isDay ? "#b91c1c" : "#fff", color: chogDay === isDay ? "#fff" : "#7f1d1d", borderColor: chogDay === isDay ? "#b91c1c" : "rgba(185,28,28,0.3)" }}>
-                  {label as string}
+            {/* Vrat */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>🪔 आज का व्रत</h3>
+              {(VRAT_DB[p.vara] || []).map((v, i) => (
+                <div key={i} className="flex items-center gap-2.5 rounded-xl p-2.5 border" style={{ background: "#fff7ed", borderColor: "rgba(185,28,28,0.1)" }}>
+                  <span className="text-xl">🪔</span>
+                  <span className="hindi-body text-xs" style={{ color: "#3b1a08", lineHeight: 1.5 }}>{v}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Mantra */}
+            <div className="rounded-2xl p-4 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)" }}>
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[52px] pointer-events-none select-none" style={{ opacity: 0.12, fontFamily: "'Noto Serif Devanagari',serif" }}>ॐ</div>
+              <div className="relative z-10">
+                <div className="text-[11px] font-semibold mb-1.5 tracking-wide uppercase" style={{ color: "rgba(255,255,255,0.7)", fontFamily: "Poppins" }}>✨ आज का मंत्र</div>
+                <div className="hindi-title font-bold text-lg leading-snug mb-1.5" style={{ color: "#fbbf24" }}>{mantra.text}</div>
+                <div className="hindi-body text-xs" style={{ color: "rgba(255,255,255,0.75)" }}>{mantra.meaning}</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ TAB: WEEK (7-day Rahukaal table) ════════════════════════════════ */}
+        {tab === "week" && (
+          <div className="space-y-3.5">
+
+            {/* Weekly Rahukaal table */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>⛔ सप्ताह का राहुकाल</h3>
+                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#fee2e2", color: "#b91c1c" }}>7 दिन</span>
+              </div>
+              <div className="space-y-2">
+                {weekDays.map(d => {
+                  const vara = d.getDay();
+                  const { rise: r, set: s } = getSunriseSunset(d);
+                  const rk = getRahukaal(vara, r, s);
+                  const isToday = isoDate(d) === todayIso;
+                  const isNowActive = isToday && nowH >= rk.start && nowH < rk.end;
+                  return (
+                    <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#fee2e2" : "#fff7ed", border: `1.5px solid ${isToday ? "#b91c1c" : "rgba(185,28,28,0.08)"}` }}>
+                      <div className="flex-shrink-0 w-16">
+                        <div className="hindi-title font-bold text-xs" style={{ color: isToday ? "#b91c1c" : "#374151" }}>{VARA_SHORT[vara]}</div>
+                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold" style={{ color: "#b91c1c", fontFamily: "Poppins" }}>{fmtTime(rk.start)} – {fmtTime(rk.end)}</span>
+                          {isNowActive && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ background: "#b91c1c" }}>अभी</span>}
+                        </div>
+                        <div className="text-[10px] hindi-body mt-0.5" style={{ color: "#9ca3af" }}>सूर्योदय {fmtTime(r)} · अस्त {fmtTime(s)}</div>
+                      </div>
+                      {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "#b91c1c", color: "#fff" }}>आज</span>}
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[10px] hindi-body mt-3 text-center" style={{ color: "#9ca3af" }}>* दिल्ली (28.6°N) के आधार पर गणना की गई है</p>
+            </div>
+
+            {/* Weekly Yamaghanta */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>⚠️ सप्ताह का यमघंट काल</h3>
+              <div className="space-y-2">
+                {weekDays.map(d => {
+                  const vara = d.getDay();
+                  const { rise: r, set: s } = getSunriseSunset(d);
+                  const yk = getYamaghanta(vara, r, s);
+                  const isToday = isoDate(d) === todayIso;
+                  return (
+                    <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#ffedd5" : "#fff7ed", border: `1.5px solid ${isToday ? "#f97316" : "rgba(185,28,28,0.08)"}` }}>
+                      <div className="flex-shrink-0 w-16">
+                        <div className="hindi-title font-bold text-xs" style={{ color: isToday ? "#f97316" : "#374151" }}>{VARA_SHORT[vara]}</div>
+                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
+                      </div>
+                      <span className="flex-1 text-[11px] font-bold" style={{ color: "#f97316", fontFamily: "Poppins" }}>{fmtTime(yk.start)} – {fmtTime(yk.end)}</span>
+                      {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "#f97316", color: "#fff" }}>आज</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Weekly Shubh Muhurta summary */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>✅ सप्ताह का अभिजित मुहूर्त</h3>
+              <div className="space-y-2">
+                {weekDays.map(d => {
+                  const vara = d.getDay();
+                  const { rise: r, set: s } = getSunriseSunset(d);
+                  const sl = (s - r) / 8;
+                  const aStart = r + 5.5 * sl, aEnd = r + 6.5 * sl;
+                  const isToday = isoDate(d) === todayIso;
+                  return (
+                    <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#dcfce7" : "#fff7ed", border: `1.5px solid ${isToday ? "#16a34a" : "rgba(185,28,28,0.08)"}` }}>
+                      <div className="flex-shrink-0 w-16">
+                        <div className="hindi-title font-bold text-xs" style={{ color: isToday ? "#16a34a" : "#374151" }}>{VARA_SHORT[vara]}</div>
+                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
+                      </div>
+                      <span className="flex-1 text-[11px] font-bold" style={{ color: "#16a34a", fontFamily: "Poppins" }}>{fmtTime(aStart)} – {fmtTime(aEnd)}</span>
+                      {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "#16a34a", color: "#fff" }}>आज</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ══ TAB: FESTIVALS ═══════════════════════════════════════════════════ */}
+        {tab === "festivals" && (
+          <div className="space-y-3.5">
+
+            {/* Filter tabs */}
+            <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+              {([["all", "सभी"], ["major", "मुख्य"], ["ekadashi", "एकादशी"], ["purnima", "पूर्णिमा"]] as const).map(([id, label]) => (
+                <button key={id} onClick={() => setFestFilter(id)} className="flex-shrink-0 text-[10px] font-bold px-3 py-1.5 rounded-full border cursor-pointer hindi-body transition-all" style={{ background: festFilter === id ? "#b91c1c" : "#fff", color: festFilter === id ? "#fff" : "#7f1d1d", borderColor: festFilter === id ? "#b91c1c" : "rgba(185,28,28,0.2)" }}>
+                  {label}
                 </button>
               ))}
             </div>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {chog.map((c, i) => {
-              const active = nowH >= c.start && nowH < c.end;
+
+            {/* Upcoming festivals */}
+            {Object.entries(grouped).map(([monthKey, fests]) => {
+              const [yr, mo] = monthKey.split("-");
+              const monthLabel = `${MONTHS_HI[parseInt(mo) - 1]} ${yr}`;
               return (
-                <div key={i} className="rounded-xl p-2 text-center border" style={{ background: active ? `${c.color}22` : "#fff7ed", borderColor: active ? c.color : "rgba(185,28,28,0.08)" }}>
-                  <div className="hindi-title font-bold text-[11px]" style={{ color: c.color }}>{c.name}</div>
-                  <div className="hindi-body text-[9px] mt-0.5" style={{ color: "#9ca3af" }}>{c.type}</div>
-                  <div className="text-[9px] mt-0.5" style={{ color: "#6b7280", fontFamily: "Poppins" }}>{fmtTime(c.start)}</div>
-                  {active && <div className="text-[8px] font-bold mt-0.5" style={{ color: c.color }}>▶ अभी</div>}
+                <div key={monthKey}>
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="h-px flex-1" style={{ background: "linear-gradient(90deg,#f97316,transparent)" }} />
+                    <span className="hindi-title text-xs font-bold px-2" style={{ color: "#7f1d1d" }}>{monthLabel}</span>
+                    <div className="h-px flex-1" style={{ background: "linear-gradient(90deg,transparent,#f97316)" }} />
+                  </div>
+                  <div className="space-y-2">
+                    {fests.map((f, i) => {
+                      const diff = daysUntil(f.date, now);
+                      const isToday = diff === 0;
+                      const isTomorrow = diff === 1;
+                      const d = new Date(f.date);
+                      return (
+                        <div key={`${f.date}-${i}`} className="flex items-center gap-3 rounded-xl p-3 border" style={{ background: isToday ? festTypeBg[f.type] : "#fff", borderColor: isToday ? festTypeColor[f.type] : "rgba(185,28,28,0.08)", boxShadow: isToday ? `0 2px 12px ${festTypeColor[f.type]}22` : "none" }}>
+                          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{ background: festTypeBg[f.type] }}>
+                            {f.icon}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="hindi-title font-bold text-xs" style={{ color: festTypeColor[f.type] }}>{f.name}</div>
+                            <div className="text-[10px] mt-0.5" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>
+                              {d.getDate()} {MONTHS_HI[d.getMonth()]} · {VARA[d.getDay()]}
+                            </div>
+                          </div>
+                          <div className="flex-shrink-0 text-right">
+                            {isToday ? (
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: festTypeColor[f.type] }}>आज</span>
+                            ) : isTomorrow ? (
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "#f97316" }}>कल</span>
+                            ) : (
+                              <span className="text-[9px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{diff} दिन</span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })}
-          </div>
-        </div>
 
-        {/* Vrat */}
-        <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>🪔 व्रत एवं त्योहार</h3>
-          {(VRAT_DB[p.vara] || []).map((v, i) => (
-            <div key={i} className="flex items-center gap-2.5 rounded-xl p-2.5 border" style={{ background: "#fff7ed", borderColor: "rgba(185,28,28,0.1)" }}>
-              <span className="text-xl">🪔</span>
-              <span className="hindi-body text-xs" style={{ color: "#3b1a08", lineHeight: 1.5 }}>{v}</span>
-            </div>
-          ))}
-        </div>
+            {/* Past festivals (recent) */}
+            {pastFests.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 mb-2 mt-2">
+                  <div className="h-px flex-1 bg-gray-200" />
+                  <span className="text-[10px] hindi-body px-2" style={{ color: "#9ca3af" }}>बीते त्योहार</span>
+                  <div className="h-px flex-1 bg-gray-200" />
+                </div>
+                <div className="space-y-2">
+                  {pastFests.map((f, i) => {
+                    const d = new Date(f.date);
+                    const diff = Math.abs(daysUntil(f.date, now));
+                    return (
+                      <div key={`past-${f.date}-${i}`} className="flex items-center gap-3 rounded-xl p-3 border opacity-50" style={{ background: "#f9fafb", borderColor: "#e5e7eb" }}>
+                        <div className="w-8 h-8 rounded-xl flex items-center justify-center text-lg flex-shrink-0 bg-gray-100">{f.icon}</div>
+                        <div className="flex-1">
+                          <div className="hindi-body text-xs font-semibold text-gray-600">{f.name}</div>
+                          <div className="text-[10px] text-gray-400" style={{ fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()]}</div>
+                        </div>
+                        <span className="text-[9px] text-gray-400" style={{ fontFamily: "Poppins" }}>{diff} दिन पहले</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-        {/* Mantra */}
-        <div className="rounded-2xl p-4 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)" }}>
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[52px] pointer-events-none select-none" style={{ opacity: 0.12, fontFamily: "'Noto Serif Devanagari',serif" }}>ॐ</div>
-          <div className="relative z-10">
-            <div className="text-[11px] font-semibold mb-1.5 tracking-wide uppercase" style={{ color: "rgba(255,255,255,0.7)", fontFamily: "Poppins" }}>✨ आज का मंत्र</div>
-            <div className="hindi-title font-bold text-lg leading-snug mb-1.5" style={{ color: "#fbbf24" }}>{mantra.text}</div>
-            <div className="hindi-body text-xs" style={{ color: "rgba(255,255,255,0.75)" }}>{mantra.meaning}</div>
+            <p className="text-center text-[10px] hindi-body pb-2" style={{ color: "#9ca3af" }}>त्योहार 2025–2026 · हिन्दू पंचांग के अनुसार</p>
           </div>
-        </div>
+        )}
 
         {/* CTA */}
-        <div className="rounded-2xl p-4 border" style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", borderColor: "rgba(185,28,28,0.15)" }}>
+        <div className="rounded-2xl p-4 border mt-4 mb-2" style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", borderColor: "rgba(185,28,28,0.15)" }}>
           <div className="flex items-center gap-2.5 mb-2">
             <span className="text-2xl">🧘</span>
-            <div className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>आज के मुहूर्त में ज्योतिष परामर्श</div>
+            <div className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>शुभ मुहूर्त में परामर्श लें</div>
           </div>
-          <p className="hindi-body text-xs mb-3" style={{ color: "#6b7280", lineHeight: 1.6 }}>शुभ समय में विशेषज्ञ ज्योतिषाचार्य से मार्गदर्शन लें</p>
+          <p className="hindi-body text-xs mb-3" style={{ color: "#6b7280", lineHeight: 1.6 }}>विशेषज्ञ ज्योतिषाचार्य से आज के शुभ समय में मार्गदर्शन लें</p>
           <button onClick={() => navigate("/")} className="w-full py-2.5 rounded-xl font-bold text-sm text-white border-none cursor-pointer hindi-title" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
             🧘 अभी बात करें →
           </button>
@@ -367,21 +694,10 @@ export default function Panchang() {
       </div>
 
       {/* WhatsApp FAB */}
-      <a
-        href="https://wa.me/919999999999?text=नमस्ते!%20आज%20के%20पंचांग%20के%20बारे%20में%20ज्योतिष%20परामर्श%20चाहिए।"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed z-50 flex items-center gap-2"
-        style={{ bottom: "82px", right: "16px" }}
-        aria-label="WhatsApp पर संपर्क करें"
-      >
-        <span className="hindi-body text-xs font-bold px-3 py-1.5 rounded-full text-white" style={{ background: "rgba(37,211,102,0.92)", boxShadow: "0 2px 12px rgba(37,211,102,0.4)" }}>
-          WhatsApp करें
-        </span>
+      <a href="https://wa.me/919999999999?text=नमस्ते!%20आज%20के%20पंचांग%20के%20बारे%20में%20ज्योतिष%20परामर्श%20चाहिए।" target="_blank" rel="noopener noreferrer" className="fixed z-50 flex items-center gap-2" style={{ bottom: "82px", right: "16px" }} aria-label="WhatsApp पर संपर्क करें">
+        <span className="hindi-body text-xs font-bold px-3 py-1.5 rounded-full text-white" style={{ background: "rgba(37,211,102,0.92)", boxShadow: "0 2px 12px rgba(37,211,102,0.4)" }}>WhatsApp करें</span>
         <div className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "#25D366", boxShadow: "0 4px 20px rgba(37,211,102,0.5)" }}>
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="white">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         </div>
       </a>
 
