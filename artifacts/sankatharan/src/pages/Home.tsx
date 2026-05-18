@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/context/AuthContext";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot
@@ -59,6 +60,7 @@ async function* streamMessage(
 
 export default function Home() {
   const [, navigate] = useLocation();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("home");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
@@ -751,6 +753,7 @@ export default function Home() {
                     setActiveTab(id);
                     if (id === "chat") openChat();
                     if (id === "panchang") navigate("/panchang");
+                    if (id === "profile") navigate(user ? "/profile" : "/login");
                   }}
                   className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
                   style={{ background: isActive ? "rgba(185,28,28,0.07)" : "transparent" }}
