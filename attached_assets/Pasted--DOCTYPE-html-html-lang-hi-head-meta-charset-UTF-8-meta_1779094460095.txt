@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>कुंडली — Sankatharan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  *{-webkit-tap-highlight-color:transparent;box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff7ed;font-family:'Poppins',sans-serif;overflow-x:hidden;min-height:100vh;padding-bottom:90px}
+  .hindi{font-family:'Noto Serif Devanagari',serif}
+  .hindi-sans{font-family:'Noto Sans Devanagari',sans-serif}
+  .top-bar{background:#fff;border-bottom:1px solid rgba(185,28,28,0.1);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(180,60,0,0.08)}
+  .hero-strip{background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 65%,#ea580c 85%,#f97316 100%);position:relative;overflow:hidden}
+  .hero-strip::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='40' cy='40' r='38'/%3E%3Ccircle cx='40' cy='40' r='26'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3C/g%3E%3C/svg%3E") repeat}
+  .float-om{animation:floatY 4s ease-in-out infinite}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .form-card{background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(180,60,0,0.12);border:1px solid rgba(185,28,28,0.08)}
+  .form-label{font-size:12px;font-weight:600;color:#7f1d1d;margin-bottom:6px;display:block;font-family:'Noto Sans Devanagari',sans-serif}
+  .form-input{width:100%;border:1.5px solid rgba(185,28,28,0.2);border-radius:12px;padding:11px 14px 11px 40px;font-size:13px;outline:none;color:#3b1a08;background:#fff7ed;transition:all .2s;font-family:'Noto Sans Devanagari',sans-serif}
+  .form-input:focus{border-color:#b91c1c;background:#fff;box-shadow:0 0 0 3px rgba(185,28,28,0.08)}
+  .form-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#b91c1c;font-size:13px}
+  .submit-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:'Noto Serif Devanagari',serif;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 20px rgba(185,28,28,0.35)}
+  .submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(185,28,28,0.45)}
+  .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  #kundli-chart-container{display:none}
+  .chart-wrap{display:flex;justify-content:center;align-items:center}
+  #kundliCanvas{max-width:100%;border-radius:16px;box-shadow:0 8px 32px rgba(127,29,29,0.18)}
+  .planet-table{width:100%;border-collapse:collapse}
+  .planet-table th{background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;padding:10px 12px;font-size:12px;font-family:'Noto Sans Devanagari',sans-serif;font-weight:600;text-align:left}
+  .planet-table th:first-child{border-radius:10px 0 0 0}
+  .planet-table th:last-child{border-radius:0 10px 0 0}
+  .planet-table td{padding:9px 12px;font-size:12px;font-family:'Noto Sans Devanagari',sans-serif;border-bottom:1px solid rgba(185,28,28,0.07);color:#3b1a08}
+  .planet-table tr:nth-child(even) td{background:#fff7ed}
+  .dosha-card{border-radius:14px;padding:14px;border:1.5px solid;transition:transform .2s}
+  .dosha-card:hover{transform:translateY(-2px)}
+  .dosha-present{background:#fff5f5;border-color:#fca5a5}
+  .dosha-absent{background:#f0fdf4;border-color:#86efac}
+  .reading-card{background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(180,60,0,0.10);border:1px solid rgba(185,28,28,0.08)}
+  #loading-overlay{position:fixed;inset:0;background:rgba(127,29,29,0.85);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+  .loader-om{font-size:60px;font-family:'Noto Serif Devanagari',serif;color:#fbbf24;animation:omPulse 1.5s ease-in-out infinite}
+  @keyframes omPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.2);opacity:.7}}
+  .loader-text{color:#fde8d0;font-family:'Noto Serif Devanagari',serif;font-size:16px;text-align:center}
+  .tab-btn{padding:8px 16px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid rgba(185,28,28,0.2);color:#7f1d1d;background:#fff;transition:all .2s;font-family:'Noto Sans Devanagari',sans-serif;white-space:nowrap}
+  .tab-btn.active{background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;border-color:transparent}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid rgba(185,28,28,0.1);z-index:100;box-shadow:0 -4px 20px rgba(180,60,0,0.1)}
+  .nav-item .nav-icon{color:#9ca3af;font-size:18px;transition:color .15s}
+  .nav-item .nav-lbl{color:#9ca3af;font-size:10px;transition:color .15s}
+  .nav-item.active .nav-icon,.nav-item.active .nav-lbl{color:#b91c1c}
+  .nav-item.active .nav-lbl{font-weight:600}
+  .fade-in{animation:fadeIn .5s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  #api-modal{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:300;display:none;align-items:center;justify-content:center;padding:16px}
+  #api-modal.show{display:flex}
+  .api-box{background:#fff;border-radius:20px;padding:24px;max-width:340px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+  .sample-btn{font-size:11px;background:#fff7ed;border:1px solid rgba(185,28,28,0.2);color:#7f1d1d;padding:4px 10px;border-radius:99px;cursor:pointer;font-family:'Noto Sans Devanagari',sans-serif}
+  .sample-btn:hover{background:#fee2e2}
+  .badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;display:inline-block}
+  .badge-saffron{background:linear-gradient(90deg,#7f1d1d,#ea580c);color:#fff}
+  .badge-gold{background:linear-gradient(90deg,#92400e,#d97706);color:#fff}
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator{filter:invert(30%) sepia(60%) saturate(400%) hue-rotate(320deg)}
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-thumb{background:#fde8d0;border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="loader-om">ॐ</div>
+  <div class="loader-text hindi">कुंडली बन रही है...<br/><span style="font-size:13px;opacity:.7">ग्रह स्थिति गणना हो रही है</span></div>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <div style="width:8px;height:8px;border-radius:50%;background:#fbbf24;animation:omPulse 1.2s ease-in-out infinite"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:#fbbf24;animation:omPulse 1.2s ease-in-out infinite .2s"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:#fbbf24;animation:omPulse 1.2s ease-in-out infinite .4s"></div>
+  </div>
+</div>
+
+<!-- API MODAL -->
+<div id="api-modal">
+  <div class="api-box">
+    <div style="text-align:center;margin-bottom:12px;font-size:48px">🔯</div>
+    <h3 class="hindi" style="color:#7f1d1d;font-size:18px;text-align:center;margin-bottom:8px">AI कुंडली सेटअप</h3>
+    <p style="font-size:12px;color:#6b7280;text-align:center;margin-bottom:16px;line-height:1.7">AI व्याख्या के लिए Anthropic API Key चाहिए।<br/><a href="https://console.anthropic.com" target="_blank" style="color:#ea580c;text-decoration:underline">console.anthropic.com</a> से Free Key लें।</p>
+    <input id="api-inp" type="password" placeholder="sk-ant-api03-..." style="width:100%;border:1.5px solid rgba(185,28,28,0.3);border-radius:12px;padding:10px 14px;font-size:13px;outline:none;margin-bottom:12px;font-family:'Poppins',sans-serif"/>
+    <button onclick="saveKey()" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#7f1d1d,#ea580c);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:'Noto Serif Devanagari',serif">🚀 AI कुंडली शुरू करें</button>
+    <button onclick="closeModal()" style="width:100%;padding:8px;border:none;background:none;color:#9ca3af;font-size:12px;cursor:pointer;margin-top:6px">Demo mode में देखें</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="top-bar">
+  <div style="max-width:500px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <a href="index.html" style="color:#7f1d1d;font-size:18px"><i class="fas fa-arrow-left"></i></a>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7f1d1d,#ea580c);display:flex;align-items:center;justify-content:center">
+          <span class="hindi" style="color:#fff;font-size:14px">ॐ</span>
+        </div>
+        <div>
+          <div class="hindi" style="color:#7f1d1d;font-weight:700;font-size:15px">जन्म कुंडली</div>
+          <div style="font-size:9px;color:#ea580c;font-weight:500;text-transform:uppercase;letter-spacing:.05em">Vedic Birth Chart</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <button onclick="showApiModal()" style="background:none;border:none;cursor:pointer;font-size:16px;color:#7f1d1d"><i class="fas fa-cog"></i></button>
+      <button style="background:none;border:none;cursor:pointer;font-size:16px;color:#7f1d1d"><i class="fas fa-share-alt"></i></button>
+    </div>
+  </div>
+</header>
+
+<div style="max-width:500px;margin:0 auto">
+
+  <!-- HERO -->
+  <div class="hero-strip" style="padding:24px 20px 28px;position:relative">
+    <div class="float-om" style="position:absolute;right:20px;top:16px;font-size:52px;font-family:'Noto Serif Devanagari',serif;color:rgba(255,255,255,0.15)">ॐ</div>
+    <div style="position:relative;z-index:1">
+      <span class="badge badge-gold" style="margin-bottom:10px">✨ Vedic Astrology</span>
+      <h2 class="hindi" style="color:#fff;font-size:22px;font-weight:900;line-height:1.2;margin-bottom:6px">वैदिक जन्म कुंडली</h2>
+      <p class="hindi-sans" style="color:rgba(255,255,255,0.8);font-size:13px;line-height:1.6">जन्म तिथि, समय और स्थान दर्ज करें — AI आचार्य पूरी कुंडली बनाएंगे</p>
+      <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:99px;padding:5px 12px;backdrop-filter:blur(8px)">
+          <span style="font-size:12px">🔯</span><span style="color:#fff;font-size:11px;font-weight:600">12 भाव</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:99px;padding:5px 12px;backdrop-filter:blur(8px)">
+          <span style="font-size:12px">🪐</span><span style="color:#fff;font-size:11px;font-weight:600">9 ग्रह</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:99px;padding:5px 12px;backdrop-filter:blur(8px)">
+          <span style="font-size:12px">🤖</span><span style="color:#fff;font-size:11px;font-weight:600">AI व्याख्या</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div style="padding:20px 16px 0" id="form-section">
+    <div class="form-card" style="padding:20px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
+        <div style="width:4px;height:22px;background:linear-gradient(180deg,#7f1d1d,#ea580c);border-radius:2px"></div>
+        <h3 class="hindi" style="color:#7f1d1d;font-size:15px;font-weight:700">जन्म विवरण भरें</h3>
+      </div>
+
+      <div style="margin-bottom:16px">
+        <p style="font-size:11px;color:#9ca3af;margin-bottom:8px">त्वरित उदाहरण:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="sample-btn" onclick="fillSample('राहुल शर्मा','1990-05-15','10:30','Delhi')">राहुल (1990)</button>
+          <button class="sample-btn" onclick="fillSample('प्रिया देवी','1995-11-22','06:15','Mumbai')">प्रिया (1995)</button>
+          <button class="sample-btn" onclick="fillSample('अर्जुन सिंह','1985-03-08','14:45','Varanasi')">अर्जुन (1985)</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <div>
+          <label class="form-label">👤 पूरा नाम</label>
+          <div style="position:relative">
+            <i class="fas fa-user form-icon"></i>
+            <input class="form-input" id="f-name" type="text" placeholder="जैसे: राहुल कुमार शर्मा"/>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <label class="form-label">📅 जन्म तिथि</label>
+            <div style="position:relative">
+              <i class="fas fa-calendar form-icon"></i>
+              <input class="form-input" id="f-dob" type="date" max="2010-12-31"/>
+            </div>
+          </div>
+          <div>
+            <label class="form-label">⏰ जन्म समय</label>
+            <div style="position:relative">
+              <i class="fas fa-clock form-icon"></i>
+              <input class="form-input" id="f-time" type="time"/>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">📍 जन्म स्थान</label>
+          <div style="position:relative">
+            <i class="fas fa-map-marker-alt form-icon"></i>
+            <input class="form-input" id="f-place" type="text" placeholder="जैसे: Delhi, Mumbai, Varanasi"/>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label">🧑 लिंग</label>
+          <div style="display:flex;gap:10px">
+            <label style="flex:1;display:flex;align-items:center;gap:8px;background:#fff7ed;border:1.5px solid rgba(185,28,28,0.2);border-radius:12px;padding:10px 14px;cursor:pointer" onclick="selectGender(this)">
+              <input type="radio" name="gender" value="पुरुष" style="accent-color:#b91c1c"/>
+              <span class="hindi-sans" style="font-size:13px;color:#3b1a08">पुरुष</span>
+            </label>
+            <label style="flex:1;display:flex;align-items:center;gap:8px;background:#fff7ed;border:1.5px solid rgba(185,28,28,0.2);border-radius:12px;padding:10px 14px;cursor:pointer" onclick="selectGender(this)">
+              <input type="radio" name="gender" value="महिला" style="accent-color:#b91c1c"/>
+              <span class="hindi-sans" style="font-size:13px;color:#3b1a08">महिला</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="submit-btn" id="gen-btn" onclick="generateKundli()">🔯 कुंडली बनाएं</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:16px;overflow-x:auto;padding-bottom:4px">
+      <div style="display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px rgba(180,60,0,0.08);flex-shrink:0;border:1px solid rgba(185,28,28,0.07)">
+        <span>🔒</span><span style="font-size:11px;color:#6b7280;font-weight:500">100% गोपनीय</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px rgba(180,60,0,0.08);flex-shrink:0;border:1px solid rgba(185,28,28,0.07)">
+        <span>✅</span><span style="font-size:11px;color:#6b7280;font-weight:500">Vedic पद्धति</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px rgba(180,60,0,0.08);flex-shrink:0;border:1px solid rgba(185,28,28,0.07)">
+        <span>🤖</span><span style="font-size:11px;color:#6b7280;font-weight:500">AI व्याख्या</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 2px 10px rgba(180,60,0,0.08);flex-shrink:0;border:1px solid rgba(185,28,28,0.07)">
+        <span>📱</span><span style="font-size:11px;color:#6b7280;font-weight:500">Save करें</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="kundli-chart-container" style="padding:20px 16px 0">
+
+    <div id="person-card" class="fade-in" style="background:linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c);border-radius:20px;padding:18px;margin-bottom:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:56px;opacity:.12;font-family:'Noto Serif Devanagari',serif">ॐ</div>
+      <div style="position:relative;z-index:1;display:flex;align-items:center;gap:14px">
+        <div id="pc-avatar" style="width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">🧑</div>
+        <div style="flex:1">
+          <div class="hindi" id="pc-name" style="color:#fff;font-size:17px;font-weight:700">—</div>
+          <div id="pc-dob" style="color:rgba(255,255,255,0.8);font-size:12px;margin-top:2px">—</div>
+          <div id="pc-tags" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none">
+      <button class="tab-btn active" onclick="switchTab('chart',this)">🔯 कुंडली</button>
+      <button class="tab-btn" onclick="switchTab('planets',this)">🪐 ग्रह</button>
+      <button class="tab-btn" onclick="switchTab('dosha',this)">⚠️ दोष</button>
+      <button class="tab-btn" onclick="switchTab('reading',this)">📖 विवरण</button>
+      <button class="tab-btn" onclick="switchTab('upay',this)">🌿 उपाय</button>
+    </div>
+
+    <!-- TAB CHART -->
+    <div id="tab-chart" class="tab-content fade-in">
+      <div style="background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 24px rgba(180,60,0,0.10);border:1px solid rgba(185,28,28,0.08);margin-bottom:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <h3 class="hindi" style="color:#7f1d1d;font-size:14px;font-weight:700">🔯 उत्तर भारतीय कुंडली</h3>
+          <span class="badge badge-saffron">Vedic</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="kundliCanvas" width="320" height="320"></canvas>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px" id="chart-legend"></div>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(180,60,0,0.08);border:1px solid rgba(185,28,28,0.07);margin-bottom:16px">
+        <h4 class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700;margin-bottom:10px">⬆️ लग्न विवरण</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px" id="lagna-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB PLANETS -->
+    <div id="tab-planets" class="tab-content" style="display:none">
+      <div style="background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(180,60,0,0.10);border:1px solid rgba(185,28,28,0.08);margin-bottom:16px">
+        <div style="padding:14px 16px;border-bottom:1px solid rgba(185,28,28,0.08);display:flex;align-items:center;justify-content:space-between">
+          <h3 class="hindi" style="color:#7f1d1d;font-size:14px;font-weight:700">🪐 नवग्रह स्थिति</h3>
+          <span style="font-size:11px;color:#9ca3af">Planetary Positions</span>
+        </div>
+        <table class="planet-table">
+          <thead>
+            <tr><th>ग्रह</th><th>राशि</th><th>भाव</th><th>अंश</th><th>स्थिति</th></tr>
+          </thead>
+          <tbody id="planet-rows"></tbody>
+        </table>
+      </div>
+      <div style="background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 12px rgba(180,60,0,0.08);border:1px solid rgba(185,28,28,0.07)">
+        <h4 class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700;margin-bottom:10px">🌙 नक्षत्र विवरण</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="nakshatra-grid"></div>
+      </div>
+    </div>
+
+    <!-- TAB DOSHA -->
+    <div id="tab-dosha" class="tab-content" style="display:none">
+      <div style="background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 24px rgba(180,60,0,0.10);border:1px solid rgba(185,28,28,0.08);margin-bottom:16px">
+        <h3 class="hindi" style="color:#7f1d1d;font-size:14px;font-weight:700;margin-bottom:14px">⚠️ ग्रह दोष विश्लेषण</h3>
+        <div style="display:flex;flex-direction:column;gap:10px" id="dosha-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB READING -->
+    <div id="tab-reading" class="tab-content" style="display:none">
+      <div class="reading-card" style="padding:16px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+          <span style="font-size:22px">🤖</span>
+          <div>
+            <h3 class="hindi" style="color:#7f1d1d;font-size:14px;font-weight:700">AI आचार्य का विवरण</h3>
+            <p style="font-size:11px;color:#9ca3af">Powered by Claude AI</p>
+          </div>
+        </div>
+        <div id="ai-reading-content" class="hindi-sans" style="color:#3b1a08;font-size:13px;line-height:1.8">
+          <div style="text-align:center;padding:30px;color:#9ca3af">
+            <div style="font-size:40px;margin-bottom:10px">🔯</div>
+            <p class="hindi" style="font-size:13px">कुंडली बनाएं और AI विवरण यहाँ दिखेगा</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB UPAY -->
+    <div id="tab-upay" class="tab-content" style="display:none">
+      <div style="background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 24px rgba(180,60,0,0.10);border:1px solid rgba(185,28,28,0.08)" id="upay-content">
+        <h3 class="hindi" style="color:#7f1d1d;font-size:14px;font-weight:700;margin-bottom:14px">🌿 व्यक्तिगत उपाय</h3>
+        <div style="text-align:center;padding:30px;color:#9ca3af">
+          <div style="font-size:40px;margin-bottom:10px">🪔</div>
+          <p class="hindi" style="font-size:13px">कुंडली बनाएं और उपाय यहाँ दिखेंगे</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSULT CTA -->
+    <div style="background:linear-gradient(135deg,#fff7ed,#fef3c7);border-radius:16px;padding:16px;border:1.5px solid rgba(185,28,28,0.15);margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <span style="font-size:24px">🧘</span>
+        <div>
+          <div class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700">व्यक्तिगत ज्योतिष परामर्श</div>
+          <div style="font-size:11px;color:#9ca3af">Expert Astrologer Consultation</div>
+        </div>
+      </div>
+      <p class="hindi-sans" style="font-size:12px;color:#6b7280;margin-bottom:12px;line-height:1.6">AI कुंडली के बाद विशेषज्ञ ज्योतिषाचार्य से विस्तृत परामर्श लें</p>
+      <button style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:'Noto Serif Devanagari',serif">🧘 ज्योतिषाचार्य से मिलें →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div style="max-width:500px;margin:0 auto;display:flex;align-items:center;justify-content:space-around;padding:8px">
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1" onclick="window.location.href='index.html'">
+      <i class="nav-icon fas fa-home"></i><span class="nav-lbl hindi">होम</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1">
+      <i class="nav-icon fas fa-robot"></i><span class="nav-lbl">AI</span>
+    </button>
+    <button class="nav-item active flex flex-col items-center gap-0.5 px-3 py-1" style="background:rgba(185,28,28,0.07);border-radius:12px">
+      <i class="nav-icon fas fa-star" style="color:#b91c1c"></i><span class="nav-lbl hindi" style="color:#b91c1c;font-weight:600">कुंडली</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1">
+      <i class="nav-icon fas fa-calendar-alt"></i><span class="nav-lbl hindi">पंचांग</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1">
+      <i class="nav-icon fas fa-leaf"></i><span class="nav-lbl hindi">उपाय</span>
+    </button>
+    <button class="nav-item flex flex-col items-center gap-0.5 px-3 py-1">
+      <i class="nav-icon fas fa-user"></i><span class="nav-lbl hindi">प्रोफाइल</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+const RASHIS=['मेष','वृषभ','मिथुन','कर्क','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुम्भ','मीन'];
+const RASHI_LORDS=['मंगल','शुक्र','बुध','चंद्र','सूर्य','बुध','शुक्र','मंगल','गुरु','शनि','शनि','गुरु'];
+const RASHI_ELEMENT=['अग्नि','पृथ्वी','वायु','जल','अग्नि','पृथ्वी','वायु','जल','अग्नि','पृथ्वी','वायु','जल'];
+const NAKSHATRA_LIST=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वा फाल्गुनी','उत्तरा फाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
+const HOUSES_HI=['प्रथम','द्वितीय','तृतीय','चतुर्थ','पंचम','षष्ठ','सप्तम','अष्टम','नवम','दशम','एकादश','द्वादश'];
+
+let apiKey=localStorage.getItem('sk_kundli')||'';
+let currentKundli=null;
+
+function showApiModal(){document.getElementById('api-modal').classList.add('show')}
+function closeModal(){document.getElementById('api-modal').classList.remove('show')}
+function saveKey(){
+  const k=document.getElementById('api-inp').value.trim();
+  if(!k.startsWith('sk-ant')){alert('सही API Key डालें');return;}
+  apiKey=k;localStorage.setItem('sk_kundli',k);closeModal();
+}
+function fillSample(n,d,t,p){
+  document.getElementById('f-name').value=n;
+  document.getElementById('f-dob').value=d;
+  document.getElementById('f-time').value=t;
+  document.getElementById('f-place').value=p;
+}
+function selectGender(el){
+  document.querySelectorAll('label[onclick^="selectGender"]').forEach(l=>{
+    l.style.borderColor='rgba(185,28,28,0.2)';l.style.background='#fff7ed';
+  });
+  el.style.borderColor='#b91c1c';el.style.background='#fff5f5';
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.style.display='none');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).style.display='block';
+  btn.classList.add('active');
+}
+
+function calcKundli(dob,timeStr,place){
+  const[year,month,day]=dob.split('-').map(Number);
+  const[hour,minute]=timeStr.split(':').map(Number);
+  const a=Math.floor((14-month)/12);
+  const y=year+4800-a;
+  const m=month+12*a-3;
+  const JD=day+Math.floor((153*m+2)/5)+365*y+Math.floor(y/4)-Math.floor(y/100)+Math.floor(y/400)-32045;
+  const JDN=JD+(hour-5.5)/24+minute/1440;
+  const T=(JDN-2451545.0)/36525;
+  const ayanamsha=23.85+T*50.3/3600;
+  const D=JDN-2451545.0;
+  const g=(357.529+0.98560028*D)%360;
+  const q=(280.459+0.98564736*D)%360;
+  const sunT=(q+1.915*Math.sin(g*Math.PI/180)+0.020*Math.sin(2*g*Math.PI/180))%360;
+  const sunV=((sunT-ayanamsha)%360+360)%360;
+  const mML=(218.316+13.176396*D)%360;
+  const mMA=(134.963+13.064993*D)%360;
+  const mEv=1.274*Math.sin((2*(mML-sunT)-mMA)*Math.PI/180);
+  const moonT=(mML+6.289*Math.sin(mMA*Math.PI/180)+mEv)%360;
+  const moonV=((moonT-ayanamsha)%360+360)%360;
+  const marsL=((355.433+0.52402*D-ayanamsha)%360+360)%360;
+  const mercL=((252.251+4.09234*D-ayanamsha)%360+360)%360;
+  const jupL=((34.396+0.08309*D-ayanamsha)%360+360)%360;
+  const venL=((181.979+1.60213*D-ayanamsha)%360+360)%360;
+  const satL=((50.077+0.03346*D-ayanamsha)%360+360)%360;
+  const rahuL=((125.045-0.05295*D-ayanamsha)%360+360)%360;
+  const ketuL=(rahuL+180)%360;
+  const RAMC=(280.46061837+360.98564736629*(JDN-2451545))%360;
+  const lagnaAngle=(RAMC+(hour*15+minute*0.25))%360;
+  const lagnaV=((lagnaAngle-ayanamsha)%360+360)%360;
+  const lagna=Math.floor(lagnaV/30);
+  function toHouse(lon){return((Math.floor(lon/30)-lagna+12)%12)+1}
+  function toDeg(lon){return(lon%30).toFixed(2)+'°'}
+  function getStatus(pl,r){
+    const ex={'सूर्य':0,'चंद्र':1,'मंगल':9,'बुध':5,'गुरु':3,'शुक्र':11,'शनि':6};
+    const de={'सूर्य':6,'चंद्र':7,'मंगल':3,'बुध':11,'गुरु':9,'शुक्र':5,'शनि':0};
+    if(ex[pl]===r)return'🔥 उच्च';if(de[pl]===r)return'⬇️ नीच';return'✅ सामान्य';
+  }
+  const planets=[
+    {name:'सूर्य',emoji:'☀️',lon:sunV, rashi:Math.floor(sunV/30), house:toHouse(sunV), deg:toDeg(sunV), status:getStatus('सूर्य',Math.floor(sunV/30))},
+    {name:'चंद्र',emoji:'🌙',lon:moonV,rashi:Math.floor(moonV/30),house:toHouse(moonV),deg:toDeg(moonV),status:getStatus('चंद्र',Math.floor(moonV/30))},
+    {name:'मंगल',emoji:'🔴',lon:marsL,rashi:Math.floor(marsL/30),house:toHouse(marsL),deg:toDeg(marsL),status:getStatus('मंगल',Math.floor(marsL/30))},
+    {name:'बुध', emoji:'💚',lon:mercL,rashi:Math.floor(mercL/30),house:toHouse(mercL),deg:toDeg(mercL),status:getStatus('बुध',Math.floor(mercL/30))},
+    {name:'गुरु',emoji:'🟡',lon:jupL, rashi:Math.floor(jupL/30), house:toHouse(jupL), deg:toDeg(jupL), status:getStatus('गुरु',Math.floor(jupL/30))},
+    {name:'शुक्र',emoji:'⬜',lon:venL, rashi:Math.floor(venL/30), house:toHouse(venL), deg:toDeg(venL), status:getStatus('शुक्र',Math.floor(venL/30))},
+    {name:'शनि',emoji:'🔵',lon:satL, rashi:Math.floor(satL/30), house:toHouse(satL), deg:toDeg(satL), status:getStatus('शनि',Math.floor(satL/30))},
+    {name:'राहु',emoji:'☊',lon:rahuL,rashi:Math.floor(rahuL/30),house:toHouse(rahuL),deg:toDeg(rahuL),status:'सदा वक्री'},
+    {name:'केतु',emoji:'☋',lon:ketuL,rashi:Math.floor(ketuL/30),house:toHouse(ketuL),deg:toDeg(ketuL),status:'सदा वक्री'},
+  ];
+  const nkIdx=Math.floor(moonV/(360/27));
+  const nakshatra=NAKSHATRA_LIST[nkIdx];
+  const nakshatraPada=Math.floor((moonV%(360/27))/(360/27/4))+1;
+  const marsHouse=toHouse(marsL);
+  const mangalDosha=[1,2,4,7,8,12].includes(marsHouse);
+  const rahuH=toHouse(rahuL),ketuH=toHouse(ketuL);
+  const pH=planets.slice(0,7).map(p=>p.house);
+  let ksDosha=false;
+  if(rahuH<ketuH){ksDosha=pH.every(h=>h>rahuH&&h<ketuH);}
+  else{ksDosha=pH.every(h=>h>rahuH||h<ketuH);}
+  const moonR=Math.floor(moonV/30),satR=Math.floor(satL/30);
+  const satMoonDiff=Math.abs(satR-moonR);
+  const sadesati=satMoonDiff<=1||satMoonDiff>=11;
+  const jupH=toHouse(jupL);
+  const guruChandal=jupH===toHouse(rahuL)||jupH===toHouse(ketuL);
+  const sunH=toHouse(sunV);
+  const pitraDosha=sunH===9&&(toHouse(rahuL)===9||toHouse(ketuL)===9);
+  return{lagna,lagnaV,planets,nakshatra,nakshatraPada,moonRashi:Math.floor(moonV/30),sunRashi:Math.floor(sunV/30),doshas:{mangalDosha,ksDosha,sadesati,guruChandal,pitraDosha},year,month,day,hour,minute,place};
+}
+
+function drawKundli(k){
+  const canvas=document.getElementById('kundliCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  const pad=8,cw=(W-2*pad)/4,ch=(H-2*pad)/4;
+  ctx.fillStyle='#fffbf5';
+  ctx.beginPath();ctx.roundRect(pad,pad,W-2*pad,H-2*pad,12);ctx.fill();
+  ctx.strokeStyle='#b91c1c';ctx.lineWidth=1.5;
+  ctx.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  const ip=pad+cw;ctx.strokeRect(ip,ip,W-2*ip,H-2*ip);
+  [[pad,pad,pad+cw,pad+ch],[W-pad,pad,W-pad-cw,pad+ch],[pad,H-pad,pad+cw,H-pad-ch],[W-pad,H-pad,W-pad-cw,H-pad-ch]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  [[pad+cw,pad,pad+cw,pad+ch],[pad+2*cw,pad,pad+2*cw,pad+ch],[pad+cw,H-pad,pad+cw,H-pad-ch],[pad+2*cw,H-pad,pad+2*cw,H-pad-ch],[pad,pad+ch,pad+cw,pad+ch],[pad,pad+2*ch,pad+cw,pad+2*ch],[W-pad,pad+ch,W-pad-cw,pad+ch],[W-pad,pad+2*ch,W-pad-cw,pad+2*ch]].forEach(([x1,y1,x2,y2])=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  const hPos={
+    1:{x:pad+1.5*cw,y:pad+0.5*ch},
+    2:{x:pad+0.5*cw+cw*0.25,y:pad+0.5*ch+ch*0.25},
+    3:{x:pad+0.5*cw,y:pad+0.5*ch+ch*0.5},
+    4:{x:pad+0.5*cw,y:pad+1.5*ch},
+    5:{x:pad+0.5*cw,y:pad+2.5*ch},
+    6:{x:pad+0.5*cw+cw*0.25,y:pad+2.5*ch+ch*0.25},
+    7:{x:pad+1.5*cw,y:pad+3.5*ch},
+    8:{x:pad+2.5*cw+cw*0.25,y:pad+2.5*ch+ch*0.25},
+    9:{x:pad+3.5*cw-cw*0.1,y:pad+2.5*ch},
+    10:{x:pad+3.5*cw-cw*0.1,y:pad+1.5*ch},
+    11:{x:pad+3.5*cw-cw*0.25,y:pad+0.5*ch+ch*0.25},
+    12:{x:pad+2.5*cw,y:pad+0.5*ch},
+  };
+  const houseRashi={};
+  for(let h=1;h<=12;h++)houseRashi[h]=(k.lagna+h-1)%12;
+  const housePlanets={};
+  for(let h=1;h<=12;h++)housePlanets[h]=[];
+  k.planets.forEach(p=>housePlanets[p.house].push(p));
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  Object.entries(hPos).forEach(([house,pos])=>{
+    const h=parseInt(house),r=houseRashi[h];
+    ctx.fillStyle='#9ca3af';ctx.font=`${Math.floor(cw*0.22)}px Poppins`;
+    ctx.fillText(h,pos.x,pos.y-ch*0.18);
+    ctx.fillStyle=h===1?'#7f1d1d':'#3b1a08';
+    ctx.font=`${h===1?'bold ':''}${Math.floor(cw*0.22)}px 'Noto Serif Devanagari'`;
+    ctx.fillText(RASHIS[r],pos.x,pos.y);
+    const pl=housePlanets[h];
+    if(pl.length>0){
+      ctx.font=`${Math.floor(cw*0.19)}px 'Noto Sans Devanagari'`;
+      ctx.fillStyle='#b91c1c';
+      ctx.fillText(pl.map(p=>p.name.substring(0,2)).join(' '),pos.x,pos.y+ch*0.22);
+    }
+    if(h===1){ctx.strokeStyle='#b91c1c';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(pos.x,pos.y-ch*0.1,cw*0.38,0,Math.PI*2);ctx.stroke();ctx.lineWidth=1.5;}
+  });
+  ctx.fillStyle='#fff7ed';ctx.fillRect(ip,ip,W-2*ip,H-2*ip);
+  ctx.strokeStyle='#b91c1c';ctx.strokeRect(ip,ip,W-2*ip,H-2*ip);
+  ctx.fillStyle='#7f1d1d';ctx.font=`bold ${Math.floor(cw*0.5)}px 'Noto Serif Devanagari'`;
+  ctx.fillText('ॐ',W/2,H/2-ch*0.1);
+  ctx.font=`${Math.floor(cw*0.2)}px 'Noto Serif Devanagari'`;
+  ctx.fillStyle='#b91c1c';ctx.fillText('संकटहरण',W/2,H/2+ch*0.35);
+}
+
+function populatePersonCard(name,dob,time,place,gender,k){
+  document.getElementById('pc-name').textContent=name;
+  document.getElementById('pc-dob').textContent=`📅 ${dob} | ⏰ ${time} | 📍 ${place}`;
+  document.getElementById('pc-avatar').textContent=gender==='महिला'?'👩':'🧑';
+  document.getElementById('pc-tags').innerHTML=[
+    `लग्न: ${RASHIS[k.lagna]}`,`राशि: ${RASHIS[k.moonRashi]}`,`नक्षत्र: ${k.nakshatra}`
+  ].map(t=>`<span style="background:rgba(255,255,255,0.2);border-radius:99px;padding:3px 10px;font-size:10px;color:#fff;font-family:'Noto Sans Devanagari',sans-serif">${t}</span>`).join('');
+}
+
+function populateLagnaCard(k){
+  document.getElementById('lagna-grid').innerHTML=[
+    {l:'लग्न',v:RASHIS[k.lagna]},{l:'लग्नेश',v:RASHI_LORDS[k.lagna]},{l:'तत्व',v:RASHI_ELEMENT[k.lagna]},
+    {l:'जन्म राशि',v:RASHIS[k.moonRashi]},{l:'नक्षत्र',v:k.nakshatra},{l:'पाद',v:k.nakshatraPada+'वाँ'},
+  ].map(i=>`<div style="background:#fff7ed;border-radius:10px;padding:10px;text-align:center;border:1px solid rgba(185,28,28,0.1)"><div style="font-size:10px;color:#9ca3af;margin-bottom:3px;font-family:'Noto Sans Devanagari',sans-serif">${i.l}</div><div class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700">${i.v}</div></div>`).join('');
+}
+
+function populatePlanetTable(k){
+  document.getElementById('planet-rows').innerHTML=k.planets.map(p=>`<tr><td><span style="margin-right:6px">${p.emoji}</span><span class="hindi">${p.name}</span></td><td class="hindi">${RASHIS[p.rashi]}</td><td class="hindi">${HOUSES_HI[p.house-1]}</td><td>${p.deg}</td><td style="font-size:11px">${p.status}</td></tr>`).join('');
+  document.getElementById('nakshatra-grid').innerHTML=[
+    {l:'जन्म नक्षत्र',v:k.nakshatra},{l:'नक्षत्र पाद',v:k.nakshatraPada+'वाँ'},
+    {l:'जन्म राशि',v:RASHIS[k.moonRashi]},{l:'राशि स्वामी',v:RASHI_LORDS[k.moonRashi]},
+  ].map(i=>`<div style="background:#fff7ed;border-radius:10px;padding:10px;border:1px solid rgba(185,28,28,0.1)"><div style="font-size:10px;color:#9ca3af;margin-bottom:3px;font-family:'Noto Sans Devanagari',sans-serif">${i.l}</div><div class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700">${i.v}</div></div>`).join('');
+}
+
+function populateDoshas(k){
+  const doshas=[
+    {name:'मंगल दोष',present:k.doshas.mangalDosha,emoji:'🔴',desc:k.doshas.mangalDosha?`मंगल ${HOUSES_HI[k.planets[2].house-1]} भाव में। विवाह पर प्रभाव।`:'मंगल दोष नहीं है।',upay:'मंगलवार को हनुमान जी को सिंदूर चढ़ाएं।'},
+    {name:'काल सर्प दोष',present:k.doshas.ksDosha,emoji:'🐍',desc:k.doshas.ksDosha?'सभी ग्रह राहु-केतु के बीच।':'काल सर्प दोष नहीं है।',upay:'नागपंचमी पर नाग पूजा करें।'},
+    {name:'शनि साढ़ेसाती',present:k.doshas.sadesati,emoji:'🔵',desc:k.doshas.sadesati?'शनि चंद्र के निकट है।':'साढ़ेसाती नहीं है।',upay:'शनिवार को सरसों का तेल चढ़ाएं।'},
+    {name:'गुरु चांडाल दोष',present:k.doshas.guruChandal,emoji:'🟡',desc:k.doshas.guruChandal?'गुरु राहु/केतु के साथ है।':'गुरु चांडाल दोष नहीं है।',upay:'गुरुवार को पीले वस्त्र पहनें।'},
+    {name:'पितृ दोष',present:k.doshas.pitraDosha,emoji:'☀️',desc:k.doshas.pitraDosha?'सूर्य नवम भाव में राहु/केतु के साथ।':'पितृ दोष नहीं है।',upay:'पितृ पक्ष में श्राद्ध करें।'},
+  ];
+  document.getElementById('dosha-list').innerHTML=doshas.map(d=>`
+    <div class="dosha-card ${d.present?'dosha-present':'dosha-absent'}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:20px">${d.emoji}</span>
+          <div>
+            <div class="hindi" style="font-size:12px;font-weight:700;color:${d.present?'#b91c1c':'#15803d'}">${d.name}</div>
+            <div class="hindi-sans" style="font-size:11px;color:${d.present?'#dc2626':'#16a34a'};margin-top:3px">${d.desc}</div>
+          </div>
+        </div>
+        <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;flex-shrink:0;${d.present?'background:#fee2e2;color:#b91c1c':'background:#dcfce7;color:#15803d'}">${d.present?'दोष है':'दोष नहीं'}</span>
+      </div>
+      ${d.present?`<div style="margin-top:10px;background:rgba(255,255,255,0.6);border-radius:8px;padding:8px"><div style="font-size:10px;color:#9ca3af;margin-bottom:3px">🌿 उपाय:</div><div class="hindi-sans" style="font-size:11px;color:#374151;line-height:1.5">${d.upay}</div></div>`:''}
+    </div>`).join('');
+}
+
+function populateChartLegend(k){
+  document.getElementById('chart-legend').innerHTML=k.planets.slice(0,7).map(p=>`<div style="display:flex;align-items:center;gap:6px;background:#fff7ed;border-radius:8px;padding:6px 8px;border:1px solid rgba(185,28,28,0.08)"><span style="font-size:14px">${p.emoji}</span><span class="hindi" style="font-size:11px;color:#7f1d1d;font-weight:600">${p.name}</span><span class="hindi" style="font-size:10px;color:#9ca3af">→ ${RASHIS[p.rashi]}</span></div>`).join('');
+}
+
+const DEMO_READING=`🙏 **कुंडली विवरण**\n\n**लग्न विश्लेषण:**\nआपकी कुंडली में लग्न राशि के अनुसार आप स्वभाव से सक्रिय, महत्वाकांक्षी और साहसी हैं। नेतृत्व की अद्भुत क्षमता है।\n\n**व्यक्तित्व:**\nआप बुद्धिमान, परिश्रमी और सत्यनिष्ठ हैं। आपका स्वभाव मिलनसार है।\n\n**करियर और धन:**\nव्यवसाय या तकनीकी क्षेत्र में सफलता मिलेगी। आर्थिक स्थिति मजबूत होगी।\n\n**विवाह और प्रेम:**\nवैवाहिक जीवन सुखद रहेगा। जीवनसाथी बुद्धिमान मिलेंगे।\n\n**स्वास्थ्य:**\nसामान्यतः अच्छा रहेगा। पाचन का ध्यान रखें।\n\n**मंत्र:** ॐ नमः शिवाय — प्रतिदिन 108 बार जाप करें।`;
+
+const DEMO_UPAY=[
+  {emoji:'🪔',title:'प्रतिदिन',desc:'सूर्योदय के समय सूर्य को जल अर्पित करें। "ॐ सूर्याय नमः" का 12 बार जाप करें।'},
+  {emoji:'🌿',title:'साप्ताहिक',desc:'मंगलवार को हनुमान जी को चमेली का तेल चढ़ाएं। शनिवार को काले तिल दान करें।'},
+  {emoji:'💎',title:'रत्न परामर्श',desc:'लग्नेश के अनुसार माणिक या पुखराज शुभ रहेगा।'},
+  {emoji:'🙏',title:'मंत्र जाप',desc:'"ॐ नमः शिवाय" प्रतिदिन 108 बार जाप करें।'},
+  {emoji:'🍃',title:'दान',desc:'गुरुवार को पीले वस्त्र और केला दान करें।'},
+];
+
+function renderReading(text){
+  document.getElementById('ai-reading-content').innerHTML=`<div class="hindi-sans" style="color:#3b1a08;font-size:13px;line-height:1.9;white-space:pre-wrap">${text.replace(/\*\*(.*?)\*\*/g,'<strong style="color:#7f1d1d">$1</strong>')}</div>`;
+}
+
+function renderUpay(list){
+  document.getElementById('upay-content').innerHTML=`
+    <h3 class="hindi" style="color:#7f1d1d;font-size:14px;font-weight:700;margin-bottom:14px">🌿 व्यक्तिगत उपाय</h3>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${list.map(u=>`<div style="display:flex;gap:12px;background:#fff7ed;border-radius:12px;padding:12px;border:1px solid rgba(185,28,28,0.1)"><span style="font-size:24px;flex-shrink:0">${u.emoji}</span><div><div class="hindi" style="color:#7f1d1d;font-size:13px;font-weight:700;margin-bottom:4px">${u.title}</div><div class="hindi-sans" style="font-size:12px;color:#4b5563;line-height:1.6">${u.desc}</div></div></div>`).join('')}
+    </div>
+    <div style="margin-top:14px;background:linear-gradient(135deg,#7f1d1d,#ea580c);border-radius:12px;padding:14px;text-align:center">
+      <div class="hindi" style="color:#fff;font-size:13px;font-weight:700;margin-bottom:6px">विशेषज्ञ से मिलें</div>
+      <button style="background:#fff;border:none;border-radius:8px;padding:8px 20px;color:#7f1d1d;font-weight:700;font-size:12px;cursor:pointer;font-family:'Noto Serif Devanagari',serif">🧘 अभी बात करें</button>
+    </div>`;
+}
+
+async function fetchAIReading(k,name,gender){
+  document.getElementById('ai-reading-content').innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:36px;animation:omPulse 1.5s infinite">🤖</div><p class="hindi" style="color:#9ca3af;margin-top:10px;font-size:13px">AI आचार्य विश्लेषण कर रहे हैं...</p></div>`;
+  if(!apiKey){
+    await new Promise(r=>setTimeout(r,1800));
+    renderReading(DEMO_READING+'\n\n⚠️ Demo — API Key जोड़ें पूर्ण AI के लिए');
+    renderUpay(DEMO_UPAY);return;
+  }
+  const planetSummary=k.planets.map(p=>`${p.name}: ${RASHIS[p.rashi]} राशि, ${HOUSES_HI[p.house-1]} भाव (${p.status})`).join('\n');
+  const prompt=`निम्न कुंडली का वैदिक विश्लेषण हिंदी में करें:\n\nव्यक्ति: ${name} (${gender})\nलग्न: ${RASHIS[k.lagna]}\nजन्म राशि: ${RASHIS[k.moonRashi]}\nनक्षत्र: ${k.nakshatra}\n\nग्रह:\n${planetSummary}\n\nदोष: ${k.doshas.mangalDosha?'मंगल दोष,':''}${k.doshas.ksDosha?'काल सर्प,':''}${k.doshas.sadesati?'साढ़ेसाती':''}\n\nव्यक्तित्व, करियर, विवाह, स्वास्थ्य, धन, भाग्य पर विश्लेषण करें। प्रत्येक के लिए मंत्र/उपाय दें। 300 शब्द।`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system:'आप वैदिक ज्योतिषाचार्य हैं। सरल हिंदी में कुंडली विश्लेषण करें।',messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    if(data.error){renderReading('⚠️ त्रुटि: '+data.error.message);return;}
+    renderReading(data.content?.[0]?.text||'उत्तर नहीं मिला।');
+    renderUpay(DEMO_UPAY);
+  }catch(e){renderReading('⚠️ कनेक्शन त्रुटि।');renderUpay(DEMO_UPAY);}
+}
+
+async function generateKundli(){
+  const name=document.getElementById('f-name').value.trim();
+  const dob=document.getElementById('f-dob').value;
+  const time=document.getElementById('f-time').value;
+  const place=document.getElementById('f-place').value.trim();
+  const gEl=document.querySelector('input[name="gender"]:checked');
+  const gender=gEl?gEl.value:'पुरुष';
+  if(!name){alert('कृपया नाम भरें');return;}
+  if(!dob){alert('कृपया जन्म तिथि भरें');return;}
+  if(!time){alert('कृपया जन्म समय भरें');return;}
+  if(!place){alert('कृपया जन्म स्थान भरें');return;}
+  const overlay=document.getElementById('loading-overlay');
+  overlay.style.display='flex';
+  document.getElementById('gen-btn').disabled=true;
+  await new Promise(r=>setTimeout(r,2000));
+  const k=calcKundli(dob,time,place);
+  currentKundli=k;
+  overlay.style.display='none';
+  document.getElementById('gen-btn').disabled=false;
+  document.getElementById('kundli-chart-container').style.display='block';
+  document.getElementById('kundli-chart-container').scrollIntoView({behavior:'smooth'});
+  populatePersonCard(name,dob,time,place,gender,k);
+  drawKundli(k);
+  populateChartLegend(k);
+  populateLagnaCard(k);
+  populatePlanetTable(k);
+  populateDoshas(k);
+  fetchAIReading(k,name,gender);
+}
+
+window.onload=()=>{
+  if(!apiKey)setTimeout(()=>showApiModal(),1200);
+};
+</script>
+</body>
+</html>
