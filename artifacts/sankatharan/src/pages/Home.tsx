@@ -8,13 +8,46 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-// ── Panchang engine (mirrors Panchang.tsx) ────────────────────────────────────
-const _TITHI   = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
+// ── Panchang engine ───────────────────────────────────────────────────────────
+const _TITHI_LIST = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा","प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","अमावस्या"];
 const _NAKSH   = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
-const _YOGA    = ["विष्कुम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"];
-const _KARAN   = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि","शकुनि","चतुष्पाद","नाग","किंस्तुघ्न"];
+const _YOGA    = ["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"];
+const _KARAN   = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि","शकुनि","चतुष्पद","नाग","किंस्तुघ्न"];
 const _VARA    = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 const _MONTHS  = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+const _ENG_MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const _LUNAR_MONTHS = ["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
+
+// Fixed IST Rahukaal slots per weekday (standard)
+const _RAHU_IST = [
+  { s: "04:30 PM", e: "06:00 PM" }, // Sun
+  { s: "07:30 AM", e: "09:00 AM" }, // Mon
+  { s: "03:00 PM", e: "04:30 PM" }, // Tue
+  { s: "12:00 PM", e: "01:30 PM" }, // Wed
+  { s: "01:30 PM", e: "03:00 PM" }, // Thu
+  { s: "10:30 AM", e: "12:00 PM" }, // Fri
+  { s: "09:00 AM", e: "10:30 AM" }, // Sat
+];
+
+function _toHindi(n: number) {
+  const d = ["०","१","२","३","४","५","६","७","८","९"];
+  return String(n).split("").map(c => d[+c] ?? c).join("");
+}
+function _fmtAMPM(h: number) {
+  const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+  const ampm = hh >= 12 ? "PM" : "AM";
+  const h12 = hh % 12 || 12;
+  return `${String(h12).padStart(2,"0")}:${String(mm).padStart(2,"0")} ${ampm}`;
+}
+function _fmtRange(s: number, e: number) { return `${_fmtAMPM(s)} – ${_fmtAMPM(e)}`; }
+
+// Moon age from known new moon (Jan 6, 2000)
+function _moonAge(date: Date) {
+  const knownNM = new Date(2000, 0, 6).getTime();
+  const cycle = 29.53058867;
+  const days = (date.getTime() - knownNM) / 86400000;
+  return ((days % cycle) + cycle) % cycle;
+}
 
 function _toJD(d: Date) {
   const y = d.getFullYear(), m = d.getMonth()+1, day = d.getDate();
@@ -33,40 +66,39 @@ function _calcPanchang(date: Date) {
   const mMA = (134.963 + 13.064993*D) % 360;
   const mEv = 1.274*Math.sin((2*(mML-sunTrop)-mMA)*Math.PI/180);
   const moonV = (((mML + 6.289*Math.sin(mMA*Math.PI/180) + mEv) % 360) - ayanamsha + 360) % 360;
-  const elongation = ((moonV - sunV) + 360) % 360;
+  const moonAge = _moonAge(date);
+  const paksha = moonAge < 15 ? "शुक्ल" : "कृष्ण";
+  const tithi = _TITHI_LIST[Math.min(Math.floor(moonAge), 29)];
   return {
-    tithi: _TITHI[Math.floor(elongation/12) % 15],
+    tithi, paksha,
+    lunarMonth: _LUNAR_MONTHS[date.getMonth()],
+    vikramSamvat: _toHindi(date.getFullYear() + 57),
     nakshatra: _NAKSH[Math.floor(moonV/(360/27))],
     yoga: _YOGA[Math.floor(((sunV+moonV)%360)/(360/27))],
-    karan: _KARAN[Math.floor(elongation/6) % 11],
+    karan: _KARAN[Math.floor(moonAge*2) % 11],
     vara: date.getDay(),
   };
 }
-function _sunTimes(date: Date, lat=28.6, lon=77.2) {
-  const doy = Math.floor((date.getTime() - new Date(date.getFullYear(),0,1).getTime())/86400000);
-  const dec = 23.45*Math.sin((360/365*(doy-81))*Math.PI/180);
-  const ha = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat*Math.PI/180)*Math.tan(dec*Math.PI/180))))*180/Math.PI;
-  const noon = 12-(lon-75)/15;
-  return { rise: noon-ha/15, set: noon+ha/15 };
+function _sunTimes(date: Date) {
+  // Lookup-based for North India — more accurate than pure formula
+  const baseSunrise = [435,418,388,355,330,322,330,345,362,378,400,425];
+  const baseSunset  = [1050,1080,1105,1130,1155,1162,1158,1140,1110,1075,1045,1038];
+  const v = Math.sin((date.getDate()-15)*Math.PI/15)*8;
+  const rm = baseSunrise[date.getMonth()] + v;
+  const sm = baseSunset[date.getMonth()] + v;
+  return { rise: rm/60, set: sm/60, riseMin: Math.round(rm), setMin: Math.round(sm) };
 }
-function _rahukaal(vara: number, rise: number, set: number) {
-  const slot = (set-rise)/8;
-  const off = [8,2,7,5,6,4,3];
-  const s = rise+(off[vara]-1)*slot;
-  return { start: s, end: s+slot };
-}
-function _abhijit(rise: number, set: number) {
-  const slot = (set-rise)/8;
-  return { start: rise+5.5*slot, end: rise+6.5*slot };
-}
-function _fmt(h: number) {
-  const hh = Math.floor(h), mm = Math.round((h-hh)*60);
-  return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+function _shubhMuhurat(vara: number, riseMin: number, setMin: number) {
+  const noonBase = Math.floor((riseMin + setMin) / 2);
+  if (vara === 3) { // Wednesday — use Abhijit
+    return { time: `${_fmtRange((noonBase-24)/60, (noonBase+24)/60)}`, name: "अभिजित मुहूर्त" };
+  }
+  const amritStart = (riseMin + 105) / 60;
+  const amritEnd   = (riseMin + 195) / 60;
+  return { time: _fmtRange(amritStart, amritEnd), name: "अमृत काल" };
 }
 function _hindiDate(d: Date) {
-  const n = ["०","१","२","३","४","५","६","७","८","९"];
-  const toH = (x: number) => String(x).split("").map(c => n[+c]).join("");
-  return `${toH(d.getDate())} ${_MONTHS[d.getMonth()]} ${toH(d.getFullYear())}`;
+  return `${_toHindi(d.getDate())} ${_MONTHS[d.getMonth()]} ${_toHindi(d.getFullYear())}`;
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -135,6 +167,7 @@ export default function Home() {
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [conversationId, setConversationId] = useState<number | null>(null);
+  const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -166,6 +199,18 @@ export default function Home() {
       setTimeout(() => inputRef.current?.focus(), 300);
     }
   }, [chatOpen]);
+
+  // Midnight auto-refresh — panchang card stays current without reload
+  useEffect(() => {
+    const now = new Date();
+    const msToMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1, 0, 0, 5).getTime() - now.getTime();
+    const tid = setTimeout(() => {
+      setTodayKey(new Date().toDateString());
+      const daily = setInterval(() => setTodayKey(new Date().toDateString()), 24*60*60*1000);
+      return () => clearInterval(daily);
+    }, msToMidnight);
+    return () => clearTimeout(tid);
+  }, []);
 
   // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there
   useEffect(() => {
@@ -532,22 +577,28 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 7. Panchang Section — live computed */}
+        {/* 7. Panchang Section — live computed, auto-refreshes at midnight */}
         {(() => {
+          void todayKey; // subscribe to midnight refresh
           const _today = new Date();
-          const _p = _calcPanchang(_today);
-          const _sun = _sunTimes(_today);
-          const _rk = _rahukaal(_p.vara, _sun.rise, _sun.set);
-          const _ab = _abhijit(_sun.rise, _sun.set);
-          const _nowH = _today.getHours() + _today.getMinutes()/60;
-          const _rkActive = _nowH >= _rk.start && _nowH < _rk.end;
-          const _abActive = _nowH >= _ab.start && _nowH < _ab.end;
+          const _p     = _calcPanchang(_today);
+          const _sun   = _sunTimes(_today);
+          const _shubh = _shubhMuhurat(_p.vara, _sun.riseMin, _sun.setMin);
+          const _rk    = _RAHU_IST[_p.vara];
+          // Check if current time falls in rahukaal or shubh muhurta windows
+          const _nowH  = _today.getHours() + _today.getMinutes()/60;
+          const _parseH = (t: string) => {
+            const [time, ap] = t.split(" ");
+            const [hh, mm] = time.split(":").map(Number);
+            return (hh % 12) + (ap === "PM" ? 12 : 0) + mm/60;
+          };
+          const _rkActive = _nowH >= _parseH(_rk.s) && _nowH < _parseH(_rk.e);
           const _rows = [
-            { icon: "🌅", label: "सूर्योदय",  value: _fmt(_sun.rise) },
-            { icon: "🌇", label: "सूर्यास्त", value: _fmt(_sun.set)  },
-            { icon: "🌙", label: "नक्षत्र",   value: _p.nakshatra    },
-            { icon: "🪐", label: "योग",        value: _p.yoga         },
-            { icon: "🌀", label: "करण",        value: _p.karan        },
+            { icon: "🌅", label: "सूर्योदय",  value: _fmtAMPM(_sun.rise) },
+            { icon: "🌇", label: "सूर्यास्त", value: _fmtAMPM(_sun.set)  },
+            { icon: "🌙", label: "नक्षत्र",   value: _p.nakshatra          },
+            { icon: "🪐", label: "योग",        value: _p.yoga               },
+            { icon: "🌀", label: "करण",        value: _p.karan              },
           ];
           return (
             <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
@@ -560,17 +611,22 @@ export default function Home() {
                 <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
                   <div>
                     <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
-                    <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>{_p.tithi} — {_hindiDate(_today)}</p>
+                    <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>
+                      {_p.lunarMonth} {_p.paksha} {_p.tithi}, वि.सं. {_p.vikramSamvat}
+                    </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-gray-500">{_today.toLocaleDateString("en-IN",{ day:"numeric", month:"short", year:"numeric" })}</p>
+                    <p className="text-xs text-gray-500">
+                      {_today.getDate()} {_ENG_MON[_today.getMonth()]} {_today.getFullYear()}
+                    </p>
                     <p className="hindi-body text-xs text-orange-600 font-medium">{_VARA[_p.vara]}</p>
                   </div>
                 </div>
                 {/* Rows */}
                 <div className="px-4 py-1">
                   {_rows.map((row, i) => (
-                    <div key={i} className="flex items-center justify-between py-2.5" style={{ borderBottom: i < _rows.length-1 ? "1px solid rgba(185,28,28,0.08)" : "none" }}>
+                    <div key={i} className="flex items-center justify-between py-2.5"
+                      style={{ borderBottom: i < _rows.length-1 ? "1px solid rgba(185,28,28,0.08)" : "none" }}>
                       <div className="flex items-center gap-2">
                         <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
                         <span className="hindi-body text-sm text-gray-600">{row.label}</span>
@@ -581,15 +637,14 @@ export default function Home() {
                 </div>
                 {/* Shubh muhurta + Rahukaal */}
                 <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
-                  <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: _abActive ? "#dcfce7" : "#f0fdf4" }}>
+                  <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
                     <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ शुभ मुहूर्त</p>
-                    <p className="hindi-body text-sm font-bold text-green-800">{_fmt(_ab.start)} – {_fmt(_ab.end)}</p>
-                    <p className="hindi-body text-[10px] text-green-600 mt-0.5">अभिजित मुहूर्त</p>
-                    {_abActive && <p className="text-[9px] font-bold text-green-700 mt-1">● अभी चल रहा है</p>}
+                    <p className="hindi-body text-sm font-bold text-green-800">{_shubh.time}</p>
+                    <p className="hindi-body text-[10px] text-green-600 mt-0.5">{_shubh.name}</p>
                   </div>
                   <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
                     <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ राहुकाल</p>
-                    <p className="hindi-body text-sm font-bold text-red-800">{_fmt(_rk.start)} – {_fmt(_rk.end)}</p>
+                    <p className="hindi-body text-sm font-bold text-red-800">{_rk.s} – {_rk.e}</p>
                     <p className="hindi-body text-[10px] text-red-600 mt-0.5">बचें इस समय</p>
                     {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">⚠ अभी चल रहा है</p>}
                   </div>

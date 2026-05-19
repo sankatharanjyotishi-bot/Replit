@@ -1,0 +1,162 @@
+// ══════════════════════════════════════
+// AUTO PANCHANG — Updates Every Day
+// ══════════════════════════════════════
+function loadDailyPanchang() {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun,1=Mon...6=Sat
+  const date = now.getDate();
+  const month = now.getMonth(); // 0-indexed
+  const year = now.getFullYear();
+
+  // ── Hindi days
+  const hindiDays = ['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+
+  // ── English months
+  const engMonths = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // ── Vikram Samvat (approx)
+  const vikramYear = year + 57;
+  const vikramYearHindi = toHindiNumerals(vikramYear);
+
+  // ── Hindi months (Lunar)
+  const hindiMonths = ['चैत्र','वैशाख','ज्येष्ठ','आषाढ़','श्रावण','भाद्रपद','आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन'];
+
+  // Approximate lunar month mapping
+  const lunarMonth = hindiMonths[month];
+
+  // ── Tithi calculation (simplified)
+  const tithiList = ['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा','प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','अमावस्या'];
+  const pakshaList = ['शुक्ल','कृष्ण'];
+
+  // Moon age (days since new moon) — simplified
+  const knownNewMoon = new Date(2000, 0, 6).getTime();
+  const lunarCycle = 29.53058867;
+  const daysSince = (now.getTime() - knownNewMoon) / (1000 * 60 * 60 * 24);
+  const moonAge = ((daysSince % lunarCycle) + lunarCycle) % lunarCycle;
+  const tithiIndex = Math.floor(moonAge);
+  const tithi = tithiList[Math.min(tithiIndex, 29)];
+  const paksha = moonAge < 15 ? 'शुक्ल' : 'कृष्ण';
+
+  // ── Nakshatra (27 nakshatras, cycle ~27.32 days)
+  const nakshatras = ['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्वा फाल्गुनी','उत्तरा फाल्गुनी','हस्त','चित्रा','स्वाति','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
+  const nakshatraDay = (now.getTime() / (1000*60*60*24*27.32) * 27) % 27;
+  const nakshatra = nakshatras[Math.floor(((nakshatraDay % 27) + 27) % 27)];
+
+  // ── Yoga (27 yogas)
+  const yogas = ['विष्कम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','इन्द्र','वैधृति'];
+  const yogaIdx = Math.floor((daysSince * 0.9) % 27);
+  const yoga = yogas[Math.abs(Math.floor(yogaIdx)) % 27];
+
+  // ── Karan (11 karans, repeat)
+  const karans = ['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि','शकुनि','चतुष्पद','नाग','किंस्तुघ्न'];
+  const karanIdx = Math.floor(moonAge * 2) % 11;
+  const karan = karans[karanIdx];
+
+  // ── Sunrise/Sunset (approximate for India - varies by location)
+  // Base: Delhi ~5:30 AM sunrise, varies by month
+  const sunriseMinutes = getSunriseMinutes(month, date);
+  const sunsetMinutes  = getSunsetMinutes(month, date);
+  const sunrise = formatTime(sunriseMinutes);
+  const sunset  = formatTime(sunsetMinutes);
+
+  // ── Rahukaal (day-specific, fixed slots)
+  const rahuSlots = [
+    { start: sunriseMinutes + 420, dur: 90 }, // Sun: 7th part (4:30 hrs from sunrise)
+    { start: sunriseMinutes + 480, dur: 90 }, // Mon: 2nd part
+    { start: sunriseMinutes + 120, dur: 90 }, // Tue: 7th slot
+    { start: sunriseMinutes + 360, dur: 90 }, // Wed: 5th
+    { start: sunriseMinutes + 300, dur: 90 }, // Thu: 6th
+    { start: sunriseMinutes + 600, dur: 90 }, // Fri: 4th from end
+    { start: sunriseMinutes + 240, dur: 90 }, // Sat: 3rd
+  ];
+
+  // Accurate Rahukaal times by day (IST standard)
+  const rahuKaalByDay = [
+    { s:'04:30 PM', e:'06:00 PM' }, // Sunday
+    { s:'07:30 AM', e:'09:00 AM' }, // Monday
+    { s:'03:00 PM', e:'04:30 PM' }, // Tuesday
+    { s:'12:00 PM', e:'01:30 PM' }, // Wednesday
+    { s:'01:30 PM', e:'03:00 PM' }, // Thursday
+    { s:'10:30 AM', e:'12:00 PM' }, // Friday
+    { s:'09:00 AM', e:'10:30 AM' }, // Saturday
+  ];
+  const rahu = rahuKaalByDay[day];
+
+  // ── Shubh Muhurat (Amrit Kaal — approx 90 min after sunrise)
+  const amritStart = formatTime(sunriseMinutes + 105);
+  const amritEnd   = formatTime(sunriseMinutes + 195);
+
+  // ── Abhijit Muhurat (around noon — most auspicious)
+  const noonBase = Math.floor((sunriseMinutes + sunsetMinutes) / 2);
+  const abhijitStart = formatTime(noonBase - 24);
+  const abhijitEnd   = formatTime(noonBase + 24);
+
+  // Pick shubh muhurat based on day
+  const shubhMuhurat = day === 3
+    ? { time: abhijitStart + ' - ' + abhijitEnd, name: 'अभिजित मुहूर्त' }
+    : { time: amritStart + ' - ' + amritEnd, name: 'अमृत काल' };
+
+  // ── Vikram Samvat date (approx)
+  const vikramDate = getVikramDate(date, month, year);
+
+  // ── Update DOM
+  document.getElementById('pc-date').textContent    = `${date} ${engMonths[month]} ${year}`;
+  document.getElementById('pc-day').textContent     = hindiDays[day];
+  document.getElementById('pc-tithi').textContent   = `${lunarMonth} ${paksha} ${tithi}, वि.सं. ${vikramYearHindi}`;
+  document.getElementById('pc-sunrise').textContent = sunrise;
+  document.getElementById('pc-sunset').textContent  = sunset;
+  document.getElementById('pc-nakshatra').textContent = nakshatra;
+  document.getElementById('pc-yoga').textContent    = yoga;
+  document.getElementById('pc-karan').textContent   = karan;
+  document.getElementById('pc-shubh').textContent   = shubhMuhurat.time;
+  document.getElementById('pc-shubh-name').textContent = shubhMuhurat.name;
+  document.getElementById('pc-rahu').textContent    = `${rahu.s} - ${rahu.e}`;
+}
+
+// ── Sunrise minutes from midnight (approximate India average)
+function getSunriseMinutes(month, date) {
+  // Approximate sunrise for North India (Delhi ~28.6°N)
+  // Jan~7:15, Feb~6:58, Mar~6:28, Apr~5:55, May~5:30, Jun~5:22
+  // Jul~5:30, Aug~5:45, Sep~6:02, Oct~6:18, Nov~6:40, Dec~7:05
+  const base = [435,418,388,355,330,322,330,345,362,378,400,425];
+  const variation = Math.sin((date - 15) * Math.PI / 15) * 8;
+  return Math.round(base[month] + variation);
+}
+
+function getSunsetMinutes(month, date) {
+  // Approximate sunset for North India
+  // Jan~17:30, Feb~18:00, Mar~18:25, Apr~18:50, May~19:15, Jun~19:22
+  const base = [1050,1080,1105,1130,1155,1162,1158,1140,1110,1075,1045,1038];
+  const variation = Math.sin((date - 15) * Math.PI / 15) * 8;
+  return Math.round(base[month] + variation);
+}
+
+function formatTime(minutes) {
+  const h = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 || 12;
+  return `${String(h12).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+function toHindiNumerals(n) {
+  const h = ['०','१','२','३','४','५','६','७','८','९'];
+  return String(n).split('').map(d => h[parseInt(d)] || d).join('');
+}
+
+function getVikramDate(d, m, y) {
+  // Vikram Samvat is ~57 years ahead
+  const vs = y + 57;
+  return toHindiNumerals(vs);
+}
+
+// ── Run on page load
+loadDailyPanchang();
+
+// ── Auto refresh at midnight
+const now2 = new Date();
+const msToMidnight = new Date(now2.getFullYear(), now2.getMonth(), now2.getDate()+1, 0, 0, 5).getTime() - now2.getTime();
+setTimeout(() => {
+  loadDailyPanchang();
+  setInterval(loadDailyPanchang, 24*60*60*1000);
+}, msToMidnight);
