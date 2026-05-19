@@ -1,0 +1,89 @@
+<!-- ══════ PANCHANG ══════ -->
+<section class="px-4 mb-5 reveal" id="panchang-section">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-bold text-base hindi" style="color:#7f1d1d">📅 आज का पंचांग</h3>
+    <span class="text-xs text-orange-500 font-medium cursor-pointer" onclick="window.location.href='panchang.html'">विस्तार से →</span>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-card overflow-hidden border border-orange-100" id="panchang-card">
+
+    <!-- Date header — auto fills via JS -->
+    <div class="px-4 py-3 flex items-center justify-between"
+         style="background:linear-gradient(90deg,#fff7ed,#fef3e2)">
+      <div>
+        <p class="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
+        <p class="font-bold hindi text-sm" style="color:#7f1d1d" id="pc-tithi">लोड हो रहा है...</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-gray-500" id="pc-date">—</p>
+        <p class="text-xs text-orange-600 font-medium hindi" id="pc-day">—</p>
+      </div>
+    </div>
+
+    <!-- Panchang rows -->
+    <div class="px-4 py-1">
+      <div class="panch-row flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                style="background:#fff7ed">🌅</span>
+          <span class="text-sm text-gray-600 hindi-sans">सूर्योदय</span>
+        </div>
+        <span class="text-sm font-semibold" style="color:#7f1d1d"
+              id="pc-sunrise">—</span>
+      </div>
+      <div class="panch-row flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                style="background:#fff7ed">🌇</span>
+          <span class="text-sm text-gray-600 hindi-sans">सूर्यास्त</span>
+        </div>
+        <span class="text-sm font-semibold" style="color:#7f1d1d"
+              id="pc-sunset">—</span>
+      </div>
+      <div class="panch-row flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                style="background:#fff7ed">🌙</span>
+          <span class="text-sm text-gray-600 hindi-sans">नक्षत्र</span>
+        </div>
+        <span class="text-sm font-semibold hindi" style="color:#7f1d1d"
+              id="pc-nakshatra">—</span>
+      </div>
+      <div class="panch-row flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                style="background:#fff7ed">🪐</span>
+          <span class="text-sm text-gray-600 hindi-sans">योग</span>
+        </div>
+        <span class="text-sm font-semibold hindi" style="color:#7f1d1d"
+              id="pc-yoga">—</span>
+      </div>
+      <div class="panch-row flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                style="background:#fff7ed">🌀</span>
+          <span class="text-sm text-gray-600 hindi-sans">करण</span>
+        </div>
+        <span class="text-sm font-semibold hindi" style="color:#7f1d1d"
+              id="pc-karan">—</span>
+      </div>
+    </div>
+
+    <!-- Shubh Muhurat & Rahukaal -->
+    <div class="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
+      <div class="rounded-xl p-3 text-center border-2 border-green-100"
+           style="background:#f0fdf4">
+        <p class="text-[10px] font-bold text-green-700 uppercase mb-1">✦ शुभ मुहूर्त</p>
+        <p class="text-sm font-bold text-green-800" id="pc-shubh">—</p>
+        <p class="text-[10px] text-green-600 mt-0.5" id="pc-shubh-name">—</p>
+      </div>
+      <div class="rounded-xl p-3 text-center border-2 border-red-100"
+           style="background:#fff5f5">
+        <p class="text-[10px] font-bold text-red-700 uppercase mb-1">⚠ राहुकाल</p>
+        <p class="text-sm font-bold text-red-800" id="pc-rahu">—</p>
+        <p class="text-[10px] text-red-600 mt-1 hindi">बचें इस समय</p>
+      </div>
+    </div>
+
+  </div>
+</section>

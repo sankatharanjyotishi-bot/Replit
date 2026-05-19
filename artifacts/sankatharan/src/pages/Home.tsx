@@ -8,6 +8,68 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
+// ── Panchang engine (mirrors Panchang.tsx) ────────────────────────────────────
+const _TITHI   = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
+const _NAKSH   = ["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वा फाल्गुनी","उत्तरा फाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
+const _YOGA    = ["विष्कुम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"];
+const _KARAN   = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि","शकुनि","चतुष्पाद","नाग","किंस्तुघ्न"];
+const _VARA    = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const _MONTHS  = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+
+function _toJD(d: Date) {
+  const y = d.getFullYear(), m = d.getMonth()+1, day = d.getDate();
+  const h = d.getHours() + d.getMinutes()/60;
+  const a = Math.floor((14-m)/12), Y = y+4800-a, M = m+12*a-3;
+  return day + Math.floor((153*M+2)/5) + 365*Y + Math.floor(Y/4) - Math.floor(Y/100) + Math.floor(Y/400) - 32045 + (h-12)/24;
+}
+function _calcPanchang(date: Date) {
+  const D = _toJD(date) - 2451545.0, T = D/36525;
+  const ayanamsha = 23.85 + T*50.3/3600;
+  const g = (357.529 + 0.98560028*D) % 360;
+  const q = (280.459 + 0.98564736*D) % 360;
+  const sunTrop = (q + 1.915*Math.sin(g*Math.PI/180) + 0.020*Math.sin(2*g*Math.PI/180)) % 360;
+  const sunV = ((sunTrop - ayanamsha) % 360 + 360) % 360;
+  const mML = (218.316 + 13.176396*D) % 360;
+  const mMA = (134.963 + 13.064993*D) % 360;
+  const mEv = 1.274*Math.sin((2*(mML-sunTrop)-mMA)*Math.PI/180);
+  const moonV = (((mML + 6.289*Math.sin(mMA*Math.PI/180) + mEv) % 360) - ayanamsha + 360) % 360;
+  const elongation = ((moonV - sunV) + 360) % 360;
+  return {
+    tithi: _TITHI[Math.floor(elongation/12) % 15],
+    nakshatra: _NAKSH[Math.floor(moonV/(360/27))],
+    yoga: _YOGA[Math.floor(((sunV+moonV)%360)/(360/27))],
+    karan: _KARAN[Math.floor(elongation/6) % 11],
+    vara: date.getDay(),
+  };
+}
+function _sunTimes(date: Date, lat=28.6, lon=77.2) {
+  const doy = Math.floor((date.getTime() - new Date(date.getFullYear(),0,1).getTime())/86400000);
+  const dec = 23.45*Math.sin((360/365*(doy-81))*Math.PI/180);
+  const ha = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat*Math.PI/180)*Math.tan(dec*Math.PI/180))))*180/Math.PI;
+  const noon = 12-(lon-75)/15;
+  return { rise: noon-ha/15, set: noon+ha/15 };
+}
+function _rahukaal(vara: number, rise: number, set: number) {
+  const slot = (set-rise)/8;
+  const off = [8,2,7,5,6,4,3];
+  const s = rise+(off[vara]-1)*slot;
+  return { start: s, end: s+slot };
+}
+function _abhijit(rise: number, set: number) {
+  const slot = (set-rise)/8;
+  return { start: rise+5.5*slot, end: rise+6.5*slot };
+}
+function _fmt(h: number) {
+  const hh = Math.floor(h), mm = Math.round((h-hh)*60);
+  return `${String(hh).padStart(2,"0")}:${String(mm).padStart(2,"0")}`;
+}
+function _hindiDate(d: Date) {
+  const n = ["०","१","२","३","४","५","६","७","८","९"];
+  const toH = (x: number) => String(x).split("").map(c => n[+c]).join("");
+  return `${toH(d.getDate())} ${_MONTHS[d.getMonth()]} ${toH(d.getFullYear())}`;
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -470,59 +532,72 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 7. Panchang Section */}
-        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 आज का पंचांग</h3>
-            <button onClick={() => navigate("/panchang")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">विस्तार से →</button>
-          </div>
-          <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }} data-testid="panchang-card">
-            <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
-              <div>
-                <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
-                <p className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>ज्येष्ठ शुक्ल तृतीया, वि. सं. २०८२</p>
+        {/* 7. Panchang Section — live computed */}
+        {(() => {
+          const _today = new Date();
+          const _p = _calcPanchang(_today);
+          const _sun = _sunTimes(_today);
+          const _rk = _rahukaal(_p.vara, _sun.rise, _sun.set);
+          const _ab = _abhijit(_sun.rise, _sun.set);
+          const _nowH = _today.getHours() + _today.getMinutes()/60;
+          const _rkActive = _nowH >= _rk.start && _nowH < _rk.end;
+          const _abActive = _nowH >= _ab.start && _nowH < _ab.end;
+          const _rows = [
+            { icon: "🌅", label: "सूर्योदय",  value: _fmt(_sun.rise) },
+            { icon: "🌇", label: "सूर्यास्त", value: _fmt(_sun.set)  },
+            { icon: "🌙", label: "नक्षत्र",   value: _p.nakshatra    },
+            { icon: "🪐", label: "योग",        value: _p.yoga         },
+            { icon: "🌀", label: "करण",        value: _p.karan        },
+          ];
+          return (
+            <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 आज का पंचांग</h3>
+                <button onClick={() => navigate("/panchang")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">विस्तार से →</button>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-gray-500">16 May 2026</p>
-                <p className="hindi-body text-xs text-orange-600 font-medium">शनिवार</p>
-              </div>
-            </div>
-            <div className="px-4 py-1">
-              {[
-                { icon: "🌅", label: "सूर्योदय", value: "05:30 AM" },
-                { icon: "🌇", label: "सूर्यास्त", value: "07:15 PM" },
-                { icon: "🌙", label: "नक्षत्र", value: "रोहिणी" },
-                { icon: "🪐", label: "योग", value: "सौभाग्य" },
-              ].map((row, i, arr) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between py-2.5"
-                  style={{ borderBottom: i < arr.length - 1 ? "1px solid rgba(185,28,28,0.08)" : "none" }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
-                    <span className="hindi-body text-sm text-gray-600">{row.label}</span>
+              <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }} data-testid="panchang-card">
+                {/* Date header */}
+                <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
+                  <div>
+                    <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
+                    <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>{_p.tithi} — {_hindiDate(_today)}</p>
                   </div>
-                  <span className="hindi-body text-sm font-semibold" style={{ color: "#7f1d1d" }}>{row.value}</span>
+                  <div className="text-right">
+                    <p className="text-xs text-gray-500">{_today.toLocaleDateString("en-IN",{ day:"numeric", month:"short", year:"numeric" })}</p>
+                    <p className="hindi-body text-xs text-orange-600 font-medium">{_VARA[_p.vara]}</p>
+                  </div>
                 </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
-              <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
-                <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ शुभ मुहूर्त</p>
-                <p className="hindi-body text-sm font-bold text-green-800">07:15 - 08:45</p>
-                <p className="text-[10px] text-green-600 mt-0.5">AM</p>
-                <p className="hindi-body text-[11px] text-green-700 font-medium mt-1">अमृत काल</p>
+                {/* Rows */}
+                <div className="px-4 py-1">
+                  {_rows.map((row, i) => (
+                    <div key={i} className="flex items-center justify-between py-2.5" style={{ borderBottom: i < _rows.length-1 ? "1px solid rgba(185,28,28,0.08)" : "none" }}>
+                      <div className="flex items-center gap-2">
+                        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
+                        <span className="hindi-body text-sm text-gray-600">{row.label}</span>
+                      </div>
+                      <span className="hindi-body text-sm font-semibold" style={{ color: "#7f1d1d" }}>{row.value}</span>
+                    </div>
+                  ))}
+                </div>
+                {/* Shubh muhurta + Rahukaal */}
+                <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
+                  <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: _abActive ? "#dcfce7" : "#f0fdf4" }}>
+                    <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ शुभ मुहूर्त</p>
+                    <p className="hindi-body text-sm font-bold text-green-800">{_fmt(_ab.start)} – {_fmt(_ab.end)}</p>
+                    <p className="hindi-body text-[10px] text-green-600 mt-0.5">अभिजित मुहूर्त</p>
+                    {_abActive && <p className="text-[9px] font-bold text-green-700 mt-1">● अभी चल रहा है</p>}
+                  </div>
+                  <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
+                    <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ राहुकाल</p>
+                    <p className="hindi-body text-sm font-bold text-red-800">{_fmt(_rk.start)} – {_fmt(_rk.end)}</p>
+                    <p className="hindi-body text-[10px] text-red-600 mt-0.5">बचें इस समय</p>
+                    {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">⚠ अभी चल रहा है</p>}
+                  </div>
+                </div>
               </div>
-              <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: "#fff5f5" }}>
-                <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ राहुकाल</p>
-                <p className="hindi-body text-sm font-bold text-red-800">12:00 - 01:30</p>
-                <p className="text-[10px] text-red-500 mt-0.5">PM</p>
-                <p className="hindi-body text-[11px] text-red-600 font-medium mt-1">बचें इस समय</p>
-              </div>
-            </div>
-          </div>
-        </section>
+            </section>
+          );
+        })()}
 
         {/* 8. Zodiac Scroll */}
         <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
