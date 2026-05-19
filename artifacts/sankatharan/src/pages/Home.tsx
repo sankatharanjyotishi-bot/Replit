@@ -105,6 +105,21 @@ export default function Home() {
     }
   }, [chatOpen]);
 
+  // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("chat") === "1") {
+      setTimeout(() => { setChatOpen(true); setActiveTab("chat"); }, 300);
+    }
+    const section = params.get("section");
+    if (section) {
+      setTimeout(() => {
+        const el = document.getElementById(`section-${section}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 400);
+    }
+  }, []);
+
   const addToRefs = (el: HTMLElement | null) => {
     if (el && !sectionRefs.current.includes(el)) {
       sectionRefs.current.push(el);
@@ -195,13 +210,13 @@ export default function Home() {
             </div>
           </div>
           <div className="flex items-center gap-4" style={{ color: "#7f1d1d" }}>
-            <Search className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-search" />
-            <div className="relative">
-              <Bell className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-bell" />
+            <Search className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-search" onClick={() => { const el = document.getElementById("section-astrologers"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
+            <div className="relative cursor-pointer" onClick={() => navigate(user ? "/profile" : "/login")}>
+              <Bell className="w-[18px] h-[18px]" data-testid="icon-bell" />
               <span className="absolute -top-1 -right-1 bg-[#b91c1c] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">3</span>
             </div>
-            <Wallet className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-wallet" />
-            <Receipt className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-receipt" />
+            <Wallet className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-wallet" onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
+            <Receipt className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-receipt" onClick={() => navigate(user ? "/profile" : "/login")} />
           </div>
         </header>
 
@@ -421,7 +436,7 @@ export default function Home() {
         <div className="mx-4 my-5 h-[2px]" style={{ background: "linear-gradient(90deg,transparent,#f97316,transparent)" }} />
 
         {/* 6. Cashback Offer Banner */}
-        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-200">
+        <section id="section-recharge" ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-200">
           <div
             className="rounded-2xl overflow-hidden relative p-5"
             style={{ background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#ea580c 100%)", boxShadow: "0 8px 32px rgba(127,29,29,0.15)" }}
@@ -578,10 +593,10 @@ export default function Home() {
         </section>
 
         {/* 9. Astrologers Section */}
-        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
+        <section id="section-astrologers" ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
           <div className="flex items-center justify-between mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🧘 शीर्ष ज्योतिषाचार्य</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer">सभी देखें →</span>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={openChat}>सभी देखें →</span>
           </div>
           <div className="flex flex-col gap-3">
             {[
@@ -650,19 +665,19 @@ export default function Home() {
                 <div className="flex gap-2 mt-3">
                   {ast.busy ? (
                     <>
-                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 opacity-60 hindi-body" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
+                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 opacity-60 hindi-body cursor-not-allowed" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
                         व्यस्त
                       </button>
-                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 hindi-body" style={{ background: "linear-gradient(135deg,#ea580c,#f97316)" }}>
+                      <button onClick={openChat} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 hindi-body cursor-pointer border-none" style={{ background: "linear-gradient(135deg,#ea580c,#f97316)" }}>
                         🔔 नोटिफाई करें
                       </button>
                     </>
                   ) : (
                     <>
-                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 hindi-body" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
+                      <button onClick={openChat} className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5 hindi-body cursor-pointer border-none" style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
                         <MessageCircle className="w-3 h-3" /> चैट करें
                       </button>
-                      <button className="flex-1 py-2.5 rounded-xl text-sm font-bold border-2 flex items-center justify-center gap-1.5 hindi-body" style={{ borderColor: "#b91c1c", color: "#b91c1c" }}>
+                      <button onClick={openChat} className="flex-1 py-2.5 rounded-xl text-sm font-bold border-2 flex items-center justify-center gap-1.5 hindi-body cursor-pointer" style={{ borderColor: "#b91c1c", color: "#b91c1c", background: "transparent" }}>
                         <Phone className="w-3 h-3" /> कॉल करें
                       </button>
                     </>
@@ -674,20 +689,21 @@ export default function Home() {
         </section>
 
         {/* 10. Remedies Scroll */}
-        <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
+        <section id="section-upay" ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between px-4 mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🌿 आज के उपाय</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer">और देखें →</span>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={openChat}>और देखें →</span>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="remedies-scroll">
             {[
-              { icon: "💛", title: "धन प्राप्ति उपाय", sub: "शुक्रवार का विशेष उपाय", badge: "लक्ष्मी उपाय", badgeCls: "bg-yellow-50 text-yellow-700 border-yellow-200" },
-              { icon: "❤️", title: "प्रेम संबंध उपाय", sub: "वीनस की कृपा पाएं", badge: "शुक्र उपाय", badgeCls: "bg-pink-50 text-pink-700 border-pink-200" },
-              { icon: "🏆", title: "करियर सफलता", sub: "शनि के उपाय", badge: "शनि उपाय", badgeCls: "bg-blue-50 text-blue-700 border-blue-200" },
-              { icon: "🏥", title: "स्वास्थ्य उपाय", sub: "सूर्य की कृपा से", badge: "सूर्य उपाय", badgeCls: "bg-green-50 text-green-700 border-green-200" },
+              { icon: "💛", title: "धन प्राप्ति उपाय", sub: "शुक्रवार का विशेष उपाय", badge: "लक्ष्मी उपाय", badgeCls: "bg-yellow-50 text-yellow-700 border-yellow-200", msg: "धन प्राप्ति का उपाय बताएं" },
+              { icon: "❤️", title: "प्रेम संबंध उपाय", sub: "वीनस की कृपा पाएं", badge: "शुक्र उपाय", badgeCls: "bg-pink-50 text-pink-700 border-pink-200", msg: "प्रेम संबंध के लिए उपाय बताएं" },
+              { icon: "🏆", title: "करियर सफलता", sub: "शनि के उपाय", badge: "शनि उपाय", badgeCls: "bg-blue-50 text-blue-700 border-blue-200", msg: "करियर में सफलता के लिए उपाय बताएं" },
+              { icon: "🏥", title: "स्वास्थ्य उपाय", sub: "सूर्य की कृपा से", badge: "सूर्य उपाय", badgeCls: "bg-green-50 text-green-700 border-green-200", msg: "स्वास्थ्य सुधार के लिए उपाय बताएं" },
             ].map((r, i) => (
               <div
                 key={i}
+                onClick={() => handleSend(r.msg)}
                 className="w-44 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform"
                 style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
                 data-testid={`remedy-${i}`}
@@ -724,7 +740,8 @@ export default function Home() {
                   🪔 पूजा शुरू करें
                 </button>
                 <button
-                  className="hindi-body text-xs py-2 px-4 rounded-xl font-semibold border border-orange-300 text-orange-700"
+                  onClick={openChat}
+                  className="hindi-body text-xs py-2 px-4 rounded-xl font-semibold border border-orange-300 text-orange-700 cursor-pointer"
                   data-testid="button-pandit-book"
                 >
                   पंडित बुक करें
@@ -754,6 +771,7 @@ export default function Home() {
                     if (id === "chat") openChat();
                     if (id === "kundli") navigate("/horoscope");
                     if (id === "panchang") navigate("/panchang");
+                    if (id === "remedies") { const el = document.getElementById("section-upay"); if (el) el.scrollIntoView({ behavior: "smooth" }); }
                     if (id === "profile") navigate(user ? "/profile" : "/login");
                   }}
                   className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
