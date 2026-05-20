@@ -327,26 +327,32 @@ export default function Home() {
           </div>
         </header>
 
-        {/* 2. Animated Marquee Ticker */}
-        <div
-          className="animate-shimmer-bg py-1.5 overflow-hidden"
-          style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c,#ea580c,#f59e0b,#ea580c,#b91c1c,#7f1d1d)", backgroundSize: "300% 100%" }}
-        >
-          <div className="marquee-wrap overflow-hidden">
-            <div className="animate-marquee flex gap-0 whitespace-nowrap w-max text-white text-[11px] font-medium hindi-body">
-              <span className="px-6">🪔 पहली चैट बिल्कुल मुफ़्त!</span>
-              <span className="px-6">✨ पहले रिचार्ज पर 100% कैशबैक</span>
-              <span className="px-6">🤖 AI आचार्य अभी उपलब्ध है!</span>
-              <span className="px-6">🌙 आज राहुकाल: 12:00–1:30 PM</span>
-              <span className="px-6">💫 10,000+ ज्योतिषाचार्य Live</span>
-              <span className="px-6">🪔 पहली चैट बिल्कुल मुफ़्त!</span>
-              <span className="px-6">✨ पहले रिचार्ज पर 100% कैशबैक</span>
-              <span className="px-6">🤖 AI आचार्य अभी उपलब्ध है!</span>
-              <span className="px-6">🌙 आज राहुकाल: 12:00–1:30 PM</span>
-              <span className="px-6">💫 10,000+ ज्योतिषाचार्य Live</span>
+        {/* 2. Animated Marquee Ticker — live rahukaal */}
+        {(() => {
+          const _rk = _RAHU_IST[new Date().getDay()];
+          const _rkStr = `${_rk.s} – ${_rk.e}`;
+          const items = [
+            "🪔 पहली चैट बिल्कुल मुफ़्त!",
+            "✨ पहले रिचार्ज पर 100% कैशबैक",
+            "🤖 AI आचार्य अभी उपलब्ध है!",
+            `🌙 आज राहुकाल: ${_rkStr}`,
+            "💫 10,000+ ज्योतिषाचार्य Live",
+          ];
+          return (
+            <div
+              className="animate-shimmer-bg py-1.5 overflow-hidden"
+              style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c,#ea580c,#f59e0b,#ea580c,#b91c1c,#7f1d1d)", backgroundSize: "300% 100%" }}
+            >
+              <div className="marquee-wrap overflow-hidden">
+                <div className="animate-marquee flex gap-0 whitespace-nowrap w-max text-white text-[11px] font-medium hindi-body">
+                  {[...items, ...items].map((text, i) => (
+                    <span key={i} className="px-6">{text}</span>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          );
+        })()}
 
         {/* 3. Hero Section */}
         <section
