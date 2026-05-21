@@ -660,24 +660,31 @@ export default function Home() {
                   <button
                     onClick={() => {
                       const d = _today;
-                      const text = [
-                        `📅 *आज का पंचांग — संकटहरण*`,
-                        `🗓️ ${d.getDate()} ${_ENG_MON[d.getMonth()]} ${d.getFullYear()} | ${_VARA[_p.vara]}`,
-                        ``,
-                        `🌸 *${_p.lunarMonth} ${_p.paksha} ${_p.tithi}*, वि.सं. ${_p.vikramSamvat}`,
-                        ``,
-                        `🌅 सूर्योदय: *${_fmtAMPM(_sun.rise)}*`,
-                        `🌇 सूर्यास्त: *${_fmtAMPM(_sun.set)}*`,
-                        `🌙 नक्षत्र: *${_p.nakshatra}*`,
-                        `🪐 योग: *${_p.yoga}*`,
-                        `🌀 करण: *${_p.karan}*`,
-                        ``,
-                        `✦ शुभ मुहूर्त: *${_shubh.time}* (${_shubh.name})`,
-                        `⚠️ राहुकाल: *${_rk.s} – ${_rk.e}* (बचें)`,
-                        ``,
-                        `🙏 _संकटहरण — भारत का पहला AI ज्योतिष मंच_`,
-                        `sankatharan.in`,
-                      ].join("\n");
+                      const dateStr = `${d.getDate()} ${_ENG_MON[d.getMonth()]} ${d.getFullYear()}`;
+                      const text =
+`🪔 *आज का पंचांग — संकटहरण*
+━━━━━━━━━━━━━━━━━━
+📅 *${dateStr} | ${_VARA[_p.vara]}*
+🔱 ${_p.lunarMonth} ${_p.paksha} ${_p.tithi}, वि.सं. ${_p.vikramSamvat}
+
+🌅 सूर्योदय: *${_fmtAMPM(_sun.rise)}*
+🌇 सूर्यास्त: *${_fmtAMPM(_sun.set)}*
+🌙 नक्षत्र: *${_p.nakshatra}*
+🪐 योग: *${_p.yoga}*
+🌀 करण: *${_p.karan}*
+
+✦ *शुभ मुहूर्त*
+⏰ ${_shubh.time}
+✨ ${_shubh.name}
+
+⚠️ *राहुकाल*
+⏰ ${_rk.s} – ${_rk.e}
+❌ इस समय शुभ कार्य न करें
+
+━━━━━━━━━━━━━━━━━━
+🙏 *संकटहरण — भारत का पहला AI ज्योतिष मंच*
+🔗 www.sankatharan.in
+━━━━━━━━━━━━━━━━━━`;
                       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
                     }}
                     style={{
