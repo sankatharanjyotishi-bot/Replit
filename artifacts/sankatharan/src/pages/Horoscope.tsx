@@ -1,431 +1,882 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Sparkles, Calendar, Clock, MapPin, User, RefreshCw } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
-const RASHIS = [
-  { en: "Aries",       hi: "मेष",     icon: "♈", from: [3, 21], to: [4, 19] },
-  { en: "Taurus",      hi: "वृषभ",    icon: "♉", from: [4, 20], to: [5, 20] },
-  { en: "Gemini",      hi: "मिथुन",   icon: "♊", from: [5, 21], to: [6, 20] },
-  { en: "Cancer",      hi: "कर्क",    icon: "♋", from: [6, 21], to: [7, 22] },
-  { en: "Leo",         hi: "सिंह",    icon: "♌", from: [7, 23], to: [8, 22] },
-  { en: "Virgo",       hi: "कन्या",   icon: "♍", from: [8, 23], to: [9, 22] },
-  { en: "Libra",       hi: "तुला",    icon: "♎", from: [9, 23], to: [10, 22] },
-  { en: "Scorpio",     hi: "वृश्चिक", icon: "♏", from: [10, 23], to: [11, 21] },
-  { en: "Sagittarius", hi: "धनु",    icon: "♐", from: [11, 22], to: [12, 21] },
-  { en: "Capricorn",   hi: "मकर",    icon: "♑", from: [12, 22], to: [1, 19] },
-  { en: "Aquarius",    hi: "कुम्भ",  icon: "♒", from: [1, 20], to: [2, 18] },
-  { en: "Pisces",      hi: "मीन",    icon: "♓", from: [2, 19], to: [3, 20] },
+// ─── Constants ───────────────────────────────────────────────────────────────
+const RASHIS_HI = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+const RASHIS_EN = ["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
+const RASHIS_ICO = ["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+const PLANETS = [
+  {hi:"सूर्य",  en:"Sun",     abbr:"सू", color:"#f97316", exalt:0,  debil:6  },
+  {hi:"चंद्र", en:"Moon",    abbr:"चं", color:"#64748b", exalt:1,  debil:7  },
+  {hi:"मंगल",  en:"Mars",    abbr:"मं", color:"#dc2626", exalt:9,  debil:3  },
+  {hi:"बुध",   en:"Mercury", abbr:"बु", color:"#16a34a", exalt:5,  debil:11 },
+  {hi:"गुरु",  en:"Jupiter", abbr:"गु", color:"#d97706", exalt:3,  debil:9  },
+  {hi:"शुक्र", en:"Venus",   abbr:"शु", color:"#db2777", exalt:11, debil:5  },
+  {hi:"शनि",   en:"Saturn",  abbr:"श",  color:"#4f46e5", exalt:6,  debil:0  },
+  {hi:"राहु",  en:"Rahu",    abbr:"रा", color:"#7c3aed", exalt:-1, debil:-1 },
+  {hi:"केतु",  en:"Ketu",    abbr:"के", color:"#7c3aed", exalt:-1, debil:-1 },
 ];
 
-function getRashiFromDate(dob: string) {
-  if (!dob) return null;
-  const d = new Date(dob);
-  const m = d.getMonth() + 1;
-  const day = d.getDate();
-  for (const r of RASHIS) {
-    const [fm, fd] = r.from;
-    const [tm, td] = r.to;
-    if (fm <= tm) {
-      if ((m === fm && day >= fd) || (m === tm && day <= td)) return r;
-    } else {
-      if ((m === fm && day >= fd) || (m === tm && day <= td)) return r;
-    }
-  }
-  return null;
-}
+type Tab = "chart" | "planets" | "dosha" | "reading" | "share";
+interface PData { lon: number; sign: number; deg: number; house: number; status: string; }
+interface KundliResult { planets: PData[]; lagnaSign: number; lagnaLon: number; }
 
-function renderReading(text: string) {
-  const lines = text.split("\n");
-  return lines.map((line, i) => {
-    if (line.startsWith("## ")) {
-      return (
-        <h3
-          key={i}
-          className="hindi-title font-bold text-base mt-5 mb-2 flex items-center gap-2"
-          style={{ color: "#7f1d1d" }}
-        >
-          {line.replace("## ", "")}
-        </h3>
-      );
-    }
-    if (line.trim() === "") return <div key={i} className="h-1" />;
-    return (
-      <p key={i} className="hindi-body text-sm text-gray-700 leading-relaxed">
-        {line}
-      </p>
-    );
+// ─── Astronomy ───────────────────────────────────────────────────────────────
+function toJD(y: number, m: number, d: number, h = 12) {
+  const a = Math.floor((14 - m) / 12), Y = y + 4800 - a, M = m + 12 * a - 3;
+  return d + Math.floor((153 * M + 2) / 5) + 365 * Y
+    + Math.floor(Y / 4) - Math.floor(Y / 100) + Math.floor(Y / 400) - 32045 + (h - 12) / 24;
+}
+function m360(x: number) { return ((x % 360) + 360) % 360; }
+const AYANAMSHA = 23.85;
+
+function calcKundli(dob: string, tob: string): KundliResult {
+  const [yr, mo, da] = dob.split("-").map(Number);
+  const [hh, mm] = (tob || "12:00").split(":").map(Number);
+  const ut = hh + mm / 60 - 5.5;
+  const jd = toJD(yr, mo, da, ut);
+  const T = (jd - 2451545) / 36525;
+  const D = jd - 2451545;
+
+  const gSun = m360(357.529 + 0.98560028 * D);
+  const sunTrop = m360(280.459 + 0.98564736 * D
+    + 1.915 * Math.sin(gSun * Math.PI / 180)
+    + 0.020 * Math.sin(2 * gSun * Math.PI / 180));
+  const mML = m360(218.316 + 13.176396 * D);
+  const mMA = m360(134.963 + 13.064993 * D);
+  const mElong = m360(mML - sunTrop);
+  const moonTrop = m360(mML
+    + 6.289 * Math.sin(mMA * Math.PI / 180)
+    + 1.274 * Math.sin((2 * mElong - mMA) * Math.PI / 180)
+    + 0.658 * Math.sin(2 * mElong * Math.PI / 180));
+
+  const tropLons: number[] = [
+    sunTrop, moonTrop,
+    m360(355.433 + 19140.299 * T),
+    m360(252.251 + 149472.675 * T),
+    m360(34.351  + 3034.906  * T),
+    m360(181.980 + 58517.816 * T),
+    m360(50.077  + 1222.114  * T),
+    m360(125.045 - 1934.136  * T),
+  ];
+  const sidLons = tropLons.map(l => m360(l - AYANAMSHA));
+  const allLons = [...sidLons, m360(sidLons[7] + 180)];
+
+  // Lagna (ascendant) – approximate for India
+  const GMST = m360(280.46061837 + 360.98564736629 * D);
+  const LST  = m360(GMST + 75);
+  const eps  = 23.439 - 0.013 * T;
+  const RAMC = LST * Math.PI / 180;
+  const E    = eps  * Math.PI / 180;
+  const lat  = 22.5 * Math.PI / 180;
+  const tanAsc = Math.cos(RAMC) / -(Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E));
+  let asc = Math.atan(tanAsc) * 180 / Math.PI;
+  if (Math.cos(RAMC) < 0) asc += 180;
+  const lagnaLon  = m360(asc - AYANAMSHA);
+  const lagnaSign = Math.floor(lagnaLon / 30);
+
+  const planets = allLons.map((lon, i) => {
+    const sign  = Math.floor(lon / 30);
+    const house = ((sign - lagnaSign + 12) % 12) + 1;
+    const deg   = lon % 30;
+    let status  = "सामान्य";
+    const p = PLANETS[i];
+    if (p.exalt >= 0 && p.exalt === sign) status = "उच्च";
+    else if (p.debil >= 0 && p.debil === sign) status = "नीच";
+    return { lon, sign, deg, house, status };
   });
+
+  return { planets, lagnaSign, lagnaLon };
 }
 
+// ─── Canvas ──────────────────────────────────────────────────────────────────
+// North Indian layout: row-col of each house (0-indexed)
+// Row 0: H12 H1 H2 H3 | Row 1: H11 [C][C] H4 | Row 2: H10 [C][C] H5 | Row 3: H9 H8 H7 H6
+const HOUSE_BOXES = [ // [x, y, w, h] for H1 … H12
+  [80, 0,   80, 80], [160, 0,   80, 80], [240, 0,   80, 80],
+  [240, 80,  80, 80], [240, 160, 80, 80], [240, 240, 80, 80],
+  [160, 240, 80, 80], [80,  240, 80, 80], [0,   240, 80, 80],
+  [0,   160, 80, 80], [0,   80,  80, 80], [0,   0,   80, 80],
+];
+
+function drawKundli(canvas: HTMLCanvasElement, result: KundliResult) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const { planets, lagnaSign } = result;
+  const SZ = 320, C = 80;
+
+  ctx.clearRect(0, 0, SZ, SZ);
+
+  // Background
+  ctx.fillStyle = "#fff7ed";
+  ctx.fillRect(0, 0, SZ, SZ);
+
+  // Centre box
+  ctx.fillStyle = "#fef3e2";
+  ctx.fillRect(C, C, 2 * C, 2 * C);
+
+  // Center diagonals
+  ctx.strokeStyle = "rgba(185,28,28,0.2)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(C, C); ctx.lineTo(3 * C, 3 * C);
+  ctx.moveTo(3 * C, C); ctx.lineTo(C, 3 * C);
+  ctx.stroke();
+  ctx.strokeRect(C, C, 2 * C, 2 * C);
+
+  // Centre OM
+  ctx.font = "bold 40px 'Noto Serif Devanagari', serif";
+  ctx.fillStyle = "rgba(185,28,28,0.18)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("ॐ", SZ / 2, SZ / 2);
+
+  // Each house
+  HOUSE_BOXES.forEach(([x, y, w, h], idx) => {
+    const hNum = idx + 1;
+    const isLagna = idx === 0;
+    const hSign   = (lagnaSign + idx) % 12;
+
+    ctx.fillStyle = isLagna ? "rgba(185,28,28,0.09)" : "#fff";
+    ctx.fillRect(x, y, w, h);
+
+    ctx.strokeStyle = isLagna ? "rgba(185,28,28,0.7)" : "rgba(185,28,28,0.3)";
+    ctx.lineWidth   = isLagna ? 2 : 1;
+    ctx.strokeRect(x, y, w, h);
+
+    // House number
+    ctx.fillStyle    = "rgba(185,28,28,0.35)";
+    ctx.font         = "8px Poppins, sans-serif";
+    ctx.textAlign    = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText(String(hNum), x + 3, y + 2);
+
+    // Sign abbr
+    ctx.fillStyle    = isLagna ? "#7f1d1d" : "rgba(127,29,29,0.55)";
+    ctx.font         = `${isLagna ? "bold " : ""}9px 'Noto Serif Devanagari', serif`;
+    ctx.textAlign    = "center";
+    ctx.textBaseline = "top";
+    ctx.fillText(RASHIS_HI[hSign].slice(0, 2), x + w / 2, y + 3);
+
+    // Planets in this house
+    const here = planets
+      .map((p, i) => ({ ...p, pi: i }))
+      .filter(p => p.house === hNum);
+    ctx.font         = "bold 10px 'Noto Serif Devanagari', serif";
+    ctx.textBaseline = "middle";
+    here.forEach((p, pi) => {
+      const yp = y + h * 0.45 + pi * 14;
+      if (yp < y + h - 8) {
+        ctx.fillStyle = PLANETS[p.pi].color;
+        ctx.textAlign = "center";
+        ctx.fillText(PLANETS[p.pi].abbr, x + w / 2, yp);
+      }
+    });
+  });
+
+  // Outer border
+  ctx.strokeStyle = "rgba(185,28,28,0.5)";
+  ctx.lineWidth   = 2;
+  ctx.strokeRect(0, 0, SZ, SZ);
+}
+
+// ─── Dosha detection ─────────────────────────────────────────────────────────
+function detectDoshas(planets: PData[]) {
+  const marsHouse   = planets[2].house;
+  const moonSign    = planets[1].sign;
+  const saturnSign  = planets[6].sign;
+  const rahuLon     = planets[7].lon;
+  const ketuLon     = planets[8].lon;
+
+  const mangalDosha = [1, 2, 4, 7, 8, 12].includes(marsHouse);
+
+  const inner = planets.slice(0, 7);
+  const kaalsarpDosha = inner.every(p => {
+    if (rahuLon < ketuLon) return p.lon > rahuLon && p.lon < ketuLon;
+    return p.lon > rahuLon || p.lon < ketuLon;
+  });
+
+  const diff = Math.abs(saturnSign - moonSign);
+  const sadesati = diff <= 1 || diff === 11;
+
+  const pitruDosha = planets[0].house === 9
+    || planets[0].sign === planets[7].sign
+    || planets[0].sign === planets[8].sign;
+
+  return { mangalDosha, kaalsarpDosha, sadesati, pitruDosha };
+}
+
+// ─── WhatsApp share ───────────────────────────────────────────────────────────
+function shareKundliWA(form: {name:string;dob:string;tob:string;pob:string;gender:string}, result: KundliResult) {
+  const { planets, lagnaSign } = result;
+  const lines = [
+    `🔯 *जन्म कुंडली — संकटहरण*`,
+    `━━━━━━━━━━━━━━━━━━`,
+    `👤 ${form.name || "अनाम"} (${form.gender})`,
+    `📅 जन्म: ${form.dob}${form.tob ? ` | ⏰ ${form.tob}` : ""}`,
+    form.pob ? `📍 स्थान: ${form.pob}` : "",
+    ``,
+    `⬆️ लग्न: *${RASHIS_HI[lagnaSign]}* (${RASHIS_EN[lagnaSign]})`,
+    ``,
+    `🪐 *ग्रह स्थिति*`,
+    ...planets.map((p, i) =>
+      `${PLANETS[i].hi}: *${RASHIS_HI[p.sign]}* भाव ${p.house} — ${p.status}`),
+    ``,
+    `━━━━━━━━━━━━━━━━━━`,
+    `🙏 *संकटहरण — भारत का पहला AI ज्योतिष मंच*`,
+    `🔗 www.sankatharan.in`,
+    `━━━━━━━━━━━━━━━━━━`,
+  ].filter(l => l !== undefined).join("\n");
+  window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, "_blank");
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 export default function Horoscope() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
-  const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "" });
-  const [selectedRashi, setSelectedRashi] = useState<(typeof RASHIS)[0] | null>(null);
-  const [reading, setReading] = useState("");
+  const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
+  const [result, setResult] = useState<KundliResult | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>("chart");
   const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
-  const readingRef = useRef<HTMLDivElement>(null);
+  const [reading, setReading] = useState("");
+  const [readingDone, setReadingDone] = useState(false);
+  const [readingStarted, setReadingStarted] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  // Draw chart whenever result changes or chart tab becomes active
   useEffect(() => {
-    if (form.dob) {
-      const r = getRashiFromDate(form.dob);
-      if (r) setSelectedRashi(r);
+    if (result && canvasRef.current && activeTab === "chart") {
+      drawKundli(canvasRef.current, result);
     }
-  }, [form.dob]);
+  }, [result, activeTab]);
 
-  useEffect(() => {
-    if (reading && readingRef.current) {
-      readingRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  }, [reading]);
+  const fillSample = (name: string, dob: string, tob: string, pob: string) => {
+    setForm({ name, dob, tob, pob, gender: "पुरुष" });
+    setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
+  };
 
-  const handleGenerate = async () => {
-    if (!form.dob || !selectedRashi) return;
-    setReading("");
-    setDone(false);
+  const generate = async () => {
+    if (!form.dob) return;
     setLoading(true);
+    setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
+    await new Promise(r => setTimeout(r, 900)); // brief loading feel
+    const r = calcKundli(form.dob, form.tob);
+    setResult(r);
+    setActiveTab("chart");
+    setLoading(false);
+  };
 
+  const startReading = async () => {
+    if (!result || readingStarted) return;
+    setReadingStarted(true);
+    const rashi = RASHIS_EN[result.planets[1].sign];
+    const rashiHindi = RASHIS_HI[result.planets[1].sign];
     try {
       const res = await fetch("/api/horoscope/reading", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name || undefined,
-          dob: form.dob,
-          tob: form.tob || undefined,
-          pob: form.pob || undefined,
-          rashi: selectedRashi.en,
-          rashiHindi: selectedRashi.hi,
+          name: form.name || undefined, dob: form.dob,
+          tob: form.tob || undefined, pob: form.pob || undefined,
+          rashi, rashiHindi,
         }),
       });
-
       if (!res.body) return;
       const reader = res.body.getReader();
-      const decoder = new TextDecoder();
+      const dec = new TextDecoder();
       let buf = "";
-
       while (true) {
-        const { done: streamDone, value } = await reader.read();
-        if (streamDone) break;
-        buf += decoder.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n"); buf = lines.pop() ?? "";
         for (const line of lines) {
           if (!line.startsWith("data: ")) continue;
           try {
-            const json = JSON.parse(line.slice(6));
-            if (json.content) setReading((prev) => prev + json.content);
-            if (json.done) setDone(true);
-          } catch {/* skip */ }
+            const j = JSON.parse(line.slice(6));
+            if (j.content) setReading(p => p + j.content);
+            if (j.done) setReadingDone(true);
+          } catch { /* skip */ }
         }
       }
     } catch {
-      setReading("क्षमा करें, कुछ तकनीकी समस्या आई। कृपया पुनः प्रयास करें।");
-    } finally {
-      setLoading(false);
+      setReading("क्षमा करें, AI विवरण लोड नहीं हो सका। पुनः प्रयास करें।");
+      setReadingDone(true);
     }
   };
 
-  const handleReset = () => {
-    setReading("");
-    setDone(false);
-  };
+  useEffect(() => {
+    if (activeTab === "reading" && result && !readingStarted) {
+      startReading();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, result]);
+
+  const doshas = result ? detectDoshas(result.planets) : null;
+
+  const NAV = [
+    { id: "home",     label: "होम",      icon: "🏠", action: () => navigate("/") },
+    { id: "chat",     label: "चैट",      icon: "💬", action: () => navigate("/?chat=1") },
+    { id: "kundli",   label: "कुंडली",   icon: "⭐", action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { id: "panchang", label: "पंचांग",   icon: "📅", action: () => navigate("/panchang") },
+    { id: "upay",     label: "उपाय",     icon: "🌿", action: () => navigate("/?section=upay") },
+    { id: "profile",  label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
+  ];
 
   return (
-    <div className="min-h-screen bg-background w-full flex justify-center">
-      <div className="w-full max-w-lg bg-background pb-10">
+    <div className="min-h-screen w-full flex justify-center" style={{ background: "#fff7ed", paddingBottom: 90 }}>
+      <div className="w-full max-w-lg">
+
+        {/* Loading Overlay */}
+        {loading && (
+          <div style={{ position: "fixed", inset: 0, background: "rgba(127,29,29,0.92)", zIndex: 200,
+            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20 }}>
+            <div className="hindi-title" style={{ fontSize: 64, color: "#fbbf24",
+              animation: "omPulse 1.5s ease-in-out infinite" }}>ॐ</div>
+            <div className="hindi-body" style={{ color: "#fde8d0", fontSize: 16, textAlign: "center", lineHeight: 1.7 }}>
+              कुंडली बन रही है...<br/>
+              <span style={{ fontSize: 13, opacity: 0.7 }}>ग्रह स्थिति गणना हो रही है</span>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              {[0, 0.2, 0.4].map((d, i) => (
+                <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: "#fbbf24",
+                  animation: `omPulse 1.2s infinite ${d}s` }} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Header */}
-        <header
-          className="sticky top-0 z-50 px-4 py-4 flex items-center gap-3"
-          style={{
-            background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
-          }}
-        >
-          <button
-            onClick={() => navigate("/")}
-            className="w-9 h-9 rounded-full flex items-center justify-center border-none cursor-pointer"
-            style={{ background: "rgba(255,255,255,0.2)" }}
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <div>
-            <h1 className="hindi-title text-white font-bold text-base leading-tight">
-              🔮 जन्म कुंडली राशिफल
-            </h1>
-            <p className="text-orange-200 text-xs hindi-body">
-              जन्म विवरण से व्यक्तिगत फलादेश
-            </p>
+        <header style={{ background: "#fff", borderBottom: "1px solid rgba(185,28,28,0.1)",
+          position: "sticky", top: 0, zIndex: 100, boxShadow: "0 2px 12px rgba(180,60,0,0.08)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+            padding: "12px 16px", maxWidth: 500 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <button onClick={() => navigate("/")} data-testid="button-back"
+                style={{ background: "none", border: "none", cursor: "pointer", color: "#7f1d1d", fontSize: 18, padding: 0 }}>
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ width: 34, height: 34, borderRadius: 10,
+                  background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+                  display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <span className="hindi-title" style={{ color: "#fff", fontSize: 14 }}>ॐ</span>
+                </div>
+                <div>
+                  <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>जन्म कुंडली</div>
+                  <div style={{ fontSize: 9, color: "#ea580c", fontWeight: 500, textTransform: "uppercase" }}>Vedic Birth Chart</div>
+                </div>
+              </div>
+            </div>
+            {result && (
+              <button onClick={() => shareKundliWA(form, result)}
+                style={{ background: "none", border: "none", cursor: "pointer", fontSize: 22, color: "#25d366" }}>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+              </button>
+            )}
           </div>
         </header>
 
-        <div className="px-4 pt-5 flex flex-col gap-4">
-
-          {/* Rashi Selector */}
-          <div>
-            <p className="hindi-body text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-              राशि चुनें
+        {/* Hero */}
+        <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c 40%,#dc2626 65%,#ea580c 85%,#f97316)",
+          padding: "24px 20px 28px", position: "relative", overflow: "hidden" }}>
+          <div className="hindi-title" style={{ position: "absolute", right: 20, top: 16, fontSize: 52,
+            color: "rgba(255,255,255,0.15)", animation: "floatY 4s ease-in-out infinite" }}>ॐ</div>
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <span style={{ display: "inline-block", marginBottom: 10, padding: "2px 10px",
+              background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", color: "#fff",
+              fontSize: 9, fontWeight: 700, borderRadius: 99 }}>✨ Vedic Astrology</span>
+            <h2 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900,
+              lineHeight: 1.2, marginBottom: 6 }}>वैदिक जन्म कुंडली</h2>
+            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, lineHeight: 1.6 }}>
+              जन्म तिथि, समय और स्थान दर्ज करें — AI आचार्य पूरी कुंडली बनाएंगे
             </p>
-            <div className="grid grid-cols-6 gap-2">
-              {RASHIS.map((r) => {
-                const active = selectedRashi?.en === r.en;
-                return (
-                  <button
-                    key={r.en}
-                    onClick={() => setSelectedRashi(r)}
-                    className="flex flex-col items-center gap-1 py-2 rounded-xl border-2 transition-all"
-                    style={{
-                      background: active ? "linear-gradient(135deg,#fff7ed,#fef3c7)" : "#fff",
-                      borderColor: active ? "#b91c1c" : "#f5d9c0",
-                    }}
-                    data-testid={`rashi-${r.en}`}
-                  >
-                    <span className="text-lg">{r.icon}</span>
-                    <span
-                      className="hindi-body text-[9px] font-semibold leading-tight"
-                      style={{ color: active ? "#7f1d1d" : "#6b7280" }}
-                    >
-                      {r.hi}
-                    </span>
+            <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
+              {[["🔯","12 भाव"],["🪐","9 ग्रह"],["📱","WhatsApp शेयर"]].map(([ic,lb]) => (
+                <div key={lb} style={{ display: "flex", alignItems: "center", gap: 6,
+                  background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "5px 12px",
+                  backdropFilter: "blur(8px)" }}>
+                  <span style={{ fontSize: 12 }}>{ic}</span>
+                  <span style={{ color: "#fff", fontSize: 11, fontWeight: 600 }}>{lb}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Form */}
+        <div style={{ padding: "20px 16px 0" }}>
+          <div style={{ background: "#fff", borderRadius: 20, boxShadow: "0 4px 24px rgba(180,60,0,0.12)",
+            border: "1px solid rgba(185,28,28,0.08)", padding: 20 }}>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
+              <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
+              <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700 }}>जन्म विवरण भरें</h3>
+            </div>
+
+            {/* Sample buttons */}
+            <div style={{ marginBottom: 16 }}>
+              <p style={{ fontSize: 11, color: "#9ca3af", marginBottom: 8 }}>त्वरित उदाहरण:</p>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {[
+                  ["राहुल (1990)", "राहुल शर्मा","1990-05-15","10:30","Delhi"],
+                  ["प्रिया (1995)", "प्रिया देवी","1995-11-22","06:15","Mumbai"],
+                  ["अर्जुन (1985)", "अर्जुन सिंह","1985-03-08","14:45","Varanasi"],
+                ].map(([label, ...args]) => (
+                  <button key={label}
+                    onClick={() => fillSample(...(args as [string,string,string,string]))}
+                    className="hindi-body"
+                    style={{ fontSize: 11, background: "#fff7ed", border: "1px solid rgba(185,28,28,0.2)",
+                      color: "#7f1d1d", padding: "4px 10px", borderRadius: 99, cursor: "pointer" }}>
+                    {label}
                   </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Form */}
-          <div className="bg-white rounded-2xl p-4 flex flex-col gap-3 border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.08)" }}>
-
-            {/* Name */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "#fff7ed" }}>
-                <User className="w-4 h-4" style={{ color: "#b91c1c" }} />
-              </div>
-              <input
-                type="text"
-                placeholder="आपका नाम (वैकल्पिक)"
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="flex-1 text-sm hindi-body outline-none bg-transparent border-b pb-1"
-                style={{ borderColor: "#f5d9c0", color: "#3b1a08" }}
-                data-testid="input-name"
-              />
-            </div>
-
-            {/* Date of Birth */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "#fff7ed" }}>
-                <Calendar className="w-4 h-4" style={{ color: "#b91c1c" }} />
-              </div>
-              <div className="flex-1">
-                <label className="hindi-body text-[10px] text-orange-500 font-semibold uppercase tracking-wide">
-                  जन्म तिथि *
-                </label>
-                <input
-                  type="date"
-                  value={form.dob}
-                  onChange={(e) => setForm((f) => ({ ...f, dob: e.target.value }))}
-                  className="block w-full text-sm outline-none bg-transparent border-b pb-1"
-                  style={{ borderColor: "#f5d9c0", color: "#3b1a08" }}
-                  data-testid="input-dob"
-                />
+                ))}
               </div>
             </div>
 
-            {/* Time of Birth */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "#fff7ed" }}>
-                <Clock className="w-4 h-4" style={{ color: "#b91c1c" }} />
-              </div>
-              <div className="flex-1">
-                <label className="hindi-body text-[10px] text-orange-500 font-semibold uppercase tracking-wide">
-                  जन्म समय (वैकल्पिक)
-                </label>
-                <input
-                  type="time"
-                  value={form.tob}
-                  onChange={(e) => setForm((f) => ({ ...f, tob: e.target.value }))}
-                  className="block w-full text-sm outline-none bg-transparent border-b pb-1"
-                  style={{ borderColor: "#f5d9c0", color: "#3b1a08" }}
-                  data-testid="input-tob"
-                />
-              </div>
-            </div>
-
-            {/* Place of Birth */}
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "#fff7ed" }}>
-                <MapPin className="w-4 h-4" style={{ color: "#b91c1c" }} />
-              </div>
-              <input
-                type="text"
-                placeholder="जन्म स्थान (वैकल्पिक) — जैसे: दिल्ली, मुम्बई"
-                value={form.pob}
-                onChange={(e) => setForm((f) => ({ ...f, pob: e.target.value }))}
-                className="flex-1 text-sm hindi-body outline-none bg-transparent border-b pb-1"
-                style={{ borderColor: "#f5d9c0", color: "#3b1a08" }}
-                data-testid="input-pob"
-              />
-            </div>
-          </div>
-
-          {/* Selected Rashi Info */}
-          {selectedRashi && (
-            <div
-              className="flex items-center gap-3 rounded-2xl px-4 py-3 border border-orange-100"
-              style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)" }}
-            >
-              <span className="text-3xl">{selectedRashi.icon}</span>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {/* Name */}
               <div>
-                <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>
-                  {selectedRashi.hi} राशि ({selectedRashi.en})
-                </p>
-                <p className="text-xs text-orange-500 hindi-body">
-                  {form.dob ? "जन्म तिथि के अनुसार चुना गया" : "मैन्युअल चयन"}
-                </p>
+                <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                  marginBottom: 6, display: "block" }}>👤 पूरा नाम</label>
+                <div style={{ position: "relative" }}>
+                  <input type="text" placeholder="जैसे: राहुल कुमार शर्मा"
+                    value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
+                    data-testid="input-name"
+                    style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      background: "#fff7ed", boxSizing: "border-box" }} />
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* Generate Button */}
-          {!reading && (
-            <button
-              onClick={handleGenerate}
-              disabled={!form.dob || !selectedRashi || loading}
-              className="w-full py-4 rounded-2xl font-bold text-white text-base hindi-body flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-              style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)", boxShadow: "0 4px 20px rgba(127,29,29,0.3)" }}
-              data-testid="button-generate"
-            >
-              {loading ? (
-                <>
-                  <RefreshCw className="w-5 h-5 animate-spin" />
-                  राशिफल तैयार हो रहा है...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-5 h-5" />
-                  🔮 राशिफल देखें
-                </>
-              )}
-            </button>
-          )}
-
-          {/* Reading Output */}
-          {reading && (
-            <div
-              ref={readingRef}
-              className="bg-white rounded-2xl p-5 border border-orange-100"
-              style={{ boxShadow: "0 2px 24px rgba(180,60,0,0.10)" }}
-              data-testid="reading-output"
-            >
-              {/* Reading Header */}
-              <div
-                className="flex items-center gap-3 mb-4 pb-4"
-                style={{ borderBottom: "1px solid rgba(185,28,28,0.1)" }}
-              >
-                <div
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0"
-                  style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}
-                >
-                  {selectedRashi?.icon}
+              {/* DOB + TOB */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                <div>
+                  <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                    marginBottom: 6, display: "block" }}>📅 जन्म तिथि</label>
+                  <input type="date" max="2010-12-31"
+                    value={form.dob} onChange={e => setForm(f => ({ ...f, dob: e.target.value }))}
+                    data-testid="input-dob"
+                    style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      background: "#fff7ed", boxSizing: "border-box" }} />
                 </div>
                 <div>
-                  <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>
-                    {form.name ? `${form.name} का` : "आपका"} राशिफल
-                  </p>
-                  <p className="hindi-body text-xs text-orange-500">
-                    {selectedRashi?.hi} राशि • {form.dob}
-                  </p>
+                  <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                    marginBottom: 6, display: "block" }}>⏰ जन्म समय</label>
+                  <input type="time"
+                    value={form.tob} onChange={e => setForm(f => ({ ...f, tob: e.target.value }))}
+                    data-testid="input-tob"
+                    style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      background: "#fff7ed", boxSizing: "border-box" }} />
                 </div>
-                {done && (
-                  <span
-                    className="ml-auto text-[10px] font-bold text-green-700 px-2 py-1 rounded-full"
-                    style={{ background: "#f0fdf4", border: "1px solid #bbf7d0" }}
-                  >
-                    ✓ पूर्ण
-                  </span>
-                )}
               </div>
 
-              {/* Reading Text */}
-              <div className="text-sm leading-relaxed">
-                {renderReading(reading)}
-                {!done && (
-                  <span
-                    className="inline-block w-1.5 h-4 ml-0.5 rounded-sm animate-pulse"
-                    style={{ background: "#b91c1c", verticalAlign: "middle" }}
-                  />
-                )}
+              {/* Place */}
+              <div>
+                <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                  marginBottom: 6, display: "block" }}>📍 जन्म स्थान</label>
+                <input type="text" placeholder="जैसे: Delhi, Mumbai, Varanasi"
+                  value={form.pob} onChange={e => setForm(f => ({ ...f, pob: e.target.value }))}
+                  data-testid="input-pob"
+                  style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+                    padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                    background: "#fff7ed", boxSizing: "border-box" }} />
               </div>
 
-              {/* Actions after done */}
-              {done && (
-                <div className="mt-5 pt-4 flex gap-2" style={{ borderTop: "1px solid rgba(185,28,28,0.1)" }}>
-                  <button
-                    onClick={handleReset}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-bold border-2 hindi-body"
-                    style={{ borderColor: "#b91c1c", color: "#b91c1c" }}
-                    data-testid="button-reset"
-                  >
-                    नया राशिफल
-                  </button>
-                  <button
-                    onClick={handleGenerate}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white hindi-body"
-                    style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
-                    data-testid="button-regenerate"
-                  >
-                    🔄 दोबारा देखें
-                  </button>
+              {/* Gender */}
+              <div>
+                <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                  marginBottom: 6, display: "block" }}>🧑 लिंग</label>
+                <div style={{ display: "flex", gap: 10 }}>
+                  {["पुरुष","महिला"].map(g => (
+                    <label key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
+                      style={{ flex: 1, display: "flex", alignItems: "center", gap: 8,
+                        background: form.gender === g ? "#fff7ed" : "#fff",
+                        border: `1.5px solid ${form.gender === g ? "#b91c1c" : "rgba(185,28,28,0.2)"}`,
+                        borderRadius: 12, padding: "10px 14px", cursor: "pointer" }}>
+                      <input type="radio" name="gender" value={g} checked={form.gender === g}
+                        onChange={() => setForm(f => ({ ...f, gender: g }))}
+                        style={{ accentColor: "#b91c1c" }} />
+                      <span className="hindi-body" style={{ fontSize: 13, color: "#3b1a08" }}>{g}</span>
+                    </label>
+                  ))}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
 
-          {/* Bottom note */}
-          <p className="text-center text-xs text-gray-400 hindi-body pb-2">
-            🙏 यह राशिफल AI द्वारा वैदिक ज्योतिष के आधार पर तैयार किया गया है
-          </p>
-        </div>
-      </div>
-
-      {/* WhatsApp FAB */}
-      <a
-        href="https://wa.me/919129224225?text=नमस्ते!%20मुझे%20कुंडली%20और%20ज्योतिष%20परामर्श%20चाहिए।"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="WhatsApp पर संपर्क करें"
-        style={{ position: "fixed", bottom: "90px", left: "16px", zIndex: 999, background: "#25d366", width: "52px", height: "52px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(37,211,102,0.4)" }}
-      >
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="white">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-        </svg>
-      </a>
-
-      {/* Bottom nav */}
-      <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>
-        <div className="flex items-center justify-around">
-          {[
-            { id: "home",     label: "होम",      icon: "🏠", action: () => navigate("/") },
-            { id: "chat",     label: "चैट",      icon: "💬", action: () => navigate("/?chat=1") },
-            { id: "kundli",   label: "कुंडली",   icon: "⭐", action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-            { id: "panchang", label: "पंचांग",   icon: "📅", action: () => navigate("/panchang") },
-            { id: "upay",     label: "उपाय",     icon: "🌿", action: () => navigate("/?section=upay") },
-            { id: "profile",  label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
-          ].map(({ id, label, icon, action }) => {
-            const active = id === "kundli";
-            return (
-              <button key={id} onClick={action} className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-colors border-none cursor-pointer" style={{ background: active ? "rgba(185,28,28,0.07)" : "transparent" }}>
-                <span className="text-lg">{icon}</span>
-                <span className="hindi-body text-[10px]" style={{ color: active ? "#b91c1c" : "#9ca3af", fontWeight: active ? 600 : 400 }}>{label}</span>
+              <button onClick={generate} disabled={!form.dob || loading}
+                data-testid="button-generate"
+                style={{ width: "100%", padding: 14, border: "none", borderRadius: 14,
+                  background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+                  color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer",
+                  fontFamily: "'Noto Serif Devanagari', serif",
+                  boxShadow: "0 4px 20px rgba(185,28,28,0.35)",
+                  opacity: !form.dob || loading ? 0.6 : 1 }}>
+                🔯 कुंडली बनाएं
               </button>
-            );
-          })}
+            </div>
+          </div>
+
+          {/* Feature pills */}
+          <div style={{ display: "flex", gap: 10, marginTop: 12, overflowX: "auto", paddingBottom: 4 }}>
+            {[["🔒","100% गोपनीय"],["📱","WhatsApp शेयर"],["🤖","AI व्याख्या"]].map(([ic,lb]) => (
+              <div key={lb} style={{ display: "flex", alignItems: "center", gap: 6, background: "#fff",
+                borderRadius: 12, padding: "10px 14px", boxShadow: "0 2px 10px rgba(180,60,0,0.08)",
+                flexShrink: 0 }}>
+                <span>{ic}</span>
+                <span style={{ fontSize: 11, color: "#6b7280" }}>{lb}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </nav>
+
+        {/* Results */}
+        {result && (
+          <div style={{ padding: "20px 16px 0" }}>
+
+            {/* Person card */}
+            <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+              borderRadius: 20, padding: 18, marginBottom: 16, position: "relative", overflow: "hidden" }}>
+              <div className="hindi-title" style={{ position: "absolute", right: 16, top: "50%",
+                transform: "translateY(-50%)", fontSize: 56, opacity: 0.12 }}>ॐ</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative" }}>
+                <div style={{ width: 52, height: 52, borderRadius: "50%",
+                  background: "rgba(255,255,255,0.2)", border: "2px solid rgba(255,255,255,0.4)",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26 }}>
+                  {form.gender === "महिला" ? "👩" : "🧑"}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div className="hindi-title" style={{ color: "#fff", fontSize: 17, fontWeight: 700 }}>
+                    {form.name || "अनाम"}
+                  </div>
+                  <div style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 }}>
+                    {form.dob}{form.tob ? ` • ${form.tob}` : ""}{form.pob ? ` • ${form.pob}` : ""}
+                  </div>
+                  <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+                    {[
+                      `⬆️ ${RASHIS_HI[result.lagnaSign]} लग्न`,
+                      `🌙 ${RASHIS_HI[result.planets[1].sign]} चंद्र`,
+                      `☀️ ${RASHIS_HI[result.planets[0].sign]} सूर्य`,
+                    ].map(tag => (
+                      <span key={tag} style={{ background: "rgba(255,255,255,0.2)", borderRadius: 99,
+                        padding: "2px 10px", fontSize: 10, color: "#fff", fontWeight: 600 }}>{tag}</span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, marginBottom: 16, scrollbarWidth: "none" }}>
+              {([["chart","🔯 कुंडली"],["planets","🪐 ग्रह"],["dosha","⚠️ दोष"],["reading","📖 विवरण"],["share","📱 शेयर"]] as [Tab,string][]).map(([id, label]) => (
+                <button key={id} onClick={() => setActiveTab(id)}
+                  className="hindi-body"
+                  style={{ padding: "8px 16px", borderRadius: 99, fontSize: 12, fontWeight: 600,
+                    cursor: "pointer", whiteSpace: "nowrap",
+                    border: activeTab === id ? "none" : "1.5px solid rgba(185,28,28,0.2)",
+                    color: activeTab === id ? "#fff" : "#7f1d1d",
+                    background: activeTab === id
+                      ? "linear-gradient(135deg,#7f1d1d,#b91c1c)"
+                      : "#fff" }}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* TAB: Chart */}
+            {activeTab === "chart" && (
+              <div>
+                <div style={{ background: "#fff", borderRadius: 20, padding: 16,
+                  boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
+                  marginBottom: 16 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+                    <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>
+                      🔯 उत्तर भारतीय कुंडली
+                    </h3>
+                    <span style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", color: "#fff",
+                      fontSize: 9, fontWeight: 700, padding: "1px 6px", borderRadius: 99 }}>Vedic</span>
+                  </div>
+                  <div style={{ display: "flex", justifyContent: "center" }}>
+                    <canvas ref={canvasRef} width={320} height={320}
+                      style={{ maxWidth: "100%", borderRadius: 16,
+                        boxShadow: "0 8px 32px rgba(127,29,29,0.18)" }} />
+                  </div>
+                  {/* Lagna info */}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 14 }}>
+                    {[
+                      ["⬆️ लग्न", RASHIS_HI[result.lagnaSign], RASHIS_ICO[result.lagnaSign]],
+                      ["🌙 चंद्र राशि", RASHIS_HI[result.planets[1].sign], RASHIS_ICO[result.planets[1].sign]],
+                      ["☀️ सूर्य राशि", RASHIS_HI[result.planets[0].sign], RASHIS_ICO[result.planets[0].sign]],
+                    ].map(([label, val, ico]) => (
+                      <div key={label} style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 8px",
+                        textAlign: "center", border: "1px solid rgba(185,28,28,0.1)" }}>
+                        <div style={{ fontSize: 14, marginBottom: 2 }}>{ico}</div>
+                        <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 12, fontWeight: 700 }}>{val}</div>
+                        <div style={{ fontSize: 10, color: "#9ca3af", marginTop: 2 }}>{label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button onClick={() => shareKundliWA(form, result)}
+                  style={{ width: "100%", padding: 13, border: "none", borderRadius: 14,
+                    background: "linear-gradient(135deg,#25d366,#128c7e)", color: "#fff",
+                    fontWeight: 700, fontSize: 13, cursor: "pointer",
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                    fontFamily: "'Noto Serif Devanagari', serif",
+                    boxShadow: "0 4px 16px rgba(37,211,102,0.35)", marginBottom: 16 }}>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                  </svg>
+                  कुंडली WhatsApp पर शेयर करें
+                </button>
+              </div>
+            )}
+
+            {/* TAB: Planets */}
+            {activeTab === "planets" && (
+              <div style={{ background: "#fff", borderRadius: 20, overflow: "hidden",
+                boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
+                marginBottom: 16 }}>
+                <div style={{ padding: "14px 16px", borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
+                  <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>🪐 नवग्रह स्थिति</h3>
+                </div>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
+                      {["ग्रह","राशि","भाव","अंश","स्थिति"].map(h => (
+                        <th key={h} className="hindi-body" style={{ padding: "10px 8px", fontSize: 11,
+                          color: "#fff", fontWeight: 600, textAlign: "left" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.planets.map((p, i) => (
+                      <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fff7ed" }}>
+                        <td style={{ padding: "9px 8px" }}>
+                          <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
+                            {PLANETS[i].hi}
+                          </span>
+                        </td>
+                        <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 12, color: "#3b1a08" }}>
+                          {RASHIS_ICO[p.sign]} {RASHIS_HI[p.sign]}
+                        </td>
+                        <td style={{ padding: "9px 8px", fontSize: 12, color: "#3b1a08", fontWeight: 600 }}>{p.house}</td>
+                        <td style={{ padding: "9px 8px", fontSize: 12, color: "#6b7280" }}>
+                          {p.deg.toFixed(1)}°
+                        </td>
+                        <td style={{ padding: "9px 8px" }}>
+                          <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 99,
+                            background: p.status === "उच्च" ? "#f0fdf4" : p.status === "नीच" ? "#fff5f5" : "#fff7ed",
+                            color: p.status === "उच्च" ? "#15803d" : p.status === "नीच" ? "#b91c1c" : "#92400e",
+                            border: `1px solid ${p.status === "उच्च" ? "#86efac" : p.status === "नीच" ? "#fca5a5" : "#fde68a"}` }}>
+                            {p.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {/* TAB: Dosha */}
+            {activeTab === "dosha" && doshas && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 16 }}>
+                {[
+                  {
+                    name: "मंगल दोष", present: doshas.mangalDosha,
+                    desc: doshas.mangalDosha
+                      ? `मंगल भाव ${result.planets[2].house} में है — विवाह संबंधी सावधानी आवश्यक है।`
+                      : "मंगल दोष नहीं है। विवाह के लिए शुभ।",
+                    remedy: "मंगलवार को हनुमान चालीसा पाठ करें।",
+                  },
+                  {
+                    name: "काल सर्प दोष", present: doshas.kaalsarpDosha,
+                    desc: doshas.kaalsarpDosha
+                      ? "सभी ग्रह राहु-केतु के बीच हैं — विशेष पूजा आवश्यक है।"
+                      : "काल सर्प दोष नहीं है।",
+                    remedy: "नाग पंचमी पर नागदेव की पूजा करें।",
+                  },
+                  {
+                    name: "शनि साढ़े साती", present: doshas.sadesati,
+                    desc: doshas.sadesati
+                      ? "शनि चंद्र के निकट है — धैर्य और श्रम से सफलता मिलेगी।"
+                      : "साढ़े साती का प्रभाव नहीं है।",
+                    remedy: "शनिवार को तेल दान करें, शनि स्तोत्र पढ़ें।",
+                  },
+                  {
+                    name: "पितृ दोष", present: doshas.pitruDosha,
+                    desc: doshas.pitruDosha
+                      ? "पितरों का आशीर्वाद प्राप्त करने के लिए श्राद्ध आवश्यक है।"
+                      : "पितृ दोष नहीं है।",
+                    remedy: "अमावस्या पर पितरों को तर्पण अर्पित करें।",
+                  },
+                ].map(({ name, present, desc, remedy }) => (
+                  <div key={name} style={{ borderRadius: 14, padding: 16,
+                    border: `1.5px solid ${present ? "#fca5a5" : "#86efac"}`,
+                    background: present ? "#fff5f5" : "#f0fdf4" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+                      <span style={{ fontSize: 20 }}>{present ? "⚠️" : "✅"}</span>
+                      <span className="hindi-title" style={{ color: present ? "#b91c1c" : "#15803d",
+                        fontWeight: 700, fontSize: 14 }}>{name}</span>
+                      <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700,
+                        padding: "2px 8px", borderRadius: 99,
+                        background: present ? "#fca5a5" : "#86efac",
+                        color: present ? "#7f1d1d" : "#14532d" }}>
+                        {present ? "है" : "नहीं है"}
+                      </span>
+                    </div>
+                    <p className="hindi-body" style={{ fontSize: 12, color: "#374151", lineHeight: 1.6, marginBottom: 6 }}>
+                      {desc}
+                    </p>
+                    {present && (
+                      <p className="hindi-body" style={{ fontSize: 11, color: present ? "#b91c1c" : "#15803d",
+                        fontWeight: 600 }}>💡 उपाय: {remedy}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* TAB: Reading */}
+            {activeTab === "reading" && (
+              <div style={{ background: "#fff", borderRadius: 20, padding: 16,
+                boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
+                marginBottom: 16 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14,
+                  paddingBottom: 14, borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 16,
+                    background: "linear-gradient(135deg,#fef3c7,#fde68a)",
+                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>
+                    {RASHIS_ICO[result.planets[1].sign]}
+                  </div>
+                  <div>
+                    <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>
+                      {form.name ? `${form.name} का` : "आपका"} राशिफल
+                    </div>
+                    <div className="hindi-body" style={{ color: "#ea580c", fontSize: 12 }}>
+                      {RASHIS_HI[result.planets[1].sign]} राशि • {RASHIS_HI[result.lagnaSign]} लग्न
+                    </div>
+                  </div>
+                  {readingDone && (
+                    <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, color: "#15803d",
+                      padding: "3px 10px", borderRadius: 99,
+                      background: "#f0fdf4", border: "1px solid #bbf7d0" }}>✓ पूर्ण</span>
+                  )}
+                </div>
+                {!reading && !readingDone && (
+                  <div style={{ display: "flex", justifyContent: "center", padding: "20px 0" }}>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      {[0,1,2].map(i => (
+                        <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: "#b91c1c",
+                          animation: `typingBounce 1.2s ease-in-out infinite ${i * 0.2}s` }} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="hindi-body" style={{ fontSize: 13, lineHeight: 1.7, color: "#374151" }}>
+                  {reading.split("\n").map((line, i) => {
+                    if (line.startsWith("## "))
+                      return <h3 key={i} className="hindi-title"
+                        style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 14, margin: "16px 0 6px" }}>
+                        {line.slice(3)}
+                      </h3>;
+                    if (!line.trim()) return <div key={i} style={{ height: 6 }} />;
+                    return <p key={i} style={{ marginBottom: 6 }}>{line}</p>;
+                  })}
+                  {!readingDone && reading && (
+                    <span style={{ display: "inline-block", width: 6, height: 16, background: "#b91c1c",
+                      borderRadius: 2, animation: "pulse 1s infinite", verticalAlign: "middle" }} />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Share */}
+            {activeTab === "share" && (
+              <div style={{ background: "#fff", borderRadius: 20, padding: 16,
+                boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
+                marginBottom: 16 }}>
+                <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700, marginBottom: 6 }}>
+                  📱 कुंडली शेयर करें
+                </h3>
+                <p className="hindi-body" style={{ fontSize: 12, color: "#6b7280", marginBottom: 16, lineHeight: 1.6 }}>
+                  अपनी जन्म कुंडली का सारांश WhatsApp पर शेयर करें — परिवार और मित्रों को भेजें।
+                </p>
+                <button onClick={() => shareKundliWA(form, result)}
+                  style={{ width: "100%", padding: 14, border: "none", borderRadius: 14,
+                    background: "linear-gradient(135deg,#25d366,#128c7e)", color: "#fff",
+                    fontWeight: 700, fontSize: 14, cursor: "pointer",
+                    display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+                    fontFamily: "'Noto Serif Devanagari', serif",
+                    boxShadow: "0 4px 20px rgba(37,211,102,0.35)" }}>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                  </svg>
+                  कुंडली WhatsApp पर शेयर करें
+                </button>
+                <div style={{ marginTop: 14, padding: 14, background: "#fff7ed", borderRadius: 14,
+                  border: "1px solid rgba(185,28,28,0.1)" }}>
+                  <p style={{ fontSize: 11, color: "#9ca3af", marginBottom: 8 }}>शेयर होने वाला संदेश:</p>
+                  <pre className="hindi-body" style={{ fontSize: 11, color: "#374151", whiteSpace: "pre-wrap",
+                    lineHeight: 1.7, margin: 0 }}>
+{`🔯 जन्म कुंडली — संकटहरण
+━━━━━━━━━━━━━━━━━━
+👤 ${form.name || "अनाम"} (${form.gender})
+📅 ${form.dob}${form.tob ? ` • ⏰ ${form.tob}` : ""}${form.pob ? `\n📍 ${form.pob}` : ""}
+
+⬆️ लग्न: ${RASHIS_HI[result.lagnaSign]}
+🌙 चंद्र: ${RASHIS_HI[result.planets[1].sign]}
+☀️ सूर्य: ${RASHIS_HI[result.planets[0].sign]}
+━━━━━━━━━━━━━━━━━━
+🙏 संकटहरण — भारत का पहला AI ज्योतिष मंच
+🔗 www.sankatharan.in`}
+                  </pre>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* WhatsApp FAB */}
+        <a href="https://wa.me/919129224225?text=नमस्ते!%20मुझे%20कुंडली%20परामर्श%20चाहिए।"
+          target="_blank" rel="noopener noreferrer"
+          style={{ position: "fixed", bottom: 90, left: 16, zIndex: 999, background: "#25d366",
+            width: 52, height: 52, borderRadius: "50%", display: "flex", alignItems: "center",
+            justifyContent: "center", boxShadow: "0 4px 16px rgba(37,211,102,0.4)", textDecoration: "none" }}>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="white">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+        </a>
+
+        {/* Bottom Nav */}
+        <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#fff",
+          borderTop: "1px solid rgba(185,28,28,0.1)", zIndex: 100,
+          boxShadow: "0 -4px 20px rgba(180,60,0,0.1)", maxWidth: 500, margin: "0 auto" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", padding: "6px 4px" }}>
+            {NAV.map(({ id, label, icon, action }) => {
+              const active = id === "kundli";
+              return (
+                <button key={id} onClick={action}
+                  style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
+                    padding: "6px 10px", borderRadius: 12, border: "none", cursor: "pointer",
+                    background: active ? "rgba(185,28,28,0.07)" : "transparent" }}>
+                  <span style={{ fontSize: 18 }}>{icon}</span>
+                  <span className="hindi-body" style={{ fontSize: 10,
+                    color: active ? "#b91c1c" : "#9ca3af",
+                    fontWeight: active ? 600 : 400 }}>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }
