@@ -321,7 +321,7 @@ export default function Horoscope() {
     { id: "chat",     label: "चैट",      icon: "💬", action: () => navigate("/?chat=1") },
     { id: "kundli",   label: "कुंडली",   icon: "⭐", action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
     { id: "panchang", label: "पंचांग",   icon: "📅", action: () => navigate("/panchang") },
-    { id: "upay",     label: "उपाय",     icon: "🌿", action: () => navigate("/?section=upay") },
+    { id: "rashifal", label: "राशि",     icon: "♈", action: () => navigate("/rashifal") },
     { id: "profile",  label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
   ];
 

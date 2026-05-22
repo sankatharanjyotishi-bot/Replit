@@ -706,7 +706,7 @@ export default function Panchang() {
             { id: "chat", label: "चैट", icon: "💬", action: () => navigate("/?chat=1") },
             { id: "kundli", label: "कुंडली", icon: "⭐", action: () => navigate("/horoscope") },
             { id: "panchang", label: "पंचांग", icon: "📅", action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-            { id: "upay", label: "उपाय", icon: "🌿", action: () => navigate("/?section=upay") },
+            { id: "rashifal", label: "राशि", icon: "♈", action: () => navigate("/rashifal") },
             { id: "profile", label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
           ].map(({ id, label, icon, action }) => {
             const active = id === "panchang";
