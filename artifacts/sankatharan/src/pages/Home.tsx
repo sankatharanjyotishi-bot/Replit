@@ -875,7 +875,7 @@ export default function Home() {
         <section id="section-upay" ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between px-4 mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🌿 आज के उपाय</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={openChat}>और देखें →</span>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/upay")}>और देखें →</span>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="remedies-scroll">
             {[
@@ -954,7 +954,7 @@ export default function Home() {
                     if (id === "chat") openChat();
                     if (id === "kundli") navigate("/horoscope");
                     if (id === "panchang") navigate("/panchang");
-                    if (id === "remedies") { const el = document.getElementById("section-upay"); if (el) el.scrollIntoView({ behavior: "smooth" }); }
+                    if (id === "remedies") navigate("/upay");
                     if (id === "profile") navigate(user ? "/profile" : "/login");
                   }}
                   className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
