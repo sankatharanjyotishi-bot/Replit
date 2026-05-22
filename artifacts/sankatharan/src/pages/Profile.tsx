@@ -127,10 +127,10 @@ export default function Profile() {
 
   const NAV = [
     { id:"home",     label:"होम",      icon:"🏠", action:() => navigate("/") },
-    { id:"chat",     label:"चैट",      icon:"💬", action:() => navigate("/?chat=1") },
+    { id:"chat",     label:"AI",        icon:"🤖", action:() => navigate("/?chat=1") },
     { id:"kundli",   label:"कुंडली",   icon:"⭐", action:() => navigate("/horoscope") },
     { id:"panchang", label:"पंचांग",   icon:"📅", action:() => navigate("/panchang") },
-    { id:"rashifal", label:"राशि",     icon:"♈", action:() => navigate("/rashifal") },
+    { id:"upay",     label:"उपाय",     icon:"🌿", action:() => navigate("/upay") },
     { id:"profile",  label:"प्रोफाइल", icon:"👤", action:() => window.scrollTo({ top:0, behavior:"smooth" }) },
   ];
 

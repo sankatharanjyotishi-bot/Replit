@@ -939,7 +939,7 @@ export default function Home() {
           <div className="flex items-center justify-around">
             {[
               { id: "home", label: "होम", Icon: HomeIcon },
-              { id: "chat", label: "चैट", Icon: MessageCircle },
+              { id: "chat", label: "AI",   Icon: MessageCircle },
               { id: "kundli", label: "कुंडली", Icon: Calendar },
               { id: "panchang", label: "पंचांग", Icon: Calendar },
               { id: "remedies", label: "उपाय", Icon: Leaf },

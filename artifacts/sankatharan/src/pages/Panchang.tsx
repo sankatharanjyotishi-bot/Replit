@@ -756,10 +756,10 @@ export default function Panchang() {
         <div className="flex items-center justify-around">
           {[
             { id: "home", label: "होम", icon: "🏠", action: () => navigate("/") },
-            { id: "chat", label: "चैट", icon: "💬", action: () => navigate("/?chat=1") },
+            { id: "chat", label: "AI",   icon: "🤖", action: () => navigate("/?chat=1") },
             { id: "kundli", label: "कुंडली", icon: "⭐", action: () => navigate("/horoscope") },
             { id: "panchang", label: "पंचांग", icon: "📅", action: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
-            { id: "rashifal", label: "राशि", icon: "♈", action: () => navigate("/rashifal") },
+            { id: "upay",     label: "उपाय", icon: "🌿", action: () => navigate("/upay") },
             { id: "profile", label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
           ].map(({ id, label, icon, action }) => {
             const active = id === "panchang";
