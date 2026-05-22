@@ -1,17 +1,17 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Edit2, Check, X, Trash2, Plus, LogOut, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Plus, Trash2, X, LogOut } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 interface Kundli {
-  id: number;
-  name: string;
-  dob: string;
-  birthTime: string;
-  birthPlace: string;
-  createdAt: string;
+  id: number; name: string; dob: string;
+  birthTime: string; birthPlace: string; createdAt: string;
+}
+
+interface LocalProfile {
+  dob: string; time: string; place: string; rashi: string;
 }
 
 async function apiFetch(path: string, token: string, opts?: RequestInit) {
@@ -26,70 +26,91 @@ async function apiFetch(path: string, token: string, opts?: RequestInit) {
   return res.json();
 }
 
+const RASHIS = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+
+const FIELD_STYLE: React.CSSProperties = {
+  width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+  padding: "11px 14px", fontSize: 13, outline: "none", background: "#fff7ed",
+  fontFamily: "'Noto Sans Devanagari', Poppins, sans-serif", color: "#3b1a08",
+  boxSizing: "border-box",
+};
+
 export default function Profile() {
   const [, navigate] = useLocation();
   const { user, token, logout, setUser } = useAuth();
 
-  const [kundlis, setKundlis] = useState<Kundli[]>([]);
-  const [loadingKundlis, setLoadingKundlis] = useState(true);
-  const [editingName, setEditingName] = useState(false);
-  const [nameInput, setNameInput] = useState(user?.name ?? "");
-  const [savingName, setSavingName] = useState(false);
-  const [showAddKundli, setShowAddKundli] = useState(false);
-  const [addForm, setAddForm] = useState({ name: "", dob: "", birthTime: "", birthPlace: "" });
-  const [addLoading, setAddLoading] = useState(false);
-  const [addError, setAddError] = useState("");
+  // ── Kundlis ─────────────────────────────────────────────────────────────
+  const [kundlis, setKundlis]         = useState<Kundli[]>([]);
+  const [loadingK, setLoadingK]       = useState(true);
+  const [showAdd, setShowAdd]         = useState(false);
+  const [addForm, setAddForm]         = useState({ name:"", dob:"", birthTime:"", birthPlace:"" });
+  const [addLoading, setAddLoading]   = useState(false);
+  const [addError, setAddError]       = useState("");
+
+  // ── Local profile form ──────────────────────────────────────────────────
+  const [pName,  setPName]  = useState(user?.name ?? "");
+  const [pPhone, setPPhone] = useState(user?.phone ?? "");
+  const [pDob,   setPDob]   = useState("");
+  const [pTime,  setPTime]  = useState("");
+  const [pPlace, setPPlace] = useState("");
+  const [pRashi, setPRashi] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saved,  setSaved]  = useState(false);
 
   useEffect(() => {
     if (!token) { navigate("/login"); return; }
+    // Load local profile extras
+    try {
+      const lp: LocalProfile = JSON.parse(localStorage.getItem("sk_profile") ?? "{}");
+      if (lp.dob)   setPDob(lp.dob);
+      if (lp.time)  setPTime(lp.time);
+      if (lp.place) setPPlace(lp.place);
+      if (lp.rashi) setPRashi(lp.rashi);
+    } catch { /* ignore */ }
     fetchKundlis();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   async function fetchKundlis() {
-    setLoadingKundlis(true);
+    setLoadingK(true);
     try {
       const data = await apiFetch("/api/profile/kundlis", token!);
       setKundlis(data.kundlis ?? []);
-    } finally {
-      setLoadingKundlis(false);
-    }
+    } finally { setLoadingK(false); }
   }
 
-  async function saveName() {
-    if (!nameInput.trim()) return;
-    setSavingName(true);
-    try {
-      const data = await apiFetch("/api/profile", token!, {
-        method: "PUT",
-        body: JSON.stringify({ name: nameInput.trim() }),
-      });
-      if (data.user) { setUser(data.user); }
-    } finally {
-      setSavingName(false);
-      setEditingName(false);
+  async function saveProfile() {
+    setSaving(true);
+    // Save extended fields to localStorage
+    localStorage.setItem("sk_profile", JSON.stringify({ dob: pDob, time: pTime, place: pPlace, rashi: pRashi }));
+    // Sync name to API if changed
+    if (pName.trim() && pName.trim() !== (user?.name ?? "")) {
+      try {
+        const data = await apiFetch("/api/profile", token!, {
+          method: "PUT", body: JSON.stringify({ name: pName.trim() }),
+        });
+        if (data.user) setUser(data.user);
+      } catch { /* ignore */ }
     }
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
   }
 
   async function addKundli() {
     const { name, dob, birthTime, birthPlace } = addForm;
-    if (!name || !dob || !birthTime || !birthPlace) {
-      setAddError("सभी फ़ील्ड भरें"); return;
-    }
-    setAddLoading(true);
-    setAddError("");
+    if (!name || !dob || !birthTime || !birthPlace) { setAddError("सभी फ़ील्ड भरें"); return; }
+    setAddLoading(true); setAddError("");
     try {
       const data = await apiFetch("/api/profile/kundlis", token!, {
-        method: "POST",
-        body: JSON.stringify({ name, dob, birthTime, birthPlace }),
+        method: "POST", body: JSON.stringify({ name, dob, birthTime, birthPlace }),
       });
       if (data.kundli) {
         setKundlis(prev => [...prev, data.kundli]);
-        setShowAddKundli(false);
-        setAddForm({ name: "", dob: "", birthTime: "", birthPlace: "" });
+        setShowAdd(false);
+        setAddForm({ name:"", dob:"", birthTime:"", birthPlace:"" });
       }
-    } finally {
-      setAddLoading(false);
-    }
+    } finally { setAddLoading(false); }
   }
 
   async function deleteKundli(id: number) {
@@ -97,232 +118,325 @@ export default function Profile() {
     setKundlis(prev => prev.filter(k => k.id !== id));
   }
 
-  function doLogout() {
-    logout();
-    navigate("/");
-  }
-
-  const RASHIS = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
-  function rashiFromDob(dob: string) {
-    const d = new Date(dob);
-    const m = d.getMonth() + 1, day = d.getDate();
-    const borders = [[3,21],[4,20],[5,21],[6,21],[7,23],[8,23],[9,23],[10,23],[11,22],[12,22],[1,20],[2,19],[3,21]];
-    for (let i = 0; i < 12; i++) {
-      const [sm, sd] = borders[i], [em, ed] = borders[i + 1];
-      if ((m === sm && day >= sd) || (m > sm && m < em) || (m === em && day < ed)) return RASHIS[i];
-    }
-    return "मेष";
-  }
+  function doLogout() { logout(); navigate("/"); }
 
   if (!user) return null;
 
+  const avatarLetter = (user.name ?? "अ")[0];
+  const displayRashi = pRashi || "अज्ञात";
+
+  const NAV = [
+    { id:"home",     label:"होम",      icon:"🏠", action:() => navigate("/") },
+    { id:"chat",     label:"चैट",      icon:"💬", action:() => navigate("/?chat=1") },
+    { id:"kundli",   label:"कुंडली",   icon:"⭐", action:() => navigate("/horoscope") },
+    { id:"panchang", label:"पंचांग",   icon:"📅", action:() => navigate("/panchang") },
+    { id:"rashifal", label:"राशि",     icon:"♈", action:() => navigate("/rashifal") },
+    { id:"profile",  label:"प्रोफाइल", icon:"👤", action:() => window.scrollTo({ top:0, behavior:"smooth" }) },
+  ];
+
   return (
-    <div className="min-h-screen pb-8" style={{ background: "#fff7ed" }}>
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-white border-b border-orange-100" style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)" }}>
-        <div className="max-w-lg mx-auto flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <button onClick={() => navigate("/")} className="w-8 h-8 flex items-center justify-center rounded-full border-none bg-transparent cursor-pointer" style={{ color: "#7f1d1d" }}>
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>मेरी प्रोफाइल</div>
-          </div>
-          <button onClick={doLogout} className="flex items-center gap-1.5 border-none bg-transparent cursor-pointer px-3 py-1.5 rounded-xl" style={{ color: "#b91c1c", background: "#fee2e2" }}>
-            <LogOut className="w-4 h-4" />
-            <span className="hindi-body text-xs font-semibold">लॉगआउट</span>
-          </button>
-        </div>
-      </header>
+    <div className="min-h-screen" style={{ background:"#fff7ed", paddingBottom:90 }}>
+      <div className="w-full max-w-lg mx-auto">
 
-      <div className="max-w-lg mx-auto px-4 pt-5 space-y-4">
-
-        {/* Profile card */}
-        <div className="bg-white rounded-2xl p-5 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0" style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}>
-              🧘
+        {/* Header */}
+        <header style={{ position:"sticky", top:0, zIndex:100, background:"#fff",
+          borderBottom:"1px solid rgba(185,28,28,0.1)", boxShadow:"0 2px 8px rgba(180,60,0,0.06)" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"12px 16px" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+              <button onClick={() => navigate("/")}
+                style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:0 }}>
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:16 }}>मेरी प्रोफाइल</div>
             </div>
-            <div className="flex-1 min-w-0">
-              {editingName ? (
-                <div className="flex items-center gap-2">
-                  <input
-                    autoFocus
-                    value={nameInput}
-                    onChange={e => setNameInput(e.target.value)}
-                    onKeyDown={e => e.key === "Enter" && saveName()}
-                    className="flex-1 border border-orange-200 rounded-lg px-2 py-1 text-sm font-semibold outline-none"
-                    style={{ color: "#1f2937", fontFamily: "Noto Sans Devanagari" }}
-                    placeholder="आपका नाम"
-                  />
-                  <button onClick={saveName} disabled={savingName} className="w-7 h-7 rounded-lg flex items-center justify-center border-none cursor-pointer" style={{ background: "#dcfce7" }}>
-                    <Check className="w-4 h-4" style={{ color: "#16a34a" }} />
-                  </button>
-                  <button onClick={() => setEditingName(false)} className="w-7 h-7 rounded-lg flex items-center justify-center border-none cursor-pointer" style={{ background: "#fee2e2" }}>
-                    <X className="w-4 h-4" style={{ color: "#b91c1c" }} />
-                  </button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="hindi-title font-bold text-base" style={{ color: "#1f2937" }}>
-                    {user.name || "नाम सेट करें"}
-                  </span>
-                  <button onClick={() => { setNameInput(user.name ?? ""); setEditingName(true); }} className="w-6 h-6 rounded-lg flex items-center justify-center border-none cursor-pointer" style={{ background: "#fff7ed" }}>
-                    <Edit2 className="w-3 h-3" style={{ color: "#ea580c" }} />
-                  </button>
-                </div>
-              )}
-              <div className="hindi-body text-sm mt-0.5" style={{ color: "#9ca3af" }}>+91 {user.phone}</div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 pt-3 border-t border-orange-50">
-            {[
-              { icon: "⭐", label: "कुंडलियाँ", value: String(kundlis.length) },
-              { icon: "🧘", label: "सदस्य", value: "मुफ़्त" },
-              { icon: "🪔", label: "परामर्श", value: "0" },
-            ].map(s => (
-              <div key={s.label} className="text-center rounded-xl py-2.5" style={{ background: "#fff7ed" }}>
-                <div className="text-lg">{s.icon}</div>
-                <div className="font-bold text-sm mt-0.5" style={{ color: "#7f1d1d", fontFamily: "Poppins" }}>{s.value}</div>
-                <div className="hindi-body text-[10px] mt-0.5" style={{ color: "#9ca3af" }}>{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Saved Kundlis */}
-        <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>⭐ सहेजी गई कुंडलियाँ</h3>
-            <button
-              onClick={() => setShowAddKundli(true)}
-              className="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1.5 rounded-xl border-none cursor-pointer hindi-body"
-              style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff" }}
-            >
-              <Plus className="w-3 h-3" /> नई कुंडली
-            </button>
-          </div>
-
-          {loadingKundlis ? (
-            <div className="text-center py-8">
-              <div className="text-3xl animate-spin inline-block">⭐</div>
-            </div>
-          ) : kundlis.length === 0 ? (
-            <div className="text-center py-8">
-              <div className="text-4xl mb-3">📜</div>
-              <div className="hindi-body text-sm" style={{ color: "#9ca3af" }}>अभी कोई कुंडली नहीं</div>
-              <button
-                onClick={() => setShowAddKundli(true)}
-                className="mt-3 hindi-body text-xs px-4 py-2 rounded-xl border-none cursor-pointer font-semibold"
-                style={{ background: "#fff7ed", color: "#b91c1c" }}
-              >
-                + अभी जोड़ें
+            <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+              <button onClick={saveProfile}
+                style={{ background:"linear-gradient(135deg,#7f1d1d,#ea580c)", border:"none", borderRadius:10,
+                  color:"#fff", fontSize:12, padding:"6px 14px", cursor:"pointer",
+                  fontFamily:"'Noto Serif Devanagari',serif", fontWeight:700 }}>
+                {saving ? "..." : saved ? "✅ सहेजा" : "सहेजें"}
               </button>
             </div>
-          ) : (
-            <div className="space-y-2.5">
-              {kundlis.map(k => (
-                <div key={k.id} className="flex items-center gap-3 rounded-xl p-3 border group" style={{ background: "#fff7ed", borderColor: "rgba(185,28,28,0.08)" }}>
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>
-                    ♈
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="hindi-title font-bold text-sm" style={{ color: "#1f2937" }}>{k.name}</div>
-                    <div className="hindi-body text-[11px] mt-0.5" style={{ color: "#9ca3af" }}>
-                      {new Date(k.dob).toLocaleDateString("en-IN")} · {k.birthTime} · {k.birthPlace}
-                    </div>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#fff7ed", color: "#b91c1c", border: "1px solid rgba(185,28,28,0.15)" }}>
-                        राशि: {rashiFromDob(k.dob)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
-                    <button
-                      onClick={() => navigate(`/horoscope`)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center border-none cursor-pointer"
-                      style={{ background: "#fff7ed" }}
-                      title="कुंडली देखें"
-                    >
-                      <ChevronRight className="w-4 h-4" style={{ color: "#ea580c" }} />
-                    </button>
-                    <button
-                      onClick={() => deleteKundli(k.id)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center border-none cursor-pointer"
-                      style={{ background: "#fee2e2" }}
-                      title="हटाएं"
-                    >
-                      <Trash2 className="w-4 h-4" style={{ color: "#b91c1c" }} />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Quick links */}
-        <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-          <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>🔗 त्वरित लिंक</h3>
-          <div className="space-y-2">
-            {[
-              { icon: "📅", label: "आज का पंचांग", action: () => navigate("/panchang") },
-              { icon: "🔮", label: "राशिफल देखें", action: () => navigate("/horoscope") },
-              { icon: "💬", label: "AI आचार्य से पूछें", action: () => navigate("/") },
-            ].map(l => (
-              <button key={l.label} onClick={l.action} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl border-none cursor-pointer transition-colors" style={{ background: "#fff7ed" }}>
-                <span className="text-xl">{l.icon}</span>
-                <span className="hindi-body text-sm font-medium flex-1 text-left" style={{ color: "#374151" }}>{l.label}</span>
-                <ChevronRight className="w-4 h-4" style={{ color: "#d1d5db" }} />
-              </button>
-            ))}
           </div>
-        </div>
-      </div>
+        </header>
 
-      {/* Add Kundli modal */}
-      {showAddKundli && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center" style={{ background: "rgba(0,0,0,0.4)", backdropFilter: "blur(4px)" }} onClick={e => e.target === e.currentTarget && setShowAddKundli(false)}>
-          <div className="bg-white rounded-t-3xl w-full max-w-lg p-5 pb-8" style={{ boxShadow: "0 -8px 40px rgba(0,0,0,0.15)" }}>
-            <div className="w-10 h-1 rounded-full bg-gray-200 mx-auto mb-4" />
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>⭐ नई कुंडली जोड़ें</h3>
-              <button onClick={() => setShowAddKundli(false)} className="w-8 h-8 rounded-full flex items-center justify-center border-none cursor-pointer" style={{ background: "#f3f4f6" }}>
-                <X className="w-4 h-4 text-gray-500" />
-              </button>
+        <div style={{ padding:16 }}>
+
+          {/* Profile card */}
+          <div style={{ background:"#fff", borderRadius:20, padding:20, textAlign:"center",
+            boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
+            <div style={{ width:80, height:80, borderRadius:"50%", margin:"0 auto 12px",
+              background:"linear-gradient(135deg,#7f1d1d,#ea580c)",
+              display:"flex", alignItems:"center", justifyContent:"center",
+              fontSize:34, fontWeight:700, color:"#fff",
+              border:"3px solid rgba(185,28,28,0.2)", fontFamily:"'Noto Serif Devanagari',serif" }}>
+              {avatarLetter}
             </div>
-            <div className="space-y-3">
+            <div className="hindi-title" style={{ color:"#7f1d1d", fontSize:18, fontWeight:700 }}>
+              {user.name ?? "अतिथि उपयोगकर्ता"}
+            </div>
+            <div style={{ fontSize:12, color:"#9ca3af", marginTop:4 }}>
+              📱 +91 {user.phone} &nbsp;·&nbsp; ♈ राशि: {displayRashi}
+            </div>
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginTop:16 }}>
               {[
-                { key: "name", label: "नाम *", placeholder: "जैसे: राहुल कुमार", type: "text" },
-                { key: "dob", label: "जन्म तिथि *", placeholder: "", type: "date" },
-                { key: "birthTime", label: "जन्म समय *", placeholder: "", type: "time" },
-                { key: "birthPlace", label: "जन्म स्थान *", placeholder: "जैसे: Delhi, Varanasi", type: "text" },
-              ].map(f => (
-                <div key={f.key}>
-                  <label className="block hindi-body text-xs font-semibold mb-1.5" style={{ color: "#6b7280" }}>{f.label}</label>
-                  <input
-                    type={f.type}
-                    value={addForm[f.key as keyof typeof addForm]}
-                    placeholder={f.placeholder}
-                    onChange={e => { setAddForm(prev => ({ ...prev, [f.key]: e.target.value })); setAddError(""); }}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm outline-none transition-all"
-                    style={{ fontFamily: "Noto Sans Devanagari, Poppins", color: "#1f2937" }}
-                  />
+                { val: String(kundlis.length), label:"कुंडली" },
+                { val:"0", label:"चैट" },
+                { val:"₹0", label:"वॉलेट" },
+              ].map(s => (
+                <div key={s.label} style={{ background:"#fff7ed", borderRadius:12, padding:12,
+                  textAlign:"center", border:"1px solid rgba(185,28,28,0.1)" }}>
+                  <div style={{ fontSize:18, fontWeight:700, color:"#7f1d1d" }}>{s.val}</div>
+                  <div className="hindi-body" style={{ fontSize:10, color:"#9ca3af", marginTop:2 }}>{s.label}</div>
                 </div>
               ))}
-              {addError && <p className="hindi-body text-xs" style={{ color: "#dc2626" }}>{addError}</p>}
-              <button
-                onClick={addKundli}
-                disabled={addLoading}
-                className="w-full py-3.5 rounded-xl font-bold text-white border-none cursor-pointer hindi-title text-sm"
-                style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", boxShadow: "0 4px 16px rgba(185,28,28,0.25)" }}
-              >
-                {addLoading ? "सहेज रहे हैं..." : "कुंडली सहेजें ⭐"}
+            </div>
+          </div>
+
+          {/* Edit form */}
+          <div style={{ background:"#fff", borderRadius:20, padding:20,
+            boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:16 }}>
+              <div style={{ width:4, height:20, background:"linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius:2 }} />
+              <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:14, fontWeight:700 }}>व्यक्तिगत जानकारी</h3>
+            </div>
+            <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+              <div>
+                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>👤 पूरा नाम</label>
+                <input style={FIELD_STYLE} type="text" placeholder="आपका नाम"
+                  value={pName} onChange={e => setPName(e.target.value)} />
+              </div>
+              <div>
+                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📱 मोबाइल नंबर</label>
+                <input style={{ ...FIELD_STYLE, background:"#f3f4f6", color:"#9ca3af" }} type="tel"
+                  value={pPhone} readOnly placeholder="मोबाइल नंबर" />
+              </div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+                <div>
+                  <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📅 जन्म तिथि</label>
+                  <input style={FIELD_STYLE} type="date" value={pDob} onChange={e => setPDob(e.target.value)} />
+                </div>
+                <div>
+                  <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>⏰ जन्म समय</label>
+                  <input style={FIELD_STYLE} type="time" value={pTime} onChange={e => setPTime(e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📍 जन्म स्थान</label>
+                <input style={FIELD_STYLE} type="text" placeholder="शहर का नाम"
+                  value={pPlace} onChange={e => setPPlace(e.target.value)} />
+              </div>
+              <div>
+                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>♈ राशि</label>
+                <select style={FIELD_STYLE} value={pRashi} onChange={e => setPRashi(e.target.value)}>
+                  <option value="">राशि चुनें</option>
+                  {RASHIS.map(r => <option key={r} value={r}>{r}</option>)}
+                </select>
+              </div>
+              <button onClick={saveProfile}
+                className="hindi-title"
+                style={{ width:"100%", padding:13, border:"none", borderRadius:14,
+                  background:"linear-gradient(135deg,#7f1d1d,#ea580c)", color:"#fff",
+                  fontWeight:700, fontSize:14, cursor:"pointer" }}>
+                {saving ? "सहेज रहे हैं..." : saved ? "✅ प्रोफाइल सहेज ली गई!" : "💾 प्रोफाइल सहेजें"}
               </button>
             </div>
           </div>
+
+          {/* Saved Kundlis */}
+          <div style={{ background:"#fff", borderRadius:20, padding:16,
+            boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+              <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:14, fontWeight:700 }}>⭐ सहेजी गई कुंडलियाँ</h3>
+              <button onClick={() => setShowAdd(true)}
+                className="hindi-body"
+                style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, fontWeight:700,
+                  padding:"6px 12px", borderRadius:10, border:"none", cursor:"pointer",
+                  background:"linear-gradient(135deg,#7f1d1d,#ea580c)", color:"#fff" }}>
+                <Plus className="w-3 h-3" /> नई कुंडली
+              </button>
+            </div>
+
+            {loadingK ? (
+              <div style={{ textAlign:"center", padding:24, fontSize:28 }} className="animate-spin">⭐</div>
+            ) : kundlis.length === 0 ? (
+              <div style={{ textAlign:"center", padding:24 }}>
+                <div style={{ fontSize:36, marginBottom:8 }}>📜</div>
+                <div className="hindi-body" style={{ fontSize:13, color:"#9ca3af" }}>अभी कोई कुंडली नहीं</div>
+                <button onClick={() => setShowAdd(true)}
+                  className="hindi-body"
+                  style={{ marginTop:10, fontSize:12, padding:"8px 20px", borderRadius:10, border:"none",
+                    cursor:"pointer", background:"#fff7ed", color:"#b91c1c", fontWeight:600 }}>
+                  + अभी जोड़ें
+                </button>
+              </div>
+            ) : (
+              <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+                {kundlis.map(k => (
+                  <div key={k.id} style={{ display:"flex", alignItems:"center", gap:12, borderRadius:14,
+                    padding:12, background:"#fff7ed", border:"1px solid rgba(185,28,28,0.08)" }}>
+                    <div style={{ width:40, height:40, borderRadius:12, flexShrink:0, fontSize:20,
+                      display:"flex", alignItems:"center", justifyContent:"center",
+                      background:"linear-gradient(135deg,#fef3c7,#fde68a)" }}>♈</div>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <div className="hindi-title" style={{ fontWeight:700, fontSize:13, color:"#1f2937" }}>{k.name}</div>
+                      <div className="hindi-body" style={{ fontSize:11, color:"#9ca3af", marginTop:2 }}>
+                        {new Date(k.dob).toLocaleDateString("en-IN")} · {k.birthTime} · {k.birthPlace}
+                      </div>
+                    </div>
+                    <div style={{ display:"flex", gap:6, flexShrink:0 }}>
+                      <button onClick={() => navigate("/horoscope")}
+                        style={{ width:32, height:32, borderRadius:10, border:"none", cursor:"pointer",
+                          background:"#fff7ed", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                        <ChevronRight className="w-4 h-4" style={{ color:"#ea580c" }} />
+                      </button>
+                      <button onClick={() => deleteKundli(k.id)}
+                        style={{ width:32, height:32, borderRadius:10, border:"none", cursor:"pointer",
+                          background:"#fee2e2", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                        <Trash2 className="w-4 h-4" style={{ color:"#b91c1c" }} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Menu */}
+          <div style={{ background:"#fff", borderRadius:20, overflow:"hidden",
+            boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
+            {[
+              { icon:"🔯", title:"मेरी कुंडली",       sub:"जन्म कुंडली देखें",        action:() => navigate("/horoscope") },
+              { icon:"♈",  title:"राशिफल",            sub:"दैनिक राशिफल पढ़ें",       action:() => navigate("/rashifal") },
+              { icon:"📅", title:"पंचांग",            sub:"आज का पंचांग देखें",       action:() => navigate("/panchang") },
+              { icon:"🌿", title:"उपाय",              sub:"मंत्र और उपाय देखें",      action:() => navigate("/upay") },
+              { icon:"💬", title:"WhatsApp पर जुड़ें", sub:"सहायता और अपडेट",         action:() => window.open("https://wa.me/919129224225?text=नमस्ते! संकटहरण से जुड़ना चाहता/चाहती हूँ।", "_blank") },
+              { icon:"🚪", title:"लॉगआउट",            sub:"खाते से बाहर निकलें",      action:doLogout, danger:true },
+            ].map((item, i, arr) => (
+              <button key={item.title} onClick={item.action}
+                style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
+                  padding:"14px 16px", cursor:"pointer", width:"100%", border:"none", background:"#fff",
+                  borderBottom: i < arr.length - 1 ? "1px solid rgba(185,28,28,0.07)" : "none",
+                  textAlign:"left" }}
+                onMouseEnter={e => (e.currentTarget.style.background = "#fff7ed")}
+                onMouseLeave={e => (e.currentTarget.style.background = "#fff")}>
+                <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                  <span style={{ width:36, height:36, borderRadius:10,
+                    background: item.danger ? "#fee2e2" : "#fff7ed",
+                    display:"flex", alignItems:"center", justifyContent:"center", fontSize:18 }}>
+                    {item.icon}
+                  </span>
+                  <div>
+                    <div className="hindi-title" style={{ fontSize:13, fontWeight:600,
+                      color: item.danger ? "#b91c1c" : "#3b1a08" }}>{item.title}</div>
+                    <div style={{ fontSize:11, color:"#9ca3af" }}>{item.sub}</div>
+                  </div>
+                </div>
+                {item.danger
+                  ? <LogOut className="w-4 h-4" style={{ color:"#b91c1c", flexShrink:0 }} />
+                  : <ChevronRight className="w-4 h-4" style={{ color:"#b91c1c", flexShrink:0 }} />}
+              </button>
+            ))}
+          </div>
+
+          {/* App info */}
+          <div style={{ textAlign:"center", padding:16, color:"#9ca3af", fontSize:11 }}>
+            <div className="hindi-title" style={{ fontSize:16, color:"#7f1d1d", fontWeight:700, marginBottom:4 }}>संकटहरण</div>
+            <div>भारत का पहला AI ज्योतिष मंच</div>
+            <div style={{ marginTop:4 }}>Version 1.0 &nbsp;·&nbsp; www.sankatharan.in</div>
+            <div style={{ marginTop:10, display:"flex", justifyContent:"center", gap:16 }}>
+              {[
+                { label:"Privacy Policy", color:"#ea580c", href:"#" },
+                { label:"Terms of Use",   color:"#ea580c", href:"#" },
+                { label:"Support",        color:"#25d366", href:"https://wa.me/919129224225" },
+              ].map(l => (
+                <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  style={{ color:l.color, fontSize:11, textDecoration:"none" }}>{l.label}</a>
+              ))}
+            </div>
+          </div>
         </div>
-      )}
+
+        {/* WhatsApp FAB */}
+        <a href="https://wa.me/919129224225?text=नमस्ते!%20संकटहरण%20से%20ज्योतिष%20परामर्श%20चाहिए।"
+          target="_blank" rel="noopener noreferrer"
+          style={{ position:"fixed", bottom:90, left:16, zIndex:999, background:"#25d366",
+            width:52, height:52, borderRadius:"50%", display:"flex", alignItems:"center",
+            justifyContent:"center", boxShadow:"0 4px 16px rgba(37,211,102,0.4)", textDecoration:"none" }}>
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="white">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+        </a>
+
+        {/* Bottom Nav */}
+        <nav style={{ position:"fixed", bottom:0, left:0, right:0, background:"#fff",
+          borderTop:"1px solid rgba(185,28,28,0.1)", zIndex:100,
+          boxShadow:"0 -4px 20px rgba(180,60,0,0.1)", maxWidth:500, margin:"0 auto" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-around", padding:"6px 4px" }}>
+            {NAV.map(({ id, label, icon, action }) => {
+              const active = id === "profile";
+              return (
+                <button key={id} onClick={action}
+                  style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2,
+                    padding:"6px 10px", borderRadius:12, border:"none", cursor:"pointer",
+                    background: active ? "rgba(185,28,28,0.07)" : "transparent" }}>
+                  <span style={{ fontSize:18 }}>{icon}</span>
+                  <span className="hindi-body" style={{ fontSize:10,
+                    color: active ? "#b91c1c" : "#9ca3af",
+                    fontWeight: active ? 600 : 400 }}>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {/* Add Kundli modal */}
+        {showAdd && (
+          <div onClick={e => e.target === e.currentTarget && setShowAdd(false)}
+            style={{ position:"fixed", inset:0, zIndex:200, display:"flex", alignItems:"flex-end",
+              justifyContent:"center", background:"rgba(0,0,0,0.4)", backdropFilter:"blur(4px)" }}>
+            <div style={{ background:"#fff", borderRadius:"24px 24px 0 0", width:"100%",
+              maxWidth:500, padding:"20px 20px 36px", boxShadow:"0 -8px 40px rgba(0,0,0,0.15)" }}>
+              <div style={{ width:40, height:4, borderRadius:2, background:"#e5e7eb", margin:"0 auto 16px" }} />
+              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
+                <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:15, fontWeight:700 }}>⭐ नई कुंडली जोड़ें</h3>
+                <button onClick={() => setShowAdd(false)}
+                  style={{ width:32, height:32, borderRadius:"50%", border:"none", cursor:"pointer",
+                    background:"#f3f4f6", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                  <X className="w-4 h-4 text-gray-500" />
+                </button>
+              </div>
+              <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+                {[
+                  { key:"name",       label:"नाम *",        type:"text", placeholder:"जैसे: राहुल कुमार" },
+                  { key:"dob",        label:"जन्म तिथि *",  type:"date", placeholder:"" },
+                  { key:"birthTime",  label:"जन्म समय *",   type:"time", placeholder:"" },
+                  { key:"birthPlace", label:"जन्म स्थान *", type:"text", placeholder:"जैसे: Delhi, Varanasi" },
+                ].map(f => (
+                  <div key={f.key}>
+                    <label className="hindi-body" style={{ display:"block", fontSize:12, fontWeight:600,
+                      color:"#6b7280", marginBottom:6 }}>{f.label}</label>
+                    <input type={f.type} placeholder={f.placeholder}
+                      value={addForm[f.key as keyof typeof addForm]}
+                      onChange={e => { setAddForm(p => ({ ...p, [f.key]: e.target.value })); setAddError(""); }}
+                      style={{ ...FIELD_STYLE, background:"#fff" }} />
+                  </div>
+                ))}
+                {addError && <p className="hindi-body" style={{ fontSize:12, color:"#dc2626" }}>{addError}</p>}
+                <button onClick={addKundli} disabled={addLoading}
+                  className="hindi-title"
+                  style={{ width:"100%", padding:"13px 0", border:"none", borderRadius:14,
+                    background:"linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+                    color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer",
+                    boxShadow:"0 4px 16px rgba(185,28,28,0.25)" }}>
+                  {addLoading ? "सहेज रहे हैं..." : "कुंडली सहेजें ⭐"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
