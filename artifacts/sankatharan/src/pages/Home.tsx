@@ -789,6 +789,8 @@ export default function Home() {
                 stars: "★★★★★", oldPrice: "₹25/min", price: "₹15/min", busy: false,
                 tags: ["कुंडली", "विवाह", "करियर"], tagColor: "bg-orange-50 text-orange-700",
                 dot: "green",
+                review: "बहुत सटीक भविष्यवाणी। जीवन बदल गया।", reviewer: "Rahul, Delhi",
+                chats: "12.4K", ratingNum: "4.9",
               },
               {
                 name: "आचार्या सुनीता देवी", emoji: "🧝‍♀️", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)",
@@ -796,6 +798,8 @@ export default function Home() {
                 stars: "★★★★★", price: "₹20/min", popular: true, busy: false,
                 tags: ["अंक ज्योतिष", "वास्तु", "रत्न"], tagColor: "bg-pink-50 text-pink-700",
                 dot: "green",
+                review: "इनकी सलाह से मेरी नौकरी मिली। बहुत आभारी हूँ।", reviewer: "Priya, Mumbai",
+                chats: "8.2K", ratingNum: "4.8",
               },
               {
                 name: "पं. विनोद त्रिपाठी", emoji: "👳", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)",
@@ -803,6 +807,8 @@ export default function Home() {
                 stars: "★★★★☆", price: "₹30/min", busy: true,
                 tags: ["उपाय", "मंत्र", "पूजा"], tagColor: "bg-green-50 text-green-700",
                 dot: "yellow",
+                review: "शनि दोष का उपाय बताया, सच में फर्क पड़ा।", reviewer: "Amit, Varanasi",
+                chats: "20K", ratingNum: "4.7",
               },
             ].map((ast, i) => (
               <div
@@ -865,6 +871,24 @@ export default function Home() {
                       </button>
                     </>
                   )}
+                </div>
+
+                {/* Trust badges */}
+                <div style={{ background: "#fffbeb", borderRadius: 12, padding: 10, marginTop: 10, border: "1px solid #fde68a" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
+                    <span style={{ background: "#16a34a", color: "#fff", fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 99 }}>✅ Verified Expert</span>
+                    <span style={{ background: "#2563eb", color: "#fff", fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 99 }}>🔒 Certified</span>
+                  </div>
+                  <div className="hindi-body" style={{ fontSize: 11, color: "#4b5563", fontStyle: "italic" }}>
+                    "{ast.review}" <span style={{ color: "#9ca3af" }}>— {ast.reviewer} ★★★★★</span>
+                  </div>
+                  <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
+                    <span style={{ fontSize: 10, color: "#6b7280" }}>💬 {ast.chats} Chats</span>
+                    <span style={{ fontSize: 10, color: "#6b7280" }}>⭐ {ast.ratingNum}/5 Rating</span>
+                    <span style={{ fontSize: 10, color: ast.dot === "green" ? "#22c55e" : "#ca8a04", fontWeight: 600 }}>
+                      {ast.dot === "green" ? "🟢 Online Now" : "🟡 Busy"}
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
