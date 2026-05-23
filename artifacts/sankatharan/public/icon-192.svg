@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7f1d1d"/>
+      <stop offset="50%" stop-color="#b91c1c"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+  <!-- Subtle glow overlay -->
+  <rect width="192" height="192" rx="40" fill="url(#glow)"/>
+  <!-- OM symbol -->
+  <text x="96" y="118" text-anchor="middle" font-family="'Noto Serif Devanagari', serif"
+    font-size="90" font-weight="900" fill="#ffffff" opacity="0.95">ॐ</text>
+  <!-- Bottom label -->
+  <text x="96" y="158" text-anchor="middle" font-family="'Noto Serif Devanagari', serif"
+    font-size="18" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing="1">संकटहरण</text>
+</svg>
