@@ -1,15 +1,13 @@
 {
-  "name": "संकटहरण — AI ज्योतिष मंच",
-  "short_name": "संकटहरण",
-  "description": "भारत का पहला AI ज्योतिष मंच — कुंडली, राशिफल, पूजा, उपाय, पंचांग।",
+  "name": "संकटहरण — AI ज्योतिष",
+  "short_name": "Sankatharan",
+  "description": "भारत का पहला AI ज्योतिष मंच",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#fff7ed",
   "theme_color": "#7f1d1d",
+  "orientation": "portrait",
   "lang": "hi",
-  "dir": "ltr",
-  "categories": ["lifestyle", "utilities"],
   "icons": [
     {
       "src": "/icon-192.svg",
@@ -24,32 +22,19 @@
       "purpose": "any maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/opengraph.jpg",
-      "sizes": "1200x630",
-      "type": "image/jpeg"
-    }
-  ],
   "shortcuts": [
     {
       "name": "AI आचार्य",
-      "short_name": "AI चैट",
-      "description": "AI आचार्य से पूजा मार्गदर्शन",
       "url": "/?chat=1",
       "icons": [{ "src": "/icon-192.svg", "sizes": "192x192" }]
     },
     {
       "name": "पंचांग",
-      "short_name": "पंचांग",
-      "description": "आज का पंचांग देखें",
       "url": "/panchang",
       "icons": [{ "src": "/icon-192.svg", "sizes": "192x192" }]
     },
     {
       "name": "राशिफल",
-      "short_name": "राशिफल",
-      "description": "दैनिक राशिफल पढ़ें",
       "url": "/rashifal",
       "icons": [{ "src": "/icon-192.svg", "sizes": "192x192" }]
     }
