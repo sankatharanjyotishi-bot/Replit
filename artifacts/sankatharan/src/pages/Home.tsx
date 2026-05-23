@@ -417,6 +417,21 @@ export default function Home() {
                 </div>
               ))}
             </div>
+
+            {/* Guarantee banner */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16,
+              background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: "10px 14px",
+              border: "1px solid rgba(255,255,255,0.2)" }}>
+              <span style={{ fontSize: 20 }}>🛡️</span>
+              <div>
+                <div className="hindi-title" style={{ color: "#fff", fontSize: 12, fontWeight: 700 }}>
+                  100% संतुष्टि गारंटी
+                </div>
+                <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 10 }}>
+                  संतुष्ट न हों तो पूरा पैसा वापस
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
