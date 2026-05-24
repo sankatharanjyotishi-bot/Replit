@@ -11,6 +11,7 @@ import Login from "@/pages/Login";
 import Profile from "@/pages/Profile";
 import Rashifal from "@/pages/Rashifal";
 import Upay from "@/pages/Upay";
+import PWAInstallBanner from "@/components/PWAInstallBanner";
 
 const queryClient = new QueryClient();
 
@@ -37,6 +38,7 @@ function App() {
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Router />
           </WouterRouter>
+          <PWAInstallBanner />
           <Toaster />
         </TooltipProvider>
       </AuthProvider>
