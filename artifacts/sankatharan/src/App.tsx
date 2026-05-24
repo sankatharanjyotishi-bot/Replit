@@ -13,6 +13,7 @@ import Rashifal from "@/pages/Rashifal";
 import Upay from "@/pages/Upay";
 import Wallet from "@/pages/Wallet";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
+import WelcomeOverlay from "@/components/WelcomeOverlay";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ function App() {
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Router />
           </WouterRouter>
+          <WelcomeOverlay />
           <PWAInstallBanner />
           <Toaster />
         </TooltipProvider>
