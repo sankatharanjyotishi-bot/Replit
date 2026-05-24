@@ -39,6 +39,12 @@ export default function Profile() {
   const [, navigate] = useLocation();
   const { user, token, logout, setUser } = useAuth();
 
+  // ── Wallet balance (from localStorage) ──────────────────────────────────
+  const [walletBal, setWalletBal] = useState<number>(() => {
+    try { return JSON.parse(localStorage.getItem("sk_wallet") ?? "{}").balance ?? 0; }
+    catch { return 0; }
+  });
+
   // ── Kundlis ─────────────────────────────────────────────────────────────
   const [kundlis, setKundlis]         = useState<Kundli[]>([]);
   const [loadingK, setLoadingK]       = useState(true);
@@ -56,6 +62,18 @@ export default function Profile() {
   const [pRashi, setPRashi] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved,  setSaved]  = useState(false);
+
+  // Refresh wallet balance whenever tab regains focus
+  useEffect(() => {
+    function refreshWallet() {
+      try {
+        const bal = JSON.parse(localStorage.getItem("sk_wallet") ?? "{}").balance ?? 0;
+        setWalletBal(bal);
+      } catch { /* ignore */ }
+    }
+    document.addEventListener("visibilitychange", refreshWallet);
+    return () => document.removeEventListener("visibilitychange", refreshWallet);
+  }, []);
 
   useEffect(() => {
     if (!token) { navigate("/login"); return; }
@@ -180,12 +198,15 @@ export default function Profile() {
             </div>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginTop:16 }}>
               {[
-                { val: String(kundlis.length), label:"कुंडली" },
-                { val:"0", label:"चैट" },
-                { val:"₹0", label:"वॉलेट" },
+                { val: String(kundlis.length), label:"कुंडली", action: undefined },
+                { val:"0",                     label:"चैट",    action: undefined },
+                { val:`₹${walletBal}`,         label:"वॉलेट", action: () => navigate("/wallet") },
               ].map(s => (
-                <div key={s.label} style={{ background:"#fff7ed", borderRadius:12, padding:12,
-                  textAlign:"center", border:"1px solid rgba(185,28,28,0.1)" }}>
+                <div key={s.label}
+                  onClick={s.action}
+                  style={{ background:"#fff7ed", borderRadius:12, padding:12,
+                    textAlign:"center", border:"1px solid rgba(185,28,28,0.1)",
+                    cursor: s.action ? "pointer" : "default" }}>
                   <div style={{ fontSize:18, fontWeight:700, color:"#7f1d1d" }}>{s.val}</div>
                   <div className="hindi-body" style={{ fontSize:10, color:"#9ca3af", marginTop:2 }}>{s.label}</div>
                 </div>
@@ -306,6 +327,7 @@ export default function Profile() {
           <div style={{ background:"#fff", borderRadius:20, overflow:"hidden",
             boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
             {[
+              { icon:"💰", title:"मेरा वॉलेट",         sub:"बैलेंस और रिचार्ज",         action:() => navigate("/wallet") },
               { icon:"🔯", title:"मेरी कुंडली",       sub:"जन्म कुंडली देखें",        action:() => navigate("/horoscope") },
               { icon:"♈",  title:"राशिफल",            sub:"दैनिक राशिफल पढ़ें",       action:() => navigate("/rashifal") },
               { icon:"📅", title:"पंचांग",            sub:"आज का पंचांग देखें",       action:() => navigate("/panchang") },

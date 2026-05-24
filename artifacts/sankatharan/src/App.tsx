@@ -11,6 +11,7 @@ import Login from "@/pages/Login";
 import Profile from "@/pages/Profile";
 import Rashifal from "@/pages/Rashifal";
 import Upay from "@/pages/Upay";
+import Wallet from "@/pages/Wallet";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 
 const queryClient = new QueryClient();
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/upay" component={Upay} />
       <Route path="/login" component={Login} />
       <Route path="/profile" component={Profile} />
+      <Route path="/wallet" component={Wallet} />
       <Route component={NotFound} />
     </Switch>
   );
