@@ -939,7 +939,30 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 11. AI Acharya Banner */}
+        {/* 11. Gyan Kendra strip */}
+        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📚 ज्ञान केंद्र</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/gyan")}>सभी लेख →</span>
+          </div>
+          <div
+            onClick={() => navigate("/gyan")}
+            className="rounded-2xl cursor-pointer overflow-hidden"
+            style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", boxShadow: "0 4px 20px rgba(127,29,29,0.25)", position: "relative" }}
+          >
+            <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 56, opacity: 0.15 }}>🔯</div>
+            <div className="p-4" style={{ position: "relative", zIndex: 1 }}>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mb-2" style={{ background: "#fbbf24", color: "#78350f" }}>7 लेख</span>
+              <p className="hindi-title font-bold text-sm text-white leading-snug mb-1">राहुकाल · मंगल दोष · साढ़ेसाती · वास्तु</p>
+              <p className="hindi-body text-xs mb-3" style={{ color: "rgba(255,255,255,0.75)" }}>विशेषज्ञों द्वारा लिखे ज्योतिष गाइड — सरल हिंदी में</p>
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl" style={{ background: "rgba(255,255,255,0.15)", color: "#fde68a" }}>
+                📖 पढ़ना शुरू करें →
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 12. AI Acharya Banner */}
         <section ref={addToRefs} className="px-4 mb-6 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div
             className="rounded-2xl overflow-hidden border border-orange-200 relative"

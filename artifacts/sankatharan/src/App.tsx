@@ -12,6 +12,7 @@ import Profile from "@/pages/Profile";
 import Rashifal from "@/pages/Rashifal";
 import Upay from "@/pages/Upay";
 import Wallet from "@/pages/Wallet";
+import Gyan from "@/pages/Gyan";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -28,6 +29,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/profile" component={Profile} />
       <Route path="/wallet" component={Wallet} />
+      <Route path="/gyan" component={Gyan} />
       <Route component={NotFound} />
     </Switch>
   );
