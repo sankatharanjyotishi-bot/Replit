@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, ChevronRight, Plus, Trash2, X, LogOut } from "lucide-react";
+import { ArrowLeft, ChevronRight, Plus, Trash2, X, LogOut, Copy, Check, Share2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -62,6 +62,41 @@ export default function Profile() {
   const [pRashi, setPRashi] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved,  setSaved]  = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // Referral code — REF + last 4 digits of phone, fallback SANKAT10
+  const refCode = user?.phone ? `REF${String(user.phone).slice(-4)}` : "SANKAT10";
+
+  function copyCode() {
+    navigator.clipboard.writeText(refCode).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }).catch(() => {/* ignore on http */});
+  }
+
+  function shareAndEarn() {
+    const msg =
+`🪔 *संकटहरण — भारत का पहला AI ज्योतिष*
+
+मैं इस amazing astrology app use कर रहा हूँ!
+
+✨ *Free में मिलता है:*
+• 🤖 AI आचार्य से हिंदी chat
+• 🔯 जन्म कुंडली + AI विवरण
+• 📅 रोज का पंचांग
+• 🌙 राशिफल सभी 12 राशियों का
+• 🌿 उपाय और मंत्र
+
+💰 *मेरे referral code से join करें:*
+Code: *${refCode}*
+और पाएं ₹30 free wallet balance!
+
+👇 अभी join करें:
+🔗 *www.sankatharan.in*
+
+🙏 दिव्य मार्गदर्शन अब आपकी मुट्ठी में!`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+  }
 
   // Refresh wallet balance whenever tab regains focus
   useEffect(() => {
@@ -327,6 +362,7 @@ export default function Profile() {
           <div style={{ background:"#fff", borderRadius:20, overflow:"hidden",
             boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
             {[
+              { icon:"🎁", title:"रेफर करें & कमाएं",    sub:"दोस्त को जोड़ें, ₹30 पाएं", action: shareAndEarn },
               { icon:"💰", title:"मेरा वॉलेट",         sub:"बैलेंस और रिचार्ज",         action:() => navigate("/wallet") },
               { icon:"🔯", title:"मेरी कुंडली",       sub:"जन्म कुंडली देखें",        action:() => navigate("/horoscope") },
               { icon:"♈",  title:"राशिफल",            sub:"दैनिक राशिफल पढ़ें",       action:() => navigate("/rashifal") },
@@ -359,6 +395,56 @@ export default function Profile() {
                   : <ChevronRight className="w-4 h-4" style={{ color:"#b91c1c", flexShrink:0 }} />}
               </button>
             ))}
+          </div>
+
+          {/* Referral card */}
+          <div style={{ background:"linear-gradient(135deg,#7f1d1d,#b91c1c)", borderRadius:20,
+            padding:20, marginBottom:12, position:"relative", overflow:"hidden" }}>
+            <div style={{ position:"absolute", right:12, top:10, fontSize:52, opacity:0.12, lineHeight:1 }}>🎁</div>
+            <div style={{ position:"relative", zIndex:1 }}>
+              <span style={{ background:"#fbbf24", color:"#78350f", fontSize:10, fontWeight:700,
+                padding:"3px 10px", borderRadius:99, display:"inline-block", marginBottom:10 }}>
+                Referral Program
+              </span>
+              <h3 className="hindi-title" style={{ color:"#fff", fontSize:15, fontWeight:700, marginBottom:4 }}>
+                दोस्त को जोड़ें, ₹30 कमाएं!
+              </h3>
+              <p className="hindi-body" style={{ color:"rgba(255,255,255,0.75)", fontSize:12, marginBottom:16, lineHeight:1.6 }}>
+                हर referral पर आपको और आपके दोस्त को — दोनों को ₹30 wallet bonus मिलेगा।
+              </p>
+
+              {/* Code display */}
+              <div style={{ background:"rgba(255,255,255,0.12)", borderRadius:14, padding:"12px 14px",
+                display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
+                <div>
+                  <div className="hindi-body" style={{ color:"rgba(255,255,255,0.6)", fontSize:10, marginBottom:2 }}>
+                    आपका Referral Code
+                  </div>
+                  <div style={{ color:"#fbbf24", fontSize:18, fontWeight:700,
+                    letterSpacing:3, fontFamily:"'Poppins',sans-serif" }}>{refCode}</div>
+                </div>
+                <button onClick={copyCode}
+                  style={{ background: copied ? "#22c55e" : "rgba(255,255,255,0.2)",
+                    border:"none", borderRadius:10, padding:"8px 12px", cursor:"pointer",
+                    display:"flex", alignItems:"center", gap:6, color:"#fff",
+                    fontSize:12, fontWeight:600, transition:"background .2s" }}>
+                  {copied
+                    ? <><Check className="w-3.5 h-3.5" /> Copied!</>
+                    : <><Copy className="w-3.5 h-3.5" /> Copy</>}
+                </button>
+              </div>
+
+              {/* Share button */}
+              <button onClick={shareAndEarn}
+                style={{ width:"100%", padding:"13px 0", border:"none", borderRadius:14,
+                  background:"linear-gradient(135deg,#25d366,#128c7e)",
+                  color:"#fff", fontWeight:700, fontSize:13, cursor:"pointer",
+                  display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}
+                className="hindi-title">
+                <Share2 className="w-4 h-4" />
+                WhatsApp पर शेयर करें
+              </button>
+            </div>
           </div>
 
           {/* App info */}
