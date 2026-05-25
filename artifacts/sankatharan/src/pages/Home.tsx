@@ -157,6 +157,7 @@ export default function Home() {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("home");
   const [chatOpen, setChatOpen] = useState(false);
+  const [showAllServices, setShowAllServices] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -499,44 +500,52 @@ export default function Home() {
         <section ref={addToRefs} className="px-4 pt-5 pb-2 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div className="flex items-center justify-between mb-4">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>हमारी सेवाएं</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer">सभी देखें →</span>
+            <span
+              onClick={() => setShowAllServices(v => !v)}
+              className="text-xs font-semibold cursor-pointer px-2 py-1 rounded-lg border"
+              style={{ color: "#ea580c", background: "#fff7ed", borderColor: "rgba(185,28,28,0.15)" }}
+            >
+              {showAllServices ? "कम दिखाएं ↑" : "सभी देखें →"}
+            </span>
           </div>
+
+          {/* Top 4 icon grid */}
           <div className="grid grid-cols-4 gap-3">
             {[
-              { name: "कुंडली", icon: "🔯", bg: "linear-gradient(135deg,#fef3c7,#fde68a)" },
-              { name: "मिलान", icon: "💑", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)" },
-              { name: "राशिफल", icon: "♈", bg: "linear-gradient(135deg,#ede9fe,#ddd6fe)" },
-              { name: "ज्योतिषी", icon: "🧘", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)" },
+              { name: "कुंडली",   icon: "🔯", bg: "linear-gradient(135deg,#fef3c7,#fde68a)", action: () => navigate("/horoscope") },
+              { name: "मिलान",   icon: "💑", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)", action: () => navigate("/horoscope") },
+              { name: "राशिफल", icon: "♈",  bg: "linear-gradient(135deg,#ede9fe,#ddd6fe)", action: () => navigate("/rashifal") },
+              { name: "ज्योतिषी",icon: "🧘", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)", action: openChat },
             ].map((s, i) => (
               <div
                 key={i}
+                onClick={s.action}
                 className="flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
-                style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+                style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
                 data-testid={`service-${i}`}
               >
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl" style={{ background: s.bg }}>
+                <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl" style={{ background: s.bg }}>
                   {s.icon}
                 </div>
-                <span className="hindi-body text-[11px] font-semibold text-center" style={{ color: "#7f1d1d" }}>{s.name}</span>
+                <span className="hindi-body text-[11px] font-bold text-center" style={{ color: "#7f1d1d" }}>{s.name}</span>
               </div>
             ))}
           </div>
+
+          {/* Wide cards row */}
           <div className="grid grid-cols-2 gap-3 mt-3">
             <div
               className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer relative transition-all hover:-translate-y-1"
-              style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+              style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
               onClick={openChat}
               data-testid="service-ai-acharya"
             >
-              <div className="absolute top-1 right-2">
-                <span
-                  className="text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full"
-                  style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}
-                >NEW AI</span>
+              <div className="absolute top-1.5 right-2">
+                <span className="text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>NEW AI</span>
               </div>
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>
-                🤖
-              </div>
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+                style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>🤖</div>
               <div>
                 <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI आचार्य</p>
                 <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>त्वरित पूजा</p>
@@ -545,12 +554,12 @@ export default function Home() {
             </div>
             <div
               className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
-              style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+              style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
+              onClick={() => window.open("https://wa.me/919129224225?text=नमस्ते!%20पंडित%20बुकिंग%20चाहिए।", "_blank")}
               data-testid="service-pandit"
             >
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>
-                🙏
-              </div>
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+                style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🙏</div>
               <div>
                 <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>पंडित जी</p>
                 <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>बुक करें</p>
@@ -558,6 +567,35 @@ export default function Home() {
               </div>
             </div>
           </div>
+
+          {/* Extra services — visible when "सभी देखें" tapped */}
+          {showAllServices && (
+            <div className="grid grid-cols-4 gap-3 mt-3">
+              {[
+                { name: "पंचांग",    icon: "📅", bg: "linear-gradient(135deg,#fff7ed,#fde68a)", action: () => navigate("/panchang") },
+                { name: "उपाय",     icon: "🌿", bg: "linear-gradient(135deg,#f0fdf4,#bbf7d0)", action: () => navigate("/upay") },
+                { name: "ज्ञान",    icon: "📚", bg: "linear-gradient(135deg,#eff6ff,#dbeafe)", action: () => navigate("/gyan") },
+                { name: "वॉलेट",   icon: "💰", bg: "linear-gradient(135deg,#fefce8,#fef08a)", action: () => navigate("/wallet") },
+                { name: "राशि",    icon: "🌙", bg: "linear-gradient(135deg,#f5f3ff,#ddd6fe)", action: () => navigate("/rashifal") },
+                { name: "WhatsApp", icon: "💬", bg: "linear-gradient(135deg,#dcfce7,#86efac)", action: () => window.open("https://wa.me/919129224225", "_blank") },
+                { name: "प्रोफाइल",icon: "👤", bg: "linear-gradient(135deg,#fff1f2,#fecdd3)", action: () => navigate(user ? "/profile" : "/login") },
+                { name: "रेफर",    icon: "🎁", bg: "linear-gradient(135deg,#fff7ed,#fed7aa)", action: () => navigate(user ? "/profile" : "/login") },
+              ].map((s, i) => (
+                <div
+                  key={i}
+                  onClick={s.action}
+                  className="flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
+                  style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
+                  data-testid={`service-extra-${i}`}
+                >
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl" style={{ background: s.bg }}>
+                    {s.icon}
+                  </div>
+                  <span className="hindi-body text-[11px] font-bold text-center" style={{ color: "#7f1d1d" }}>{s.name}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Divider */}
