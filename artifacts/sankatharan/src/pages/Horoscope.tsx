@@ -384,6 +384,10 @@ export default function Horoscope() {
         {/* Hero */}
         <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c 40%,#dc2626 65%,#ea580c 85%,#f97316)",
           padding: "24px 20px 28px", position: "relative", overflow: "hidden" }}>
+          {/* Concentric circles texture */}
+          <div style={{ position: "absolute", inset: 0,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundRepeat: "repeat", pointerEvents: "none" }} />
           <div className="hindi-title" style={{ position: "absolute", right: 20, top: 16, fontSize: 52,
             color: "rgba(255,255,255,0.15)", animation: "floatY 4s ease-in-out infinite" }}>ॐ</div>
           <div style={{ position: "relative", zIndex: 1 }}>
@@ -444,11 +448,14 @@ export default function Horoscope() {
                 <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
                   marginBottom: 6, display: "block" }}>👤 पूरा नाम</label>
                 <div style={{ position: "relative" }}>
+                  <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)",
+                    color: "#b91c1c", fontSize: 13, pointerEvents: "none" }}>👤</span>
                   <input type="text" placeholder="जैसे: राहुल कुमार शर्मा"
                     value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     data-testid="input-name"
+                    className="kundli-input"
                     style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      padding: "11px 14px 11px 36px", fontSize: 13, outline: "none", color: "#3b1a08",
                       background: "#fff7ed", boxSizing: "border-box" }} />
                 </div>
               </div>
@@ -481,12 +488,17 @@ export default function Horoscope() {
               <div>
                 <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
                   marginBottom: 6, display: "block" }}>📍 जन्म स्थान</label>
-                <input type="text" placeholder="जैसे: Delhi, Mumbai, Varanasi"
-                  value={form.pob} onChange={e => setForm(f => ({ ...f, pob: e.target.value }))}
-                  data-testid="input-pob"
-                  style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                    padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
-                    background: "#fff7ed", boxSizing: "border-box" }} />
+                <div style={{ position: "relative" }}>
+                  <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)",
+                    color: "#b91c1c", fontSize: 13, pointerEvents: "none" }}>📍</span>
+                  <input type="text" placeholder="जैसे: Delhi, Mumbai, Varanasi"
+                    value={form.pob} onChange={e => setForm(f => ({ ...f, pob: e.target.value }))}
+                    data-testid="input-pob"
+                    className="kundli-input"
+                    style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+                      padding: "11px 14px 11px 36px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      background: "#fff7ed", boxSizing: "border-box" }} />
+                </div>
               </div>
 
               {/* Gender */}
