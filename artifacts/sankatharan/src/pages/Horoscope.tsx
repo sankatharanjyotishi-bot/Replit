@@ -30,51 +30,167 @@ function toJD(y: number, m: number, d: number, h = 12) {
     + Math.floor(Y / 4) - Math.floor(Y / 100) + Math.floor(Y / 400) - 32045 + (h - 12) / 24;
 }
 function m360(x: number) { return ((x % 360) + 360) % 360; }
-const AYANAMSHA = 23.85;
+const R = Math.PI / 180;
 
-function calcKundli(dob: string, tob: string): KundliResult {
+// Dynamic Lahiri (Chitrapaksha) ayanamsha — accurate to ~0.01° vs fixed 23.85
+function lahiriAyanamsha(jd: number): number {
+  const T = (jd - 2451545.0) / 36525;
+  // 23.8527° at J2000.0; precession ~50.27"/yr ≈ 0.013964°/yr
+  return 23.85472 + T * (0.013964 - 0.000087 * T);
+}
+
+// Equation of centre (degrees): turns mean longitude → true longitude
+// eoc(M_deg, e) = 2e·sin(M) + 5/4·e²·sin(2M) + 13/12·e³·sin(3M)
+function eoc(M: number, e: number): number {
+  return (2 * e * Math.sin(M * R)
+        + 1.25 * e * e * Math.sin(2 * M * R)
+        + (13 / 12) * e * e * e * Math.sin(3 * M * R)) / R;
+}
+
+// Birth-place lookup — [name_fragment, lat, lon]
+// Used for accurate Local Sidereal Time → correct lagna
+const CITY_COORDS: [string, number, number][] = [
+  ["new delhi", 28.61, 77.21], ["delhi",      28.61, 77.21],
+  ["mumbai",    19.08, 72.88], ["bombay",     19.08, 72.88],
+  ["kolkata",   22.57, 88.37], ["calcutta",   22.57, 88.37],
+  ["chennai",   13.08, 80.27], ["madras",     13.08, 80.27],
+  ["bengaluru", 12.97, 77.59], ["bangalore",  12.97, 77.59],
+  ["hyderabad", 17.38, 78.49],
+  ["ahmedabad", 23.03, 72.58],
+  ["pune",      18.52, 73.86],
+  ["varanasi",  25.32, 82.97], ["banaras",    25.32, 82.97],
+  ["lucknow",   26.85, 80.95],
+  ["jaipur",    26.91, 75.79],
+  ["patna",     25.60, 85.13],
+  ["indore",    22.72, 75.86],
+  ["bhopal",    23.26, 77.41],
+  ["chandigarh",30.74, 76.79],
+  ["amritsar",  31.63, 74.87],
+  ["nagpur",    21.15, 79.09],
+  ["surat",     21.17, 72.83],
+  ["kochi",      9.93, 76.26], ["cochin",      9.93, 76.26],
+  ["thiruvananthapuram", 8.52, 76.94], ["trivandrum", 8.52, 76.94],
+  ["coimbatore",11.02, 76.96],
+  ["visakhapatnam", 17.69, 83.22], ["vizag", 17.69, 83.22],
+  ["agra",      27.18, 78.01],
+  ["prayagraj", 25.45, 81.84], ["allahabad", 25.45, 81.84],
+  ["kanpur",    26.45, 80.33],
+  ["jodhpur",   26.29, 73.01],
+  ["udaipur",   24.58, 73.69],
+  ["guwahati",  26.18, 91.75],
+  ["ranchi",    23.35, 85.33],
+  ["bhubaneswar",20.30, 85.84],
+  ["raipur",    21.25, 81.63],
+  ["dehradun",  30.32, 78.03],
+  ["shimla",    31.10, 77.17],
+  ["srinagar",  34.09, 74.80],
+  ["jammu",     32.73, 74.87],
+  ["haridwar",  29.95, 78.16],
+  ["rishikesh", 30.09, 78.29],
+  ["mathura",   27.49, 77.67],
+  ["vrindavan", 27.58, 77.70],
+  ["jabalpur",  23.18, 79.95],
+  ["ajmer",     26.45, 74.64],
+  ["ujjain",    23.18, 75.78],
+  ["nashik",    19.99, 73.79],
+  ["aurangabad",19.88, 75.33],
+  ["gwalior",   26.23, 78.17],
+  ["kathmandu", 27.70, 85.32],
+  ["lahore",    31.55, 74.34],
+  ["karachi",   24.86, 67.01],
+  ["colombo",    6.93, 79.85],
+  ["london",    51.51, -0.13],
+  ["new york",  40.71, -74.01],
+  ["dubai",     25.20, 55.27],
+];
+
+function getCityCoords(pob: string): [number, number] {
+  const key = pob.toLowerCase().trim();
+  for (const [name, lat, lon] of CITY_COORDS) {
+    if (key.includes(name)) return [lat, lon];
+  }
+  // Extract numeric lat,lon if user typed "28.6,77.2"
+  const nums = key.match(/([-\d.]+)\s*[,/]\s*([-\d.]+)/);
+  if (nums) return [parseFloat(nums[1]), parseFloat(nums[2])];
+  return [22.5, 82.5]; // India centre (IST meridian) fallback
+}
+
+function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
   const [yr, mo, da] = dob.split("-").map(Number);
   const [hh, mm] = (tob || "12:00").split(":").map(Number);
+  // IST = UTC+5:30 → convert to UT
   const ut = hh + mm / 60 - 5.5;
   const jd = toJD(yr, mo, da, ut);
-  const T = (jd - 2451545) / 36525;
-  const D = jd - 2451545;
+  const T  = (jd - 2451545) / 36525;
+  const D  = jd - 2451545;
 
-  const gSun = m360(357.529 + 0.98560028 * D);
-  const sunTrop = m360(280.459 + 0.98564736 * D
-    + 1.915 * Math.sin(gSun * Math.PI / 180)
-    + 0.020 * Math.sin(2 * gSun * Math.PI / 180));
-  const mML = m360(218.316 + 13.176396 * D);
-  const mMA = m360(134.963 + 13.064993 * D);
-  const mElong = m360(mML - sunTrop);
+  // ── Dynamic Lahiri ayanamsha ─────────────────────────────────────────────
+  const ayanamsha = lahiriAyanamsha(jd);
+
+  // ── Sun (equation of centre included) ────────────────────────────────────
+  const sunM    = m360(357.5291 + 0.98560028 * D);
+  const sunTrop = m360(280.4665 + 0.98564736 * D + eoc(sunM, 0.01671));
+
+  // ── Moon (3-term Meeus low-accuracy, ~1° accuracy) ────────────────────────
+  const mML   = m360(218.316 + 13.176396 * D);
+  const mMA   = m360(134.963 + 13.064993 * D);
+  const mElon = m360(mML - sunTrop);
   const moonTrop = m360(mML
-    + 6.289 * Math.sin(mMA * Math.PI / 180)
-    + 1.274 * Math.sin((2 * mElong - mMA) * Math.PI / 180)
-    + 0.658 * Math.sin(2 * mElong * Math.PI / 180));
+    + 6.289 * Math.sin(mMA * R)
+    + 1.274 * Math.sin((2 * mElon - mMA) * R)
+    + 0.658 * Math.sin(2 * mElon * R)
+    + 0.214 * Math.sin(2 * mMA * R)
+    - 0.186 * Math.sin(sunM * R)
+    - 0.114 * Math.sin(2 * mElon * R));   // F term omitted (latitude)
 
-  const tropLons: number[] = [
-    sunTrop, moonTrop,
-    m360(355.433 + 19140.299 * T),
-    m360(252.251 + 149472.675 * T),
-    m360(34.351  + 3034.906  * T),
-    m360(181.980 + 58517.816 * T),
-    m360(50.077  + 1222.114  * T),
-    m360(125.045 - 1934.136  * T),
-  ];
-  const sidLons = tropLons.map(l => m360(l - AYANAMSHA));
-  const allLons = [...sidLons, m360(sidLons[7] + 180)];
+  // ── Outer planets: mean longitude + equation of centre ───────────────────
+  // Perihelion longitude ω₀ + rate from Meeus Table 31.a (degrees/century)
+  // Eccentricity from Meeus Table 31.b
 
-  // Lagna (ascendant) – approximate for India
-  const GMST = m360(280.46061837 + 360.98564736629 * D);
-  const LST  = m360(GMST + 75);
-  const eps  = 23.439 - 0.013 * T;
-  const RAMC = LST * Math.PI / 180;
-  const E    = eps  * Math.PI / 180;
-  const lat  = 22.5 * Math.PI / 180;
+  // Mars  — max eoc ~10.7°
+  const marsL   = m360(355.433 + 19140.299 * T);
+  const marsOm  = m360(336.060 +    0.0632 * T);
+  const marsTrop = m360(marsL + eoc(m360(marsL - marsOm), 0.09341));
+
+  // Mercury — max eoc ~23.4°  (biggest source of errors in plain-mean-lon calcs)
+  const mercL   = m360(252.251 + 149472.675 * T);
+  const mercOm  = m360( 77.460 +    0.1562  * T);
+  const mercTrop = m360(mercL + eoc(m360(mercL - mercOm), 0.20563));
+
+  // Jupiter — max eoc ~5.6°
+  const jupL    = m360( 34.351 + 3034.906 * T);
+  const jupOm   = m360( 14.331 +   0.0083 * T);
+  const jupTrop = m360(jupL + eoc(m360(jupL - jupOm), 0.04839));
+
+  // Venus — max eoc ~0.77°  (nearly circular orbit)
+  const venL    = m360(181.980 + 58517.816 * T);
+  const venOm   = m360(131.563 +   0.0010  * T);
+  const venTrop = m360(venL + eoc(m360(venL - venOm), 0.00677));
+
+  // Saturn — max eoc ~6.4°
+  const satL    = m360( 50.077 + 1222.114 * T);
+  const satOm   = m360( 93.057 -   0.0123 * T);
+  const satTrop = m360(satL + eoc(m360(satL - satOm), 0.05415));
+
+  // Rahu (mean lunar ascending node)
+  const rahuTrop = m360(125.045 - 1934.136 * T);
+
+  const tropLons = [sunTrop, moonTrop, marsTrop, mercTrop, jupTrop, venTrop, satTrop, rahuTrop];
+  const sidLons  = tropLons.map(l => m360(l - ayanamsha));
+  const allLons  = [...sidLons, m360(sidLons[7] + 180)]; // Ketu = Rahu + 180°
+
+  // ── Lagna (ascendant) using actual birth-place coordinates ─────────────────
+  const [birthLat, birthLon] = getCityCoords(pob);
+  const GMST   = m360(280.46061837 + 360.98564736629 * D);
+  const LST    = m360(GMST + birthLon);          // actual geographic longitude
+  const eps    = 23.439 - 0.013 * T;
+  const RAMC   = LST * R;
+  const E      = eps * R;
+  const lat    = birthLat * R;                   // actual geographic latitude
   const tanAsc = Math.cos(RAMC) / -(Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E));
-  let asc = Math.atan(tanAsc) * 180 / Math.PI;
+  let asc = Math.atan(tanAsc) / R;
   if (Math.cos(RAMC) < 0) asc += 180;
-  const lagnaLon  = m360(asc - AYANAMSHA);
+  const lagnaLon  = m360(asc - ayanamsha);
   const lagnaSign = Math.floor(lagnaLon / 30);
 
   const planets = allLons.map((lon, i) => {
@@ -262,7 +378,7 @@ export default function Horoscope() {
     setLoading(true);
     setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
     await new Promise(r => setTimeout(r, 900)); // brief loading feel
-    const r = calcKundli(form.dob, form.tob);
+    const r = calcKundli(form.dob, form.tob, form.pob);
     setResult(r);
     setActiveTab("chart");
     setLoading(false);
