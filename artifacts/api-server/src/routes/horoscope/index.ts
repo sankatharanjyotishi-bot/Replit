@@ -1,9 +1,10 @@
 import { Router, type IRouter } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { requireAuth } from "../../middleware/auth";
 
 const router: IRouter = Router();
 
-router.post("/reading", async (req, res) => {
+router.post("/reading", requireAuth, async (req, res) => {
   const { name, dob, tob, pob, rashi, rashiHindi } = req.body as {
     name?: string;
     dob: string;

@@ -108,10 +108,10 @@ interface ChatMessage {
   content: string;
 }
 
-async function createConversation(title: string): Promise<{ id: number }> {
+async function createConversation(title: string, token: string): Promise<{ id: number }> {
   const res = await fetch("/api/openai/conversations", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ title }),
   });
   return res.json();
@@ -119,11 +119,12 @@ async function createConversation(title: string): Promise<{ id: number }> {
 
 async function* streamMessage(
   conversationId: number,
-  content: string
+  content: string,
+  token: string
 ): AsyncGenerator<string> {
   const res = await fetch(`/api/openai/conversations/${conversationId}/messages`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ content }),
   });
 
@@ -154,7 +155,7 @@ async function* streamMessage(
 
 export default function Home() {
   const [, navigate] = useLocation();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [activeTab, setActiveTab] = useState("home");
   const [chatOpen, setChatOpen] = useState(false);
   const [showAllServices, setShowAllServices] = useState(false);
@@ -249,10 +250,15 @@ export default function Home() {
     setChatMessages((prev) => [...prev, userMsg]);
     setIsTyping(true);
 
+    if (!token) {
+      setIsTyping(false);
+      return;
+    }
+
     let convId = conversationId;
     if (!convId) {
       try {
-        const conv = await createConversation("AI आचार्य संवाद");
+        const conv = await createConversation("AI आचार्य संवाद", token);
         convId = conv.id;
         setConversationId(convId);
       } catch {
@@ -268,7 +274,7 @@ export default function Home() {
     ]);
 
     try {
-      for await (const chunk of streamMessage(convId, content)) {
+      for await (const chunk of streamMessage(convId, content, token)) {
         setChatMessages((prev) =>
           prev.map((m) =>
             m.id === botMsgId ? { ...m, content: m.content + chunk } : m

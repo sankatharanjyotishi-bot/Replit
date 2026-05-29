@@ -1,11 +1,14 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
 import { db } from "@workspace/db";
 import { conversations, messages } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { SendOpenaiMessageBody, CreateOpenaiConversationBody } from "@workspace/api-zod";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
+import { requireAuth, type JwtPayload } from "../../middleware/auth";
 
 const router: IRouter = Router();
+
+type AuthRequest = Request & { user: JwtPayload };
 
 const SYSTEM_PROMPT = `आप संकटहरण के AI आचार्य हैं — एक विद्वान और करुणामय ज्योतिषाचार्य। आप हिंदी में ही उत्तर देते हैं।
 
@@ -17,26 +20,33 @@ const SYSTEM_PROMPT = `आप संकटहरण के AI आचार्य
 - आध्यात्मिक और सकारात्मक भाव रखें
 - जहाँ उचित हो, मंत्र या उपाय बताएं`;
 
-router.get("/conversations", async (req, res) => {
-  const rows = await db.select().from(conversations).orderBy(conversations.createdAt);
+router.get("/conversations", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
+  const rows = await db
+    .select()
+    .from(conversations)
+    .where(eq(conversations.userId, userId))
+    .orderBy(conversations.createdAt);
   res.json(rows);
 });
 
-router.post("/conversations", async (req, res) => {
+router.post("/conversations", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const body = CreateOpenaiConversationBody.parse(req.body);
   const [conversation] = await db
     .insert(conversations)
-    .values({ title: body.title })
+    .values({ userId, title: body.title })
     .returning();
   res.status(201).json(conversation);
 });
 
-router.get("/conversations/:id", async (req, res) => {
+router.get("/conversations/:id", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const id = Number(req.params.id);
   const [conversation] = await db
     .select()
     .from(conversations)
-    .where(eq(conversations.id, id));
+    .where(and(eq(conversations.id, id), eq(conversations.userId, userId)));
   if (!conversation) {
     res.status(404).json({ error: "Conversation not found" });
     return;
@@ -49,11 +59,12 @@ router.get("/conversations/:id", async (req, res) => {
   res.json({ ...conversation, messages: msgs });
 });
 
-router.delete("/conversations/:id", async (req, res) => {
+router.delete("/conversations/:id", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const id = Number(req.params.id);
   const [deleted] = await db
     .delete(conversations)
-    .where(eq(conversations.id, id))
+    .where(and(eq(conversations.id, id), eq(conversations.userId, userId)))
     .returning();
   if (!deleted) {
     res.status(404).json({ error: "Conversation not found" });
@@ -62,8 +73,17 @@ router.delete("/conversations/:id", async (req, res) => {
   res.status(204).end();
 });
 
-router.get("/conversations/:id/messages", async (req, res) => {
+router.get("/conversations/:id/messages", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const id = Number(req.params.id);
+  const [conversation] = await db
+    .select()
+    .from(conversations)
+    .where(and(eq(conversations.id, id), eq(conversations.userId, userId)));
+  if (!conversation) {
+    res.status(404).json({ error: "Conversation not found" });
+    return;
+  }
   const msgs = await db
     .select()
     .from(messages)
@@ -72,21 +92,22 @@ router.get("/conversations/:id/messages", async (req, res) => {
   res.json(msgs);
 });
 
-router.post("/conversations/:id/messages", async (req, res) => {
+router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const id = Number(req.params.id);
   const body = SendOpenaiMessageBody.parse(req.body);
 
-  // Set SSE headers and flush immediately so the browser connection is
-  // established before any DB work or OpenAI call begins.
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 
-  // Fetch conversation existence and message history in parallel —
-  // two round-trips become one wall-clock wait.
   const [conversationRow, history] = await Promise.all([
-    db.select().from(conversations).where(eq(conversations.id, id)).then((r) => r[0]),
+    db
+      .select()
+      .from(conversations)
+      .where(and(eq(conversations.id, id), eq(conversations.userId, userId)))
+      .then((r) => r[0]),
     db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(messages.createdAt),
   ]);
 
@@ -96,14 +117,12 @@ router.post("/conversations/:id/messages", async (req, res) => {
     return;
   }
 
-  // Build the message array locally — no need to re-fetch after inserting.
   const chatMessages = [
     { role: "system" as const, content: SYSTEM_PROMPT },
     ...history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
     { role: "user" as const, content: body.content },
   ];
 
-  // Persist the user message to DB in the background while OpenAI streams.
   const saveUserMsg = db.insert(messages).values({
     conversationId: id,
     role: "user",
@@ -113,7 +132,6 @@ router.post("/conversations/:id/messages", async (req, res) => {
   let fullResponse = "";
 
   try {
-    // Kick off OpenAI stream and user message insert concurrently.
     const [stream] = await Promise.all([
       openai.chat.completions.create({
         model: "gpt-4o-mini",
@@ -137,7 +155,6 @@ router.post("/conversations/:id/messages", async (req, res) => {
     return;
   }
 
-  // Save assistant reply after stream completes.
   await db.insert(messages).values({
     conversationId: id,
     role: "assistant",

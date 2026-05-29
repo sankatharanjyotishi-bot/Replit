@@ -422,7 +422,7 @@ function fmtDate(d: Date): string {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Horoscope() {
   const [, navigate] = useLocation();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
   const [result, setResult] = useState<KundliResult | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("chart");
@@ -456,14 +456,14 @@ export default function Horoscope() {
   };
 
   const startReading = async () => {
-    if (!result || readingStarted) return;
+    if (!result || readingStarted || !token) return;
     setReadingStarted(true);
     const rashi = RASHIS_EN[result.planets[1].sign];
     const rashiHindi = RASHIS_HI[result.planets[1].sign];
     try {
       const res = await fetch("/api/horoscope/reading", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           name: form.name || undefined, dob: form.dob,
           tob: form.tob || undefined, pob: form.pob || undefined,
