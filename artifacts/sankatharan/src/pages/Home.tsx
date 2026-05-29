@@ -490,14 +490,24 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <button
-                onClick={openChat}
-                className="w-full py-3 rounded-xl font-bold text-white text-sm hindi-body"
-                style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
-                data-testid="button-ai-acharya-open"
-              >
-                🤖 AI आचार्य से बात करें — निःशुल्क
-              </button>
+              <div style={{ display:"flex", gap:8 }}>
+                <button
+                  onClick={openChat}
+                  className="flex-1 py-3 rounded-xl font-bold text-white text-sm hindi-body"
+                  style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
+                  data-testid="button-ai-acharya-open"
+                >
+                  🤖 टेक्स्ट चैट
+                </button>
+                <button
+                  onClick={() => navigate("/ai-acharya-voice")}
+                  className="flex-1 py-3 rounded-xl font-bold text-white text-sm hindi-body"
+                  style={{ background: "linear-gradient(135deg,#5b21b6,#7c3aed)" }}
+                  data-testid="button-ai-acharya-voice"
+                >
+                  🎙️ Voice चैट
+                </button>
+              </div>
             </div>
           </div>
         </section>
