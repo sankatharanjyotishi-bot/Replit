@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, users, otpSessions } from "@workspace/db";
-import { eq, and, gt } from "drizzle-orm";
+import { eq, and, gt, sql } from "drizzle-orm";
 import { signToken } from "../../middleware/auth.js";
 
 const router = Router();
@@ -32,6 +32,8 @@ router.post("/send-otp", async (req, res) => {
   res.json({ success: true, ...(isDev ? { devOtp: otp } : {}) });
 });
 
+const MAX_OTP_ATTEMPTS = 5;
+
 // POST /api/auth/verify-otp
 router.post("/verify-otp", async (req, res) => {
   const { phone, otp } = req.body as { phone?: string; otp?: string };
@@ -41,13 +43,32 @@ router.post("/verify-otp", async (req, res) => {
   }
 
   const now = new Date();
-  const [session] = await db
+
+  // Look up the active session for this phone (regardless of OTP value)
+  const [activeSession] = await db
     .select()
     .from(otpSessions)
-    .where(and(eq(otpSessions.phone, phone), eq(otpSessions.otp, otp), gt(otpSessions.expiresAt, now)))
+    .where(and(eq(otpSessions.phone, phone), gt(otpSessions.expiresAt, now)))
     .limit(1);
 
-  if (!session) {
+  if (!activeSession) {
+    res.status(401).json({ error: "Invalid or expired OTP" });
+    return;
+  }
+
+  // Enforce per-session attempt ceiling before checking the OTP value
+  if (activeSession.attempts >= MAX_OTP_ATTEMPTS) {
+    await db.delete(otpSessions).where(eq(otpSessions.phone, phone));
+    res.status(429).json({ error: "Too many failed attempts. Please request a new OTP." });
+    return;
+  }
+
+  if (activeSession.otp !== otp) {
+    // Increment failed attempt counter
+    await db
+      .update(otpSessions)
+      .set({ attempts: sql`${otpSessions.attempts} + 1` })
+      .where(eq(otpSessions.phone, phone));
     res.status(401).json({ error: "Invalid or expired OTP" });
     return;
   }

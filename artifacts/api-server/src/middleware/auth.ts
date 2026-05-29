@@ -1,7 +1,10 @@
 import { type Request, type Response, type NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
-const SECRET = process.env.SESSION_SECRET ?? "sankatharan-secret";
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET environment variable is required but was not provided.");
+}
+const SECRET: string = process.env.SESSION_SECRET;
 
 export interface JwtPayload {
   userId: number;
