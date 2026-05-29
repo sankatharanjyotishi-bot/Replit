@@ -1,6 +1,6 @@
 import { Router, type Request } from "express";
 import { db, users, userKundlis } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { requireAuth, type JwtPayload } from "../../middleware/auth.js";
 
 const router = Router();
@@ -54,9 +54,14 @@ router.post("/kundlis", requireAuth, async (req, res) => {
 router.delete("/kundlis/:id", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
   const id = Number(req.params.id);
-  await db
+  const deleted = await db
     .delete(userKundlis)
-    .where(eq(userKundlis.id, id));
+    .where(and(eq(userKundlis.id, id), eq(userKundlis.userId, userId)))
+    .returning();
+  if (deleted.length === 0) {
+    res.status(404).json({ error: "Kundli not found" });
+    return;
+  }
   res.json({ success: true });
 });
 
