@@ -132,9 +132,11 @@ function ttsSpeak(text: string, onEnd?: () => void) {
     if (hi) utt.voice = hi;
   };
   applyVoice();
+  // Re-apply voice once loaded (first page load — won't change current utt but fixes subsequent ones)
   if (!synth.getVoices().length) synth.addEventListener("voiceschanged", applyVoice, { once: true });
-  utt.onend = onEnd ?? null;
-  utt.onerror = () => {};
+  utt.onend   = onEnd ?? null;
+  // On error (e.g. "interrupted"), still advance the chain so puja doesn't freeze
+  utt.onerror = (e: SpeechSynthesisErrorEvent) => { if (e.error !== "interrupted" && onEnd) onEnd(); };
   synth.speak(utt);
 }
 
@@ -200,7 +202,8 @@ export default function AiAcharyaVoice() {
     setStepIdx(0);
     setPuja(p);
     setMode("puja");
-    if (autoAdvRef.current) setTimeout(() => speakStep(p, 0), 400);
+    // Must call synchronously inside click-handler — setTimeout breaks gesture context → silent audio
+    if (autoAdvRef.current) speakStep(p, 0);
   }, [speakStep]);
 
   const handlePlayPause = () => {
