@@ -59,6 +59,63 @@ const GANA_HI = ["देव","मानव","राक्षस"];
 const NADI_N  = [0,1,2,2,1,0,0,1,2, 2,1,0,0,1,2,2,1,0, 0,1,2,2,1,0,0,1,2];
 const NADI_HI = ["आदि (वात)","मध्य (पित्त)","अन्त्य (कफ)"];
 
+// ─── Avkahada supplementary tables ───────────────────────────────────────────
+// Lagna / Rasi lord by sign (0=Aries…11=Pisces)
+const LAGNA_LORD_HI = ["मंगल","शुक्र","बुध","चंद्र","सूर्य","बुध","शुक्र","मंगल","गुरु","शनि","शनि","गुरु"];
+// Paya (metal) by nakshatra pada (index 1-4)
+const PAYA_HI = ["","सुवर्ण (Gold)","रजत (Silver)","ताम्र (Copper)","लोह (Iron)"];
+// Varna by Moon sign (fire=Kshatriya, earth=Vaishya, air=Shudra, water=Brahmin)
+const VARNA_HI = ["क्षत्रिय","वैश्य","शूद्र","ब्राह्मण","क्षत्रिय","वैश्य","शूद्र","ब्राह्मण","क्षत्रिय","वैश्य","शूद्र","ब्राह्मण"];
+// Yoni (animal) by Moon nakshatra
+const YONI_HI  = ["अश्व","गज","मेष","सर्प","सर्प","श्वान","मार्जार","मेष","मार्जार","मूषक","मूषक","गौ","महिष","व्याघ्र","महिष","व्याघ्र","मृग","मृग","श्वान","वानर","नकुल","वानर","सिंह","अश्व","सिंह","गौ","गज"];
+// Vasya (control) by Moon sign
+const VASYA_HI = ["चतुष्पद","चतुष्पद","मानव","जलचर","वनचर","मानव","मानव","कीट","मानव","चतुष्पद","मानव","जलचर"];
+// 27 Yoga names
+const YOGA_HI  = ["विष्कुम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"];
+// 30 Tithi names (0-14 Shukla, 15-29 Krishna)
+const TITHI_HI = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा","प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","अमावस्या"];
+// Movable karanas (7) and fixed (4)
+const KARANA_MOV = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि"];
+const KARANA_FIX = ["शकुनि","चतुष्पाद","नाग","किंस्तुघ्न"];
+// Day of week in Hindi
+const WEEKDAY_HI = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+// Lucky stone by Moon sign
+const MOON_STONE = ["मूंगा","हीरा","पन्ना","मोती","माणिक","पन्ना","हीरा","मूंगा","पुखराज","नीलम","नीलम","पुखराज"];
+
+// Extended Favourable data by lagna sign
+interface FavRecord { luckyNum:string; goodNums:string; evilNum:string; goodYears:string; luckyDays:string; goodPlanets:string; friendlySigns:string; goodLagna:string; metal:string; }
+const FAVOURABLE: FavRecord[] = [
+  {luckyNum:"9", goodNums:"1, 3, 7",    evilNum:"8", goodYears:"9,18,27,36,45",  luckyDays:"मंगलवार, रविवार",  goodPlanets:"गुरु, सूर्य, मंगल",   friendlySigns:"मेष, सिंह, धनु",   goodLagna:"मेष, सिंह, वृश्चिक", metal:"सोना"},
+  {luckyNum:"6", goodNums:"2, 4, 8",    evilNum:"1", goodYears:"6,15,24,33,42",  luckyDays:"शुक्रवार, बुधवार", goodPlanets:"शनि, बुध, शुक्र",     friendlySigns:"वृष, कन्या, मकर", goodLagna:"वृष, तुला, मकर",     metal:"चांदी"},
+  {luckyNum:"5", goodNums:"1, 3, 7, 9", evilNum:"8", goodYears:"14,23,32,41,50", luckyDays:"गुरुवार, मंगलवार", goodPlanets:"गुरु, मंगल, चंद्र",   friendlySigns:"मेष, धनु, मिथुन", goodLagna:"सिंह, वृश्चिक, मीन", metal:"सोना"},
+  {luckyNum:"2", goodNums:"1, 5, 9",    evilNum:"6", goodYears:"5,14,23,32,41",  luckyDays:"सोमवार, गुरुवार",  goodPlanets:"गुरु, चंद्र, मंगल",  friendlySigns:"कर्क, वृश्चिक, मीन",goodLagna:"वृश्चिक, कर्क, मीन",metal:"चांदी"},
+  {luckyNum:"1", goodNums:"3, 4, 6",    evilNum:"8", goodYears:"1,10,19,28,37",  luckyDays:"रविवार, गुरुवार",  goodPlanets:"सूर्य, मंगल, गुरु",  friendlySigns:"मेष, सिंह, धनु",   goodLagna:"मेष, सिंह, धनु",     metal:"सोना"},
+  {luckyNum:"5", goodNums:"1, 3, 6",    evilNum:"2", goodYears:"5,14,23,32,41",  luckyDays:"बुधवार, शुक्रवार", goodPlanets:"शुक्र, बुध, शनि",     friendlySigns:"मिथुन, तुला, कुम्भ",goodLagna:"मिथुन, कन्या, मकर",metal:"सोना"},
+  {luckyNum:"6", goodNums:"2, 4, 8",    evilNum:"9", goodYears:"6,15,24,33,42",  luckyDays:"शुक्रवार, शनिवार", goodPlanets:"शनि, बुध, शुक्र",     friendlySigns:"मिथुन, तुला, कुम्भ",goodLagna:"वृष, तुला, कुम्भ", metal:"चांदी"},
+  {luckyNum:"9", goodNums:"1, 5, 7",    evilNum:"6", goodYears:"9,18,27,36,45",  luckyDays:"मंगलवार, गुरुवार", goodPlanets:"गुरु, चंद्र, सूर्य",  friendlySigns:"कर्क, वृश्चिक, मीन",goodLagna:"वृश्चिक, कर्क, मेष",metal:"सोना"},
+  {luckyNum:"3", goodNums:"1, 2, 9",    evilNum:"8", goodYears:"3,12,21,30,39",  luckyDays:"गुरुवार, सोमवार",  goodPlanets:"मंगल, सूर्य, गुरु",  friendlySigns:"मेष, सिंह, धनु",   goodLagna:"सिंह, कर्क, वृश्चिक",metal:"सोना"},
+  {luckyNum:"8", goodNums:"3, 5, 6",    evilNum:"2", goodYears:"8,17,26,35,44",  luckyDays:"शनिवार, शुक्रवार", goodPlanets:"शुक्र, बुध, शनि",     friendlySigns:"वृष, कन्या, मकर", goodLagna:"तुला, वृष, कुम्भ",   metal:"लोहा"},
+  {luckyNum:"8", goodNums:"4, 5, 6",    evilNum:"1", goodYears:"8,17,26,35,44",  luckyDays:"शनिवार, बुधवार",  goodPlanets:"बुध, शनि, शुक्र",     friendlySigns:"मिथुन, तुला, कुम्भ",goodLagna:"तुला, कर्क, कन्या",metal:"लोहा"},
+  {luckyNum:"3", goodNums:"1, 4, 7",    evilNum:"6", goodYears:"3,12,21,30,39",  luckyDays:"गुरुवार, सोमवार",  goodPlanets:"मंगल, चंद्र, गुरु",  friendlySigns:"कर्क, वृश्चिक, मीन",goodLagna:"सिंह, कर्क, वृश्चिक",metal:"सोना"},
+];
+
+// Ghatak (malefics) by Moon sign
+interface GhatakRecord { day:string; karan:string; lagna:string; month:string; nak:string; prahar:string; rasi:string; tithi:string; yoga:string; planets:string; }
+const GHATAK: GhatakRecord[] = [
+  {day:"शनिवार",   karan:"बालव",           lagna:"तुला",    month:"भाद्रपद",    nak:"रोहिणी",        prahar:"1", rasi:"तुला",    tithi:"1, 6, 11", yoga:"विष्कुम्भ",  planets:"शनि, बुध"},
+  {day:"गुरुवार",  karan:"तैतिल",          lagna:"वृश्चिक", month:"मार्गशीर्ष", nak:"ज्येष्ठा",      prahar:"2", rasi:"वृश्चिक", tithi:"2, 7, 12", yoga:"गण्ड",       planets:"शनि, बुध"},
+  {day:"गुरुवार",  karan:"बालव",           lagna:"धनु",     month:"चैत्र",      nak:"कृत्तिका",      prahar:"3", rasi:"धनु",     tithi:"3, 8, 13", yoga:"व्याघात",    planets:"शनि, शुक्र"},
+  {day:"बुधवार",   karan:"गर",             lagna:"मकर",     month:"पौष",        nak:"अश्विनी",       prahar:"4", rasi:"मकर",     tithi:"4, 9, 14", yoga:"शूल",        planets:"शुक्र, बुध"},
+  {day:"शनिवार",   karan:"बालव",           lagna:"मकर",     month:"ज्येष्ठ",    nak:"मूल",           prahar:"1", rasi:"मकर",     tithi:"3, 8, 13", yoga:"प्रीति",     planets:"शनि, शुक्र"},
+  {day:"रविवार",   karan:"वणिज",           lagna:"मेष",     month:"आश्विन",     nak:"विशाखा",        prahar:"2", rasi:"मेष",     tithi:"5, 10, 15",yoga:"परिघ",        planets:"मंगल, गुरु"},
+  {day:"बुधवार",   karan:"बालव",           lagna:"वृष",     month:"कार्तिक",    nak:"उत्तराफाल्गुनी",prahar:"3", rasi:"वृष",     tithi:"6, 11, 1", yoga:"व्यतीपात",   planets:"मंगल, गुरु"},
+  {day:"सोमवार",   karan:"गर",             lagna:"मिथुन",   month:"माघ",        nak:"श्रवण",         prahar:"4", rasi:"मिथुन",   tithi:"7, 12, 2", yoga:"वैधृति",     planets:"शुक्र, बुध"},
+  {day:"सोमवार",   karan:"बालव",           lagna:"कर्क",    month:"चैत्र",      nak:"रोहिणी",        prahar:"1", rasi:"कर्क",    tithi:"8, 13, 3", yoga:"इन्द्र",     planets:"शनि, शुक्र"},
+  {day:"शुक्रवार", karan:"तैतिल",          lagna:"सिंह",    month:"वैशाख",      nak:"मृगशिरा",       prahar:"2", rasi:"सिंह",    tithi:"9, 14, 4", yoga:"ब्रह्म",     planets:"मंगल, गुरु"},
+  {day:"गुरुवार",  karan:"बालव",           lagna:"कन्या",   month:"श्रावण",     nak:"पूर्वाभाद्रपद", prahar:"3", rasi:"कन्या",   tithi:"10, 15, 5",yoga:"शुक्ल",       planets:"मंगल, चंद्र"},
+  {day:"मंगलवार",  karan:"गर",             lagna:"तुला",    month:"आश्विन",     nak:"उत्तराफाल्गुनी",prahar:"4", rasi:"तुला",    tithi:"11, 1, 6", yoga:"अतिगण्ड",    planets:"शनि, शुक्र"},
+];
+
 type Tab = "chart" | "planets" | "dasha" | "dosha" | "reading" | "share";
 interface PData { lon: number; sign: number; deg: number; house: number; status: string; }
 interface KundliResult { planets: PData[]; lagnaSign: number; lagnaLon: number; ayanamsha: number; }
@@ -388,7 +445,35 @@ function shareKundliWA(form: {name:string;dob:string;tob:string;pob:string;gende
   window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, "_blank");
 }
 
-// ─── Nakshatra + Dasha helpers ───────────────────────────────────────────────
+// ─── Panchang helpers ─────────────────────────────────────────────────────────
+function getPanchang(sunLon: number, moonLon: number) {
+  const diff    = ((moonLon - sunLon) % 360 + 360) % 360;
+  const tithiIdx = Math.floor(diff / 12);            // 0–29
+  const paksha   = tithiIdx < 15 ? "शुक्ल" : "कृष्ण";
+  const tithiHi  = TITHI_HI[tithiIdx];
+  const yogaHi   = YOGA_HI[Math.floor(((moonLon + sunLon) % 360 + 360) % 360 / (360 / 27)) % 27];
+  const halfTithi = Math.floor(diff / 6);            // 0–59
+  let karanaHi: string;
+  if (halfTithi === 0)            karanaHi = KARANA_FIX[3];               // Kimstughna
+  else if (halfTithi >= 57)       karanaHi = KARANA_FIX[halfTithi - 57];  // last 3 fixed
+  else                            karanaHi = KARANA_MOV[(halfTithi - 1) % 7];
+  return { tithiIdx, paksha, tithiHi, yogaHi, karanaHi };
+}
+
+function getWeekday(dob: string): string {
+  const [y, m, d] = dob.split("-").map(Number);
+  return WEEKDAY_HI[new Date(y, m - 1, d).getDay()];
+}
+
+function formatDashaBalance(yrs: number): string {
+  const y  = Math.floor(yrs);
+  const m  = Math.floor((yrs - y) * 12);
+  const d  = Math.round(((yrs - y) * 12 - m) * 30.44);
+  return `${DASHA_SEQ.find(ds => ds.years === Math.round(yrs / (1 - (yrs - Math.floor(yrs))))
+    )?.hi ?? ""} ${y} वर्ष ${m} माह ${d} दिन`;
+}
+
+// ─── Nakshatra + Dasha helpers ─────────────────────────────────────────────────
 function getNakshatra(sidLon: number): { idx: number; pada: number; frac: number } {
   const idx  = Math.floor(sidLon / NAK_SPAN) % 27;
   const frac = (sidLon % NAK_SPAN) / NAK_SPAN;   // 0–1 within nakshatra
@@ -822,60 +907,96 @@ export default function Horoscope() {
                   </div>
                 </div>
 
-                {/* Avkahada Chakra */}
+                {/* Avkahada + Favourable + Ghatak */}
                 {(() => {
                   const moonNak = getNakshatra(result.planets[1].lon);
-                  const lucky   = LUCKY_BY_LAGNA[result.lagnaSign];
                   const dashas  = calcDasha(result.planets[1].lon, form.dob);
-                  const curDasha = dashas.find(d => d.current);
-                  return (
-                    <div style={{ background: "#fff", borderRadius: 20, padding: 16,
-                      boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
-                      marginBottom: 16 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-                        <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
-                        <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>अवकहड़ा चक्र</h3>
-                      </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
-                        {[
-                          ["लग्न", RASHIS_HI[result.lagnaSign]],
-                          ["चंद्र राशि", RASHIS_HI[result.planets[1].sign]],
-                          ["नक्षत्र", NAKSHATRAS_HI[moonNak.idx]],
-                          ["नक्षत्र पाद", `पाद ${moonNak.pada}`],
-                          ["गण", GANA_HI[GANA_N[moonNak.idx]]],
-                          ["नाड़ी", NADI_HI[NADI_N[moonNak.idx]]],
-                          ["अयनांश", `${result.ayanamsha.toFixed(4)}°`],
-                          ["चालू दशा", curDasha ? curDasha.hi : "—"],
-                        ].map(([k, v]) => (
-                          <div key={k} style={{ background: "#fff7ed", borderRadius: 10, padding: "8px 12px",
-                            border: "1px solid rgba(185,28,28,0.08)" }}>
-                            <div style={{ fontSize: 9, color: "#9ca3af", fontWeight: 500, marginBottom: 2 }}>{k}</div>
-                            <div className="hindi-body" style={{ fontSize: 12, color: "#7f1d1d", fontWeight: 700 }}>{v}</div>
-                          </div>
-                        ))}
-                      </div>
-                      {/* Favourable Points */}
-                      <div style={{ borderTop: "1px solid rgba(185,28,28,0.08)", paddingTop: 12 }}>
-                        <p style={{ fontSize: 10, color: "#9ca3af", fontWeight: 600, marginBottom: 8, textTransform: "uppercase" }}>शुभ विवरण</p>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          {[
-                            [`🔢 ${lucky.num}`, "शुभ अंक"],
-                            [`📅 ${lucky.day}`, "शुभ वार"],
-                            [`💎 ${lucky.gem}`, "रत्न"],
-                            [`🪙 ${lucky.metal}`, "धातु"],
-                            [`🎨 ${lucky.color}`, "रंग"],
-                            [`🧭 ${lucky.dir}`, "दिशा"],
-                          ].map(([val, label]) => (
-                            <div key={label} style={{ background: "#fff", borderRadius: 8, padding: "5px 10px",
-                              border: "1px solid rgba(185,28,28,0.12)", textAlign: "center" }}>
-                              <div className="hindi-body" style={{ fontSize: 11, color: "#7f1d1d", fontWeight: 600 }}>{val}</div>
-                              <div style={{ fontSize: 9, color: "#9ca3af" }}>{label}</div>
-                            </div>
-                          ))}
+                  const panch   = getPanchang(result.planets[0].lon, result.planets[1].lon);
+                  const fav     = FAVOURABLE[result.lagnaSign];
+                  const ghat    = GHATAK[result.planets[1].sign];
+
+                  const secHead = (title: string) => (
+                    <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
+                      <div style={{ width:4, height:18, background:"linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius:2 }} />
+                      <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:13, fontWeight:700, margin:0 }}>{title}</h3>
+                    </div>
+                  );
+                  const kv = (k: string, v: string) => (
+                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:4,
+                      borderBottom:"1px solid rgba(185,28,28,0.06)", padding:"5px 0" }}>
+                      <span style={{ fontSize:10, color:"#6b7280", lineHeight:1.4, flexShrink:0 }}>{k}</span>
+                      <span className="hindi-body" style={{ fontSize:11, color:"#1f2937", fontWeight:700, textAlign:"right", lineHeight:1.4 }}>{v}</span>
+                    </div>
+                  );
+
+                  return (<>
+                    {/* Avkahada Chakra */}
+                    <div style={{ background:"#fff", borderRadius:20, padding:14,
+                      boxShadow:"0 4px 24px rgba(180,60,0,0.10)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
+                      {secHead("अवकहड़ा चक्र")}
+                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 18px" }}>
+                        <div>
+                          {kv("पाय (नक्षत्र)", PAYA_HI[moonNak.pada])}
+                          {kv("वर्ण", VARNA_HI[result.planets[1].sign])}
+                          {kv("योनि", YONI_HI[moonNak.idx])}
+                          {kv("गण", GANA_HI[GANA_N[moonNak.idx]])}
+                          {kv("वश्य", VASYA_HI[result.planets[1].sign])}
+                          {kv("नाड़ी", NADI_HI[NADI_N[moonNak.idx]])}
+                          {kv("दशा शेष", (() => {
+                            const y = Math.floor(dashas[0].years);
+                            const m = Math.floor((dashas[0].years - y) * 12);
+                            const d = Math.round(((dashas[0].years - y) * 12 - m) * 30.44);
+                            return `${dashas[0].hi} ${y}Y ${m}M ${d}D`;
+                          })())}
+                          {kv("लग्न", RASHIS_HI[result.lagnaSign])}
+                          {kv("लग्न स्वामी", LAGNA_LORD_HI[result.lagnaSign])}
+                        </div>
+                        <div>
+                          {kv("राशि", RASHIS_HI[result.planets[1].sign])}
+                          {kv("राशि स्वामी", LAGNA_LORD_HI[result.planets[1].sign])}
+                          {kv("नक्षत्र-पाद", `${NAKSHATRAS_HI[moonNak.idx]} ${moonNak.pada}`)}
+                          {kv("नक्षत्र स्वामी", PLANETS[NAK_RULER[moonNak.idx]].hi)}
+                          {kv("तिथि", `${panch.paksha} ${panch.tithiHi}`)}
+                          {kv("योग", panch.yogaHi)}
+                          {kv("करण", panch.karanaHi)}
+                          {kv("अयनांश (लाहिरी)", `${result.ayanamsha.toFixed(4)}°`)}
+                          {kv("वार", getWeekday(form.dob))}
                         </div>
                       </div>
                     </div>
-                  );
+
+                    {/* Favourable Points + Ghatak side-by-side */}
+                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
+                      <div style={{ background:"#fff", borderRadius:16, padding:12,
+                        boxShadow:"0 4px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)" }}>
+                        {secHead("शुभ विवरण")}
+                        {kv("शुभ अंक", fav.luckyNum)}
+                        {kv("उत्तम अंक", fav.goodNums)}
+                        {kv("अशुभ अंक", fav.evilNum)}
+                        {kv("शुभ वर्ष", fav.goodYears)}
+                        {kv("शुभ वार", fav.luckyDays)}
+                        {kv("शुभ ग्रह", fav.goodPlanets)}
+                        {kv("मित्र राशि", fav.friendlySigns)}
+                        {kv("शुभ लग्न", fav.goodLagna)}
+                        {kv("शुभ धातु", fav.metal)}
+                        {kv("शुभ रत्न", MOON_STONE[result.planets[1].sign])}
+                      </div>
+                      <div style={{ background:"#fff", borderRadius:16, padding:12,
+                        boxShadow:"0 4px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)" }}>
+                        {secHead("घातक (अशुभ)")}
+                        {kv("अशुभ वार", ghat.day)}
+                        {kv("अशुभ करण", ghat.karan)}
+                        {kv("अशुभ लग्न", ghat.lagna)}
+                        {kv("अशुभ माह", ghat.month)}
+                        {kv("अशुभ नक्षत्र", ghat.nak)}
+                        {kv("अशुभ प्रहर", ghat.prahar)}
+                        {kv("अशुभ राशि", ghat.rasi)}
+                        {kv("अशुभ तिथि", ghat.tithi)}
+                        {kv("अशुभ योग", ghat.yoga)}
+                        {kv("अशुभ ग्रह", ghat.planets)}
+                      </div>
+                    </div>
+                  </>);
                 })()}
 
                 <button onClick={() => shareKundliWA(form, result)}
