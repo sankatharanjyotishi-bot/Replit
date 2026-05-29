@@ -19,9 +19,49 @@ const PLANETS = [
   {hi:"केतु",  en:"Ketu",    abbr:"के", color:"#7c3aed", exalt:-1, debil:-1 },
 ];
 
-type Tab = "chart" | "planets" | "dosha" | "reading" | "share";
+// ─── 27 Nakshatras ────────────────────────────────────────────────────────────
+const NAKSHATRAS_HI = [
+  "अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा",
+  "मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा",
+  "मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती",
+];
+// Ruling planet per nakshatra (maps to PLANETS index 0-8)
+const NAK_RULER = [8,5,0,1,2,7,4,6,3, 8,5,0,1,2,7,4,6,3, 8,5,0,1,2,7,4,6,3];
+const NAK_SPAN  = 360 / 27;   // 13.3333…°
+
+// ─── Vimshottari Dasha ────────────────────────────────────────────────────────
+const DASHA_SEQ: {pi:number; hi:string; years:number}[] = [
+  {pi:8, hi:"केतु",  years:7  }, {pi:5, hi:"शुक्र", years:20 }, {pi:0, hi:"सूर्य", years:6  },
+  {pi:1, hi:"चंद्र", years:10 }, {pi:2, hi:"मंगल",  years:7  }, {pi:7, hi:"राहु",  years:18 },
+  {pi:4, hi:"गुरु",  years:16 }, {pi:6, hi:"शनि",   years:19 }, {pi:3, hi:"बुध",   years:17 },
+];
+
+// ─── Lucky attributes by lagna (0=मेष … 11=मीन) ─────────────────────────────
+const LUCKY_BY_LAGNA = [
+  {num:"9", day:"मंगलवार", gem:"मूंगा",  metal:"सोना",  color:"लाल",    dir:"दक्षिण"},
+  {num:"6", day:"शुक्रवार",gem:"हीरा",   metal:"चांदी", color:"सफेद",   dir:"दक्षिण-पूर्व"},
+  {num:"5", day:"बुधवार",  gem:"पन्ना",  metal:"सोना",  color:"हरा",    dir:"उत्तर"},
+  {num:"2", day:"सोमवार",  gem:"मोती",   metal:"चांदी", color:"श्वेत",  dir:"उत्तर-पश्चिम"},
+  {num:"1", day:"रविवार",  gem:"माणिक",  metal:"सोना",  color:"नारंगी", dir:"पूर्व"},
+  {num:"5", day:"बुधवार",  gem:"पन्ना",  metal:"सोना",  color:"हरा",    dir:"उत्तर"},
+  {num:"6", day:"शुक्रवार",gem:"हीरा",   metal:"चांदी", color:"नीला",   dir:"पश्चिम"},
+  {num:"9", day:"मंगलवार", gem:"मूंगा",  metal:"सोना",  color:"लाल",    dir:"उत्तर"},
+  {num:"3", day:"गुरुवार", gem:"पुखराज", metal:"सोना",  color:"पीला",   dir:"उत्तर-पूर्व"},
+  {num:"8", day:"शनिवार",  gem:"नीलम",   metal:"लोहा",  color:"काला",   dir:"पश्चिम"},
+  {num:"8", day:"शनिवार",  gem:"नीलम",   metal:"लोहा",  color:"नीला",   dir:"पश्चिम"},
+  {num:"3", day:"गुरुवार", gem:"पुखराज", metal:"सोना",  color:"पीला",   dir:"उत्तर-पूर्व"},
+];
+
+// Gana: 0=देव, 1=मानव, 2=राक्षस (by nakshatra index)
+const GANA_N  = [0,1,2,1,0,1,0,0,2, 2,1,1,0,2,0,2,0,2, 2,1,1,0,2,2,1,0,0];
+const GANA_HI = ["देव","मानव","राक्षस"];
+// Nadi: 0=आदि/वात, 1=मध्य/पित्त, 2=अन्त्य/कफ (by nakshatra index)
+const NADI_N  = [0,1,2,2,1,0,0,1,2, 2,1,0,0,1,2,2,1,0, 0,1,2,2,1,0,0,1,2];
+const NADI_HI = ["आदि (वात)","मध्य (पित्त)","अन्त्य (कफ)"];
+
+type Tab = "chart" | "planets" | "dasha" | "dosha" | "reading" | "share";
 interface PData { lon: number; sign: number; deg: number; house: number; status: string; }
-interface KundliResult { planets: PData[]; lagnaSign: number; lagnaLon: number; }
+interface KundliResult { planets: PData[]; lagnaSign: number; lagnaLon: number; ayanamsha: number; }
 
 // ─── Astronomy ───────────────────────────────────────────────────────────────
 function toJD(y: number, m: number, d: number, h = 12) {
@@ -187,10 +227,10 @@ function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
   const RAMC   = LST * R;
   const E      = eps * R;
   const lat    = birthLat * R;                   // actual geographic latitude
-  const tanAsc = Math.cos(RAMC) / -(Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E));
-  let asc = Math.atan(tanAsc) / R;
-  if (Math.cos(RAMC) < 0) asc += 180;
-  const lagnaLon  = m360(asc - ayanamsha);
+  // atan2 correctly picks the EASTERN horizon — no manual +180° patch needed
+  const y = -Math.cos(RAMC);
+  const x = Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E);
+  const lagnaLon  = m360(Math.atan2(y, x) / R - ayanamsha);
   const lagnaSign = Math.floor(lagnaLon / 30);
 
   const planets = allLons.map((lon, i) => {
@@ -204,7 +244,7 @@ function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
     return { lon, sign, deg, house, status };
   });
 
-  return { planets, lagnaSign, lagnaLon };
+  return { planets, lagnaSign, lagnaLon, ayanamsha };
 }
 
 // ─── Canvas ──────────────────────────────────────────────────────────────────
@@ -346,6 +386,37 @@ function shareKundliWA(form: {name:string;dob:string;tob:string;pob:string;gende
     `━━━━━━━━━━━━━━━━━━`,
   ].filter(l => l !== undefined).join("\n");
   window.open(`https://wa.me/?text=${encodeURIComponent(lines)}`, "_blank");
+}
+
+// ─── Nakshatra + Dasha helpers ───────────────────────────────────────────────
+function getNakshatra(sidLon: number): { idx: number; pada: number; frac: number } {
+  const idx  = Math.floor(sidLon / NAK_SPAN) % 27;
+  const frac = (sidLon % NAK_SPAN) / NAK_SPAN;   // 0–1 within nakshatra
+  const pada = Math.floor(frac * 4) + 1;           // 1–4
+  return { idx, pada, frac };
+}
+
+interface DashaEntry { hi: string; startDate: Date; endDate: Date; years: number; current: boolean; }
+function calcDasha(moonSidLon: number, dob: string): DashaEntry[] {
+  const { idx, frac } = getNakshatra(moonSidLon);
+  const seqStart      = DASHA_SEQ.findIndex(d => d.pi === NAK_RULER[idx]);
+  const [yr, mo, da]  = dob.split("-").map(Number);
+  const MS             = 365.25 * 86400 * 1000;
+  let cursor           = new Date(yr, mo - 1, da).getTime();
+  const now            = Date.now();
+  return Array.from({length: 9}, (_, i) => {
+    const seq   = DASHA_SEQ[(seqStart + i) % 9];
+    const yrs   = i === 0 ? (1 - frac) * seq.years : seq.years;
+    const endMs = cursor + yrs * MS;
+    const entry: DashaEntry = { hi: seq.hi, startDate: new Date(cursor),
+      endDate: new Date(endMs), years: yrs, current: now >= cursor && now < endMs };
+    cursor = endMs;
+    return entry;
+  });
+}
+
+function fmtDate(d: Date): string {
+  return `${d.getDate().toString().padStart(2,"0")}/${(d.getMonth()+1).toString().padStart(2,"0")}/${d.getFullYear()}`;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -701,7 +772,7 @@ export default function Horoscope() {
 
             {/* Tabs */}
             <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, marginBottom: 16, scrollbarWidth: "none" }}>
-              {([["chart","🔯 कुंडली"],["planets","🪐 ग्रह"],["dosha","⚠️ दोष"],["reading","📖 विवरण"],["share","📱 शेयर"]] as [Tab,string][]).map(([id, label]) => (
+              {([["chart","🔯 कुंडली"],["planets","🪐 ग्रह"],["dasha","⏳ दशा"],["dosha","⚠️ दोष"],["reading","📖 विवरण"],["share","📱 शेयर"]] as [Tab,string][]).map(([id, label]) => (
                 <button key={id} onClick={() => setActiveTab(id)}
                   className="hindi-body"
                   style={{ padding: "8px 16px", borderRadius: 99, fontSize: 12, fontWeight: 600,
@@ -751,6 +822,62 @@ export default function Horoscope() {
                   </div>
                 </div>
 
+                {/* Avkahada Chakra */}
+                {(() => {
+                  const moonNak = getNakshatra(result.planets[1].lon);
+                  const lucky   = LUCKY_BY_LAGNA[result.lagnaSign];
+                  const dashas  = calcDasha(result.planets[1].lon, form.dob);
+                  const curDasha = dashas.find(d => d.current);
+                  return (
+                    <div style={{ background: "#fff", borderRadius: 20, padding: 16,
+                      boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
+                      marginBottom: 16 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                        <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
+                        <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>अवकहड़ा चक्र</h3>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
+                        {[
+                          ["लग्न", RASHIS_HI[result.lagnaSign]],
+                          ["चंद्र राशि", RASHIS_HI[result.planets[1].sign]],
+                          ["नक्षत्र", NAKSHATRAS_HI[moonNak.idx]],
+                          ["नक्षत्र पाद", `पाद ${moonNak.pada}`],
+                          ["गण", GANA_HI[GANA_N[moonNak.idx]]],
+                          ["नाड़ी", NADI_HI[NADI_N[moonNak.idx]]],
+                          ["अयनांश", `${result.ayanamsha.toFixed(4)}°`],
+                          ["चालू दशा", curDasha ? curDasha.hi : "—"],
+                        ].map(([k, v]) => (
+                          <div key={k} style={{ background: "#fff7ed", borderRadius: 10, padding: "8px 12px",
+                            border: "1px solid rgba(185,28,28,0.08)" }}>
+                            <div style={{ fontSize: 9, color: "#9ca3af", fontWeight: 500, marginBottom: 2 }}>{k}</div>
+                            <div className="hindi-body" style={{ fontSize: 12, color: "#7f1d1d", fontWeight: 700 }}>{v}</div>
+                          </div>
+                        ))}
+                      </div>
+                      {/* Favourable Points */}
+                      <div style={{ borderTop: "1px solid rgba(185,28,28,0.08)", paddingTop: 12 }}>
+                        <p style={{ fontSize: 10, color: "#9ca3af", fontWeight: 600, marginBottom: 8, textTransform: "uppercase" }}>शुभ विवरण</p>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                          {[
+                            [`🔢 ${lucky.num}`, "शुभ अंक"],
+                            [`📅 ${lucky.day}`, "शुभ वार"],
+                            [`💎 ${lucky.gem}`, "रत्न"],
+                            [`🪙 ${lucky.metal}`, "धातु"],
+                            [`🎨 ${lucky.color}`, "रंग"],
+                            [`🧭 ${lucky.dir}`, "दिशा"],
+                          ].map(([val, label]) => (
+                            <div key={label} style={{ background: "#fff", borderRadius: 8, padding: "5px 10px",
+                              border: "1px solid rgba(185,28,28,0.12)", textAlign: "center" }}>
+                              <div className="hindi-body" style={{ fontSize: 11, color: "#7f1d1d", fontWeight: 600 }}>{val}</div>
+                              <div style={{ fontSize: 9, color: "#9ca3af" }}>{label}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 <button onClick={() => shareKundliWA(form, result)}
                   style={{ width: "100%", padding: 13, border: "none", borderRadius: 14,
                     background: "linear-gradient(135deg,#25d366,#128c7e)", color: "#fff",
@@ -774,42 +901,120 @@ export default function Horoscope() {
                 <div style={{ padding: "14px 16px", borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
                   <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>🪐 नवग्रह स्थिति</h3>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 380 }}>
                   <thead>
                     <tr style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
-                      {["ग्रह","राशि","भाव","अंश","स्थिति"].map(h => (
+                      {["ग्रह","राशि","नक्षत्र/पाद","भाव","स्थिति"].map((h, hi) => (
                         <th key={h} className="hindi-body" style={{ padding: "10px 8px", fontSize: 11,
-                          color: "#fff", fontWeight: 600, textAlign: "left" }}>{h}</th>
+                          color: "#fff", fontWeight: 600, textAlign: "left",
+                          borderRadius: hi === 0 ? "10px 0 0 0" : hi === 4 ? "0 10px 0 0" : 0 }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {result.planets.map((p, i) => (
-                      <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fff7ed" }}>
-                        <td style={{ padding: "9px 8px" }}>
-                          <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
-                            {PLANETS[i].hi}
-                          </span>
-                        </td>
-                        <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 12, color: "#3b1a08" }}>
-                          {RASHIS_ICO[p.sign]} {RASHIS_HI[p.sign]}
-                        </td>
-                        <td style={{ padding: "9px 8px", fontSize: 12, color: "#3b1a08", fontWeight: 600 }}>{p.house}</td>
-                        <td style={{ padding: "9px 8px", fontSize: 12, color: "#6b7280" }}>
-                          {p.deg.toFixed(1)}°
-                        </td>
-                        <td style={{ padding: "9px 8px" }}>
-                          <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 99,
-                            background: p.status === "उच्च" ? "#f0fdf4" : p.status === "नीच" ? "#fff5f5" : "#fff7ed",
-                            color: p.status === "उच्च" ? "#15803d" : p.status === "नीच" ? "#b91c1c" : "#92400e",
-                            border: `1px solid ${p.status === "उच्च" ? "#86efac" : p.status === "नीच" ? "#fca5a5" : "#fde68a"}` }}>
-                            {p.status}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {result.planets.map((p, i) => {
+                      const nak = getNakshatra(p.lon);
+                      return (
+                        <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fff7ed" }}>
+                          <td style={{ padding: "9px 8px" }}>
+                            <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
+                              {PLANETS[i].hi}
+                            </span>
+                          </td>
+                          <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 11, color: "#3b1a08" }}>
+                            {RASHIS_ICO[p.sign]} {RASHIS_HI[p.sign]}
+                          </td>
+                          <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 10, color: "#7f1d1d" }}>
+                            {NAKSHATRAS_HI[nak.idx]}<br/>
+                            <span style={{ color: "#9ca3af", fontSize: 9 }}>पाद {nak.pada} · {p.deg.toFixed(1)}°</span>
+                          </td>
+                          <td style={{ padding: "9px 8px", fontSize: 12, color: "#3b1a08", fontWeight: 600 }}>{p.house}</td>
+                          <td style={{ padding: "9px 8px" }}>
+                            <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 99,
+                              background: p.status === "उच्च" ? "#f0fdf4" : p.status === "नीच" ? "#fff5f5" : "#fff7ed",
+                              color: p.status === "उच्च" ? "#15803d" : p.status === "नीच" ? "#b91c1c" : "#92400e",
+                              border: `1px solid ${p.status === "उच्च" ? "#86efac" : p.status === "नीच" ? "#fca5a5" : "#fde68a"}` }}>
+                              {p.status}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Dasha */}
+            {activeTab === "dasha" && (
+              <div style={{ marginBottom: 16 }}>
+                {(() => {
+                  const moonNak = getNakshatra(result.planets[1].lon);
+                  const dashas  = calcDasha(result.planets[1].lon, form.dob);
+                  const curIdx  = dashas.findIndex(d => d.current);
+                  return (
+                    <>
+                      {/* Nakshatra info */}
+                      <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+                        borderRadius: 16, padding: 14, marginBottom: 14 }}>
+                        <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, marginBottom: 4 }}>
+                          चंद्र नक्षत्र — विंशोत्तरी दशा आधार
+                        </p>
+                        <p className="hindi-title" style={{ color: "#fff", fontSize: 17, fontWeight: 800 }}>
+                          {NAKSHATRAS_HI[moonNak.idx]}
+                        </p>
+                        <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 }}>
+                          पाद {moonNak.pada} · {RASHIS_HI[result.planets[1].sign]} · {result.planets[1].deg.toFixed(2)}°
+                        </p>
+                      </div>
+
+                      {/* Dasha timeline */}
+                      {dashas.map((d, i) => (
+                        <div key={i} style={{ borderRadius: 14, padding: 14, marginBottom: 8,
+                          border: `1.5px solid ${d.current ? "#b91c1c" : "rgba(185,28,28,0.12)"}`,
+                          background: d.current ? "linear-gradient(135deg,rgba(127,29,29,0.06),rgba(234,88,12,0.04))" : "#fff",
+                          position: "relative" }}>
+                          {d.current && (
+                            <span style={{ position: "absolute", top: 10, right: 10, fontSize: 9,
+                              background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", color: "#fff",
+                              padding: "2px 8px", borderRadius: 99, fontWeight: 700 }}>चालू</span>
+                          )}
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div style={{ width: 36, height: 36, borderRadius: "50%",
+                              background: d.current ? "linear-gradient(135deg,#7f1d1d,#ea580c)" : "#fff7ed",
+                              border: `2px solid ${d.current ? "#7f1d1d" : "rgba(185,28,28,0.2)"}`,
+                              display: "flex", alignItems: "center", justifyContent: "center",
+                              flexShrink: 0 }}>
+                              <span className="hindi-title" style={{ fontSize: 11,
+                                color: d.current ? "#fff" : "#7f1d1d", fontWeight: 700 }}>
+                                {d.hi.slice(0, 2)}
+                              </span>
+                            </div>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                                <span className="hindi-title" style={{ fontSize: 14, fontWeight: 700,
+                                  color: d.current ? "#7f1d1d" : "#374151" }}>{d.hi} महादशा</span>
+                                <span style={{ fontSize: 10, color: "#9ca3af" }}>{d.years.toFixed(1)} वर्ष</span>
+                              </div>
+                              <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginTop: 2 }}>
+                                {fmtDate(d.startDate)} — {fmtDate(d.endDate)}
+                              </div>
+                              {d.current && curIdx >= 0 && (
+                                <div style={{ marginTop: 6, height: 4, borderRadius: 99, background: "rgba(185,28,28,0.1)" }}>
+                                  <div style={{ height: "100%", borderRadius: 99,
+                                    background: "linear-gradient(90deg,#7f1d1d,#ea580c)",
+                                    width: `${Math.min(100, ((Date.now() - d.startDate.getTime()) / (d.endDate.getTime() - d.startDate.getTime())) * 100).toFixed(1)}%` }} />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  );
+                })()}
               </div>
             )}
 
