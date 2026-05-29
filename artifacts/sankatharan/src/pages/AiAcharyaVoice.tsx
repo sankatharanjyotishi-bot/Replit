@@ -1,42 +1,246 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, Mic, MicOff, Volume2, Trash2 } from "lucide-react";
+import { ArrowLeft, Mic, MicOff, Volume2, Play, Pause, SkipForward, SkipBack, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+type AppMode   = "home" | "puja" | "ai-chat";
 type VoiceStatus = "idle" | "listening" | "processing" | "speaking" | "error";
-interface Msg { role: "user" | "assistant"; text: string; }
+interface PujaStep { title: string; instruction: string; mantra: string; }
+interface PujaItem { id: string; emoji: string; name: string; desc: string; duration: string; gradient: string; steps: PujaStep[]; }
+interface ChatMsg  { role: "user" | "assistant"; text: string; }
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-const SUGGESTIONS = [
-  "आज का मेरा राशिफल बताइए",
-  "मुझे कौन सा उपाय करना चाहिए?",
-  "शुभ मुहूर्त कब है?",
-  "मेरे ग्रह कैसे हैं?",
+// ─── Puja Library (नित्यकर्म-पूजाप्रकाश) ─────────────────────────────────────
+const PUJAS: PujaItem[] = [
+  {
+    id:"pratah", emoji:"🌅", name:"प्रातः स्मरण", desc:"प्रभात-जागरण मंत्र", duration:"5 मि",
+    gradient:"linear-gradient(135deg,#ea580c,#f97316)",
+    steps:[
+      { title:"करावलोकन",   instruction:"जागते ही दोनों हथेलियाँ देखें।",                   mantra:"कराग्रे वसते लक्ष्मीः कर-मध्ये सरस्वती।\nकर-मूले तु गोविन्दः प्रभाते कर-दर्शनम्॥" },
+      { title:"पृथ्वी प्रणाम",instruction:"बिस्तर से उतरते समय धरती माता को प्रणाम करें।",   mantra:"समुद्रवसने देवि पर्वतस्तनमण्डले।\nविष्णुपत्नि नमस्तुभ्यं पादस्पर्शं क्षमस्व मे॥" },
+      { title:"ऋषि स्मरण",  instruction:"सात महर्षियों का स्मरण करें।",                      mantra:"अत्रि-वशिष्ठ-कश्यप-अगस्त्य-पुलस्त्य-अङ्गिरस्-भारद्वाज —\nसप्तर्षिभ्यो नमः।" },
+      { title:"तीर्थ स्मरण",instruction:"स्नान से पहले पवित्र नदियों का स्मरण करें।",        mantra:"गङ्गे च यमुने चैव गोदावरि सरस्वति।\nनर्मदे सिन्धु कावेरि जलेऽस्मिन् संनिधिं कुरु॥" },
+    ],
+  },
+  {
+    id:"ganesh", emoji:"🐘", name:"गणेश पूजन", desc:"षोडशोपचार गणेश पूजा", duration:"20 मि",
+    gradient:"linear-gradient(135deg,#d97706,#fbbf24)",
+    steps:[
+      { title:"संकल्प",            instruction:"हाथ में जल लेकर संकल्प करें।",                       mantra:"ॐ गणेशाय नमः। श्री गणेशजी का षोडशोपचार पूजन संकल्पयामि।" },
+      { title:"आवाहन",             instruction:"गणेशजी को आमंत्रित करें।",                           mantra:"ॐ गणानां त्वा गणपतिं हवामहे\nकविं कवीनामुपमश्रवस्तमम्।\nज्येष्ठराजं ब्रह्मणां ब्रह्मणस्पत\nआ नः शृण्वन्नूतिभिः सीद सादनम्॥" },
+      { title:"पाद्य-अर्घ्य",     instruction:"जल से पाद और अर्घ्य अर्पित करें।",                  mantra:"ॐ गणपतये नमः — पाद्यं समर्पयामि।\nॐ गणपतये नमः — अर्घ्यं समर्पयामि।\nॐ गणपतये नमः — आचमनीयं समर्पयामि।" },
+      { title:"पंचामृत स्नान",    instruction:"दूध, दही, घी, शहद, शक्कर से स्नान कराएं।",           mantra:"दुग्धेन स्नपयामि — दध्ना स्नपयामि\nघृतेन — मधुना — शर्करेण स्नपयामि॥" },
+      { title:"वस्त्र-गन्ध-पुष्प",instruction:"लाल वस्त्र, चंदन और पुष्प अर्पित करें।",             mantra:"ॐ गणपतये नमः — वस्त्रं समर्पयामि।\nॐ गणपतये नमः — गन्धं समर्पयामि।\nॐ गणपतये नमः — पुष्पाणि समर्पयामि।" },
+      { title:"दूर्वा अर्पण",     instruction:"इक्कीस दूर्वा (दूब घास) चढ़ाएं।",                   mantra:"गणेशाय नमो नित्यं गौरीपुत्राय धीमहि।\nॐ गणपतये नमः — दूर्वाङ्कुरान् समर्पयामि।" },
+      { title:"धूप-दीप-नैवेद्य", instruction:"धूप-दीपक जलाएं, मोदक चढ़ाएं।",                      mantra:"ॐ गणपतये नमः — धूपं दीपं नैवेद्यं समर्पयामि।\nमोदकं प्रियनैवेद्यं गृह्यतां गजानन।" },
+      { title:"आरती",              instruction:"गणेशजी की आरती करें।",                               mantra:"जय गणेश जय गणेश जय गणेश देवा।\nमाता जाकी पार्वती पिता महादेवा॥\nएकदन्त दयावन्त चार भुजाधारी।\nमाथे सिन्दूर सोहे मूसे की सवारी॥" },
+    ],
+  },
+  {
+    id:"sandhya", emoji:"☀️", name:"संध्या-वन्दन", desc:"त्रिकाल संध्या विधि", duration:"15 मि",
+    gradient:"linear-gradient(135deg,#c2410c,#fb923c)",
+    steps:[
+      { title:"आचमन",      instruction:"दाहिने हाथ में जल लेकर तीन बार आचमन करें।",     mantra:"ॐ केशवाय स्वाहा। ॐ नारायणाय स्वाहा।\nॐ माधवाय स्वाहा। ॐ गोविन्दाय नमः।" },
+      { title:"मार्जन",     instruction:"जल से शरीर का मार्जन करें।",                    mantra:"ॐ आपो हिष्ठा मयोभुवः। ता न ऊर्जे दधातन।\nमहे रणाय चक्षसे। यो वः शिवतमो रसः।\nतस्य भाजयतेह नः॥" },
+      { title:"प्राणायाम",  instruction:"नासिका बंद कर धीरे-धीरे श्वास लें और छोड़ें।", mantra:"ॐ भूः। ॐ भुवः। ॐ स्वः। ॐ महः।\nॐ जनः। ॐ तपः। ॐ सत्यम्॥" },
+      { title:"अघमर्षण",  instruction:"पापनाशन के लिए जल स्पर्श करें।",               mantra:"ॐ ऋतञ्च सत्यञ्च अभीद्धात्तपसो\nअध्यजायत। ततो रात्र्यजायत\nततः समुद्रो अर्णवः॥" },
+      { title:"गायत्री जप", instruction:"गायत्री मंत्र का मन में दस बार जप करें।",      mantra:"ॐ भूर्भुवः स्वः\nतत् सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि\nधियो यो नः प्रचोदयात्॥" },
+      { title:"सूर्यार्घ्य", instruction:"सूर्य की ओर मुख कर जल अर्पित करें।",           mantra:"ॐ सूर्याय नमः — एष अर्घ्यः।\nआदित्यस्य नमस्कारान् ये कुर्वन्ति दिने दिने।\nजन्मान्तरसहस्रेषु दारिद्र्यं नोपजायते॥" },
+    ],
+  },
+  {
+    id:"gayatri", emoji:"🕉️", name:"गायत्री जप", desc:"माँ गायत्री का विधिपूर्वक जप", duration:"30 मि",
+    gradient:"linear-gradient(135deg,#6d28d9,#8b5cf6)",
+    steps:[
+      { title:"विनियोग",        instruction:"हाथ में जल लेकर विनियोग करें।",                    mantra:"ॐ अस्य श्री गायत्री-महामन्त्रस्य\nविश्वामित्र ऋषिः, गायत्री छन्दः,\nसविता देवता — धर्मार्थकाममोक्षार्थे\nजपे विनियोगः।" },
+      { title:"कर-न्यास",      instruction:"दोनों हाथों को शुद्ध करें।",                        mantra:"ॐ — अँगुष्ठाभ्यां नमः।\nॐ — तर्जनीभ्यां नमः।\nॐ — मध्यमाभ्यां नमः।\nॐ — अनामिकाभ्यां नमः।\nॐ — कनिष्ठिकाभ्यां नमः।\nॐ — करतलकरपृष्ठाभ्यां नमः।" },
+      { title:"माला वन्दना",   instruction:"जप माला को प्रणाम करें।",                           mantra:"मां माले महामाये सर्वशक्ति-स्वरूपिणि।\nचतुर्वर्गस्त्वयि न्यस्तः\nतस्मान्मे सिद्धिदा भव॥" },
+      { title:"गायत्री जप 108", instruction:"शांतचित्त से गायत्री मंत्र का 108 बार जप करें।", mantra:"ॐ भूर्भुवः स्वः\nतत् सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि\nधियो यो नः प्रचोदयात्॥\n\n(108 आवृत्ति — माला पर गिनें)" },
+      { title:"जप समर्पण",     instruction:"जप का फल भगवान को समर्पित करें।",                  mantra:"कायेन वाचा मनसेन्द्रियैर्वा\nबुद्ध्यात्मना वानुसृतस्वभावात्।\nकरोमि यद्यत् सकलं परस्मै\nनारायणायेति समर्पयामि॥" },
+    ],
+  },
+  {
+    id:"satyanarayan", emoji:"🏺", name:"सत्यनारायण", desc:"व्रत-कथा पूजन", duration:"45 मि",
+    gradient:"linear-gradient(135deg,#0e7490,#06b6d4)",
+    steps:[
+      { title:"कलश स्थापना", instruction:"कलश में जल भर, आम के पत्ते और नारियल रखें।",   mantra:"ॐ कलशे वरुणं देवं सपत्नीकं सवाहनम्।\nयागेऽस्मिन् पूजयिष्यामि ह्यावाहयाम्यहम्॥" },
+      { title:"गणेश पूजन",   instruction:"सर्वप्रथम श्री गणेशजी का संक्षिप्त पूजन करें।",mantra:"ॐ गं गणपतये नमः।\nविघ्नेश्वर नमस्तुभ्यं सर्वविघ्नं निवारय॥" },
+      { title:"आवाहन",        instruction:"भगवान सत्यनारायण को आमंत्रित करें।",            mantra:"ॐ नमो भगवते वासुदेवाय।\nॐ सत्यनारायणाय नमः।\nआवाहनं — आसनं — पाद्यं — अर्घ्यं समर्पयामि।" },
+      { title:"पंचामृत",       instruction:"पंचामृत से अभिषेक करें।",                        mantra:"दुग्धेन — दध्ना — घृतेन\nमधुना — शर्करेण स्नपयामि।\nॐ सत्यनारायणाय नमः।" },
+      { title:"वस्त्र-पुष्प",  instruction:"पीत वस्त्र और पुष्प अर्पित करें।",               mantra:"ॐ सत्यनारायणाय नमः —\nवस्त्रं गन्धं पुष्पाणि समर्पयामि।" },
+      { title:"पञ्जिरी नैवेद्य",instruction:"पंजीरी और पंचामृत का नैवेद्य अर्पित करें।",    mantra:"ॐ सत्यनारायणाय नमः —\nनैवेद्यं निवेदयामि।\nपञ्जिरीं फलानि च समर्पयामि।" },
+      { title:"कथा श्रवण",    instruction:"सत्यनारायण कथा का पाठ सुनें।",                   mantra:"श्री विष्णु उवाच —\nसत्यनारायणव्रतं सर्वश्रेष्ठं\nसर्वपापप्रशमनं सर्वाभीष्टप्रदम्।\nभक्तिश्रद्धासमायुक्तः पूजयेत् परमेश्वरम्॥" },
+      { title:"आरती",          instruction:"सत्यनारायण भगवान की आरती करें।",                 mantra:"जय लक्ष्मीरमणा स्वामी जय लक्ष्मीरमणा।\nसत्यनारायण स्वामी जनपातक हरणा॥\nरत्नजड़ित सिंहासन अद्भुत छवि राजे।\nनारद करत निरंजन घण्टाध्वनि बाजे॥" },
+    ],
+  },
+  {
+    id:"shiv", emoji:"🔱", name:"शिव पूजन", desc:"जलाभिषेक व महामृत्युञ्जय", duration:"25 मि",
+    gradient:"linear-gradient(135deg,#1d4ed8,#3b82f6)",
+    steps:[
+      { title:"शिव आवाहन",   instruction:"शिवलिंग के सामने बैठकर प्रणाम करें।",        mantra:"ॐ नमः शिवाय शान्ताय कारणत्रयहेतवे।\nनिवेदयामि चात्मानं त्वं गतिः परमेश्वर॥" },
+      { title:"जल-अभिषेक",  instruction:"शिवलिंग पर जल चढ़ाते हुए मंत्र बोलें।",      mantra:"ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्।\nउर्वारुकमिव बन्धनान् मृत्योर्मुक्षीय मामृतात्॥" },
+      { title:"दूध-दही अभिषेक",instruction:"दूध और दही से अभिषेक करें।",               mantra:"दुग्धाभिषेकं करोमि — दध्यभिषेकं करोमि।\nशिवाय शर्वाय रुद्राय ते नमः।" },
+      { title:"बेलपत्र अर्पण",instruction:"तीन पत्तियों वाला बेलपत्र चढ़ाएं।",         mantra:"त्रिदलं त्रिगुणाकारं त्रिनेत्रं च त्रयायुधम्।\nत्रिजन्मपापसंहारं बिल्वपत्रं शिवार्पणम्॥" },
+      { title:"पञ्चाक्षर जप",instruction:"नमः शिवाय का 108 बार जप करें।",              mantra:"ॐ नमः शिवाय\nॐ नमः शिवाय\nॐ नमः शिवाय\n\n(108 बार — माला पर गिनें)" },
+      { title:"शिव स्तुति",  instruction:"शिव स्तुति का पाठ करें।",                     mantra:"कर्पूरगौरं करुणावतारं\nसंसारसारं भुजगेन्द्रहारम्।\nसदावसन्तं हृदयारविन्दे\nभवं भवानीसहितं नमामि॥" },
+      { title:"आरती",         instruction:"शिव की आरती करें।",                           mantra:"ॐ जय शिव ओंकारा स्वामी जय शिव ओंकारा।\nब्रह्मा विष्णु सदाशिव अर्धांगी धारा॥\nएकानन चतुरानन पञ्चानन राजे।\nहंसासन गरुड़ासन वृषवाहन साजे॥" },
+      { title:"प्रदक्षिणा",  instruction:"शिवलिंग की परिक्रमा करें।",                   mantra:"यानि कानि च पापानि जन्मान्तरकृतानि च।\nतानि तानि विनश्यन्ति प्रदक्षिणे पदे पदे॥" },
+    ],
+  },
+  {
+    id:"durga", emoji:"🌸", name:"दुर्गा पूजन", desc:"माँ दुर्गा की आराधना", duration:"25 मि",
+    gradient:"linear-gradient(135deg,#9d174d,#ec4899)",
+    steps:[
+      { title:"माँ दुर्गा आवाहन",instruction:"माँ दुर्गा को आमंत्रित करें।",               mantra:"ॐ जयन्ती मंगला काली भद्रकाली कपालिनी।\nदुर्गा क्षमा शिवा धात्री स्वाहा स्वधा नमोऽस्तु ते॥" },
+      { title:"कुंकुम-सिंदूर",  instruction:"माँ को कुंकुम और सिंदूर अर्पित करें।",        mantra:"ॐ दुर्गायै नमः — कुंकुमं समर्पयामि।\nॐ दुर्गायै नमः — सिन्दूरं समर्पयामि।" },
+      { title:"पुष्पांजलि",      instruction:"दोनों हाथों में लाल पुष्प लेकर अर्पित करें।",mantra:"सर्वमंगलमांगल्ये शिवे सर्वार्थसाधिके।\nशरण्ये त्र्यम्बके गौरि नारायणि नमोऽस्तु ते॥" },
+      { title:"दुर्गा स्तुति",   instruction:"माँ की स्तुति करें।",                         mantra:"नमो देव्यै महादेव्यै शिवायै सततं नमः।\nनमः प्रकृत्यै भद्रायै नियताः प्रणताः स्म ताम्॥\nया देवी सर्वभूतेषु शक्तिरूपेण संस्थिता।\nनमस्तस्यै नमस्तस्यै नमस्तस्यै नमो नमः॥" },
+      { title:"हवन-आहुति",       instruction:"हवन कुण्ड में घी की आहुति दें।",              mantra:"ॐ दुर्गायै नमः स्वाहा।\nॐ महादुर्गायै नमः स्वाहा।\nॐ भवानीयै नमः स्वाहा। इदं न मम।" },
+      { title:"आरती",             instruction:"माँ दुर्गा की आरती करें।",                  mantra:"जय अम्बे गौरी मैया जय श्यामा गौरी।\nतुमको निशदिन ध्यावत हरि ब्रह्मा शिवजी॥\nमाँग सुहागिन भवानी जय जय जग-जननी।\nभक्तन को सुख देती दुखियन को हरणी॥" },
+      { title:"प्रणाम",           instruction:"माँ के चरणों में प्रणाम करें।",              mantra:"नमस्ते शरण्ये शिवे सानुकम्पे\nनमस्ते जगद्व्यापिके विश्वरूपे।\nनमस्ते जगद्वन्द्यपादारविन्दे\nनमस्ते जगत्तारिणि त्राहि दुर्गे॥" },
+    ],
+  },
+  {
+    id:"lakshmi", emoji:"💛", name:"लक्ष्मी पूजन", desc:"श्री सूक्त व षोडशोपचार", duration:"25 मि",
+    gradient:"linear-gradient(135deg,#92400e,#f59e0b)",
+    steps:[
+      { title:"माँ लक्ष्मी आवाहन",instruction:"दीपक जलाकर माँ लक्ष्मी को आमंत्रित करें।",  mantra:"ॐ महालक्ष्म्यै नमः — आवाहयामि।\nनमस्ते सर्वदेवानां वरदासि हरिप्रिये।\nया गतिस्त्वत्प्रपन्नानां सा मे भूयात्त्वदर्चनात्॥" },
+      { title:"स्नान-वस्त्र",      instruction:"माँ को स्नान और पीत वस्त्र अर्पित करें।",   mantra:"ॐ महालक्ष्म्यै नमः — स्नानीयं समर्पयामि।\nॐ महालक्ष्म्यै नमः — वस्त्रं समर्पयामि।" },
+      { title:"श्री सूक्त",        instruction:"श्री सूक्त का पाठ करें।",                    mantra:"हिरण्यवर्णां हरिणीं सुवर्णरजतस्रजाम्।\nचन्द्रां हिरण्मयीं लक्ष्मीं जातवेदो म आवह॥\nतां म आवह जातवेदो लक्ष्मीमनपगामिनीम्।\nयस्यां हिरण्यं विन्देयं गामश्वं पुरुषानहम्॥" },
+      { title:"कमल-गन्ध-पुष्प",   instruction:"कमल के फूल और चंदन अर्पित करें।",            mantra:"ॐ महालक्ष्म्यै नमः — गन्धं पुष्पाणि समर्पयामि।\nपद्मालया पद्मवक्त्रा पद्माक्षी पद्मसम्भवा।\nतन्मे भजतु पद्माढ्या पद्मविभ्रमा॥" },
+      { title:"धूप-दीप",           instruction:"धूप जलाएं और दीप अर्पित करें।",              mantra:"ॐ महालक्ष्म्यै नमः — धूपं आघ्रापयामि।\nॐ महालक्ष्म्यै नमः — दीपं दर्शयामि।" },
+      { title:"खीर-नैवेद्य",       instruction:"खीर और मिठाई का नैवेद्य अर्पित करें।",       mantra:"ॐ महालक्ष्म्यै नमः — नैवेद्यं निवेदयामि।\nखीरं मिष्टान्नं फलानि च समर्पयामि।" },
+      { title:"लक्ष्मी स्तोत्र",   instruction:"लक्ष्मी स्तोत्र का पाठ करें।",               mantra:"नमस्ते सर्वदेवानां वरदासि हरिप्रिये।\nया गतिस्त्वत्प्रपन्नानां सा मे भूयात्त्वदर्चनात्॥\nश्री लक्ष्मी नमस्तुभ्यं नमस्तुभ्यं सुरेश्वरि।\nहरिप्रिये नमस्तुभ्यं दयानिधे॥" },
+      { title:"आरती",               instruction:"माँ लक्ष्मी की आरती करें।",                  mantra:"ॐ जय लक्ष्मी माता मैया जय लक्ष्मी माता।\nतुमको निशदिन सेवत हर विष्णु विधाता॥\nउमा रमा ब्रह्माणी तुम ही जग-माता।\nसूर्य-चन्द्रमा ध्यावत नारद ऋषि गाता॥" },
+    ],
+  },
 ];
+
+// ─── TTS ─────────────────────────────────────────────────────────────────────
+function ttsSpeak(text: string, onEnd?: () => void) {
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang  = "hi-IN";
+  utt.rate  = 0.8;
+  utt.pitch = 1.0;
+  const applyVoice = () => {
+    const voices = synth.getVoices();
+    const hi = voices.find(v => v.lang.startsWith("hi")) ?? voices.find(v => v.lang.startsWith("en-IN"));
+    if (hi) utt.voice = hi;
+  };
+  applyVoice();
+  if (!synth.getVoices().length) synth.addEventListener("voiceschanged", applyVoice, { once: true });
+  utt.onend = onEnd ?? null;
+  utt.onerror = () => {};
+  synth.speak(utt);
+}
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 export default function AiAcharyaVoice() {
-  const [, navigate] = useLocation();
-  const { token } = useAuth();
+  const [, navigate]  = useLocation();
+  const { token }     = useAuth();
 
-  const [status, setStatus]     = useState<VoiceStatus>("idle");
-  const statusRef               = useRef<VoiceStatus>("idle");
-  const [msgs, setMsgs]         = useState<Msg[]>([]);
-  const [interim, setInterim]   = useState("");
-  const convIdRef               = useRef<number | null>(null);
+  // ── shared mode ────────────────────────────────────────────────────────────
+  const [mode, setMode]           = useState<AppMode>("home");
+
+  // ── puja guide ─────────────────────────────────────────────────────────────
+  const [puja, setPuja]           = useState<PujaItem | null>(null);
+  const [stepIdx, setStepIdx]     = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [autoAdv, setAutoAdv]     = useState(true);
+  const [isDone, setIsDone]       = useState(false);
+  const autoAdvRef                = useRef(true);
+  const pujaRef                   = useRef<PujaItem | null>(null);
+  const stepIdxRef                = useRef(0);
+
+  // ── AI chat ────────────────────────────────────────────────────────────────
+  const [chatStatus, setChatStatus]   = useState<VoiceStatus>("idle");
+  const chatStatusRef                 = useRef<VoiceStatus>("idle");
+  const [chatMsgs, setChatMsgs]       = useState<ChatMsg[]>([]);
+  const [interim, setInterim]         = useState("");
+  const convIdRef                     = useRef<number | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recognitionRef          = useRef<any>(null);
-  const scrollRef               = useRef<HTMLDivElement>(null);
+  const recRef                        = useRef<any>(null);
+  const chatScrollRef                 = useRef<HTMLDivElement>(null);
 
-  function setS(s: VoiceStatus) { statusRef.current = s; setStatus(s); }
+  function setCS(s: VoiceStatus) { chatStatusRef.current = s; setChatStatus(s); }
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [msgs, status]);
+    chatScrollRef.current?.scrollTo({ top: chatScrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [chatMsgs, chatStatus]);
 
-  // ── conversation management ───────────────────────────────────────────────
+  // ── puja TTS chain ─────────────────────────────────────────────────────────
+  const speakStep = useCallback((pi: PujaItem, idx: number) => {
+    const step = pi.steps[idx];
+    setIsPlaying(true);
+    ttsSpeak(`${step.title}। ${step.instruction} ${step.mantra}`, () => {
+      setIsPlaying(false);
+      if (autoAdvRef.current) {
+        if (idx < pi.steps.length - 1) {
+          const next = idx + 1;
+          stepIdxRef.current = next;
+          setStepIdx(next);
+          setTimeout(() => speakStep(pi, next), 900);
+        } else {
+          setIsDone(true);
+        }
+      }
+    });
+  }, []);
+
+  const startPuja = useCallback((p: PujaItem) => {
+    window.speechSynthesis.cancel();
+    pujaRef.current   = p;
+    stepIdxRef.current = 0;
+    setIsDone(false);
+    setIsPlaying(false);
+    setStepIdx(0);
+    setPuja(p);
+    setMode("puja");
+    if (autoAdvRef.current) setTimeout(() => speakStep(p, 0), 400);
+  }, [speakStep]);
+
+  const handlePlayPause = () => {
+    const synth = window.speechSynthesis;
+    if (isPlaying) {
+      synth.pause();
+      setIsPlaying(false);
+    } else if (synth.paused) {
+      synth.resume();
+      setIsPlaying(true);
+    } else if (puja) {
+      speakStep(puja, stepIdx);
+    }
+  };
+
+  const goToStep = (idx: number) => {
+    if (!puja || idx < 0 || idx >= puja.steps.length) return;
+    window.speechSynthesis.cancel();
+    stepIdxRef.current = idx;
+    setStepIdx(idx);
+    setIsDone(false);
+    if (autoAdvRef.current) speakStep(puja, idx);
+    else setIsPlaying(false);
+  };
+
+  const toggleAutoAdv = () => {
+    const next = !autoAdvRef.current;
+    autoAdvRef.current = next;
+    setAutoAdv(next);
+  };
+
+  const exitPuja = () => {
+    window.speechSynthesis.cancel();
+    setIsPlaying(false);
+    setMode("home");
+    setPuja(null);
+    setIsDone(false);
+  };
+
+  // ── AI chat logic ──────────────────────────────────────────────────────────
   const ensureConv = useCallback(async (): Promise<number> => {
     if (convIdRef.current) return convIdRef.current;
     const r = await fetch(`${BASE}/api/openai/conversations`, {
@@ -50,10 +254,9 @@ export default function AiAcharyaVoice() {
     return data.id;
   }, [token]);
 
-  // ── send text → AI → stream response ──────────────────────────────────────
   const sendText = useCallback(async (text: string) => {
-    setS("processing");
-    setMsgs(prev => [...prev, { role: "user", text }]);
+    setCS("processing");
+    setChatMsgs(prev => [...prev, { role: "user", text }]);
     try {
       const id = await ensureConv();
       const res = await fetch(`${BASE}/api/openai/conversations/${id}/messages`, {
@@ -62,17 +265,14 @@ export default function AiAcharyaVoice() {
         body: JSON.stringify({ content: text }),
       });
       if (!res.ok || !res.body) throw new Error("api_fail");
-
-      const reader  = res.body.getReader();
-      const dec     = new TextDecoder();
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
       let buf = "", full = "";
-
       outer: while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         buf += dec.decode(value, { stream: true });
-        const parts = buf.split("\n\n");
-        buf = parts.pop() ?? "";
+        const parts = buf.split("\n\n"); buf = parts.pop() ?? "";
         for (const part of parts) {
           if (!part.startsWith("data: ")) continue;
           try {
@@ -80,241 +280,269 @@ export default function AiAcharyaVoice() {
             if (d.error) throw new Error(d.error);
             if (d.content) full += d.content;
             if (d.done) break outer;
-          } catch { /* skip malformed lines */ }
+          } catch { /* skip */ }
         }
       }
-
-      const reply = full || "माफ़ करें, उत्तर नहीं मिला।";
-      setMsgs(prev => [...prev, { role: "assistant", text: reply }]);
-      speakText(reply);
+      const reply = full || "उत्तर नहीं मिला।";
+      setChatMsgs(prev => [...prev, { role: "assistant", text: reply }]);
+      setCS("speaking");
+      ttsSpeak(reply, () => setCS("idle"));
     } catch {
-      const errMsg = "माफ़ करें, अभी सेवा उपलब्ध नहीं। कृपया पुनः प्रयास करें।";
-      setMsgs(prev => [...prev, { role: "assistant", text: errMsg }]);
-      setS("idle");
+      setChatMsgs(prev => [...prev, { role: "assistant", text: "सेवा उपलब्ध नहीं। पुनः प्रयास करें।" }]);
+      setCS("idle");
     }
   }, [ensureConv, token]);
 
-  // ── TTS ───────────────────────────────────────────────────────────────────
-  const speakText = useCallback((text: string) => {
-    setS("speaking");
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.lang  = "hi-IN";
-    utt.rate  = 0.88;
-    utt.pitch = 1.0;
-
-    const applyVoice = () => {
-      const voices = synth.getVoices();
-      const hi = voices.find(v => v.lang.startsWith("hi"))
-               ?? voices.find(v => v.lang.startsWith("en-IN"));
-      if (hi) utt.voice = hi;
-    };
-    applyVoice();
-    if (!synth.getVoices().length) synth.addEventListener("voiceschanged", applyVoice, { once: true });
-
-    utt.onend  = () => setS("idle");
-    utt.onerror = () => setS("idle");
-    synth.speak(utt);
-  }, []);
-
-  // ── STT ───────────────────────────────────────────────────────────────────
   const startListening = useCallback(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const w = window as any;
     const SR = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-
-    if (!SR) { setS("error"); return; }
-
+    if (!SR) { setCS("error"); return; }
     const rec = new SR();
-    rec.lang            = "hi-IN";
-    rec.continuous      = false;
-    rec.interimResults  = true;
-    recognitionRef.current = rec;
-
-    rec.onstart  = () => setS("listening");
+    rec.lang = "hi-IN"; rec.continuous = false; rec.interimResults = true;
+    recRef.current = rec;
+    rec.onstart  = () => setCS("listening");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     rec.onresult = (e: any) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const t = Array.from(e.results as any[]).map((r: any) => r[0].transcript).join("");
-      if (e.results[e.results.length - 1].isFinal) {
-        setInterim(""); rec.stop(); sendText(t);
-      } else {
-        setInterim(t);
-      }
+      if (e.results[e.results.length - 1].isFinal) { setInterim(""); rec.stop(); sendText(t); }
+      else setInterim(t);
     };
-    rec.onerror  = () => { setInterim(""); setS("idle"); };
-    rec.onend    = () => { if (statusRef.current === "listening") setS("idle"); };
+    rec.onerror  = () => { setInterim(""); setCS("idle"); };
+    rec.onend    = () => { if (chatStatusRef.current === "listening") setCS("idle"); };
     rec.start();
   }, [sendText]);
 
   const handleMic = () => {
-    const s = statusRef.current;
-    if      (s === "listening")  { recognitionRef.current?.stop(); setInterim(""); }
-    else if (s === "speaking")   { window.speechSynthesis.cancel(); setS("idle"); }
+    const s = chatStatusRef.current;
+    if      (s === "listening") { recRef.current?.stop(); setInterim(""); }
+    else if (s === "speaking")  { window.speechSynthesis.cancel(); setCS("idle"); }
     else if (s === "idle" || s === "error") startListening();
   };
 
-  const clearChat = () => {
-    window.speechSynthesis.cancel();
-    recognitionRef.current?.stop();
-    setMsgs([]);
-    setInterim("");
-    convIdRef.current = null;
-    setS("idle");
-  };
+  // ─── Views ──────────────────────────────────────────────────────────────────
 
-  // ── colour / label by status ──────────────────────────────────────────────
-  const btnGrad = status === "listening"  ? "linear-gradient(135deg,#b91c1c,#ef4444)"
-                : status === "speaking"   ? "linear-gradient(135deg,#b45309,#f59e0b)"
-                : "linear-gradient(135deg,#5b21b6,#7c3aed)";
-
-  const btnShadow = status === "listening"
-    ? "0 0 0 14px rgba(220,38,38,0.18),0 0 0 28px rgba(220,38,38,0.07),0 6px 28px rgba(220,38,38,0.5)"
-    : status === "speaking"
-    ? "0 0 0 12px rgba(180,83,9,0.2),0 6px 28px rgba(180,83,9,0.4)"
-    : "0 0 0 10px rgba(124,58,237,0.18),0 6px 28px rgba(124,58,237,0.45)";
-
-  const statusText = status === "listening"   ? "🎙️ सुन रहा हूँ… (रोकने के लिए दबाएँ)"
-                   : status === "processing"  ? "🤔 विचार कर रहा हूँ…"
-                   : status === "speaking"    ? "🔊 बोल रहा हूँ… (रोकने के लिए दबाएँ)"
-                   : status === "error"       ? "❌ Chrome ब्राउज़र में खोलें"
-                   : "माइक दबाएँ और हिंदी में बोलें";
-
-  // ─── Login wall ────────────────────────────────────────────────────────────
-  if (!token) return (
-    <div style={{ minHeight:"100dvh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", background:"linear-gradient(180deg,#1e0a3c 0%,#4c0519 100%)", padding:28 }}>
-      <div style={{ fontSize:80, marginBottom:20, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
-      <h2 className="hindi-title" style={{ color:"#fbbf24", fontSize:24, textAlign:"center", marginBottom:8 }}>AI आचार्य Voice</h2>
-      <p className="hindi-body" style={{ color:"#fca5a5", textAlign:"center", marginBottom:28, fontSize:15, lineHeight:1.8 }}>
+  // Login wall for AI chat
+  if (mode === "ai-chat" && !token) return (
+    <div style={{ minHeight:"100dvh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", background:"linear-gradient(180deg,#1e0a3c,#4c0519)", padding:28 }}>
+      <div style={{ fontSize:72, marginBottom:16, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
+      <h2 className="hindi-title" style={{ color:"#fbbf24", fontSize:22, textAlign:"center", marginBottom:8 }}>AI आचार्य</h2>
+      <p className="hindi-body" style={{ color:"#fca5a5", textAlign:"center", marginBottom:24, fontSize:14, lineHeight:1.8 }}>
         वॉइस परामर्श के लिए<br/>पहले लॉगिन करें
       </p>
-      <button onClick={() => navigate("/login")}
-        style={{ background:"#fbbf24", color:"#7f1d1d", border:"none", borderRadius:14, padding:"13px 40px", fontWeight:700, fontSize:15, cursor:"pointer", fontFamily:"'Noto Serif Devanagari', serif", boxShadow:"0 4px 20px rgba(251,191,36,0.4)" }}>
+      <button onClick={() => navigate("/login")} style={{ background:"#fbbf24", color:"#7f1d1d", border:"none", borderRadius:14, padding:"13px 40px", fontWeight:700, fontSize:15, cursor:"pointer", fontFamily:"'Noto Serif Devanagari',serif" }}>
         लॉगिन करें
       </button>
-      <button onClick={() => navigate("/")}
-        style={{ background:"transparent", color:"#9ca3af", border:"none", marginTop:18, cursor:"pointer", fontSize:14 }}>
+      <button onClick={() => setMode("home")} style={{ background:"transparent", color:"#9ca3af", border:"none", marginTop:16, cursor:"pointer", fontSize:13 }}>
         ← वापस जाएं
       </button>
     </div>
   );
 
-  // ─── Main UI ───────────────────────────────────────────────────────────────
-  return (
-    <div style={{ maxWidth:480, margin:"0 auto", height:"100dvh", background:"linear-gradient(180deg,#1e0a3c 0%,#4c0519 55%,#1c1917 100%)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-
-      {/* Header */}
-      <div style={{ padding:"16px 16px 12px", display:"flex", alignItems:"center", gap:12, flexShrink:0, background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
-        <button onClick={() => navigate("/")}
-          style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:38, height:38, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", flexShrink:0 }}>
-          <ArrowLeft size={18} />
+  // ── 1. Home screen ─────────────────────────────────────────────────────────
+  if (mode === "home") return (
+    <div style={{ maxWidth:480, margin:"0 auto", minHeight:"100dvh", background:"linear-gradient(180deg,#1e0a3c 0%,#2d1b47 100%)", display:"flex", flexDirection:"column" }}>
+      <div style={{ padding:"18px 16px 12px", background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(255,255,255,0.06)", flexShrink:0 }}>
+        <button onClick={() => navigate("/")} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", marginBottom:10 }}>
+          <ArrowLeft size={16} />
         </button>
-        <div style={{ flex:1, minWidth:0 }}>
-          <h1 className="hindi-title" style={{ color:"#fbbf24", fontSize:18, fontWeight:700, margin:0, lineHeight:1.2 }}>AI आचार्य Voice</h1>
-          <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>वॉइस ज्योतिष परामर्श</p>
-        </div>
-        <div style={{ display:"flex", gap:8, alignItems:"center" }}>
-          {msgs.length > 0 && (
-            <button onClick={clearChat}
-              style={{ background:"rgba(255,255,255,0.08)", border:"none", borderRadius:8, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#9ca3af" }}>
-              <Trash2 size={15} />
-            </button>
-          )}
-          <div style={{ display:"flex", alignItems:"center", gap:5, background:"rgba(34,197,94,0.12)", border:"1px solid rgba(34,197,94,0.25)", borderRadius:20, padding:"4px 10px" }}>
-            <div style={{ width:6, height:6, background:"#22c55e", borderRadius:"50%", animation:"onlinePulse 2s ease-in-out infinite" }} />
-            <span style={{ color:"#86efac", fontSize:10, fontWeight:600 }}>ऑनलाइन</span>
+        <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+          <span style={{ fontSize:34, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</span>
+          <div>
+            <h1 className="hindi-title" style={{ color:"#fbbf24", fontSize:19, fontWeight:700, margin:0 }}>नित्यकर्म पूजा-प्रकाश</h1>
+            <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>AI आचार्य — वॉइस गाइड</p>
           </div>
         </div>
       </div>
 
-      {/* Transcript */}
-      <div ref={scrollRef}
-        style={{ flex:1, overflowY:"auto", padding:"16px 14px 8px", display:"flex", flexDirection:"column", gap:14 }}>
+      <div style={{ flex:1, overflowY:"auto", padding:"14px 12px 24px" }}>
+        <p className="hindi-body" style={{ color:"#a78bfa", fontSize:12, marginBottom:12, textAlign:"center" }}>
+          पूजा चुनें — AI आचार्य मंत्र बोलेंगे 🙏
+        </p>
 
-        {msgs.length === 0 && (
-          <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:20, paddingTop:20, paddingBottom:8 }}>
-            <div style={{ position:"relative", width:120, height:120, display:"flex", alignItems:"center", justifyContent:"center" }}>
-              <div style={{ position:"absolute", inset:0, borderRadius:"50%", background:"radial-gradient(circle,rgba(124,58,237,0.25) 0%,transparent 70%)", animation:"voiceGlow 3s ease-in-out infinite" }} />
-              <span style={{ fontSize:72, animation:"omFloat 4s ease-in-out infinite", position:"relative" }}>🕉️</span>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10 }}>
+          {PUJAS.map(p => (
+            <button key={p.id} onClick={() => startPuja(p)}
+              style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.08)", borderRadius:14, padding:"12px 6px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:7, transition:"background 0.15s" }}>
+              <div style={{ width:44, height:44, borderRadius:"50%", background:p.gradient, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, boxShadow:"0 4px 12px rgba(0,0,0,0.35)" }}>
+                {p.emoji}
+              </div>
+              <span className="hindi-title" style={{ color:"#e9d5ff", fontSize:10, fontWeight:700, lineHeight:1.3, textAlign:"center", display:"block" }}>{p.name}</span>
+              <span style={{ color:"#6b7280", fontSize:9 }}>{p.duration}</span>
+            </button>
+          ))}
+
+          <button onClick={() => setMode("ai-chat")}
+            style={{ background:"rgba(124,58,237,0.12)", border:"1px solid rgba(124,58,237,0.3)", borderRadius:14, padding:"12px 6px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:7 }}>
+            <div style={{ width:44, height:44, borderRadius:"50%", background:"linear-gradient(135deg,#5b21b6,#7c3aed)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, boxShadow:"0 4px 12px rgba(0,0,0,0.35)" }}>
+              🤖
             </div>
-            <p className="hindi-body" style={{ color:"#e9d5ff", fontSize:15, textAlign:"center", lineHeight:1.85, margin:0 }}>
-              नमस्ते! मैं AI आचार्य हूँ।<br/>
-              नीचे माइक दबाएँ और अपना<br/>
-              प्रश्न हिंदी में बोलें।
-            </p>
-            <div style={{ display:"flex", flexDirection:"column", gap:8, width:"100%" }}>
-              {SUGGESTIONS.map(q => (
-                <button key={q} onClick={() => sendText(q)}
-                  style={{ background:"rgba(124,58,237,0.12)", border:"1px solid rgba(124,58,237,0.3)", borderRadius:12, padding:"10px 14px", color:"#c4b5fd", fontSize:13, cursor:"pointer", textAlign:"left", fontFamily:"'Noto Sans Devanagari', sans-serif", transition:"background 0.15s" }}>
-                  💬 {q}
-                </button>
-              ))}
+            <span className="hindi-title" style={{ color:"#c4b5fd", fontSize:10, fontWeight:700, lineHeight:1.3, textAlign:"center" }}>AI परामर्श</span>
+            <span style={{ color:"#6b7280", fontSize:9 }}>वॉइस चैट</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  // ── 2. Puja Guide ──────────────────────────────────────────────────────────
+  if (mode === "puja" && puja) {
+    const step     = puja.steps[stepIdx];
+    const progress = ((stepIdx + 1) / puja.steps.length) * 100;
+
+    return (
+      <div style={{ maxWidth:480, margin:"0 auto", height:"100dvh", background:"linear-gradient(180deg,#1c1917 0%,#1e0a3c 100%)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
+        {/* Header */}
+        <div style={{ padding:"12px 14px 8px", flexShrink:0, background:"rgba(0,0,0,0.3)", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:7 }}>
+            <button onClick={exitPuja} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:8, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", flexShrink:0 }}>
+              <ArrowLeft size={16} />
+            </button>
+            <h2 className="hindi-title" style={{ flex:1, color:"#fbbf24", fontSize:16, fontWeight:700, margin:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
+              {puja.emoji} {puja.name}
+            </h2>
+            <span style={{ color:"#9ca3af", fontSize:11, flexShrink:0 }}>{stepIdx+1}/{puja.steps.length}</span>
+          </div>
+          <div style={{ height:3, background:"rgba(255,255,255,0.1)", borderRadius:2, overflow:"hidden" }}>
+            <div style={{ width:`${progress}%`, height:"100%", background:puja.gradient, transition:"width 0.4s ease", borderRadius:2 }} />
+          </div>
+        </div>
+
+        {/* Content */}
+        <div style={{ flex:1, overflowY:"auto", padding:"16px 14px 8px" }}>
+          {isDone ? (
+            <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60dvh", gap:16 }}>
+              <div style={{ fontSize:64 }}>🙏</div>
+              <h3 className="hindi-title" style={{ color:"#fbbf24", fontSize:20, textAlign:"center", margin:0 }}>पूजा संपन्न</h3>
+              <p className="hindi-body" style={{ color:"#a78bfa", textAlign:"center", fontSize:14, margin:0 }}>{puja.name} पूर्ण हुई।<br/>हरि ॐ तत्सत्।</p>
+              <button onClick={exitPuja} style={{ background:puja.gradient, border:"none", borderRadius:14, padding:"12px 28px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", marginTop:8 }}>
+                मुख्य मेनू
+              </button>
+            </div>
+          ) : (
+            <>
+              <h3 className="hindi-title" style={{ color:"#fbbf24", fontSize:18, margin:"0 0 8px" }}>{step.title}</h3>
+              <p className="hindi-body" style={{ color:"#c4b5fd", fontSize:13, lineHeight:1.75, margin:"0 0 14px" }}>{step.instruction}</p>
+              <div style={{ background:"rgba(255,255,255,0.05)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:16, padding:"16px 14px", whiteSpace:"pre-wrap" }}>
+                <p className="hindi-body" style={{ color:"#f1f5f9", fontSize:14, lineHeight:2.1, margin:0 }}>{step.mantra}</p>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Controls */}
+        {!isDone && (
+          <div style={{ padding:"10px 16px 24px", flexShrink:0, background:"rgba(0,0,0,0.4)", backdropFilter:"blur(12px)", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
+            {/* Auto-advance row */}
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, marginBottom:12 }}>
+              <span style={{ color:"#6b7280", fontSize:11 }}>स्वतः आगे बढ़ें</span>
+              <div onClick={toggleAutoAdv} style={{ width:40, height:22, borderRadius:11, background:autoAdv?"#7c3aed":"rgba(255,255,255,0.1)", cursor:"pointer", position:"relative", transition:"background 0.2s", flexShrink:0 }}>
+                <div style={{ width:16, height:16, borderRadius:"50%", background:"#fff", position:"absolute", top:3, left:autoAdv?21:3, transition:"left 0.2s" }} />
+              </div>
+              <span style={{ color:isPlaying?"#34d399":"#6b7280", fontSize:11 }}>
+                {isPlaying ? "🔊 बोल रहा है" : "⏸ रुका है"}
+              </span>
+            </div>
+
+            <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:18 }}>
+              <button onClick={() => goToStep(stepIdx - 1)} disabled={stepIdx === 0}
+                style={{ width:44, height:44, borderRadius:"50%", background:stepIdx===0?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.12)", border:"none", cursor:stepIdx===0?"default":"pointer", color:stepIdx===0?"#374151":"#fff", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                <SkipBack size={20} />
+              </button>
+
+              <button onClick={handlePlayPause}
+                style={{ width:62, height:62, borderRadius:"50%", background:puja.gradient, border:"none", cursor:"pointer", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 4px 20px rgba(0,0,0,0.45)" }}>
+                {isPlaying ? <Pause size={26} /> : <Play size={26} />}
+              </button>
+
+              <button onClick={() => goToStep(stepIdx + 1)} disabled={stepIdx === puja.steps.length - 1}
+                style={{ width:44, height:44, borderRadius:"50%", background:stepIdx===puja.steps.length-1?"rgba(255,255,255,0.05)":"rgba(255,255,255,0.12)", border:"none", cursor:stepIdx===puja.steps.length-1?"default":"pointer", color:stepIdx===puja.steps.length-1?"#374151":"#fff", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                <SkipForward size={20} />
+              </button>
             </div>
           </div>
         )}
+      </div>
+    );
+  }
 
-        {msgs.map((msg, i) => (
-          <div key={i} style={{ display:"flex", justifyContent:msg.role === "user" ? "flex-end" : "flex-start", alignItems:"flex-end", gap:8 }}>
+  // ── 3. AI Voice Chat ────────────────────────────────────────────────────────
+  const btnGrad   = chatStatus === "listening" ? "linear-gradient(135deg,#b91c1c,#ef4444)"
+                  : chatStatus === "speaking"  ? "linear-gradient(135deg,#b45309,#f59e0b)"
+                  : "linear-gradient(135deg,#5b21b6,#7c3aed)";
+  const btnShadow = chatStatus === "listening"
+    ? "0 0 0 14px rgba(220,38,38,0.18),0 0 0 28px rgba(220,38,38,0.07),0 6px 28px rgba(220,38,38,0.5)"
+    : chatStatus === "speaking"
+    ? "0 0 0 12px rgba(180,83,9,0.2),0 6px 28px rgba(180,83,9,0.4)"
+    : "0 0 0 10px rgba(124,58,237,0.18),0 6px 28px rgba(124,58,237,0.45)";
+  const statusText = chatStatus === "listening"  ? "🎙️ सुन रहा हूँ…"
+                   : chatStatus === "processing" ? "🤔 विचार कर रहा हूँ…"
+                   : chatStatus === "speaking"   ? "🔊 बोल रहा हूँ…"
+                   : chatStatus === "error"      ? "❌ Chrome में खोलें"
+                   : "माइक दबाएँ और बोलें";
+
+  return (
+    <div style={{ maxWidth:480, margin:"0 auto", height:"100dvh", background:"linear-gradient(180deg,#1e0a3c 0%,#4c0519 55%,#1c1917 100%)", display:"flex", flexDirection:"column" }}>
+      <div style={{ padding:"14px 14px 10px", display:"flex", alignItems:"center", gap:12, flexShrink:0, background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
+        <button onClick={() => { window.speechSynthesis.cancel(); setMode("home"); }}
+          style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:36, height:36, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff" }}>
+          <ArrowLeft size={18} />
+        </button>
+        <div style={{ flex:1 }}>
+          <h1 className="hindi-title" style={{ color:"#fbbf24", fontSize:17, fontWeight:700, margin:0 }}>AI आचार्य</h1>
+          <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>वॉइस ज्योतिष परामर्श</p>
+        </div>
+        {chatMsgs.length > 0 && (
+          <button onClick={() => { window.speechSynthesis.cancel(); setChatMsgs([]); convIdRef.current = null; setCS("idle"); }}
+            style={{ background:"rgba(255,255,255,0.08)", border:"none", borderRadius:8, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#9ca3af" }}>
+            <Trash2 size={14} />
+          </button>
+        )}
+      </div>
+
+      <div ref={chatScrollRef} style={{ flex:1, overflowY:"auto", padding:"12px 14px", display:"flex", flexDirection:"column", gap:12 }}>
+        {chatMsgs.length === 0 && (
+          <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:16, paddingTop:24 }}>
+            <div style={{ fontSize:64, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
+            <p className="hindi-body" style={{ color:"#e9d5ff", fontSize:14, textAlign:"center", lineHeight:1.85, margin:0 }}>
+              नमस्ते! ज्योतिष, पूजा, मंत्र,<br/>उपाय — कुछ भी पूछें।
+            </p>
+            {["आज का मेरा राशिफल","कौन सा उपाय करूँ?","शुभ मुहूर्त बताइए"].map(q => (
+              <button key={q} onClick={() => sendText(q)}
+                style={{ background:"rgba(124,58,237,0.12)", border:"1px solid rgba(124,58,237,0.3)", borderRadius:12, padding:"10px 14px", color:"#c4b5fd", fontSize:13, cursor:"pointer", textAlign:"left", fontFamily:"'Noto Sans Devanagari',sans-serif", width:"100%" }}>
+                💬 {q}
+              </button>
+            ))}
+          </div>
+        )}
+        {chatMsgs.map((msg, i) => (
+          <div key={i} style={{ display:"flex", justifyContent:msg.role==="user"?"flex-end":"flex-start", alignItems:"flex-end", gap:8 }}>
             {msg.role === "assistant" && (
-              <div style={{ width:30, height:30, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#b91c1c)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, flexShrink:0 }}>🕉</div>
+              <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#b91c1c)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, flexShrink:0 }}>🕉</div>
             )}
-            <div style={{
-              maxWidth:"78%",
-              background:  msg.role === "user" ? "linear-gradient(135deg,#991b1b,#dc2626)" : "rgba(255,255,255,0.07)",
-              border:      msg.role === "assistant" ? "1px solid rgba(124,58,237,0.28)" : "none",
-              borderRadius: msg.role === "user" ? "18px 18px 4px 18px" : "18px 18px 18px 4px",
-              padding:"10px 14px",
-              boxShadow:   msg.role === "user" ? "0 2px 10px rgba(185,28,28,0.3)" : "none",
-            }}>
+            <div style={{ maxWidth:"78%", background:msg.role==="user"?"linear-gradient(135deg,#991b1b,#dc2626)":"rgba(255,255,255,0.07)", border:msg.role==="assistant"?"1px solid rgba(124,58,237,0.28)":"none", borderRadius:msg.role==="user"?"18px 18px 4px 18px":"18px 18px 18px 4px", padding:"10px 14px" }}>
               <p className="hindi-body" style={{ color:"#f3f4f6", fontSize:13, margin:0, lineHeight:1.7 }}>{msg.text}</p>
             </div>
           </div>
         ))}
-
-        {status === "processing" && (
+        {chatStatus === "processing" && (
           <div style={{ display:"flex", alignItems:"flex-end", gap:8 }}>
-            <div style={{ width:30, height:30, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#b91c1c)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14 }}>🕉</div>
-            <div style={{ background:"rgba(255,255,255,0.07)", border:"1px solid rgba(124,58,237,0.28)", borderRadius:"18px 18px 18px 4px", padding:"13px 16px", display:"flex", gap:5, alignItems:"center" }}>
-              {[0,1,2].map(i => (
-                <div key={i} style={{ width:7, height:7, borderRadius:"50%", background:"#c4b5fd", animation:`typingBounce 1.2s ease-in-out ${i*0.2}s infinite` }} />
-              ))}
+            <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#b91c1c)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13 }}>🕉</div>
+            <div style={{ background:"rgba(255,255,255,0.07)", border:"1px solid rgba(124,58,237,0.28)", borderRadius:"18px 18px 18px 4px", padding:"12px 16px", display:"flex", gap:5, alignItems:"center" }}>
+              {[0,1,2].map(i => <div key={i} style={{ width:6, height:6, borderRadius:"50%", background:"#c4b5fd", animation:`typingBounce 1.2s ease-in-out ${i*0.2}s infinite` }} />)}
             </div>
           </div>
         )}
-
-        {interim && (
-          <div style={{ textAlign:"right" }}>
-            <span style={{ color:"#a5f3fc", fontSize:12, fontStyle:"italic" }}>"{interim}"</span>
-          </div>
-        )}
+        {interim && <div style={{ textAlign:"right" }}><span style={{ color:"#a5f3fc", fontSize:12, fontStyle:"italic" }}>"{interim}"</span></div>}
       </div>
 
-      {/* Bottom bar */}
-      <div style={{ padding:"10px 20px 28px", display:"flex", flexDirection:"column", alignItems:"center", gap:12, flexShrink:0, background:"rgba(0,0,0,0.35)", backdropFilter:"blur(14px)", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
-        <p className="hindi-body" style={{
-          margin:0, fontSize:13, textAlign:"center",
-          color: status === "listening"  ? "#34d399"
-               : status === "speaking"   ? "#fbbf24"
-               : status === "processing" ? "#a78bfa"
-               : status === "error"      ? "#f87171"
-               : "#6b7280",
-        }}>
+      <div style={{ padding:"8px 18px 26px", display:"flex", flexDirection:"column", alignItems:"center", gap:10, flexShrink:0, background:"rgba(0,0,0,0.35)", backdropFilter:"blur(14px)", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
+        <p className="hindi-body" style={{ margin:0, fontSize:13, textAlign:"center", color:chatStatus==="listening"?"#34d399":chatStatus==="speaking"?"#fbbf24":chatStatus==="processing"?"#a78bfa":chatStatus==="error"?"#f87171":"#6b7280" }}>
           {statusText}
         </p>
-
-        <button onClick={handleMic} style={{
-          width:74, height:74, borderRadius:"50%", border:"none", cursor:"pointer",
-          background: btnGrad,
-          boxShadow:  btnShadow,
-          display:"flex", alignItems:"center", justifyContent:"center",
-          transition:"all 0.25s ease",
-          animation: status === "listening" ? "voiceRipple 1.8s ease-out infinite" : "none",
-          flexShrink:0,
-        }}>
-          {status === "listening" ? <MicOff size={30} color="#fff" />
-           : status === "speaking" ? <Volume2 size={30} color="#fff" />
-           : <Mic size={30} color="#fff" />}
+        <button onClick={handleMic} style={{ width:70, height:70, borderRadius:"50%", border:"none", cursor:"pointer", background:btnGrad, boxShadow:btnShadow, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.25s ease", animation:chatStatus==="listening"?"voiceRipple 1.8s ease-out infinite":"none" }}>
+          {chatStatus==="listening" ? <MicOff size={28} color="#fff" /> : chatStatus==="speaking" ? <Volume2 size={28} color="#fff" /> : <Mic size={28} color="#fff" />}
         </button>
       </div>
     </div>
