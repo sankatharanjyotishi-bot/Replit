@@ -1165,8 +1165,8 @@ export default function Home() {
           <div className="flex items-center justify-around">
             {[
               { id: "home", label: "होम", Icon: HomeIcon },
+              { id: "puja", label: "पूजा", Icon: Leaf },
               { id: "chat", label: "आचार्य", Icon: MessageCircle },
-              { id: "kundli", label: "कुंडली", Icon: Calendar },
               { id: "panchang", label: "पंचांग", Icon: Calendar },
               { id: "remedies", label: "उपाय", Icon: Leaf },
               { id: "profile", label: "प्रोफाइल", Icon: User },
@@ -1177,8 +1177,8 @@ export default function Home() {
                   key={id}
                   onClick={() => {
                     setActiveTab(id);
+                    if (id === "puja") navigate("/puja-akashvani");
                     if (id === "chat") openChat();
-                    if (id === "kundli") navigate("/horoscope");
                     if (id === "panchang") navigate("/panchang");
                     if (id === "remedies") navigate("/upay");
                     if (id === "profile") navigate(user ? "/profile" : "/login");

@@ -23,6 +23,7 @@ import ContentCalendar from "@/pages/ContentCalendar";
 import Dashboard from "@/pages/Dashboard";
 import Matching from "@/pages/Matching";
 import Numerology from "@/pages/Numerology";
+import PujaAkashvani from "@/pages/PujaAkashvani";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/matching" component={Matching} />
       <Route path="/numerology" component={Numerology} />
+      <Route path="/puja-akashvani" component={PujaAkashvani} />
       <Route component={NotFound} />
     </Switch>
   );
