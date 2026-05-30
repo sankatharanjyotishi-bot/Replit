@@ -323,12 +323,12 @@ export default function Home() {
         {/* 1. Sticky Header */}
         <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 py-3 flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2.5">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
-            >
-              <span className="text-white font-bold text-sm hindi-title">ॐ</span>
-            </div>
+            <img
+              src="/logo.png"
+              alt="संकटहरण"
+              className="w-9 h-9 rounded-xl object-contain"
+              style={{ background: "#fff8f0", border: "1.5px solid rgba(185,28,28,0.15)" }}
+            />
             <div>
               <h1 className="hindi-title text-base font-bold leading-tight" style={{ color: "#7f1d1d" }}>
                 संकटहरण
@@ -1236,7 +1236,7 @@ export default function Home() {
         data-testid="button-chat-fab"
         aria-label="AI आचार्य"
       >
-        <span className="hindi-title text-white text-2xl leading-none">ॐ</span>
+        <img src="/logo.png" alt="AI आचार्य" style={{ width: 32, height: 32, objectFit: "contain", filter: "brightness(0) invert(1)" }} />
         <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-green-500 animate-pulse-shadow" />
       </button>
 

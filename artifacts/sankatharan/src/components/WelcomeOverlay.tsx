@@ -67,11 +67,12 @@ export default function WelcomeOverlay() {
     }}>
       <div style={{ textAlign: "center", maxWidth: 360, width: "100%" }}>
 
-        {/* OM */}
-        <div className="hindi-title" style={{
-          fontSize: 72, color: "#fbbf24", marginBottom: 16,
-          animation: "pulse 2s ease-in-out infinite",
-        }}>ॐ</div>
+        {/* Logo */}
+        <img
+          src="/logo.png"
+          alt="संकटहरण"
+          style={{ width: 140, height: 140, objectFit: "contain", marginBottom: 12, animation: "pulse 2s ease-in-out infinite", filter: "drop-shadow(0 4px 24px rgba(251,191,36,0.35))" }}
+        />
 
         <h2 className="hindi-title" style={{ color: "#fff", fontSize: 24,
           fontWeight: 900, marginBottom: 8 }}>
