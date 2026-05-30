@@ -14,6 +14,7 @@ import Upay from "@/pages/Upay";
 import Wallet from "@/pages/Wallet";
 import Gyan from "@/pages/Gyan";
 import AiAcharyaVoice from "@/pages/AiAcharyaVoice";
+import About from "@/pages/About";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/wallet" component={Wallet} />
       <Route path="/gyan" component={Gyan} />
       <Route path="/ai-acharya-voice" component={AiAcharyaVoice} />
+      <Route path="/about" component={About} />
       <Route component={NotFound} />
     </Switch>
   );

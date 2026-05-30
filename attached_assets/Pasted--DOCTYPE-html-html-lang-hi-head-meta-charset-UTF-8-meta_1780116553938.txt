@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>हमारे बारे में — Sankatharan</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#fff7ed;font-family:'Poppins',sans-serif;padding-bottom:80px}
+  .hindi{font-family:'Noto Serif Devanagari',serif}
+  .hs{font-family:'Noto Sans Devanagari',sans-serif}
+  .card{background:#fff;border-radius:20px;padding:20px;
+    border:1px solid rgba(185,28,28,0.08);
+    box-shadow:0 2px 16px rgba(180,60,0,0.08);margin-bottom:14px}
+  .stat-box{background:#fff7ed;border-radius:14px;padding:14px;
+    text-align:center;border:1px solid rgba(185,28,28,0.1)}
+  .method-step{display:flex;gap:12px;align-items:flex-start;
+    padding:12px 0;border-bottom:1px solid rgba(185,28,28,0.07)}
+  .step-num{width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(135deg,#7f1d1d,#ea580c);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;flex-shrink:0}
+  .review-card{background:#fff;border-radius:16px;padding:14px;
+    border:1px solid rgba(185,28,28,0.08);margin-bottom:10px}
+  .stars{color:#f59e0b;font-size:13px}
+</style>
+</head>
+<body>
+
+<header style="position:sticky;top:0;z-index:50;background:#fff;
+  border-bottom:1px solid rgba(185,28,28,0.1);
+  box-shadow:0 2px 8px rgba(180,60,0,0.06)">
+  <div style="max-width:500px;margin:0 auto;
+    display:flex;align-items:center;gap:12px;padding:12px 16px">
+    <a href="index.html" style="color:#7f1d1d;font-size:18px">
+      <i class="fas fa-arrow-left"></i></a>
+    <div>
+      <div class="hindi" style="color:#7f1d1d;font-weight:700;
+        font-size:15px">हमारे बारे में</div>
+      <div style="font-size:9px;color:#ea580c;text-transform:uppercase">
+        About Sankatharan
+      </div>
+    </div>
+  </div>
+</header>
+
+<div style="max-width:500px;margin:0 auto;padding:16px">
+
+  <!-- HERO ABOUT -->
+  <div style="background:linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c);
+    border-radius:24px;padding:24px;margin-bottom:16px;
+    text-align:center;position:relative;overflow:hidden">
+    <div style="position:absolute;right:16px;top:16px;font-size:60px;
+      opacity:.1;font-family:'Noto Serif Devanagari',serif">ॐ</div>
+    <div style="font-size:52px;margin-bottom:12px">🙏</div>
+    <h1 class="hindi" style="color:#fff;font-size:22px;font-weight:900;
+      margin-bottom:8px">संकटहरण</h1>
+    <p class="hs" style="color:rgba(255,255,255,0.85);font-size:13px;
+      line-height:1.7">
+      भारत का पहला AI ज्योतिष मंच<br/>
+      जहाँ प्राचीन वेदिक ज्ञान और<br/>
+      आधुनिक कृत्रिम बुद्धिमत्ता का संगम है
+    </p>
+    <div style="display:flex;gap:12px;justify-content:center;
+      margin-top:16px;flex-wrap:wrap">
+      <div style="background:rgba(255,255,255,0.15);border-radius:99px;
+        padding:6px 16px;color:#fff;font-size:11px;font-weight:600">
+        📅 2024 में स्थापित
+      </div>
+      <div style="background:rgba(255,255,255,0.15);border-radius:99px;
+        padding:6px 16px;color:#fbbf24;font-size:11px;font-weight:600">
+        🤖 AI Powered
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;
+    gap:10px;margin-bottom:16px">
+    <div class="stat-box">
+      <div style="font-size:20px;font-weight:900;color:#7f1d1d">50K+</div>
+      <div style="font-size:10px;color:#9ca3af" class="hs">उपयोगकर्ता</div>
+    </div>
+    <div class="stat-box">
+      <div style="font-size:20px;font-weight:900;color:#7f1d1d">1L+</div>
+      <div style="font-size:10px;color:#9ca3af" class="hs">AI चैट</div>
+    </div>
+    <div class="stat-box">
+      <div style="font-size:20px;font-weight:900;color:#7f1d1d">4.9★</div>
+      <div style="font-size:10px;color:#9ca3af" class="hs">रेटिंग</div>
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <div style="width:4px;height:22px;
+        background:linear-gradient(#7f1d1d,#ea580c);border-radius:2px"></div>
+      <h2 class="hindi" style="color:#7f1d1d;font-size:15px;
+        font-weight:700">हमारा उद्देश्य</h2>
+    </div>
+    <p class="hs" style="font-size:13px;color:#4b5563;line-height:1.8">
+      भारत में ज्योतिष और आध्यात्मिक मार्गदर्शन को
+      <strong>सुलभ, सटीक और सम्मानजनक</strong> बनाना।
+      हम मानते हैं कि प्राचीन वैदिक ज्ञान हर व्यक्ति
+      तक पहुँचना चाहिए — बिना किसी शुल्क के, बिना किसी
+      भय के, बिना किसी धोखे के।
+    </p>
+    <div style="background:#fff7ed;border-radius:12px;padding:14px;
+      margin-top:12px;border:1px solid rgba(185,28,28,0.1)">
+      <div class="hindi" style="color:#7f1d1d;font-size:13px;
+        font-weight:700;margin-bottom:6px">🎯 हमारी प्रतिज्ञा</div>
+      <div class="hs" style="font-size:12px;color:#4b5563;line-height:1.8">
+        ✅ कोई डर नहीं दिखाएंगे<br/>
+        ✅ कोई झूठी भविष्यवाणी नहीं<br/>
+        ✅ पारदर्शी और शिक्षाप्रद<br/>
+        ✅ AI + Expert का संतुलन
+      </div>
+    </div>
+  </div>
+
+  <!-- METHODOLOGY -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <div style="width:4px;height:22px;
+        background:linear-gradient(#7f1d1d,#ea580c);border-radius:2px"></div>
+      <h2 class="hindi" style="color:#7f1d1d;font-size:15px;
+        font-weight:700">हमारी पद्धति</h2>
+    </div>
+    <div>
+      <div class="method-step">
+        <div class="step-num">1</div>
+        <div>
+          <div class="hindi" style="font-size:13px;font-weight:700;
+            color:#3b1a08">वैदिक ज्योतिष</div>
+          <div class="hs" style="font-size:11px;color:#6b7280;
+            margin-top:3px;line-height:1.6">
+            लाहिरी अयनांश, परशर होरा शास्त्र और
+            नित्यकर्म-पूजाप्रकाश ग्रंथ पर आधारित
+          </div>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="step-num">2</div>
+        <div>
+          <div class="hindi" style="font-size:13px;font-weight:700;
+            color:#3b1a08">Swiss Ephemeris</div>
+          <div class="hs" style="font-size:11px;color:#6b7280;
+            margin-top:3px;line-height:1.6">
+            ग्रहों की सटीक स्थिति के लिए विश्व-मान्य
+            Swiss Ephemeris algorithm का उपयोग
+          </div>
+        </div>
+      </div>
+      <div class="method-step">
+        <div class="step-num">3</div>
+        <div>
+          <div class="hindi" style="font-size:13px;font-weight:700;
+            color:#3b1a08">Claude AI</div>
+          <div class="hs" style="font-size:11px;color:#6b7280;
+            margin-top:3px;line-height:1.6">
+            Anthropic का सर्वश्रेष्ठ AI मॉडल जो
+            हिंदी में सटीक और शिक्षाप्रद उत्तर देता है
+          </div>
+        </div>
+      </div>
+      <div class="method-step" style="border-bottom:none">
+        <div class="step-num">4</div>
+        <div>
+          <div class="hindi" style="font-size:13px;font-weight:700;
+            color:#3b1a08">Expert समीक्षा</div>
+          <div class="hs" style="font-size:11px;color:#6b7280;
+            margin-top:3px;line-height:1.6">
+            AI उत्तरों की नियमित समीक्षा अनुभवी
+            ज्योतिषाचार्यों द्वारा की जाती है
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY DIFFERENT -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <div style="width:4px;height:22px;
+        background:linear-gradient(#7f1d1d,#ea580c);border-radius:2px"></div>
+      <h2 class="hindi" style="color:#7f1d1d;font-size:15px;
+        font-weight:700">हम क्यों अलग हैं?</h2>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:flex-start;gap:10px;
+        background:#f0fdf4;border-radius:12px;padding:12px;
+        border:1px solid #86efac">
+        <span style="font-size:20px">🤖</span>
+        <div>
+          <div class="hindi" style="font-size:12px;font-weight:700;
+            color:#15803d">AI आचार्य — पहले हम</div>
+          <div class="hs" style="font-size:11px;color:#16a34a;
+            margin-top:2px">
+            कोई अन्य प्लेटफॉर्म हिंदी में
+            conversational AI नहीं देता
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;
+        background:#fff7ed;border-radius:12px;padding:12px;
+        border:1px solid rgba(185,28,28,0.12)">
+        <span style="font-size:20px">📚</span>
+        <div>
+          <div class="hindi" style="font-size:12px;font-weight:700;
+            color:#7f1d1d">शास्त्रीय आधार</div>
+          <div class="hs" style="font-size:11px;color:#6b7280;
+            margin-top:2px">
+            नित्यकर्म-पूजाप्रकाश और परशर होरा
+            शास्त्र पर आधारित
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;
+        background:#eff6ff;border-radius:12px;padding:12px;
+        border:1px solid #93c5fd">
+        <span style="font-size:20px">🆓</span>
+        <div>
+          <div class="hindi" style="font-size:12px;font-weight:700;
+            color:#1e40af">निःशुल्क पहले</div>
+          <div class="hs" style="font-size:11px;color:#2563eb;
+            margin-top:2px">
+            पहली chat, कुंडली, राशिफल,
+            पंचांग — सब Free
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:10px;
+        background:#fdf4ff;border-radius:12px;padding:12px;
+        border:1px solid #d8b4fe">
+        <span style="font-size:20px">🛡️</span>
+        <div>
+          <div class="hindi" style="font-size:12px;font-weight:700;
+            color:#7e22ce">भय-मुक्त मार्गदर्शन</div>
+          <div class="hs" style="font-size:11px;color:#9333ea;
+            margin-top:2px">
+            हम डर नहीं दिखाते —
+            शिक्षाप्रद और सकारात्मक दृष्टिकोण
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <div style="width:4px;height:22px;
+        background:linear-gradient(#7f1d1d,#ea580c);border-radius:2px"></div>
+      <h2 class="hindi" style="color:#7f1d1d;font-size:15px;
+        font-weight:700">उपयोगकर्ताओं की राय</h2>
+    </div>
+    <div>
+      <div class="review-card">
+        <div style="display:flex;align-items:center;gap:8px;
+          margin-bottom:6px">
+          <div style="width:36px;height:36px;border-radius:50%;
+            background:linear-gradient(135deg,#fef3c7,#fde68a);
+            display:flex;align-items:center;justify-content:center;
+            font-size:18px">👨</div>
+          <div>
+            <div class="hindi" style="font-size:12px;font-weight:700;
+              color:#3b1a08">राहुल शर्मा</div>
+            <div style="font-size:10px;color:#9ca3af">दिल्ली</div>
+          </div>
+          <div class="stars" style="margin-left:auto">★★★★★</div>
+        </div>
+        <p class="hs" style="font-size:12px;color:#4b5563;
+          line-height:1.7">
+          "AI आचार्य से बात करके लगा जैसे सच में
+          किसी पंडित जी से मिल रहा हूँ। हिंदी में
+          इतना सटीक जवाब मिला!"
+        </p>
+      </div>
+      <div class="review-card">
+        <div style="display:flex;align-items:center;gap:8px;
+          margin-bottom:6px">
+          <div style="width:36px;height:36px;border-radius:50%;
+            background:linear-gradient(135deg,#fce7f3,#fbcfe8);
+            display:flex;align-items:center;justify-content:center;
+            font-size:18px">👩</div>
+          <div>
+            <div class="hindi" style="font-size:12px;font-weight:700;
+              color:#3b1a08">प्रिया वर्मा</div>
+            <div style="font-size:10px;color:#9ca3af">लखनऊ</div>
+          </div>
+          <div class="stars" style="margin-left:auto">★★★★★</div>
+        </div>
+        <p class="hs" style="font-size:12px;color:#4b5563;
+          line-height:1.7">
+          "कुंडली बिल्कुल सटीक बनी। AI का विवरण
+          पढ़कर दंग रह गई। पैसे नहीं लगे और
+          जानकारी एकदम सही।"
+        </p>
+      </div>
+      <div class="review-card">
+        <div style="display:flex;align-items:center;gap:8px;
+          margin-bottom:6px">
+          <div style="width:36px;height:36px;border-radius:50%;
+            background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+            display:flex;align-items:center;justify-content:center;
+            font-size:18px">👨</div>
+          <div>
+            <div class="hindi" style="font-size:12px;font-weight:700;
+              color:#3b1a08">सुरेश पाटिल</div>
+            <div style="font-size:10px;color:#9ca3af">पुणे</div>
+          </div>
+          <div class="stars" style="margin-left:auto">★★★★★</div>
+        </div>
+        <p class="hs" style="font-size:12px;color:#4b5563;
+          line-height:1.7">
+          "दूसरे apps डर दिखाते हैं। यहाँ कोई डर
+          नहीं — सिर्फ सकारात्मक मार्गदर्शन।
+          रोज़ पंचांग देखता हूँ।"
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="card" style="text-align:center">
+    <div style="font-size:32px;margin-bottom:10px">📞</div>
+    <h3 class="hindi" style="color:#7f1d1d;font-size:14px;
+      font-weight:700;margin-bottom:6px">संपर्क करें</h3>
+    <p class="hs" style="font-size:12px;color:#6b7280;
+      margin-bottom:14px">किसी भी सहायता के लिए</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <a href="https://wa.me/919999999999"
+        style="display:flex;align-items:center;justify-content:center;
+        gap:8px;background:linear-gradient(135deg,#25d366,#128c7e);
+        border-radius:12px;padding:11px;color:#fff;
+        text-decoration:none;font-weight:600;font-size:13px;
+        font-family:'Noto Serif Devanagari',serif">
+        <i class="fab fa-whatsapp" style="font-size:18px"></i>
+        WhatsApp पर संपर्क करें
+      </a>
+      <a href="mailto:help@sankatharan.in"
+        style="display:flex;align-items:center;justify-content:center;
+        gap:8px;background:#fff7ed;border:1px solid rgba(185,28,28,0.2);
+        border-radius:12px;padding:11px;color:#7f1d1d;
+        text-decoration:none;font-weight:600;font-size:13px">
+        <i class="fas fa-envelope"></i>
+        help@sankatharan.in
+      </a>
+    </div>
+  </div>
+
+  <!-- LEGAL LINKS -->
+  <div style="display:flex;gap:16px;justify-content:center;
+    padding:8px;flex-wrap:wrap">
+    <a href="privacy.html" style="font-size:11px;color:#9ca3af;
+      text-decoration:none">Privacy Policy</a>
+    <a href="terms.html" style="font-size:11px;color:#9ca3af;
+      text-decoration:none">Terms of Use</a>
+    <a href="refund.html" style="font-size:11px;color:#9ca3af;
+      text-decoration:none">Refund Policy</a>
+  </div>
+
+</div>
+
+<nav style="position:fixed;bottom:0;left:0;right:0;background:#fff;
+  border-top:1px solid rgba(185,28,28,0.1);z-index:50;
+  box-shadow:0 -4px 16px rgba(180,60,0,0.08)">
+  <div style="max-width:500px;margin:0 auto;
+    display:flex;align-items:center;justify-content:space-around;padding:8px">
+    <button onclick="location.href='index.html'" style="background:none;
+      border:none;cursor:pointer;display:flex;flex-direction:column;
+      align-items:center;gap:2px">
+      <i class="fas fa-home" style="color:#9ca3af;font-size:18px"></i>
+      <span style="color:#9ca3af;font-size:10px;
+        font-family:'Noto Serif Devanagari',serif">होम</span>
+    </button>
+    <button onclick="location.href='kundli.html'" style="background:none;
+      border:none;cursor:pointer;display:flex;flex-direction:column;
+      align-items:center;gap:2px">
+      <i class="fas fa-star" style="color:#9ca3af;font-size:18px"></i>
+      <span style="color:#9ca3af;font-size:10px;
+        font-family:'Noto Serif Devanagari',serif">कुंडली</span>
+    </button>
+    <button style="background:rgba(185,28,28,0.07);border:none;
+      cursor:pointer;display:flex;flex-direction:column;
+      align-items:center;gap:2px;border-radius:12px;padding:6px 12px">
+      <i class="fas fa-info-circle" style="color:#b91c1c;
+        font-size:18px"></i>
+      <span style="color:#b91c1c;font-size:10px;font-weight:600;
+        font-family:'Noto Serif Devanagari',serif">परिचय</span>
+    </button>
+    <button onclick="location.href='horoscope.html'" style="background:none;
+      border:none;cursor:pointer;display:flex;flex-direction:column;
+      align-items:center;gap:2px">
+      <i class="fas fa-moon" style="color:#9ca3af;font-size:18px"></i>
+      <span style="color:#9ca3af;font-size:10px;
+        font-family:'Noto Serif Devanagari',serif">राशिफल</span>
+    </button>
+    <button onclick="location.href='profile.html'" style="background:none;
+      border:none;cursor:pointer;display:flex;flex-direction:column;
+      align-items:center;gap:2px">
+      <i class="fas fa-user" style="color:#9ca3af;font-size:18px"></i>
+      <span style="color:#9ca3af;font-size:10px;
+        font-family:'Noto Serif Devanagari',serif">प्रोफाइल</span>
+    </button>
+  </div>
+</nav>
+
+</body>
+</html>
