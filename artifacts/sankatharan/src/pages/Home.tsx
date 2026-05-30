@@ -607,6 +607,7 @@ export default function Home() {
               {[
                 { name: "पंचांग",    icon: "📅", bg: "linear-gradient(135deg,#fff7ed,#fde68a)", action: () => navigate("/panchang") },
                 { name: "उपाय",     icon: "🌿", bg: "linear-gradient(135deg,#f0fdf4,#bbf7d0)", action: () => navigate("/upay") },
+                { name: "अंकज्योतिष",icon:"🔢", bg: "linear-gradient(135deg,#ede9fe,#c4b5fd)", action: () => navigate("/numerology") },
                 { name: "ज्ञान",    icon: "📚", bg: "linear-gradient(135deg,#eff6ff,#dbeafe)", action: () => navigate("/gyan") },
                 { name: "वॉलेट",   icon: "💰", bg: "linear-gradient(135deg,#fefce8,#fef08a)", action: () => navigate("/wallet") },
                 { name: "राशि",    icon: "🌙", bg: "linear-gradient(135deg,#f5f3ff,#ddd6fe)", action: () => navigate("/rashifal") },
