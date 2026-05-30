@@ -517,7 +517,7 @@ export default function Home() {
                   🤖 टेक्स्ट चैट
                 </button>
                 <button
-                  onClick={() => navigate("/ai-acharya-voice")}
+                  onClick={() => window.location.href = "/voice-agent.html"}
                   className="flex-1 py-3 rounded-xl font-bold text-white text-sm hindi-body"
                   style={{ background: "linear-gradient(135deg,#5b21b6,#7c3aed)" }}
                   data-testid="button-ai-acharya-voice"

@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <title>AI आचार्य — Voice Agent · संकटहरण</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --maroon: #7f1d1d;
+      --red:    #b91c1c;
+      --orange: #ea580c;
+      --gold:   #fbbf24;
+      --bg:     #fff7ed;
+    }
+
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: #fff;
+      border-bottom: 1px solid rgba(185,28,28,0.1);
+      box-shadow: 0 2px 8px rgba(180,60,0,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    header img { width: 36px; height: 36px; object-fit: contain; border-radius: 10px; background: #fff8f0; border: 1.5px solid rgba(185,28,28,0.15); }
+    .header-text .title { font-family: 'Noto Serif Devanagari', serif; color: var(--maroon); font-weight: 700; font-size: 15px; }
+    .header-text .sub { font-size: 9px; color: var(--orange); text-transform: uppercase; letter-spacing: .05em; }
+    header a { margin-left: auto; font-size: 12px; color: var(--orange); text-decoration: none; font-weight: 600; }
+
+    /* ── Main ── */
+    main { width: 100%; max-width: 500px; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── Hero / Orb area ── */
+    .orb-section {
+      background: linear-gradient(135deg, var(--maroon), var(--red), var(--orange));
+      border-radius: 24px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .orb-bg { position: absolute; right: 16px; top: 12px; font-size: 60px; opacity: .08; font-family: 'Noto Serif Devanagari', serif; pointer-events: none; }
+    .orb-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .orb-ring {
+      width: 120px; height: 120px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      transition: border-color .3s;
+    }
+    .orb-ring.listening { border-color: var(--gold); animation: ringPulse 1s ease-in-out infinite; }
+    .orb-ring.speaking  { border-color: rgba(255,255,255,0.8); }
+
+    @keyframes ringPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251,191,36,0.4); }
+      50%       { box-shadow: 0 0 0 20px rgba(251,191,36,0); }
+    }
+    @keyframes speakWave {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.06); }
+    }
+
+    .orb-img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid rgba(255,255,255,0.35); transition: all .3s; }
+    .orb-ring.listening .orb-img { border-color: var(--gold); }
+    .orb-ring.speaking  .orb-img { animation: speakWave 0.8s ease-in-out infinite; }
+
+    /* Sound bars */
+    .bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); opacity: 0; transition: opacity .3s; }
+    .bars.active { opacity: 1; }
+    .bar { width: 4px; border-radius: 2px; background: var(--gold); }
+    .bar:nth-child(1) { animation: bar1 0.9s ease-in-out infinite; }
+    .bar:nth-child(2) { animation: bar2 0.7s ease-in-out infinite; }
+    .bar:nth-child(3) { animation: bar3 1.1s ease-in-out infinite; }
+    .bar:nth-child(4) { animation: bar2 0.8s ease-in-out infinite; }
+    .bar:nth-child(5) { animation: bar1 1.0s ease-in-out infinite; }
+    @keyframes bar1 { 0%,100%{height:6px} 50%{height:22px} }
+    @keyframes bar2 { 0%,100%{height:10px} 50%{height:18px} }
+    @keyframes bar3 { 0%,100%{height:14px} 50%{height:28px} }
+
+    .orb-status { font-family: 'Noto Serif Devanagari', serif; color: #fff; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .orb-hint   { font-size: 11px; color: rgba(255,255,255,0.75); }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 5px; animation: dotPulse 2s ease-in-out infinite; }
+    @keyframes dotPulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* ── MIC button ── */
+    .mic-btn {
+      width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; transition: all .2s;
+      margin: 4px auto 0;
+    }
+    .mic-btn.idle      { background: rgba(255,255,255,0.15); color: #fff; border: 2px solid rgba(255,255,255,0.3); }
+    .mic-btn.idle:hover{ background: rgba(255,255,255,0.25); transform: scale(1.05); }
+    .mic-btn.listening { background: var(--gold); color: var(--maroon); box-shadow: 0 0 0 8px rgba(251,191,36,0.25); }
+    .mic-btn.processing{ background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); cursor: not-allowed; }
+
+    .tap-hint { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 6px; }
+
+    /* ── Transcript card ── */
+    .transcript-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(185,28,28,0.08);
+      box-shadow: 0 2px 12px rgba(180,60,0,0.07);
+      min-height: 80px;
+      display: none;
+    }
+    .transcript-card.show { display: block; }
+    .transcript-label { font-size: 10px; color: #9ca3af; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+    .transcript-text  { font-size: 13px; color: #374151; line-height: 1.75; }
+    .transcript-text.user-text { color: var(--maroon); font-weight: 600; }
+
+    /* ── Chat log ── */
+    .chat-log { display: flex; flex-direction: column; gap: 10px; }
+    .msg { border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.75; max-width: 90%; }
+    .msg.user { background: linear-gradient(135deg, var(--maroon), var(--red)); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg.assistant { background: #fff; color: #374151; align-self: flex-start; border: 1px solid rgba(185,28,28,0.1); box-shadow: 0 2px 8px rgba(180,60,0,0.06); border-bottom-left-radius: 4px; }
+    .msg.assistant .speaker-btn { background: none; border: none; cursor: pointer; font-size: 14px; padding: 0 0 0 6px; opacity: .6; transition: opacity .2s; }
+    .msg.assistant .speaker-btn:hover { opacity: 1; }
+    .msg-meta { font-size: 9px; opacity: .6; margin-top: 4px; }
+
+    /* ── Text input fallback ── */
+    .text-row { display: flex; gap: 8px; align-items: center; }
+    .text-inp {
+      flex: 1; padding: 11px 14px; border-radius: 24px;
+      border: 1.5px solid rgba(185,28,28,0.2);
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      font-size: 13px; color: #1f2937; background: #fff; outline: none;
+    }
+    .text-inp:focus { border-color: var(--red); }
+    .send-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--maroon), var(--orange));
+      color: #fff; font-size: 18px; display: flex; align-items: center; justify-content: center;
+      transition: transform .2s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { transform: scale(1.07); }
+    .send-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+    /* ── Auth notice ── */
+    .auth-notice {
+      background: #fef3c7; border: 1.5px solid #fde68a; border-radius: 14px;
+      padding: 14px 16px; display: flex; gap: 10px; align-items: center; font-size: 12px; color: #92400e;
+    }
+    .auth-notice a { color: var(--maroon); font-weight: 700; }
+
+    /* ── Quick prompts ── */
+    .quick-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-btn {
+      background: #fff; border: 1.5px solid rgba(185,28,28,0.15);
+      border-radius: 99px; padding: 7px 14px; font-size: 11px; font-weight: 600;
+      color: var(--maroon); cursor: pointer; transition: all .2s;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+    .quick-btn:hover { background: #fff7ed; border-color: var(--orange); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #1f2937; color: #fff; border-radius: 99px; padding: 10px 20px;
+      font-size: 12px; transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 200; pointer-events: none; white-space: nowrap;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Section header ── */
+    .sec-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .sec-hd::before { content: ''; width: 3px; height: 18px; background: linear-gradient(var(--maroon), var(--orange)); border-radius: 2px; flex-shrink: 0; }
+    .sec-hd span { font-family: 'Noto Serif Devanagari', serif; color: var(--maroon); font-weight: 700; font-size: 13px; }
+
+    .card { background: #fff; border-radius: 18px; padding: 16px; border: 1px solid rgba(185,28,28,0.08); box-shadow: 0 2px 12px rgba(180,60,0,0.07); }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <img src="/logo.png" alt="संकटहरण" />
+    <div class="header-text">
+      <div class="title">AI आचार्य</div>
+      <div class="sub">Voice Agent · संकटहरण</div>
+    </div>
+    <a href="/">← होम</a>
+  </header>
+
+  <main>
+
+    <!-- Auth notice (shown if not logged in) -->
+    <div class="auth-notice" id="authNotice" style="display:none">
+      ⚠️ AI आचार्य के लिए &nbsp;<a href="/">लॉगिन करें</a>&nbsp; — या नीचे प्रश्न टाइप करके देखें।
+    </div>
+
+    <!-- Orb hero -->
+    <div class="orb-section">
+      <div class="orb-bg">ॐ</div>
+
+      <div class="orb-wrap">
+        <div class="orb-ring" id="orbRing">
+          <img src="/ai-acharya.jpg" alt="AI आचार्य" class="orb-img" id="orbImg" />
+        </div>
+        <div class="bars" id="bars">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div>
+        </div>
+      </div>
+
+      <div class="orb-status" id="orbStatus">
+        <span class="status-dot"></span>AI आचार्य उपलब्ध हैं
+      </div>
+      <div class="orb-hint" id="orbHint">माइक दबाएं और प्रश्न पूछें</div>
+
+      <button class="mic-btn idle" id="micBtn" onclick="toggleMic()" title="माइक">
+        🎙️
+      </button>
+      <div class="tap-hint" id="tapHint">टैप करें और बोलें</div>
+    </div>
+
+    <!-- Live transcript -->
+    <div class="transcript-card" id="transcriptCard">
+      <div class="transcript-label" id="transcriptLabel">आप बोल रहे हैं…</div>
+      <div class="transcript-text" id="transcriptText"></div>
+    </div>
+
+    <!-- Quick prompts -->
+    <div class="card">
+      <div class="sec-hd"><span>⚡ जल्दी पूछें</span></div>
+      <div style="height:8px"></div>
+      <div class="quick-wrap">
+        <button class="quick-btn" onclick="sendQuick('आज का राशिफल बताएं')">♈ आज का राशिफल</button>
+        <button class="quick-btn" onclick="sendQuick('मेरे लिए कोई उपाय बताएं')">🌿 उपाय बताएं</button>
+        <button class="quick-btn" onclick="sendQuick('आज का पंचांग बताएं')">📅 आज का पंचांग</button>
+        <button class="quick-btn" onclick="sendQuick('गणेश जी को प्रसन्न करने का मंत्र बताएं')">🐘 गणेश मंत्र</button>
+        <button class="quick-btn" onclick="sendQuick('विवाह के लिए शुभ मुहूर्त कब है?')">💑 शुभ मुहूर्त</button>
+        <button class="quick-btn" onclick="sendQuick('धन लाभ के लिए क्या करूं?')">💰 धन लाभ</button>
+      </div>
+    </div>
+
+    <!-- Chat log -->
+    <div class="card" id="chatContainer" style="display:none">
+      <div class="sec-hd"><span>💬 बातचीत</span></div>
+      <div style="height:10px"></div>
+      <div class="chat-log" id="chatLog"></div>
+    </div>
+
+    <!-- Text input -->
+    <div class="card">
+      <div class="sec-hd"><span>⌨️ टाइप करके पूछें</span></div>
+      <div style="height:10px"></div>
+      <div class="text-row">
+        <input class="text-inp" id="textInput" placeholder="कुछ भी पूछें…" onkeydown="if(event.key==='Enter')sendText()" />
+        <button class="send-btn" id="sendBtn" onclick="sendText()">➤</button>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────────────────────
+    const token = localStorage.getItem('sk_token');
+    let convId       = null;
+    let recognition  = null;
+    let isListening  = false;
+    let isSpeaking   = false;
+    let currentUtter = null;
+
+    // ── DOM refs ────────────────────────────────────────────────────────────────
+    const orbRing       = document.getElementById('orbRing');
+    const orbStatus     = document.getElementById('orbStatus');
+    const orbHint       = document.getElementById('orbHint');
+    const micBtn        = document.getElementById('micBtn');
+    const tapHint       = document.getElementById('tapHint');
+    const bars          = document.getElementById('bars');
+    const transcriptCard= document.getElementById('transcriptCard');
+    const transcriptLabel= document.getElementById('transcriptLabel');
+    const transcriptText = document.getElementById('transcriptText');
+    const chatLog       = document.getElementById('chatLog');
+    const chatContainer = document.getElementById('chatContainer');
+    const textInput     = document.getElementById('textInput');
+    const sendBtn       = document.getElementById('sendBtn');
+    const authNotice    = document.getElementById('authNotice');
+
+    // ── Auth ────────────────────────────────────────────────────────────────────
+    if (!token) authNotice.style.display = 'flex';
+
+    // ── Orb state ────────────────────────────────────────────────────────────────
+    function setOrbState(state) {
+      orbRing.className = 'orb-ring ' + state;
+      bars.className    = 'bars' + (state !== 'idle' ? ' active' : '');
+      micBtn.className  = 'mic-btn ' + (state === 'listening' ? 'listening' : state === 'processing' ? 'processing' : 'idle');
+      micBtn.textContent = state === 'listening' ? '⏹️' : '🎙️';
+
+      if (state === 'idle') {
+        orbStatus.innerHTML = '<span class="status-dot"></span>AI आचार्य उपलब्ध हैं';
+        orbHint.textContent  = 'माइक दबाएं और प्रश्न पूछें';
+        tapHint.textContent  = 'टैप करें और बोलें';
+      } else if (state === 'listening') {
+        orbStatus.textContent = '👂 सुन रहे हैं…';
+        orbHint.textContent   = 'बोलें, फिर रुकें';
+        tapHint.textContent   = 'रोकने के लिए टैप करें';
+      } else if (state === 'processing') {
+        orbStatus.textContent = '🤔 सोच रहे हैं…';
+        orbHint.textContent   = 'AI आचार्य उत्तर तैयार कर रहे हैं';
+        tapHint.textContent   = '';
+      } else if (state === 'speaking') {
+        orbStatus.textContent = '🗣️ बोल रहे हैं…';
+        orbHint.textContent   = 'AI आचार्य का उत्तर';
+        tapHint.textContent   = 'टैप करके रोकें';
+      }
+    }
+
+    // ── Toast ────────────────────────────────────────────────────────────────────
+    function toast(msg, ms = 2400) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    // ── Speech Recognition ───────────────────────────────────────────────────────
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function toggleMic() {
+      if (isSpeaking) { stopSpeaking(); return; }
+      if (!SpeechRec) { toast('⚠️ आपका ब्राउज़र माइक सपोर्ट नहीं करता'); return; }
+      if (isListening) { recognition.stop(); return; }
+      startListening();
+    }
+
+    function startListening() {
+      recognition = new SpeechRec();
+      recognition.lang        = 'hi-IN';
+      recognition.interimResults = true;
+      recognition.continuous  = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isListening = true;
+        setOrbState('listening');
+        transcriptCard.className = 'transcript-card show';
+        transcriptLabel.textContent = '👂 आप बोल रहे हैं…';
+        transcriptText.textContent  = '';
+        transcriptText.className    = 'transcript-text';
+      };
+
+      recognition.onresult = (e) => {
+        let interim = '', final = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript;
+          if (e.results[i].isFinal) final += t; else interim += t;
+        }
+        transcriptText.textContent = final || interim;
+        if (final) { transcriptText.className = 'transcript-text user-text'; recognition.stop(); }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        const text = transcriptText.textContent.trim();
+        if (text) {
+          sendMessage(text);
+        } else {
+          setOrbState('idle');
+          transcriptCard.className = 'transcript-card';
+        }
+      };
+
+      recognition.onerror = (e) => {
+        isListening = false;
+        setOrbState('idle');
+        if (e.error !== 'no-speech') toast('माइक त्रुटि: ' + e.error);
+        transcriptCard.className = 'transcript-card';
+      };
+
+      recognition.start();
+    }
+
+    // ── TTS ──────────────────────────────────────────────────────────────────────
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      stopSpeaking();
+      const chunks = text.match(/[^।॥.!?]+[।॥.!?]*/g) || [text];
+      let i = 0;
+      function next() {
+        if (i >= chunks.length) { isSpeaking = false; setOrbState('idle'); return; }
+        currentUtter = new SpeechSynthesisUtterance(chunks[i++]);
+        currentUtter.lang  = 'hi-IN';
+        currentUtter.rate  = 0.88;
+        currentUtter.pitch = 0.95;
+        currentUtter.volume= 1;
+        currentUtter.onend = next;
+        window.speechSynthesis.speak(currentUtter);
+      }
+      isSpeaking = true;
+      setOrbState('speaking');
+      next();
+    }
+
+    function stopSpeaking() {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      isSpeaking = false;
+      setOrbState('idle');
+    }
+
+    // ── API ───────────────────────────────────────────────────────────────────────
+    async function ensureConversation() {
+      if (convId) return;
+      const res = await fetch('/api/openai/conversations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ title: 'Voice Agent — ' + new Date().toLocaleDateString('hi-IN') }),
+      });
+      const data = await res.json();
+      convId = data.id;
+    }
+
+    async function* streamResponse(text) {
+      await ensureConversation();
+      const SYSTEM = 'आप संकटहरण के AI आचार्य हैं। उत्तर हमेशा हिंदी में, संक्षिप्त (3-5 वाक्य), आध्यात्मिक और सकारात्मक दें।';
+      const fullMsg = `[System: ${SYSTEM}]\n\nप्रश्न: ${text}`;
+      const res = await fetch(`/api/openai/conversations/${convId}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ content: fullMsg }),
+      });
+      if (!res.body) return;
+      const reader  = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split('\n');
+        buf = lines.pop() ?? '';
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          try { const j = JSON.parse(line.slice(6)); if (j.content) yield j.content; if (j.done) return; } catch {}
+        }
+      }
+    }
+
+    // ── Add messages to chat log ──────────────────────────────────────────────────
+    function addUserMsg(text) {
+      chatContainer.style.display = 'block';
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.textContent = text;
+      chatLog.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    function addAssistantMsg() {
+      chatContainer.style.display = 'block';
+      const div = document.createElement('div');
+      div.className = 'msg assistant';
+      div.innerHTML = '<span class="content"></span><button class="speaker-btn" title="दोबारा सुनें">🔊</button>';
+      const content = div.querySelector('.content');
+      const speakerBtn = div.querySelector('.speaker-btn');
+      speakerBtn.addEventListener('click', () => speak(content.textContent));
+      chatLog.appendChild(div);
+      div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      return content;
+    }
+
+    // ── Send message ─────────────────────────────────────────────────────────────
+    async function sendMessage(text) {
+      if (!text.trim()) return;
+      setOrbState('processing');
+      transcriptLabel.textContent = '✅ आपने पूछा:';
+      transcriptText.textContent  = text;
+      transcriptText.className    = 'transcript-text user-text';
+
+      addUserMsg(text);
+
+      if (!token) {
+        const el = addAssistantMsg();
+        el.textContent = '🙏 AI आचार्य से बात करने के लिए पहले लॉगिन करें।';
+        setOrbState('idle');
+        return;
+      }
+
+      try {
+        const contentEl = addAssistantMsg();
+        let full = '';
+        setOrbState('speaking');
+
+        for await (const chunk of streamResponse(text)) {
+          full += chunk;
+          contentEl.textContent = full;
+          contentEl.parentElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+
+        transcriptLabel.textContent = '🔯 AI आचार्य ने कहा:';
+        transcriptText.textContent  = full;
+        transcriptText.className    = 'transcript-text';
+
+        setOrbState('idle');
+        speak(full);
+
+      } catch (err) {
+        setOrbState('idle');
+        toast('⚠️ उत्तर मिलने में समस्या हुई');
+      }
+    }
+
+    // ── Text input ───────────────────────────────────────────────────────────────
+    function sendText() {
+      const val = textInput.value.trim();
+      if (!val) return;
+      textInput.value = '';
+      transcriptCard.className = 'transcript-card show';
+      sendMessage(val);
+    }
+
+    function sendQuick(text) {
+      transcriptCard.className = 'transcript-card show';
+      sendMessage(text);
+    }
+
+    // ── Init ─────────────────────────────────────────────────────────────────────
+    // Pre-select Hindi voice for best TTS
+    window.addEventListener('load', () => {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.getVoices(); // warm up voice list
+      }
+    });
+    window.speechSynthesis?.addEventListener?.('voiceschanged', () => {
+      window.speechSynthesis.getVoices();
+    });
+  </script>
+</body>
+</html>
