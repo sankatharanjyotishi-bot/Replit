@@ -546,9 +546,9 @@ export default function Home() {
           <div className="grid grid-cols-4 gap-3">
             {[
               { name: "कुंडली",   icon: "🔯", bg: "linear-gradient(135deg,#fef3c7,#fde68a)", action: () => navigate("/horoscope") },
-              { name: "मिलान",   icon: "💑", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)", action: () => navigate("/horoscope") },
+              { name: "मिलान",   icon: "💑", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)", action: () => navigate("/matching") },
               { name: "राशिफल", icon: "♈",  bg: "linear-gradient(135deg,#ede9fe,#ddd6fe)", action: () => navigate("/rashifal") },
-              { name: "ज्योतिषी",icon: "🧘", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)", action: openChat },
+              { name: "ज्योतिषी",icon: "🧘", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)", action: () => navigate("/about") },
             ].map((s, i) => (
               <div
                 key={i}
@@ -1133,6 +1133,31 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* Footer */}
+        <footer style={{ background: "#fff", borderTop: "1px solid rgba(185,28,28,0.1)", padding: "20px 16px 80px", textAlign: "center" }}>
+          <div style={{ fontSize: 24, marginBottom: 6 }}>🙏</div>
+          <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 2 }}>संकटहरण</div>
+          <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginBottom: 14 }}>वैदिक ज्योतिष · AI आचार्य · आध्यात्मिक मार्गदर्शन</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 0", justifyContent: "center", marginBottom: 14 }}>
+            {[
+              { l: "हमारे बारे में", p: "/about" },
+              { l: "Privacy", p: "/privacy" },
+              { l: "Terms", p: "/terms" },
+              { l: "Refer & Earn", p: "/refer" },
+              { l: "अंकज्योतिष", p: "/numerology" },
+              { l: "Dashboard", p: "/dashboard" },
+            ].map(({ l, p }, i, arr) => (
+              <span key={p} style={{ display: "flex", alignItems: "center" }}>
+                <button onClick={() => navigate(p)} style={{ background: "none", border: "none", cursor: "pointer", color: "#ea580c", fontSize: 12, fontWeight: 600, padding: "0 8px", fontFamily: "'Noto Sans Devanagari', sans-serif" }}>
+                  {l}
+                </button>
+                {i < arr.length - 1 && <span style={{ color: "#e5e7eb", fontSize: 10 }}>|</span>}
+              </span>
+            ))}
+          </div>
+          <div className="hindi-body" style={{ fontSize: 10, color: "#d1d5db" }}>© 2024 Sankatharan · सर्वाधिकार सुरक्षित</div>
+        </footer>
 
         {/* 12. Bottom Navigation Bar */}
         <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>

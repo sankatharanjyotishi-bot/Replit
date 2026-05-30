@@ -21,6 +21,8 @@ import Terms from "@/pages/Terms";
 import Personalized from "@/pages/Personalized";
 import ContentCalendar from "@/pages/ContentCalendar";
 import Dashboard from "@/pages/Dashboard";
+import Matching from "@/pages/Matching";
+import Numerology from "@/pages/Numerology";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -46,6 +48,8 @@ function Router() {
       <Route path="/personalized" component={Personalized} />
       <Route path="/content-calendar" component={ContentCalendar} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/matching" component={Matching} />
+      <Route path="/numerology" component={Numerology} />
       <Route component={NotFound} />
     </Switch>
   );
