@@ -364,80 +364,82 @@ export default function Home() {
         {/* 3. Hero Section */}
         <section
           ref={addToRefs}
-          className="relative px-5 pt-8 pb-10 opacity-0 translate-y-4 transition-all duration-700"
-          style={{ background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)" }}
+          className="relative opacity-0 translate-y-4 transition-all duration-700"
+          style={{ padding: "28px 20px 36px", background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)" }}
         >
-          <div
-            className="absolute inset-0 pointer-events-none opacity-[0.04]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Ccircle cx='30' cy='30' r='28'/%3E%3Ccircle cx='30' cy='30' r='18'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E")`,
-              backgroundRepeat: "repeat",
-            }}
-          />
-          <div className="absolute top-6 right-6 hindi-title text-5xl text-white/70 animate-floatY" style={{ textShadow: "0 0 20px rgba(255,200,100,0.8)" }}>
+          {/* Background OM watermark */}
+          <div className="absolute top-3 right-4 hindi-title pointer-events-none select-none"
+            style={{ fontSize: 54, color: "rgba(255,255,255,0.12)", lineHeight: 1 }}>
             ॐ
           </div>
+
           <div className="relative z-10">
-            <div
-              className="inline-block mb-4 px-3 py-2 text-white text-xs rounded-2xl hindi-body"
-              style={{ background: "rgba(255,255,255,0.15)", border: "1px solid rgba(255,255,255,0.25)", backdropFilter: "blur(8px)" }}
-            >
-              🙏 नमस्ते! आपका स्वागत है
-            </div>
-            <h2 className="hindi-title text-white text-2xl font-bold leading-snug mb-1">
-              दिव्य मार्गदर्शन<br />अब आपकी मुट्ठी में
-            </h2>
-            <p className="hindi-body text-orange-100 text-sm mb-5">
-              1 लाख+ ज्योतिषाचार्यों से जुड़ें — ज्योतिष, कुंडली, पूजा, उपाय
-            </p>
-            <div className="flex gap-3 flex-wrap">
-              <button
-                onClick={openChat}
-                className="flex items-center gap-2 bg-white font-bold text-sm px-5 py-3 rounded-2xl shadow-lg cursor-pointer"
-                style={{ color: "#7f1d1d" }}
-                data-testid="button-ai-chat"
-              >
-                <Bot className="w-4 h-4 text-orange-500" />
-                <span className="hindi-body">AI आचार्य से पूछें</span>
-              </button>
-              <button
-                className="flex items-center gap-2 border-2 text-white font-semibold text-sm px-5 py-3 rounded-2xl"
-                style={{ borderColor: "rgba(255,255,255,0.6)" }}
-                data-testid="button-call"
-              >
-                <Phone className="w-4 h-4" />
-                <span className="hindi-body">कॉल करें</span>
-              </button>
-            </div>
-            <div className="flex items-center gap-3 mt-5 flex-wrap">
-              {[
-                { icon: "⭐", label: "4.9 Rating" },
-                { icon: "🤖", label: "AI आचार्य Live", hindi: true },
-                { icon: "🛡", label: "Trusted" },
-              ].map((stat, i) => (
-                <div
-                  key={i}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-xl ${stat.hindi ? "hindi-body" : ""} text-white text-xs font-semibold`}
-                  style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)" }}
-                >
-                  <span>{stat.icon}</span> {stat.label}
-                </div>
-              ))}
+            {/* Trust bar */}
+            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
+              <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fff", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
+                ✅ 50,000+ उपयोगकर्ता
+              </span>
+              <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fbbf24", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
+                🤖 भारत का पहला AI आचार्य
+              </span>
             </div>
 
-            {/* Guarantee banner */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 16,
-              background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: "10px 14px",
-              border: "1px solid rgba(255,255,255,0.2)" }}>
-              <span style={{ fontSize: 20 }}>🛡️</span>
-              <div>
-                <div className="hindi-title" style={{ color: "#fff", fontSize: 12, fontWeight: 700 }}>
-                  100% संतुष्टि गारंटी
+            {/* Main headline */}
+            <h2 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, marginBottom: 10 }}>
+              तुरंत वैदिक मार्गदर्शन<br />
+              <span style={{ color: "#fbbf24" }}>AI आचार्य से — हिंदी में</span>
+            </h2>
+
+            {/* Sub-headline */}
+            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, marginBottom: 18, lineHeight: 1.7 }}>
+              कुंडली • राशिफल • पंचांग • उपाय • मंत्र<br />
+              सब कुछ AI से — निःशुल्क — अभी
+            </p>
+
+            {/* Primary CTA */}
+            <button
+              onClick={openChat}
+              className="hindi-title"
+              data-testid="button-ai-chat"
+              style={{ width: "100%", padding: 14, border: "none", borderRadius: 16, background: "linear-gradient(135deg,#fbbf24,#f59e0b)", color: "#7f1d1d", fontWeight: 900, fontSize: 15, cursor: "pointer", boxShadow: "0 6px 24px rgba(251,191,36,0.4)", marginBottom: 10 }}
+            >
+              🤖 AI आचार्य से अभी बात करें — Free
+            </button>
+
+            {/* Secondary CTAs */}
+            <div style={{ display: "flex", gap: 10 }}>
+              <button
+                onClick={() => navigate("/horoscope")}
+                className="hindi-body"
+                style={{ flex: 1, padding: 11, border: "2px solid rgba(255,255,255,0.4)", color: "#fff", fontWeight: 600, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}
+              >
+                🔯 Free कुंडली
+              </button>
+              <button
+                onClick={() => navigate("/panchang")}
+                className="hindi-body"
+                style={{ flex: 1, padding: 11, border: "2px solid rgba(255,255,255,0.4)", color: "#fff", fontWeight: 600, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}
+              >
+                📅 आज का पंचांग
+              </button>
+            </div>
+
+            {/* Social proof strip */}
+            <div style={{ display: "flex", gap: 0, marginTop: 16, background: "rgba(0,0,0,0.2)", borderRadius: 12, padding: "10px 14px", justifyContent: "space-between" }}>
+              {[
+                { value: "50K+", label: "उपयोगकर्ता" },
+                { value: "4.9★", label: "रेटिंग" },
+                { value: "24/7", label: "उपलब्ध" },
+                { value: "Free", label: "पहली चैट" },
+              ].map((stat, i, arr) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: 0, flex: 1 }}>
+                  <div style={{ textAlign: "center", flex: 1 }}>
+                    <div className="hindi-title" style={{ color: "#fbbf24", fontSize: 16, fontWeight: 900 }}>{stat.value}</div>
+                    <div className="hindi-body" style={{ color: "rgba(255,255,255,0.7)", fontSize: 10 }}>{stat.label}</div>
+                  </div>
+                  {i < arr.length - 1 && <div style={{ width: 1, alignSelf: "stretch", background: "rgba(255,255,255,0.15)", margin: "0 4px" }} />}
                 </div>
-                <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 10 }}>
-                  संतुष्ट न हों तो पूरा पैसा वापस
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </section>
