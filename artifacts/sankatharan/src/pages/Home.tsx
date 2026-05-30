@@ -1165,7 +1165,7 @@ export default function Home() {
           <div className="flex items-center justify-around">
             {[
               { id: "home", label: "होम", Icon: HomeIcon },
-              { id: "chat", label: "AI",   Icon: MessageCircle },
+              { id: "chat", label: "आचार्य", Icon: MessageCircle },
               { id: "kundli", label: "कुंडली", Icon: Calendar },
               { id: "panchang", label: "पंचांग", Icon: Calendar },
               { id: "remedies", label: "उपाय", Icon: Leaf },
@@ -1187,7 +1187,20 @@ export default function Home() {
                   style={{ background: isActive ? "rgba(185,28,28,0.07)" : "transparent" }}
                   data-testid={`nav-${id}`}
                 >
-                  <Icon className="w-5 h-5" style={{ color: isActive ? "#b91c1c" : "#9ca3af" }} />
+                  {id === "chat" ? (
+                    <div style={{ position: "relative", width: 28, height: 28 }}>
+                      <img
+                        src="/ai-acharya.jpg"
+                        alt="AI आचार्य"
+                        style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover", objectPosition: "top", border: isActive ? "2px solid #b91c1c" : "2px solid #d1d5db" }}
+                      />
+                      {isActive && (
+                        <span style={{ position: "absolute", bottom: 0, right: 0, width: 8, height: 8, borderRadius: "50%", background: "#16a34a", border: "1.5px solid #fff" }} />
+                      )}
+                    </div>
+                  ) : (
+                    <Icon className="w-5 h-5" style={{ color: isActive ? "#b91c1c" : "#9ca3af" }} />
+                  )}
                   <span className="hindi-body text-[10px]" style={{ color: isActive ? "#b91c1c" : "#9ca3af", fontWeight: isActive ? 600 : 400 }}>
                     {label}
                   </span>
