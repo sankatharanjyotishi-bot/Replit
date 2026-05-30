@@ -16,6 +16,11 @@ import Gyan from "@/pages/Gyan";
 import AiAcharyaVoice from "@/pages/AiAcharyaVoice";
 import About from "@/pages/About";
 import Refer from "@/pages/Refer";
+import Privacy from "@/pages/Privacy";
+import Terms from "@/pages/Terms";
+import Personalized from "@/pages/Personalized";
+import ContentCalendar from "@/pages/ContentCalendar";
+import Dashboard from "@/pages/Dashboard";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -36,6 +41,11 @@ function Router() {
       <Route path="/ai-acharya-voice" component={AiAcharyaVoice} />
       <Route path="/about" component={About} />
       <Route path="/refer" component={Refer} />
+      <Route path="/privacy" component={Privacy} />
+      <Route path="/terms" component={Terms} />
+      <Route path="/personalized" component={Personalized} />
+      <Route path="/content-calendar" component={ContentCalendar} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
   );
