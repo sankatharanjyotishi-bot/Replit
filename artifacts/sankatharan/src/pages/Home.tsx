@@ -376,83 +376,86 @@ export default function Home() {
           );
         })()}
 
-        {/* 3. Hero Section */}
+        {/* 3. Hero Section — immediately visible, no fade-in delay */}
         <section
-          ref={addToRefs}
-          className="relative opacity-0 translate-y-4 transition-all duration-700"
-          style={{ padding: "28px 20px 36px", background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)" }}
+          style={{ padding: "22px 20px 28px", background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)", position: "relative" }}
         >
-          {/* Background OM watermark */}
+          {/* OM watermark */}
           <div className="absolute top-3 right-4 hindi-title pointer-events-none select-none"
-            style={{ fontSize: 54, color: "rgba(255,255,255,0.12)", lineHeight: 1 }}>
-            ॐ
-          </div>
+            style={{ fontSize: 54, color: "rgba(255,255,255,0.1)", lineHeight: 1 }}>ॐ</div>
 
           <div className="relative z-10">
-            {/* Trust bar */}
-            <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
-              <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fff", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
-                ✅ 50,000+ उपयोगकर्ता
-              </span>
-              <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fbbf24", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
-                🤖 भारत का पहला AI आचार्य
-              </span>
+
+            {/* ── Step 1: What can you do here? — 6 icon tiles ── */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8, marginBottom: 18 }}>
+              {[
+                { icon: "🔮", label: "कुंडली",   action: () => navigate("/horoscope") },
+                { icon: "♈",  label: "राशिफल",  action: () => navigate("/rashifal") },
+                { icon: "📅", label: "पंचांग",   action: () => navigate("/panchang") },
+                { icon: "🪔", label: "पूजा",     action: () => navigate("/puja-akashvani") },
+                { icon: "🌿", label: "उपाय",    action: () => navigate("/upay") },
+                { icon: "🤖", label: "AI चैट",  action: openChat },
+              ].map((f, i) => (
+                <button
+                  key={i}
+                  onClick={f.action}
+                  style={{ background: "rgba(255,255,255,0.15)", borderRadius: 12, padding: "8px 4px", border: "1px solid rgba(255,255,255,0.2)", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, transition: "background .15s" }}
+                >
+                  <span style={{ fontSize: 20, lineHeight: 1 }}>{f.icon}</span>
+                  <span className="hindi-body" style={{ fontSize: 9, color: "#fff", fontWeight: 600, lineHeight: 1 }}>{f.label}</span>
+                </button>
+              ))}
             </div>
 
-            {/* Main headline */}
-            <h2 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, marginBottom: 10 }}>
-              तुरंत वैदिक मार्गदर्शन<br />
-              <span style={{ color: "#fbbf24" }}>AI आचार्य से — हिंदी में</span>
+            {/* ── Step 2: Clear headline ── */}
+            <h2 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900, lineHeight: 1.3, marginBottom: 6 }}>
+              हिंदी ज्योतिष — AI से<br />
+              <span style={{ color: "#fbbf24", fontSize: 18 }}>राशिफल · कुंडली · पूजा · उपाय</span>
             </h2>
-
-            {/* Sub-headline */}
-            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, marginBottom: 18, lineHeight: 1.7 }}>
-              कुंडली • राशिफल • पंचांग • उपाय • मंत्र<br />
-              सब कुछ AI से — निःशुल्क — अभी
+            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginBottom: 16, lineHeight: 1.5 }}>
+              AI आचार्य से पूछें — निःशुल्क — हिंदी में — अभी
             </p>
 
-            {/* Primary CTA */}
+            {/* ── Step 3: Single dominant CTA ── */}
             <button
               onClick={openChat}
               className="hindi-title"
               data-testid="button-ai-chat"
-              style={{ width: "100%", padding: 14, border: "none", borderRadius: 16, background: "linear-gradient(135deg,#fbbf24,#f59e0b)", color: "#7f1d1d", fontWeight: 900, fontSize: 15, cursor: "pointer", boxShadow: "0 6px 24px rgba(251,191,36,0.4)", marginBottom: 10 }}
+              style={{ width: "100%", padding: "15px 0", border: "none", borderRadius: 16, background: "linear-gradient(135deg,#fbbf24,#f59e0b)", color: "#7f1d1d", fontWeight: 900, fontSize: 16, cursor: "pointer", boxShadow: "0 6px 24px rgba(251,191,36,0.45)", marginBottom: 10, letterSpacing: ".01em" }}
             >
-              🤖 AI आचार्य से अभी बात करें — Free
+              🤖 AI आचार्य से बात करें — Free
             </button>
 
-            {/* Secondary CTAs */}
-            <div style={{ display: "flex", gap: 10 }}>
-              <button
-                onClick={() => navigate("/horoscope")}
-                className="hindi-body"
-                style={{ flex: 1, padding: 11, border: "2px solid rgba(255,255,255,0.4)", color: "#fff", fontWeight: 600, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}
-              >
+            {/* ── Step 4: Two quick-action buttons ── */}
+            <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+              <button onClick={() => navigate("/horoscope")} className="hindi-body"
+                style={{ flex: 1, padding: 11, border: "1.5px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}>
                 🔯 Free कुंडली
               </button>
-              <button
-                onClick={() => navigate("/panchang")}
-                className="hindi-body"
-                style={{ flex: 1, padding: 11, border: "2px solid rgba(255,255,255,0.4)", color: "#fff", fontWeight: 600, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}
-              >
-                📅 आज का पंचांग
+              <button onClick={() => navigate("/puja-akashvani")} className="hindi-body"
+                style={{ flex: 1, padding: 11, border: "1.5px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}>
+                🪔 आज की पूजा
+              </button>
+              <button onClick={() => navigate("/panchang")} className="hindi-body"
+                style={{ flex: 1, padding: 11, border: "1.5px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}>
+                📅 पंचांग
               </button>
             </div>
 
-            {/* Social proof strip */}
-            <div style={{ display: "flex", gap: 0, marginTop: 16, background: "rgba(0,0,0,0.2)", borderRadius: 12, padding: "10px 14px", justifyContent: "space-between" }}>
+            {/* ── Step 5: Social proof ── */}
+            <div style={{ display: "flex", background: "rgba(0,0,0,0.18)", borderRadius: 12, padding: "9px 12px", justifyContent: "space-between" }}>
               {[
-                { value: "50K+", label: "उपयोगकर्ता" },
+                { value: "50K+", label: "यूज़र" },
                 { value: "4.9★", label: "रेटिंग" },
                 { value: "24/7", label: "उपलब्ध" },
                 { value: "Free", label: "पहली चैट" },
-              ].map((stat, i, arr) => (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: 0, flex: 1 }}>
+              ].map((s, i, arr) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", flex: 1 }}>
                   <div style={{ textAlign: "center", flex: 1 }}>
-                    <div className="hindi-title" style={{ color: "#fbbf24", fontSize: 16, fontWeight: 900 }}>{stat.value}</div>
-                    <div className="hindi-body" style={{ color: "rgba(255,255,255,0.7)", fontSize: 10 }}>{stat.label}</div>
+                    <div className="hindi-title" style={{ color: "#fbbf24", fontSize: 15, fontWeight: 900 }}>{s.value}</div>
+                    <div className="hindi-body" style={{ color: "rgba(255,255,255,0.65)", fontSize: 9 }}>{s.label}</div>
                   </div>
-                  {i < arr.length - 1 && <div style={{ width: 1, alignSelf: "stretch", background: "rgba(255,255,255,0.15)", margin: "0 4px" }} />}
+                  {i < arr.length - 1 && <div style={{ width: 1, alignSelf: "stretch", background: "rgba(255,255,255,0.15)", margin: "0 2px" }} />}
                 </div>
               ))}
             </div>
