@@ -26,10 +26,9 @@ router.post("/send-otp", async (req, res) => {
 
   req.log.info({ phone }, "OTP generated");
 
-  // In production: send via SMS gateway (MSG91 / Twilio)
-  // For now we return it in dev mode so the UI can show it
-  const isDev = process.env.NODE_ENV !== "production";
-  res.json({ success: true, ...(isDev ? { devOtp: otp } : {}) });
+  // TODO: integrate MSG91 / Twilio for real SMS delivery
+  // Temporarily returning OTP in response so users can log in
+  res.json({ success: true, devOtp: otp });
 });
 
 const MAX_OTP_ATTEMPTS = 5;

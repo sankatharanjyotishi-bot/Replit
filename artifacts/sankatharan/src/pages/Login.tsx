@@ -170,9 +170,10 @@ export default function Login() {
               +91 {phone} पर भेजा गया
             </p>
             {devOtp && (
-              <div className="mb-4 px-4 py-2 rounded-xl border border-orange-200 bg-orange-50">
-                <span className="text-xs font-semibold" style={{ color: "#92400e" }}>Test OTP: </span>
-                <span className="text-sm font-bold tracking-widest" style={{ color: "#b91c1c" }}>{devOtp}</span>
+              <div className="mb-5 w-full rounded-2xl border-2 border-orange-300 bg-orange-50 px-5 py-4 text-center" style={{ boxShadow: "0 4px 16px rgba(234,88,12,0.15)" }}>
+                <p className="hindi-body text-xs font-semibold mb-1" style={{ color: "#92400e" }}>आपका OTP</p>
+                <p className="font-black tracking-[0.3em] text-3xl" style={{ color: "#b91c1c", fontFamily: "Poppins" }}>{devOtp}</p>
+                <p className="hindi-body text-[10px] mt-1" style={{ color: "#d97706" }}>यह OTP नीचे दर्ज करें</p>
               </div>
             )}
 
