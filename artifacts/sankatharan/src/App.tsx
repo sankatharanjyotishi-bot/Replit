@@ -24,6 +24,9 @@ import Dashboard from "@/pages/Dashboard";
 import Matching from "@/pages/Matching";
 import Numerology from "@/pages/Numerology";
 import PujaAkashvani from "@/pages/PujaAkashvani";
+import Tarot from "@/pages/Tarot";
+import Palmistry from "@/pages/Palmistry";
+import Vastu from "@/pages/Vastu";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -52,6 +55,9 @@ function Router() {
       <Route path="/matching" component={Matching} />
       <Route path="/numerology" component={Numerology} />
       <Route path="/puja-akashvani" component={PujaAkashvani} />
+      <Route path="/tarot" component={Tarot} />
+      <Route path="/palmistry" component={Palmistry} />
+      <Route path="/vastu" component={Vastu} />
       <Route component={NotFound} />
     </Switch>
   );

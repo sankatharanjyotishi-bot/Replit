@@ -31,6 +31,23 @@
     <priority>0.85</priority>
   </url>
 
+  <!-- New feature pages -->
+  <url>
+    <loc>https://www.sankatharan.in/tarot</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.sankatharan.in/palmistry</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.sankatharan.in/vastu</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
   <!-- Blog articles -->
   <url>
     <loc>https://www.sankatharan.in/blog/aaj-ka-rashifal.html</loc>
@@ -61,6 +78,21 @@
     <loc>https://www.sankatharan.in/blog/navgrah-puja.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://www.sankatharan.in/blog/tarot-reading-hindi.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.sankatharan.in/blog/palmistry-hastrekha.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://www.sankatharan.in/blog/vastu-shastra-tips.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
   </url>
 
 </urlset>
