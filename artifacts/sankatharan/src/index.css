@@ -241,6 +241,11 @@
   50%       { transform: scale(1.18); opacity: 1;   }
 }
 
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
 /* Warm-tinted date / time picker icons (Chromium) */
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator {
