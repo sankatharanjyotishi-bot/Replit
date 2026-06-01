@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
@@ -32,6 +33,8 @@ import Vastu from "@/pages/Vastu";
 import FreeKundli from "@/pages/FreeKundli";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
+import BackToTop from "@/components/BackToTop";
+import OfflineBanner from "@/components/OfflineBanner";
 
 const queryClient = new QueryClient();
 
@@ -68,16 +71,28 @@ function Router() {
 }
 
 function App() {
+  // Sync .dark class with system colour-scheme preference
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = (e: MediaQueryList | MediaQueryListEvent) =>
+      document.documentElement.classList.toggle("dark", e.matches);
+    apply(mq);
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
   return (
     <I18nextProvider i18n={i18n}>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider>
+          <OfflineBanner />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Router />
           </WouterRouter>
           <WelcomeOverlay />
           <PWAInstallBanner />
+          <BackToTop />
           <Toaster />
         </TooltipProvider>
       </AuthProvider>
