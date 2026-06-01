@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "fkCN0Gho_sC2qX5CKwiG1"
+uri = "file://artifacts/sankatharan/public/sitemap.xml"
+type = "unspecified"
+title = "sitemap.xml — Sankatharan"
