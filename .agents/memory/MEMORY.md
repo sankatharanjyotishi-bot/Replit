@@ -1,2 +1,3 @@
 - [Vite SPA deps must be devDeps](vite-spa-devdeps.md) — placing runtime libs in `dependencies` on a Vite frontend causes pnpm to hoist them separately, creating duplicate React instances and invalid hook call crashes.
 - [react-i18next provider required](i18n-provider.md) — react-i18next v17+ needs explicit `<I18nextProvider i18n={i18n}>` wrapper in App.tsx; relying solely on the global i18next instance silently fails with React 19.
+- [Kundli engine accuracy](kundli-engine.md) — mean motion, perturbation, retrograde, combustion, Navamsa formulas and what was fixed.

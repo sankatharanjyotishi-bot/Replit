@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft, Share2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -219,6 +220,10 @@ function daysUntil(dateStr: string, from: Date) {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function Panchang() {
+  useMeta(
+    "आज का पंचांग | Aaj Ka Panchang — तिथि, नक्षत्र, राहुकाल — संकटहरण",
+    "आज का शुभ मुहूर्त, तिथि, नक्षत्र, योग, करण और राहुकाल देखें। हिंदी में दैनिक वैदिक पंचांग।"
+  );
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [now, setNow] = useState(new Date());

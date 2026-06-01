@@ -29,6 +29,7 @@ import PujaAkashvani from "@/pages/PujaAkashvani";
 import Tarot from "@/pages/Tarot";
 import Palmistry from "@/pages/Palmistry";
 import Vastu from "@/pages/Vastu";
+import FreeKundli from "@/pages/FreeKundli";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 
@@ -60,6 +61,7 @@ function Router() {
       <Route path="/tarot" component={Tarot} />
       <Route path="/palmistry" component={Palmistry} />
       <Route path="/vastu" component={Vastu} />
+      <Route path="/free-kundli" component={FreeKundli} />
       <Route component={NotFound} />
     </Switch>
   );

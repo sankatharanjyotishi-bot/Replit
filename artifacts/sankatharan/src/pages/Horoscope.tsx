@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -116,8 +117,8 @@ const GHATAK: GhatakRecord[] = [
   {day:"मंगलवार",  karan:"गर",             lagna:"तुला",    month:"आश्विन",     nak:"उत्तराफाल्गुनी",prahar:"4", rasi:"तुला",    tithi:"11, 1, 6", yoga:"अतिगण्ड",    planets:"शनि, शुक्र"},
 ];
 
-type Tab = "chart" | "planets" | "dasha" | "dosha" | "reading" | "share";
-interface PData { lon: number; sign: number; deg: number; house: number; status: string; }
+type Tab = "chart" | "planets" | "dasha" | "dosha" | "navamsa" | "transit" | "reading" | "share";
+interface PData { lon: number; sign: number; deg: number; house: number; status: string; retrograde: boolean; combust: boolean; }
 interface KundliResult { planets: PData[]; lagnaSign: number; lagnaLon: number; ayanamsha: number; }
 
 // ─── Astronomy ───────────────────────────────────────────────────────────────
@@ -212,93 +213,138 @@ function getCityCoords(pob: string): [number, number] {
   return [22.5, 82.5]; // India centre (IST meridian) fallback
 }
 
+// ─── Vedic combustion orbs (degrees from Sun) ───────────────────────────────
+// Index matches PLANETS[]: Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu
+const COMBUST_ORB = [0, 12, 17, 14, 11, 10, 15, Infinity, Infinity];
+
+// ─── Retrograde velocity helper ──────────────────────────────────────────────
+function velRetro(lon0: number, lon1: number): boolean {
+  let d = lon1 - lon0;
+  if (d > 180)  d -= 360;
+  if (d < -180) d += 360;
+  return d < 0;
+}
+
+// ─── Core positions at a given JD (tropical, 8 bodies) ───────────────────────
+function tropLons8(jd: number): number[] {
+  const T = (jd - 2451545) / 36525;
+  const D = jd - 2451545;
+
+  // Sun
+  const sunM  = m360(357.5291 + 0.98560028 * D);
+  const sun   = m360(280.4665 + 0.98564736 * D + eoc(sunM, 0.01671));
+
+  // Moon (4-term)
+  const mML = m360(218.316 + 13.176396 * D);
+  const mMA = m360(134.963 + 13.064993 * D);
+  const mE  = m360(mML - sun);
+  const moon = m360(mML
+    + 6.289 * Math.sin(mMA * R)
+    + 1.274 * Math.sin((2 * mE - mMA) * R)
+    + 0.658 * Math.sin(2 * mE * R)
+    + 0.214 * Math.sin(2 * mMA * R)
+    - 0.186 * Math.sin(sunM * R)
+    - 0.114 * Math.sin(2 * mE * R));
+
+  // Jupiter (needed for Mars perturbation)
+  const jupL  = m360(34.35151 + 3034.9056606 * T);
+  const jupOm = m360(14.33131 + 0.27525 * T);
+  const jup   = m360(jupL + eoc(m360(jupL - jupOm), 0.04839 + 0.000163 * T));
+
+  // Mars — corrected mean motion (Meeus Table 31.a) + Jupiter perturbation
+  const marsL  = m360(355.43300 + 19141.6964746 * T);
+  const marsOm = m360(336.06023 + 0.44385 * T);
+  const marsM  = m360(marsL - marsOm);
+  const marsRaw = m360(marsL + eoc(marsM, 0.093405 + 0.000119 * T));
+  // Jupiter perturbation (dominant ~1° term)
+  const marsJupA = m360(2 * jupL - marsL);
+  const mars  = m360(marsRaw - 0.1144 * Math.sin(marsJupA * R) + 0.0652 * Math.cos(marsJupA * R));
+
+  // Mercury
+  const mercL  = m360(252.25094 + 149472.67462 * T);
+  const mercOm = m360(77.45645 + 0.15893 * T);
+  const merc   = m360(mercL + eoc(m360(mercL - mercOm), 0.20563 - 0.000028 * T));
+
+  // Venus — corrected perihelion rate + Earth–Venus perturbation
+  const venL  = m360(181.97973 + 58517.81560 * T);
+  const venOm = m360(131.56370 + 0.00480 * T);
+  const venM  = m360(venL - venOm);
+  const earthL = m360(100.46645 + 36000.76983 * T);
+  const venEA  = m360(venL - earthL);
+  const ven   = m360(venL + eoc(venM, 0.006773 - 0.000014 * T)
+    + 0.00313 * Math.sin(2 * venEA * R));
+
+  // Saturn
+  const satL  = m360(50.07744 + 1222.11379 * T);
+  const satOm = m360(93.05713 + 0.57650 * T);
+  const sat   = m360(satL + eoc(m360(satL - satOm), 0.05550 - 0.000321 * T));
+
+  // Rahu (mean ascending node, always retrograde)
+  const rahu  = m360(125.045 - 1934.136 * T);
+
+  return [sun, moon, mars, merc, jup, ven, sat, rahu];
+}
+
 function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
   const [yr, mo, da] = dob.split("-").map(Number);
   const [hh, mm] = (tob || "12:00").split(":").map(Number);
-  // IST = UTC+5:30 → convert to UT
-  const ut = hh + mm / 60 - 5.5;
-  const jd = toJD(yr, mo, da, ut);
-  const T  = (jd - 2451545) / 36525;
-  const D  = jd - 2451545;
+  const ut  = hh + mm / 60 - 5.5;
+  const jd  = toJD(yr, mo, da, ut);
+  const T   = (jd - 2451545) / 36525;
+  const D   = jd - 2451545;
 
-  // ── Dynamic Lahiri ayanamsha ─────────────────────────────────────────────
   const ayanamsha = lahiriAyanamsha(jd);
 
-  // ── Sun (equation of centre included) ────────────────────────────────────
-  const sunM    = m360(357.5291 + 0.98560028 * D);
-  const sunTrop = m360(280.4665 + 0.98564736 * D + eoc(sunM, 0.01671));
+  // Positions at birth + one day later for velocity/retrograde
+  const trop0 = tropLons8(jd);
+  const trop1 = tropLons8(jd + 1);
+  const sid0  = trop0.map(l => m360(l - ayanamsha));
+  const sid1  = trop1.map(l => m360(l - ayanamsha));
+  const allLons = [...sid0, m360(sid0[7] + 180)]; // Ketu = Rahu + 180°
 
-  // ── Moon (3-term Meeus low-accuracy, ~1° accuracy) ────────────────────────
-  const mML   = m360(218.316 + 13.176396 * D);
-  const mMA   = m360(134.963 + 13.064993 * D);
-  const mElon = m360(mML - sunTrop);
-  const moonTrop = m360(mML
-    + 6.289 * Math.sin(mMA * R)
-    + 1.274 * Math.sin((2 * mElon - mMA) * R)
-    + 0.658 * Math.sin(2 * mElon * R)
-    + 0.214 * Math.sin(2 * mMA * R)
-    - 0.186 * Math.sin(sunM * R)
-    - 0.114 * Math.sin(2 * mElon * R));   // F term omitted (latitude)
+  // Retrograde flags (Sun/Moon never retrograde; Rahu/Ketu always retrograde)
+  const retrogrades = [
+    false, false,
+    velRetro(sid0[2], sid1[2]),  // Mars
+    velRetro(sid0[3], sid1[3]),  // Mercury
+    velRetro(sid0[4], sid1[4]),  // Jupiter
+    velRetro(sid0[5], sid1[5]),  // Venus
+    velRetro(sid0[6], sid1[6]),  // Saturn
+    true, true,                   // Rahu / Ketu always retrograde
+  ];
 
-  // ── Outer planets: mean longitude + equation of centre ───────────────────
-  // Perihelion longitude ω₀ + rate from Meeus Table 31.a (degrees/century)
-  // Eccentricity from Meeus Table 31.b
+  // Combustion flags
+  const sunSid = sid0[0];
+  const combusts = allLons.map((lon, i) => {
+    if (i === 0 || i === 7 || i === 8) return false;
+    const orb = COMBUST_ORB[i] ?? Infinity;
+    let diff = Math.abs(lon - sunSid);
+    if (diff > 180) diff = 360 - diff;
+    return diff <= orb;
+  });
 
-  // Mars  — max eoc ~10.7°
-  const marsL   = m360(355.433 + 19140.299 * T);
-  const marsOm  = m360(336.060 +    0.0632 * T);
-  const marsTrop = m360(marsL + eoc(m360(marsL - marsOm), 0.09341));
-
-  // Mercury — max eoc ~23.4°  (biggest source of errors in plain-mean-lon calcs)
-  const mercL   = m360(252.251 + 149472.675 * T);
-  const mercOm  = m360( 77.460 +    0.1562  * T);
-  const mercTrop = m360(mercL + eoc(m360(mercL - mercOm), 0.20563));
-
-  // Jupiter — max eoc ~5.6°
-  const jupL    = m360( 34.351 + 3034.906 * T);
-  const jupOm   = m360( 14.331 +   0.0083 * T);
-  const jupTrop = m360(jupL + eoc(m360(jupL - jupOm), 0.04839));
-
-  // Venus — max eoc ~0.77°  (nearly circular orbit)
-  const venL    = m360(181.980 + 58517.816 * T);
-  const venOm   = m360(131.563 +   0.0010  * T);
-  const venTrop = m360(venL + eoc(m360(venL - venOm), 0.00677));
-
-  // Saturn — max eoc ~6.4°
-  const satL    = m360( 50.077 + 1222.114 * T);
-  const satOm   = m360( 93.057 -   0.0123 * T);
-  const satTrop = m360(satL + eoc(m360(satL - satOm), 0.05415));
-
-  // Rahu (mean lunar ascending node)
-  const rahuTrop = m360(125.045 - 1934.136 * T);
-
-  const tropLons = [sunTrop, moonTrop, marsTrop, mercTrop, jupTrop, venTrop, satTrop, rahuTrop];
-  const sidLons  = tropLons.map(l => m360(l - ayanamsha));
-  const allLons  = [...sidLons, m360(sidLons[7] + 180)]; // Ketu = Rahu + 180°
-
-  // ── Lagna (ascendant) using actual birth-place coordinates ─────────────────
+  // ── Lagna ─────────────────────────────────────────────────────────────────
   const [birthLat, birthLon] = getCityCoords(pob);
-  const GMST   = m360(280.46061837 + 360.98564736629 * D);
-  const LST    = m360(GMST + birthLon);          // actual geographic longitude
-  const eps    = 23.439 - 0.013 * T;
-  const RAMC   = LST * R;
-  const E      = eps * R;
-  const lat    = birthLat * R;                   // actual geographic latitude
-  // atan2 correctly picks the EASTERN horizon — no manual +180° patch needed
-  const y = -Math.cos(RAMC);
-  const x = Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E);
-  const lagnaLon  = m360(Math.atan2(y, x) / R - ayanamsha);
+  const GMST  = m360(280.46061837 + 360.98564736629 * D);
+  const LST   = m360(GMST + birthLon);
+  const eps   = 23.439 - 0.013 * T;
+  const RAMC  = LST * R;
+  const E     = eps * R;
+  const lat   = birthLat * R;
+  const yx    = -Math.cos(RAMC);
+  const xx    = Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E);
+  const lagnaLon  = m360(Math.atan2(yx, xx) / R - ayanamsha);
   const lagnaSign = Math.floor(lagnaLon / 30);
 
   const planets = allLons.map((lon, i) => {
-    const sign  = Math.floor(lon / 30);
-    const house = ((sign - lagnaSign + 12) % 12) + 1;
-    const deg   = lon % 30;
-    let status  = "सामान्य";
+    const sign   = Math.floor(lon / 30);
+    const house  = ((sign - lagnaSign + 12) % 12) + 1;
+    const deg    = lon % 30;
+    let   status = "सामान्य";
     const p = PLANETS[i];
     if (p.exalt >= 0 && p.exalt === sign) status = "उच्च";
     else if (p.debil >= 0 && p.debil === sign) status = "नीच";
-    return { lon, sign, deg, house, status };
+    return { lon, sign, deg, house, status, retrograde: retrogrades[i], combust: combusts[i] };
   });
 
   return { planets, lagnaSign, lagnaLon, ayanamsha };
@@ -465,6 +511,40 @@ function getWeekday(dob: string): string {
   return WEEKDAY_HI[new Date(y, m - 1, d).getDay()];
 }
 
+// ─── Navamsa (D-9) sign for a sidereal longitude ─────────────────────────────
+// Fire signs start D-9 from Aries (0), Earth from Capricorn (9),
+// Air from Libra (6), Water from Cancer (3)
+const NAVAMSA_START = [0, 9, 6, 3, 0, 9, 6, 3, 0, 9, 6, 3];
+function calcNavamsa(lon: number): number {
+  const sign = Math.floor(lon / 30);
+  const part = Math.floor((lon % 30) / (30 / 9));
+  return (NAVAMSA_START[sign] + part) % 12;
+}
+
+// ─── Dashamsha (D-10) sign ───────────────────────────────────────────────────
+function calcD10(lon: number): number {
+  const sign = Math.floor(lon / 30);
+  const part = Math.floor((lon % 30) / 3);
+  return ((sign % 2 === 0 ? 0 : 9) + part) % 12;
+}
+
+// ─── Current transit positions (sidereal) ────────────────────────────────────
+function calcTransit(): { lons: number[]; retros: boolean[] } {
+  const now = new Date();
+  const jd  = toJD(now.getFullYear(), now.getMonth() + 1, now.getDate(),
+    now.getHours() + now.getMinutes() / 60 - 5.5);
+  const ay  = lahiriAyanamsha(jd);
+  const t0  = tropLons8(jd);
+  const t1  = tropLons8(jd + 1);
+  const s0  = t0.map(l => m360(l - ay));
+  const s1  = t1.map(l => m360(l - ay));
+  const lons = [...s0, m360(s0[7] + 180)];
+  const retros = [false,false,
+    velRetro(s0[2],s1[2]),velRetro(s0[3],s1[3]),velRetro(s0[4],s1[4]),
+    velRetro(s0[5],s1[5]),velRetro(s0[6],s1[6]),true,true];
+  return { lons, retros };
+}
+
 function formatDashaBalance(yrs: number): string {
   const y  = Math.floor(yrs);
   const m  = Math.floor((yrs - y) * 12);
@@ -506,6 +586,10 @@ function fmtDate(d: Date): string {
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Horoscope() {
+  useMeta(
+    "मुफ्त जन्म कुंडली ऑनलाइन | Free Kundli Calculator — संकटहरण",
+    "जन्म तिथि, समय और स्थान से Vedic जन्म कुंडली बनाएं — ग्रह स्थिति, विंशोत्तरी दशा, नवांश और AI ज्योतिष विश्लेषण बिल्कुल मुफ्त।"
+  );
   const [, navigate] = useLocation();
   const { user, token } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
@@ -857,7 +941,7 @@ export default function Horoscope() {
 
             {/* Tabs */}
             <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, marginBottom: 16, scrollbarWidth: "none" }}>
-              {([["chart","🔯 कुंडली"],["planets","🪐 ग्रह"],["dasha","⏳ दशा"],["dosha","⚠️ दोष"],["reading","📖 विवरण"],["share","📱 शेयर"]] as [Tab,string][]).map(([id, label]) => (
+              {([["chart","🔯 कुंडली"],["planets","🪐 ग्रह"],["navamsa","🌸 नवांश"],["dasha","⏳ दशा"],["transit","🔭 गोचर"],["dosha","⚠️ दोष"],["reading","📖 विवरण"],["share","📱 शेयर"]] as [Tab,string][]).map(([id, label]) => (
                 <button key={id} onClick={() => setActiveTab(id)}
                   className="hindi-body"
                   style={{ padding: "8px 16px", borderRadius: 99, fontSize: 12, fontWeight: 600,
@@ -1023,13 +1107,13 @@ export default function Horoscope() {
                   <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>🪐 नवग्रह स्थिति</h3>
                 </div>
                 <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 380 }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 420 }}>
                   <thead>
                     <tr style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
-                      {["ग्रह","राशि","नक्षत्र/पाद","भाव","स्थिति"].map((h, hi) => (
+                      {["ग्रह","राशि","नक्षत्र/पाद","भाव","स्थिति","वक्री/अस्त"].map((h, hi) => (
                         <th key={h} className="hindi-body" style={{ padding: "10px 8px", fontSize: 11,
                           color: "#fff", fontWeight: 600, textAlign: "left",
-                          borderRadius: hi === 0 ? "10px 0 0 0" : hi === 4 ? "0 10px 0 0" : 0 }}>{h}</th>
+                          borderRadius: hi === 0 ? "10px 0 0 0" : hi === 5 ? "0 10px 0 0" : 0 }}>{h}</th>
                       ))}
                     </tr>
                   </thead>
@@ -1059,6 +1143,25 @@ export default function Horoscope() {
                               {p.status}
                             </span>
                           </td>
+                          <td style={{ padding: "9px 8px" }}>
+                            <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+                              {p.retrograde && (
+                                <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 99,
+                                  background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>
+                                  वक्री R
+                                </span>
+                              )}
+                              {p.combust && (
+                                <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 99,
+                                  background: "#fff7ed", color: "#c2410c", border: "1px solid #fed7aa" }}>
+                                  अस्त
+                                </span>
+                              )}
+                              {!p.retrograde && !p.combust && (
+                                <span style={{ fontSize: 9, color: "#9ca3af" }}>—</span>
+                              )}
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}
@@ -1067,6 +1170,221 @@ export default function Horoscope() {
                 </div>
               </div>
             )}
+
+            {/* TAB: Navamsa (D-9) */}
+            {activeTab === "navamsa" && (
+              <div style={{ marginBottom: 16 }}>
+                {/* Header card */}
+                <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+                  borderRadius: 16, padding: 14, marginBottom: 14 }}>
+                  <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, marginBottom: 4 }}>
+                    नवांश कुंडली — D-9 विभागीय चार्ट
+                  </p>
+                  <p className="hindi-title" style={{ color: "#fff", fontSize: 17, fontWeight: 800 }}>
+                    नवांश चक्र
+                  </p>
+                  <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2, lineHeight: 1.5 }}>
+                    प्रत्येक राशि के 9 समान भाग · D-9 विवाह व आत्मा का दर्पण
+                  </p>
+                </div>
+
+                {/* D-9 planet table */}
+                <div style={{ background: "#fff", borderRadius: 20, overflow: "hidden",
+                  boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)", marginBottom: 14 }}>
+                  <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
+                    <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700 }}>🌸 नवांश ग्रह स्थिति</h3>
+                  </div>
+                  <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 340 }}>
+                    <thead>
+                      <tr style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
+                        {["ग्रह","D-1 राशि","D-9 नवांश","D-10 दशांश"].map((h,hi) => (
+                          <th key={h} className="hindi-body" style={{ padding: "10px 10px", fontSize: 11,
+                            color: "#fff", fontWeight: 600, textAlign: "left",
+                            borderRadius: hi === 0 ? "10px 0 0 0" : hi === 3 ? "0 10px 0 0" : 0 }}>{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.planets.map((p, i) => {
+                        const nav = calcNavamsa(p.lon);
+                        const d10 = calcD10(p.lon);
+                        return (
+                          <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fff7ed" }}>
+                            <td style={{ padding: "9px 10px" }}>
+                              <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
+                                {PLANETS[i].hi}
+                              </span>
+                            </td>
+                            <td className="hindi-body" style={{ padding: "9px 10px", fontSize: 11, color: "#3b1a08" }}>
+                              {RASHIS_ICO[p.sign]} {RASHIS_HI[p.sign]}
+                            </td>
+                            <td className="hindi-body" style={{ padding: "9px 10px", fontSize: 11 }}>
+                              <span style={{ background: "#fef3c7", color: "#92400e",
+                                padding: "2px 8px", borderRadius: 99, fontWeight: 600, fontSize: 10 }}>
+                                {RASHIS_ICO[nav]} {RASHIS_HI[nav]}
+                              </span>
+                            </td>
+                            <td className="hindi-body" style={{ padding: "9px 10px", fontSize: 11 }}>
+                              <span style={{ background: "#f0f9ff", color: "#0369a1",
+                                padding: "2px 8px", borderRadius: 99, fontWeight: 600, fontSize: 10 }}>
+                                {RASHIS_ICO[d10]} {RASHIS_HI[d10]}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  </div>
+                </div>
+
+                {/* Navamsa Lagna */}
+                <div style={{ background: "#fff", borderRadius: 16, padding: 14,
+                  boxShadow: "0 4px 16px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.08)" }}>
+                  <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 10 }}>
+                    🔑 नवांश लग्न एवं विशेष योग
+                  </h3>
+                  {(() => {
+                    const navLagna = calcNavamsa(result.lagnaLon);
+                    const sunNav   = calcNavamsa(result.planets[0].lon);
+                    const moonNav  = calcNavamsa(result.planets[1].lon);
+                    const venNav   = calcNavamsa(result.planets[5].lon);
+                    const vargottama = result.planets
+                      .map((p, i) => ({ name: PLANETS[i].hi, same: Math.floor(p.lon/30) === calcNavamsa(p.lon) }))
+                      .filter(x => x.same).map(x => x.name);
+                    return (
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 18px" }}>
+                        {[
+                          ["नवांश लग्न", `${RASHIS_ICO[navLagna]} ${RASHIS_HI[navLagna]}`],
+                          ["नवांश सूर्य", `${RASHIS_ICO[sunNav]} ${RASHIS_HI[sunNav]}`],
+                          ["नवांश चंद्र", `${RASHIS_ICO[moonNav]} ${RASHIS_HI[moonNav]}`],
+                          ["नवांश शुक्र", `${RASHIS_ICO[venNav]} ${RASHIS_HI[venNav]}`],
+                          ["वर्गोत्तम ग्रह", vargottama.length ? vargottama.join(", ") : "—"],
+                          ["D-9 विश्लेषण", vargottama.length ? "बलशाली ग्रह" : "सामान्य"],
+                        ].map(([k, v]) => (
+                          <div key={k} style={{ display:"flex", justifyContent:"space-between",
+                            borderBottom:"1px solid rgba(185,28,28,0.06)", padding:"5px 0" }}>
+                            <span style={{ fontSize:10, color:"#6b7280", flexShrink:0 }}>{k}</span>
+                            <span className="hindi-body" style={{ fontSize:11, color:"#1f2937", fontWeight:700, textAlign:"right" }}>{v}</span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Transit (Gochar) */}
+            {activeTab === "transit" && (() => {
+              const tr = calcTransit();
+              const natalLagna = result.lagnaSign;
+              const today = new Date();
+              const dateStr = `${today.getDate().toString().padStart(2,"0")}/${(today.getMonth()+1).toString().padStart(2,"0")}/${today.getFullYear()}`;
+              return (
+                <div style={{ marginBottom: 16 }}>
+                  {/* Header */}
+                  <div style={{ background: "linear-gradient(135deg,#1e3a5f,#1d4ed8,#3b82f6)",
+                    borderRadius: 16, padding: 14, marginBottom: 14 }}>
+                    <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, marginBottom: 4 }}>
+                      वर्तमान ग्रह गोचर — आज {dateStr}
+                    </p>
+                    <p className="hindi-title" style={{ color: "#fff", fontSize: 17, fontWeight: 800 }}>
+                      गोचर विश्लेषण
+                    </p>
+                    <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 }}>
+                      आपकी जन्म कुंडली लग्न ({RASHIS_HI[natalLagna]}) के सापेक्ष
+                    </p>
+                  </div>
+
+                  {/* Transit table */}
+                  <div style={{ background: "#fff", borderRadius: 20, overflow: "hidden",
+                    boxShadow: "0 4px 24px rgba(0,60,150,0.08)", border: "1px solid rgba(29,78,216,0.1)", marginBottom: 14 }}>
+                    <div style={{ overflowX: "auto" }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 360 }}>
+                      <thead>
+                        <tr style={{ background: "linear-gradient(135deg,#1e3a5f,#1d4ed8)" }}>
+                          {["ग्रह","गोचर राशि","भाव","°","वक्री"].map((h, hi) => (
+                            <th key={h} className="hindi-body" style={{ padding: "10px 8px", fontSize: 11,
+                              color: "#fff", fontWeight: 600, textAlign: "left",
+                              borderRadius: hi === 0 ? "10px 0 0 0" : hi === 4 ? "0 10px 0 0" : 0 }}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tr.lons.map((lon, i) => {
+                          const tSign = Math.floor(lon / 30);
+                          const tDeg  = (lon % 30).toFixed(1);
+                          const tHouse = ((tSign - natalLagna + 12) % 12) + 1;
+                          const natSign = result.planets[i].sign;
+                          const same  = tSign === natSign;
+                          return (
+                            <tr key={i} style={{ background: same ? "rgba(219,234,254,0.5)" : i % 2 === 0 ? "#fff" : "#f8faff" }}>
+                              <td style={{ padding: "9px 8px" }}>
+                                <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
+                                  {PLANETS[i].hi}
+                                </span>
+                              </td>
+                              <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 11, color: "#1e3a5f" }}>
+                                {RASHIS_ICO[tSign]} {RASHIS_HI[tSign]}
+                                {same && <span style={{ fontSize: 9, marginLeft: 4, background: "#dbeafe",
+                                  color: "#1d4ed8", padding: "1px 5px", borderRadius: 99, fontWeight: 700 }}>जन्म</span>}
+                              </td>
+                              <td style={{ padding: "9px 8px", fontSize: 12, color: "#1e3a5f", fontWeight: 700 }}>{tHouse}</td>
+                              <td style={{ padding: "9px 8px", fontSize: 10, color: "#6b7280" }}>{tDeg}°</td>
+                              <td style={{ padding: "9px 8px" }}>
+                                {tr.retros[i]
+                                  ? <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 99,
+                                      background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>R</span>
+                                  : <span style={{ fontSize: 9, color: "#9ca3af" }}>—</span>}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    </div>
+                  </div>
+
+                  {/* Key transits for each natal house */}
+                  <div style={{ background: "#fff", borderRadius: 16, padding: 14,
+                    boxShadow: "0 4px 16px rgba(0,60,150,0.06)", border: "1px solid rgba(29,78,216,0.1)" }}>
+                    <h3 className="hindi-title" style={{ color: "#1e3a5f", fontSize: 13, fontWeight: 700, marginBottom: 10 }}>
+                      🔍 महत्वपूर्ण गोचर प्रभाव
+                    </h3>
+                    {(() => {
+                      const satHouse = ((Math.floor(tr.lons[6]/30) - natalLagna + 12) % 12) + 1;
+                      const jupHouse = ((Math.floor(tr.lons[4]/30) - natalLagna + 12) % 12) + 1;
+                      const rahHouse = ((Math.floor(tr.lons[7]/30) - natalLagna + 12) % 12) + 1;
+                      const effects = [
+                        { label: `शनि गोचर — भाव ${satHouse}`, color: "#4b5563",
+                          note: [2,6,10].includes(satHouse) ? "🟢 शुभ कर्म भाव — परिश्रम फल देगा" :
+                                [1,4,8,12].includes(satHouse) ? "🔴 साढ़े साती/ढैया सावधानी" : "🟡 सामान्य प्रभाव" },
+                        { label: `गुरु गोचर — भाव ${jupHouse}`, color: "#92400e",
+                          note: [1,5,9,11].includes(jupHouse) ? "🟢 अत्यंत शुभ — भाग्य उदय" :
+                                [3,6,12].includes(jupHouse) ? "🔴 विशेष कृपा अपेक्षित" : "🟡 सामान्य प्रभाव" },
+                        { label: `राहु गोचर — भाव ${rahHouse}`, color: "#6d28d9",
+                          note: [3,6,11].includes(rahHouse) ? "🟢 लाभकारी — महत्वाकांक्षा पूर्ण" :
+                                [1,4,8,12].includes(rahHouse) ? "🔴 सावधानी — अनिश्चितता" : "🟡 मिश्रित फल" },
+                      ];
+                      return (
+                        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                          {effects.map(({ label, color, note }) => (
+                            <div key={label} style={{ display: "flex", justifyContent: "space-between",
+                              alignItems: "center", padding: "8px 12px", borderRadius: 10,
+                              background: "#f8faff", border: "1px solid rgba(29,78,216,0.08)" }}>
+                              <span className="hindi-body" style={{ fontSize: 11, color, fontWeight: 700 }}>{label}</span>
+                              <span className="hindi-body" style={{ fontSize: 10, color: "#374151", textAlign: "right", maxWidth: "55%" }}>{note}</span>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* TAB: Dasha */}
             {activeTab === "dasha" && (

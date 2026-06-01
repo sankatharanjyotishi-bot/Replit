@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -46,6 +47,10 @@ const TODAY_SPECIALS = [
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Upay() {
+  useMeta(
+    "ज्योतिष उपाय | Jyotish Upay in Hindi — धन, प्रेम, करियर — संकटहरण",
+    "वैदिक ज्योतिष उपाय हिंदी में — धन प्राप्ति, प्रेम संबंध, करियर उन्नति और स्वास्थ्य के लिए ग्रह उपाय।"
+  );
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [cat, setCat] = useState<Cat>("all");
