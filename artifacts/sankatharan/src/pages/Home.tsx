@@ -1307,6 +1307,62 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── Free Tools Section ───────────────────────────────────────────────── */}
+        <section style={{ padding: "24px 16px 0" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+            <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
+            <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 16, fontWeight: 800 }}>
+              मुफ़्त उपकरण
+            </h2>
+            <span style={{ marginLeft: 4, fontSize: 10, color: "#fff", background: "#b91c1c",
+              padding: "1px 8px", borderRadius: 99, fontWeight: 700 }}>NEW</span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {[
+              { icon: "💕", label: "प्रेम कैलकुलेटर", sub: "Love Compatibility", path: "/love-calculator", bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ec4899)", badge: "450K/माह" },
+              { icon: "⏰", label: "शुभ मुहूर्त",       sub: "Muhurat Finder 2026", path: "/muhurat",          bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", badge: "200K/माह" },
+              { icon: "🃏", label: "टैरो रीडिंग",       sub: "Tarot Card Reading", path: "/tarot",             bg: "linear-gradient(135deg,#1a0a2e,#4f46e5,#7c3aed)", badge: "200K/माह" },
+              { icon: "🏠", label: "वास्तु सुझाव",      sub: "Vastu Calculator",   path: "/vastu",             bg: "linear-gradient(135deg,#0c4a2e,#059669,#10b981)", badge: "150K/माह" },
+              { icon: "🪔", label: "त्योहार कैलेंडर",   sub: "Festival Calendar",  path: "/festival-calendar", bg: "linear-gradient(135deg,#78350f,#d97706,#f59e0b)", badge: "100K/माह" },
+              { icon: "💎", label: "रत्न परामर्श",       sub: "Gemstone Guide",    path: "/gemstone",          bg: "linear-gradient(135deg,#1e1b4b,#4f46e5,#818cf8)", badge: "80K/माह" },
+            ].map(t => (
+              <button key={t.path} onClick={() => navigate(t.path)}
+                style={{ background: t.bg, borderRadius: 18, padding: "16px 14px",
+                  border: "none", cursor: "pointer", textAlign: "left",
+                  boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
+                  display: "flex", flexDirection: "column", gap: 4,
+                  position: "relative", overflow: "hidden" }}>
+                <span style={{ fontSize: 26 }}>{t.icon}</span>
+                <span className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: 1.2 }}>{t.label}</span>
+                <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 10 }}>{t.sub}</span>
+                <span style={{ position: "absolute", top: 8, right: 8,
+                  background: "rgba(255,255,255,0.2)", color: "#fff",
+                  fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 99 }}>
+                  {t.badge}
+                </span>
+              </button>
+            ))}
+          </div>
+          {/* More tools row */}
+          <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+            {[
+              { icon: "♈", label: "राशिफल", path: "/rashifal" },
+              { icon: "🔢", label: "अंकज्योतिष", path: "/numerology" },
+              { icon: "❤️", label: "कुंडली मिलान", path: "/matching" },
+              { icon: "🖐️", label: "हस्तरेखा", path: "/palmistry" },
+            ].map(t => (
+              <button key={t.path} onClick={() => navigate(t.path)}
+                style={{ flex: 1, background: "#fff", borderRadius: 14, padding: "10px 4px",
+                  border: "1px solid rgba(185,28,28,0.12)", cursor: "pointer",
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+                  boxShadow: "0 1px 6px rgba(185,28,28,0.06)" }}>
+                <span style={{ fontSize: 18 }}>{t.icon}</span>
+                <span className="hindi-body" style={{ fontSize: 10, color: "#7f1d1d", fontWeight: 600 }}>{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
         {/* Footer */}
         <footer style={{ background: "#fff", borderTop: "1px solid rgba(185,28,28,0.1)", padding: "20px 16px 80px", textAlign: "center" }}>
           <div style={{ fontSize: 24, marginBottom: 6 }}>🙏</div>

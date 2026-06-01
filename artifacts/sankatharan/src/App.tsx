@@ -32,6 +32,10 @@ import Tarot from "@/pages/Tarot";
 import Palmistry from "@/pages/Palmistry";
 import Vastu from "@/pages/Vastu";
 import FreeKundli from "@/pages/FreeKundli";
+import LoveCalculator from "@/pages/LoveCalculator";
+import FestivalCalendar from "@/pages/FestivalCalendar";
+import MuhuratFinder from "@/pages/MuhuratFinder";
+import GemstoneRecommender from "@/pages/GemstoneRecommender";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import BackToTop from "@/components/BackToTop";
@@ -66,6 +70,10 @@ function Router() {
       <Route path="/palmistry" component={Palmistry} />
       <Route path="/vastu" component={Vastu} />
       <Route path="/free-kundli" component={FreeKundli} />
+      <Route path="/love-calculator" component={LoveCalculator} />
+      <Route path="/festival-calendar" component={FestivalCalendar} />
+      <Route path="/muhurat" component={MuhuratFinder} />
+      <Route path="/gemstone" component={GemstoneRecommender} />
       <Route component={NotFound} />
     </Switch>
   );

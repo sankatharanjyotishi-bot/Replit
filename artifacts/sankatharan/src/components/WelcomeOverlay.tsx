@@ -33,10 +33,12 @@ export default function WelcomeOverlay() {
   const [visible, setVisible]   = useState(false);
   const [fading, setFading]     = useState(false);
   const [step, setStep]         = useState(0);
-  const [, navigate]            = useLocation();
+  const [location, navigate]    = useLocation();
   const touchX                  = useRef(0);
 
   useEffect(() => {
+    // Only show on the home route
+    if (location !== "/" && location !== "") return;
     if (!localStorage.getItem("sk_visited")) setVisible(true);
   }, []);
 
