@@ -628,7 +628,7 @@ async function fetchAIReading(k,name,gender,dob,tob,pob){
           if(d==='[DONE]')continue;
           try{
             const j=JSON.parse(d);
-            acc+=(j.choices?.[0]?.delta?.content??'');
+            acc+=(j.content??j.choices?.[0]?.delta?.content??'');
             el.innerHTML='<div class="hindi-sans" style="color:#3b1a08;font-size:13px;line-height:1.9">'+renderMarkdown(acc)+'<span class="stream-cursor"></span></div>';
           }catch{}
         }
