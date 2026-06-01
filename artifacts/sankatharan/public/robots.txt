@@ -27,3 +27,6 @@ User-agent: MJ12bot
 Disallow: /
 
 Sitemap: https://www.sankatharan.in/sitemap.xml
+User-agent: *
+Allow: /
+Sitemap: https://www.sankatharan.in/sitemap.xml

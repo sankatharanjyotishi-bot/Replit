@@ -226,3 +226,105 @@
   </url>
 
 </urlset>
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- HOMEPAGE -->
+  <url>
+    <loc>https://www.sankatharan.in/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- KUNDLI -->
+  <url>
+    <loc>https://www.sankatharan.in/kundli.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- HOROSCOPE -->
+  <url>
+    <loc>https://www.sankatharan.in/horoscope.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- PANCHANG -->
+  <url>
+    <loc>https://www.sankatharan.in/panchang.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- MATCHING -->
+  <url>
+    <loc>https://www.sankatharan.in/matching.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- NUMEROLOGY -->
+  <url>
+    <loc>https://www.sankatharan.in/numerology.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- UPAY -->
+  <url>
+    <loc>https://www.sankatharan.in/upay.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- PERSONALIZED HOROSCOPE -->
+  <url>
+    <loc>https://www.sankatharan.in/personalized.html</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- AI ACHARYA VOICE -->
+  <url>
+    <loc>https://www.sankatharan.in/ai-acharya-voice.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- VOICE AGENT -->
+  <url>
+    <loc>https://www.sankatharan.in/voice-agent.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- ABOUT -->
+  <url>
+    <loc>https://www.sankatharan.in/about.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- REFERRAL -->
+  <url>
+    <loc>https://www.sankatharan.in/referral.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- PRIVACY -->
+  <url>
+    <loc>https://www.sankatharan.in/privacy.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- TERMS -->
+  <url>
+    <loc>https://www.sankatharan.in/terms.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+</urlset>

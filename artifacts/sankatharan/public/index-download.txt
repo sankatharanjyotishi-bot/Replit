@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="hi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, interactive-widget=resizes-content" />
+    <title>संकटहरण — भारत का पहला AI ज्योतिष मंच</title>
+    <meta name="description" content="संकटहरण — भारत का पहला AI ज्योतिष मंच। कुंडली, राशिफल, पूजा, उपाय — सब हिंदी में।" />
+    <meta name="keywords" content="ज्योतिष, कुंडली, राशिफल, पूजा, उपाय, पंचांग, हिंदी ज्योतिष, AI आचार्य, संकटहरण" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- PWA -->
+    <meta name="theme-color" content="#7f1d1d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="संकटहरण" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/icon-192.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="संकटहरण — भारत का पहला AI ज्योतिष मंच" />
+    <meta property="og:description" content="संकटहरण — भारत का पहला AI ज्योतिष मंच। कुंडली, राशिफल, पूजा, उपाय — सब हिंदी में।" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="hi_IN" />
+    <meta property="og:image" content="/opengraph.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="संकटहरण — भारत का पहला AI ज्योतिष मंच" />
+    <meta name="twitter:description" content="संकटहरण — भारत का पहला AI ज्योतिष मंच। कुंडली, राशिफल, पूजा, उपाय — सब हिंदी में।" />
+
+    <!-- Performance: early connection to font CDN -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://api.anthropic.com" />
+
+    <!-- Non-blocking font load: all weights + scripts -->
+    <link rel="stylesheet"
+      media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Noto+Serif+Gujarati:wght@400;600;700;900&family=Noto+Sans+Gujarati:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" />
+    <noscript>
+      <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Noto+Serif+Gujarati:wght@400;600;700;900&family=Noto+Sans+Gujarati:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" />
+    </noscript>
+
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <!-- Structured data — SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "संकटहरण",
+      "url": "https://www.sankatharan.in",
+      "description": "भारत का पहला AI ज्योतिष मंच",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://www.sankatharan.in/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Sankatharan",
+      "url": "https://www.sankatharan.in",
+      "logo": "https://www.sankatharan.in/icon-512.svg",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+91-9129224225",
+        "contactType": "customer service",
+        "availableLanguage": "Hindi"
+      },
+      "sameAs": [
+        "https://wa.me/919129224225"
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "क्या AI आचार्य से बात करना free है?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "हाँ! संकटहरण पर पहली चैट बिल्कुल मुफ्त है।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "कुंडली कैसे बनाएं?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "sankatharan.in/horoscope पर जाएं, जन्म तिथि, समय और स्थान भरें — AI तुरंत कुंडली बनाएगा।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "राहुकाल कब होता है?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "राहुकाल हर दिन अलग होता है। आज का राहुकाल sankatharan.in/panchang पर देखें।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ज्योतिषी से बात करने का खर्च कितना है?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "संकटहरण पर ज्योतिषाचार्य से बात करना ₹10/मिनट से शुरू होता है। पहली चैट मुफ्त है।"
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

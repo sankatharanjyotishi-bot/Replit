@@ -12,3 +12,9 @@ id = "0AKC46Tex_UxKfSM9u_Fm"
 uri = "file://artifacts/sankatharan/public/robots.txt"
 type = "text"
 title = "robots.txt — Sankatharan"
+
+[[outputs]]
+id = "b53jYSQrJqna9L8e5xwOg"
+uri = "file://artifacts/sankatharan/public/index-download.txt"
+type = "text"
+title = "index.html — Sankatharan"
