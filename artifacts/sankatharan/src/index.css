@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Noto+Serif+Gujarati:wght@400;600;700;900&family=Noto+Sans+Gujarati:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -158,11 +158,11 @@
 }
 
 .hindi-title {
-  font-family: 'Noto Serif Devanagari', serif;
+  font-family: 'Noto Serif Devanagari', 'Noto Serif Gujarati', 'Noto Serif Telugu', 'Noto Serif Tamil', 'Noto Serif Malayalam', serif;
 }
 
 .hindi-body {
-  font-family: 'Noto Sans Devanagari', sans-serif;
+  font-family: 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', sans-serif;
 }
 
 .hide-scrollbar {

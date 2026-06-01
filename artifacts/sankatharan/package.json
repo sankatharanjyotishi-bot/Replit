@@ -72,10 +72,9 @@
     "vaul": "^1.1.2",
     "vite": "catalog:",
     "wouter": "^3.3.5",
+    "i18next": "^26.3.0",
+    "react-i18next": "^17.0.8",
     "zod": "catalog:"
   },
-  "dependencies": {
-    "i18next": "^26.3.0",
-    "react-i18next": "^17.0.8"
-  }
+  "dependencies": {}
 }

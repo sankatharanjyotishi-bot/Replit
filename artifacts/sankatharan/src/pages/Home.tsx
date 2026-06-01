@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
+import { getLangData } from "@/i18n";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles
@@ -82,16 +85,22 @@ function _calcPanchang(date: Date) {
   const mEv = 1.274*Math.sin((2*(mML-sunTrop)-mMA)*Math.PI/180);
   const moonV = (((mML + 6.289*Math.sin(mMA*Math.PI/180) + mEv) % 360) - ayanamsha + 360) % 360;
   const moonAge = _moonAge(date);
-  const paksha = moonAge < 15 ? "शुक्ल" : "कृष्ण";
-  const tithi = _TITHI_LIST[Math.min(Math.floor(moonAge), 29)];
+  const isShukla = moonAge < 15;
+  const tithiIdx = Math.min(Math.floor(moonAge), 29);
+  const nakshatraIdx = Math.floor(moonV/(360/27));
+  const yogaIdx = Math.floor(((sunV+moonV)%360)/(360/27));
+  const karanIdx = Math.floor(moonAge*2) % 11;
+  const lunarMonthIdx = date.getMonth();
   return {
-    tithi, paksha,
-    lunarMonth: _LUNAR_MONTHS[date.getMonth()],
+    tithi: _TITHI_LIST[tithiIdx],
+    paksha: isShukla ? "शुक्ल" : "कृष्ण",
+    lunarMonth: _LUNAR_MONTHS[lunarMonthIdx],
     vikramSamvat: _toHindi(date.getFullYear() + 57),
-    nakshatra: _NAKSH[Math.floor(moonV/(360/27))],
-    yoga: _YOGA[Math.floor(((sunV+moonV)%360)/(360/27))],
-    karan: _KARAN[Math.floor(moonAge*2) % 11],
+    nakshatra: _NAKSH[nakshatraIdx],
+    yoga: _YOGA[yogaIdx],
+    karan: _KARAN[karanIdx],
     vara: date.getDay(),
+    tithiIdx, nakshatraIdx, yogaIdx, karanIdx, lunarMonthIdx, isShukla,
   };
 }
 function _sunTimes(date: Date) {
@@ -191,6 +200,8 @@ export default function Home() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t, i18n: i18nInst } = useTranslation();
+  const ld = getLangData(i18nInst.language);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -361,6 +372,8 @@ export default function Home() {
           </div>
         </header>
 
+        <LanguageSwitcher />
+
         {/* 2. Animated Marquee Ticker — live rahukaal */}
         {(() => {
           const _rk = _RAHU_IST[new Date().getDay()];
@@ -421,11 +434,11 @@ export default function Home() {
 
             {/* ── Step 2: Clear headline ── */}
             <h2 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900, lineHeight: 1.3, marginBottom: 6 }}>
-              हिंदी ज्योतिष — AI से<br />
-              <span style={{ color: "#fbbf24", fontSize: 18 }}>राशिफल · कुंडली · पूजा · उपाय</span>
+              {t("hero.headline")}<br />
+              <span style={{ color: "#fbbf24", fontSize: 18 }}>{t("hero.subline")}</span>
             </h2>
             <p className="hindi-body" style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginBottom: 16, lineHeight: 1.5 }}>
-              AI आचार्य से पूछें — निःशुल्क — हिंदी में — अभी
+              {t("hero.ask")}
             </p>
 
             {/* ── Step 3: Single dominant CTA ── */}
@@ -435,32 +448,32 @@ export default function Home() {
               data-testid="button-ai-chat"
               style={{ width: "100%", padding: "15px 0", border: "none", borderRadius: 16, background: "linear-gradient(135deg,#fbbf24,#f59e0b)", color: "#7f1d1d", fontWeight: 900, fontSize: 16, cursor: "pointer", boxShadow: "0 6px 24px rgba(251,191,36,0.45)", marginBottom: 10, letterSpacing: ".01em" }}
             >
-              🤖 AI आचार्य से बात करें — Free
+              {t("hero.cta")}
             </button>
 
             {/* ── Step 4: Two quick-action buttons ── */}
             <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
               <button onClick={() => navigate("/horoscope")} className="hindi-body"
                 style={{ flex: 1, padding: 11, border: "1.5px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}>
-                🔯 Free कुंडली
+                {t("hero.kundli")}
               </button>
               <button onClick={() => navigate("/puja-akashvani")} className="hindi-body"
                 style={{ flex: 1, padding: 11, border: "1.5px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}>
-                🪔 आज की पूजा
+                {t("hero.puja")}
               </button>
               <button onClick={() => navigate("/panchang")} className="hindi-body"
                 style={{ flex: 1, padding: 11, border: "1.5px solid rgba(255,255,255,0.35)", color: "#fff", fontWeight: 700, fontSize: 12, borderRadius: 14, background: "rgba(255,255,255,0.1)", cursor: "pointer" }}>
-                📅 पंचांग
+                {t("hero.panchang")}
               </button>
             </div>
 
             {/* ── Step 5: Social proof ── */}
             <div style={{ display: "flex", background: "rgba(0,0,0,0.18)", borderRadius: 12, padding: "9px 12px", justifyContent: "space-between" }}>
               {[
-                { value: "50K+", label: "यूज़र" },
-                { value: "4.9★", label: "रेटिंग" },
-                { value: "24/7", label: "उपलब्ध" },
-                { value: "Free", label: "पहली चैट" },
+                { value: "50K+", label: t("stats.users") },
+                { value: "4.9★", label: t("stats.rating") },
+                { value: "24/7", label: t("stats.available") },
+                { value: "Free", label: t("stats.free") },
               ].map((s, i, arr) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", flex: 1 }}>
                   <div style={{ textAlign: "center", flex: 1 }}>
@@ -478,11 +491,10 @@ export default function Home() {
         <div style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
           <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ade80", display: "inline-block", animation: "pulse-shadow 1.5s infinite" }} />
           <span className="hindi-body" style={{ color: "#fff", fontSize: 12, fontWeight: 600 }}>
-            आज{" "}
             <span style={{ color: "#fbbf24", fontWeight: 900, fontSize: 14, fontFamily: "'Poppins',sans-serif" }}>
               {consultCount.toLocaleString("en-IN")}
             </span>
-            {" "}परामर्श हुए — अभी जुड़ें 🔴 Live
+            {" "}{t("hero.consult")}
           </span>
         </div>
 
@@ -509,14 +521,14 @@ export default function Home() {
                   </span>
                   <span className="text-[10px] text-green-600 font-semibold flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-green-500 inline-block animate-pulse-shadow" />
-                    अभी उपलब्ध
+                    {t("ai.available")}
                   </span>
                 </div>
                 <h4 className="hindi-title font-bold text-sm leading-tight" style={{ color: "#7f1d1d" }}>
                   AI आचार्य — संकटहरण
                 </h4>
                 <p className="hindi-body text-xs text-gray-500 mt-0.5">
-                  पूजा विधि, मंत्र, उपाय, राशिफल — सब हिंदी में
+                  {t("ai.desc")}
                 </p>
               </div>
             </div>
@@ -541,7 +553,7 @@ export default function Home() {
                   style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
                   data-testid="button-ai-acharya-open"
                 >
-                  🤖 टेक्स्ट चैट
+                  {t("ai.text")}
                 </button>
                 <button
                   onClick={() => window.location.href = "/voice-agent.html"}
@@ -549,7 +561,7 @@ export default function Home() {
                   style={{ background: "linear-gradient(135deg,#5b21b6,#7c3aed)" }}
                   data-testid="button-ai-acharya-voice"
                 >
-                  🎙️ Voice चैट
+                  {t("ai.voice")}
                 </button>
               </div>
             </div>
@@ -559,13 +571,13 @@ export default function Home() {
         {/* 5. Services Grid */}
         <section ref={addToRefs} className="px-4 pt-5 pb-2 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>हमारी सेवाएं</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>{t("services.title")}</h3>
             <span
               onClick={() => setShowAllServices(v => !v)}
               className="text-xs font-semibold cursor-pointer px-2 py-1 rounded-lg border"
               style={{ color: "#ea580c", background: "#fff7ed", borderColor: "rgba(185,28,28,0.15)" }}
             >
-              {showAllServices ? "कम दिखाएं ↑" : "सभी देखें →"}
+              {showAllServices ? t("services.show_less") : t("services.show_all")}
             </span>
           </div>
 
@@ -717,32 +729,32 @@ export default function Home() {
           };
           const _rkActive = _nowH >= _parseH(_rk.s) && _nowH < _parseH(_rk.e);
           const _rows = [
-            { icon: "🌅", label: "सूर्योदय",  value: _fmtAMPM(_sun.rise) },
-            { icon: "🌇", label: "सूर्यास्त", value: _fmtAMPM(_sun.set)  },
-            { icon: "🌙", label: "नक्षत्र",   value: _p.nakshatra          },
-            { icon: "🪐", label: "योग",        value: _p.yoga               },
-            { icon: "🌀", label: "करण",        value: _p.karan              },
+            { icon: "🌅", label: t("panchang.sunrise"),   value: _fmtAMPM(_sun.rise) },
+            { icon: "🌇", label: t("panchang.sunset"),    value: _fmtAMPM(_sun.set)  },
+            { icon: "🌙", label: t("panchang.nakshatra"), value: ld.NAKSH[_p.nakshatraIdx] },
+            { icon: "🪐", label: t("panchang.yoga"),      value: ld.YOGA[_p.yogaIdx]       },
+            { icon: "🌀", label: t("panchang.karan"),     value: ld.KARAN[_p.karanIdx]     },
           ];
           return (
             <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 आज का पंचांग</h3>
-                <button onClick={() => navigate("/panchang")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">विस्तार से →</button>
+                <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 {t("panchang.title")}</h3>
+                <button onClick={() => navigate("/panchang")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">{t("panchang.detail")}</button>
               </div>
               <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }} data-testid="panchang-card">
                 {/* Date header */}
                 <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
                   <div>
-                    <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">Today</p>
+                    <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">{t("panchang.today")}</p>
                     <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>
-                      {_p.lunarMonth} {_p.paksha} {_p.tithi}, वि.सं. {_p.vikramSamvat}
+                      {ld.LUNAR_MONTHS[_p.lunarMonthIdx]} {ld.PAKSHA[_p.isShukla ? 0 : 1]} {ld.TITHI[_p.tithiIdx]}, वि.सं. {_p.vikramSamvat}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="text-xs text-gray-500">
                       {_today.getDate()} {_ENG_MON[_today.getMonth()]} {_today.getFullYear()}
                     </p>
-                    <p className="hindi-body text-xs text-orange-600 font-medium">{_VARA[_p.vara]}</p>
+                    <p className="hindi-body text-xs text-orange-600 font-medium">{ld.VARA[_p.vara]}</p>
                   </div>
                 </div>
                 {/* Rows */}
@@ -761,15 +773,15 @@ export default function Home() {
                 {/* Shubh muhurta + Rahukaal */}
                 <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
                   <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
-                    <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ शुभ मुहूर्त</p>
+                    <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ {t("panchang.shubh")}</p>
                     <p className="hindi-body text-sm font-bold text-green-800">{_shubh.time}</p>
                     <p className="hindi-body text-[10px] text-green-600 mt-0.5">{_shubh.name}</p>
                   </div>
                   <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
-                    <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ राहुकाल</p>
+                    <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ {t("panchang.rahukaal")}</p>
                     <p className="hindi-body text-sm font-bold text-red-800">{_rk.s} – {_rk.e}</p>
-                    <p className="hindi-body text-[10px] text-red-600 mt-0.5">बचें इस समय</p>
-                    {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">⚠ अभी चल रहा है</p>}
+                    <p className="hindi-body text-[10px] text-red-600 mt-0.5">{t("panchang.avoid")}</p>
+                    {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">{t("panchang.active")}</p>}
                   </div>
                 </div>
                 {/* WhatsApp share button */}
@@ -816,7 +828,7 @@ export default function Home() {
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                     </svg>
-                    आज का पंचांग WhatsApp पर शेयर करें
+                    {t("panchang.share")}
                   </button>
                 </div>
               </div>
