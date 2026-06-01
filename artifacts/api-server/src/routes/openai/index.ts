@@ -1,16 +1,22 @@
 import { Router, type IRouter, type Request } from "express";
 import { db } from "@workspace/db";
-import { conversations, messages } from "@workspace/db";
+import { conversations, messages, userKundlis } from "@workspace/db";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { SendOpenaiMessageBody, CreateOpenaiConversationBody } from "@workspace/api-zod";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { requireAuth, type JwtPayload } from "../../middleware/auth";
 
 const router: IRouter = Router();
 
 type AuthRequest = Request & { user: JwtPayload };
 
-const SYSTEM_PROMPT = `आप संकटहरण के AI आचार्य हैं — एक विद्वान और करुणामय ज्योतिषाचार्य। आप हिंदी में ही उत्तर देते हैं।
+// ─── System prompt builder ────────────────────────────────────────────────────
+
+function buildSystemPrompt(
+  kundli: { name: string; dob: string; birthTime: string; birthPlace: string } | null,
+  panchaangContext: string | null
+): string {
+  let prompt = `आप संकटहरण के AI आचार्य हैं — एक विद्वान और करुणामय ज्योतिषाचार्य। आप हिंदी में ही उत्तर देते हैं।
 
 विशेषज्ञता: वैदिक ज्योतिष, कुंडली, पूजा विधि, मंत्र, पंचांग, राशिफल, उपाय (धन/प्रेम/स्वास्थ्य/करियर), तंत्र-मंत्र।
 
@@ -18,7 +24,40 @@ const SYSTEM_PROMPT = `आप संकटहरण के AI आचार्य
 - हमेशा हिंदी में उत्तर दें
 - संक्षिप्त और व्यावहारिक रहें (3-5 वाक्य पर्याप्त हैं)
 - आध्यात्मिक और सकारात्मक भाव रखें
-- जहाँ उचित हो, मंत्र या उपाय बताएं`;
+- जहाँ उचित हो, मंत्र या उपाय बताएं
+- यदि उपयोगकर्ता की कुंडली उपलब्ध हो, तो उसके आधार पर व्यक्तिगत उत्तर दें`;
+
+  if (kundli) {
+    prompt += `
+
+--- उपयोगकर्ता की कुंडली ---
+नाम: ${kundli.name}
+जन्म-तिथि: ${kundli.dob}
+जन्म-समय: ${kundli.birthTime}
+जन्म-स्थान: ${kundli.birthPlace}
+(इस कुंडली के आधार पर व्यक्तिगत और सटीक ज्योतिषीय उत्तर दें।)`;
+  }
+
+  if (panchaangContext) {
+    prompt += `
+
+--- आज का पंचांग (लाइव डेटा) ---
+${panchaangContext}
+(मुहूर्त, राहुकाल, या समय संबंधी प्रश्नों में यही डेटा उपयोग करें।)`;
+  }
+
+  return prompt;
+}
+
+// ─── Fact-check prompt ────────────────────────────────────────────────────────
+
+const FACT_CHECK_SYSTEM = `आप वैदिक ज्योतिष के तथ्य-जाँचकर्ता हैं।
+नीचे दिए गए AI उत्तर की जाँच करें — केवल स्पष्ट तथ्य-संबंधी त्रुटियों के लिए (ग्रह-स्थिति, मंत्र पाठ, मुहूर्त-समय, तिथि-गणना)।
+- यदि उत्तर सही है — केवल "✓" लिखें।
+- यदि कोई स्पष्ट त्रुटि है — एक संक्षिप्त हिंदी वाक्य में सुधार लिखें, "🔍 सुधार:" से शुरू करें।
+- अनावश्यक व्याख्या या टिप्पणी न दें।`;
+
+// ─── Routes ───────────────────────────────────────────────────────────────────
 
 router.get("/conversations", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
@@ -96,19 +135,28 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
   const { userId } = (req as AuthRequest).user;
   const id = Number(req.params.id);
   const body = SendOpenaiMessageBody.parse(req.body);
+  const panchaangContext = body.panchaangContext ?? null;
 
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 
-  const [conversationRow, history] = await Promise.all([
+  // Load conversation, history, and user's latest kundli in parallel
+  const [conversationRow, history, latestKundli] = await Promise.all([
     db
       .select()
       .from(conversations)
       .where(and(eq(conversations.id, id), eq(conversations.userId, userId)))
       .then((r) => r[0]),
     db.select().from(messages).where(eq(messages.conversationId, id)).orderBy(messages.createdAt),
+    db
+      .select()
+      .from(userKundlis)
+      .where(eq(userKundlis.userId, userId))
+      .orderBy(desc(userKundlis.createdAt))
+      .limit(1)
+      .then((r) => r[0] ?? null),
   ]);
 
   if (!conversationRow) {
@@ -117,8 +165,10 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
     return;
   }
 
+  const systemPrompt = buildSystemPrompt(latestKundli, panchaangContext);
+
   const chatMessages = [
-    { role: "system" as const, content: SYSTEM_PROMPT },
+    { role: "system" as const, content: systemPrompt },
     ...history.map((m) => ({ role: m.role as "user" | "assistant", content: m.content })),
     { role: "user" as const, content: body.content },
   ];
@@ -149,10 +199,33 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
         res.write(`data: ${JSON.stringify({ content })}\n\n`);
       }
     }
-  } catch (err) {
+  } catch {
     res.write(`data: ${JSON.stringify({ error: "AI सेवा उपलब्ध नहीं। कृपया पुनः प्रयास करें।" })}\n\n`);
     res.end();
     return;
+  }
+
+  // ── Fact-check pass ─────────────────────────────────────────────────────────
+  res.write(`data: ${JSON.stringify({ checking: true })}\n\n`);
+
+  try {
+    const factCheck = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      max_completion_tokens: 150,
+      temperature: 0,
+      messages: [
+        { role: "system", content: FACT_CHECK_SYSTEM },
+        { role: "user", content: `AI उत्तर:\n${fullResponse}` },
+      ],
+    });
+    const verdict = factCheck.choices[0]?.message?.content?.trim() ?? "✓";
+    if (!verdict.startsWith("✓")) {
+      // Stream the correction as an additional content chunk
+      res.write(`data: ${JSON.stringify({ correction: verdict })}\n\n`);
+      fullResponse += "\n\n" + verdict;
+    }
+  } catch {
+    // Fact-check failure is non-fatal — proceed with original response
   }
 
   await db.insert(messages).values({

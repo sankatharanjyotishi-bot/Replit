@@ -258,6 +258,9 @@ components:
       properties:
         content:
           type: string
+        panchaangContext:
+          type: string
+          description: Optional panchang summary string (sunrise, sunset, rahukaal, abhijit) for the current day
       required:
         - content
     OpenaiConversationWithMessages:

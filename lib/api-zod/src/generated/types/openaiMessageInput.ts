@@ -8,4 +8,5 @@
 
 export interface OpenaiMessageInput {
   content: string;
+  panchaangContext?: string;
 }

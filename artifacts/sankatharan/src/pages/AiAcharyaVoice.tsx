@@ -5,12 +5,63 @@ import { useAuth } from "@/context/AuthContext";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode   = "home" | "puja" | "ai-chat";
-type VoiceStatus = "idle" | "listening" | "processing" | "speaking" | "error";
+type VoiceStatus = "idle" | "listening" | "processing" | "checking" | "speaking" | "error";
 interface PujaStep { title: string; instruction: string; mantra: string; }
 interface PujaItem { id: string; emoji: string; name: string; desc: string; duration: string; gradient: string; steps: PujaStep[]; }
 interface ChatMsg  { role: "user" | "assistant"; text: string; }
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+// ─── Panchang helpers (NOAA sunrise/sunset) ───────────────────────────────────
+
+function noaaSunTimes(lat: number, lon: number, date: Date): { rise: number; set: number } {
+  const JD = date.getTime() / 86400000 + 2440587.5;
+  const n  = JD - 2451545.0;
+  const L  = (280.46 + 0.9856474 * n) % 360;
+  const g  = ((357.528 + 0.9856003 * n) % 360) * Math.PI / 180;
+  const lambda = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI / 180;
+  const epsilon = (23.439 - 0.0000004 * n) * Math.PI / 180;
+  const sinDec = Math.sin(epsilon) * Math.sin(lambda);
+  const dec = Math.asin(sinDec);
+  const B = ((360 / 365) * (n - 81)) * Math.PI / 180;
+  const eotMin = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  const latR = lat * Math.PI / 180;
+  const cosH = (Math.cos(90.833 * Math.PI / 180) - Math.sin(latR) * sinDec) /
+               (Math.cos(latR) * Math.cos(dec));
+  if (Math.abs(cosH) > 1) return { rise: 6, set: 18 };
+  const H = Math.acos(cosH) * 180 / Math.PI;
+  const noon = 12.0 + (82.5 - lon) / 15 - eotMin / 60;
+  return { rise: noon - H / 15, set: noon + H / 15 };
+}
+
+function buildPanchaangContext(lat: number, lon: number): string {
+  const now  = new Date();
+  const vara = now.getDay();
+  const { rise, set } = noaaSunTimes(lat, lon, now);
+  const dayLen = set - rise;
+  const slot   = dayLen / 8;
+  const rahuSlots = [7, 1, 6, 4, 5, 3, 2];
+  const rs = rahuSlots[vara];
+  const rahuStart = rise + (rs - 1) * slot;
+  const muhurtaLen = dayLen / 15;
+  const noon   = (rise + set) / 2;
+  const abStart = noon - muhurtaLen / 2;
+  const abEnd   = noon + muhurtaLen / 2;
+  const varaNames = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+  const fmt = (h: number) => {
+    const hrs  = Math.floor(h);
+    const mins = Math.round((h - hrs) * 60);
+    return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+  };
+  const dateStr = now.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" });
+  const abNote = vara === 3 ? " (बुधवार — वर्जित)" : "";
+  return [
+    `तिथि: ${dateStr} (${varaNames[vara]})`,
+    `सूर्योदय: ${fmt(rise)} | सूर्यास्त: ${fmt(set)}`,
+    `राहुकाल: ${fmt(rahuStart)}–${fmt(rahuStart + slot)}`,
+    `अभिजित मुहूर्त: ${fmt(abStart)}–${fmt(abEnd)}${abNote}`,
+  ].join("\n");
+}
 
 // ─── Puja Library (नित्यकर्म-पूजाप्रकाश) ─────────────────────────────────────
 const PUJAS: PujaItem[] = [
@@ -132,10 +183,8 @@ function ttsSpeak(text: string, onEnd?: () => void) {
     if (hi) utt.voice = hi;
   };
   applyVoice();
-  // Re-apply voice once loaded (first page load — won't change current utt but fixes subsequent ones)
   if (!synth.getVoices().length) synth.addEventListener("voiceschanged", applyVoice, { once: true });
   utt.onend   = onEnd ?? null;
-  // On error (e.g. "interrupted"), still advance the chain so puja doesn't freeze
   utt.onerror = (e: SpeechSynthesisErrorEvent) => { if (e.error !== "interrupted" && onEnd) onEnd(); };
   synth.speak(utt);
 }
@@ -167,6 +216,16 @@ export default function AiAcharyaVoice() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const recRef                        = useRef<any>(null);
   const chatScrollRef                 = useRef<HTMLDivElement>(null);
+
+  // ── geolocation (for panchang context) ────────────────────────────────────
+  const locRef = useRef<{ lat: number; lon: number }>({ lat: 28.6139, lon: 77.209 }); // Delhi default
+
+  useEffect(() => {
+    navigator.geolocation?.getCurrentPosition(
+      (pos) => { locRef.current = { lat: pos.coords.latitude, lon: pos.coords.longitude }; },
+      () => { /* keep Delhi default */ }
+    );
+  }, []);
 
   function setCS(s: VoiceStatus) { chatStatusRef.current = s; setChatStatus(s); }
 
@@ -202,7 +261,6 @@ export default function AiAcharyaVoice() {
     setStepIdx(0);
     setPuja(p);
     setMode("puja");
-    // Must call synchronously inside click-handler — setTimeout breaks gesture context → silent audio
     if (autoAdvRef.current) speakStep(p, 0);
   }, [speakStep]);
 
@@ -260,12 +318,16 @@ export default function AiAcharyaVoice() {
   const sendText = useCallback(async (text: string) => {
     setCS("processing");
     setChatMsgs(prev => [...prev, { role: "user", text }]);
+
+    // Build live panchang context from NOAA calculation
+    const panchaangContext = buildPanchaangContext(locRef.current.lat, locRef.current.lon);
+
     try {
       const id = await ensureConv();
       const res = await fetch(`${BASE}/api/openai/conversations/${id}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ content: text }),
+        body: JSON.stringify({ content: text, panchaangContext }),
       });
       if (!res.ok || !res.body) throw new Error("api_fail");
       const reader = res.body.getReader();
@@ -279,11 +341,19 @@ export default function AiAcharyaVoice() {
         for (const part of parts) {
           if (!part.startsWith("data: ")) continue;
           try {
-            const d = JSON.parse(part.slice(6)) as { content?: string; done?: boolean; error?: string };
+            const d = JSON.parse(part.slice(6)) as {
+              content?: string;
+              done?: boolean;
+              error?: string;
+              checking?: boolean;
+              correction?: string;
+            };
             if (d.error) throw new Error(d.error);
-            if (d.content) full += d.content;
+            if (d.checking) { setCS("checking"); continue; }
+            if (d.correction) { full += "\n\n" + d.correction; continue; }
+            if (d.content)    { full += d.content; continue; }
             if (d.done) break outer;
-          } catch { /* skip */ }
+          } catch { /* skip malformed chunk */ }
         }
       }
       const reply = full || "उत्तर नहीं मिला।";
@@ -320,7 +390,7 @@ export default function AiAcharyaVoice() {
   const handleMic = () => {
     const s = chatStatusRef.current;
     if      (s === "listening") { recRef.current?.stop(); setInterim(""); }
-    else if (s === "speaking")  { window.speechSynthesis.cancel(); setCS("idle"); }
+    else if (s === "speaking" || s === "checking") { window.speechSynthesis.cancel(); setCS("idle"); }
     else if (s === "idle" || s === "error") startListening();
   };
 
@@ -396,7 +466,6 @@ export default function AiAcharyaVoice() {
 
     return (
       <div style={{ maxWidth:480, margin:"0 auto", height:"100dvh", background:"linear-gradient(180deg,#1c1917 0%,#1e0a3c 100%)", display:"flex", flexDirection:"column", overflow:"hidden" }}>
-        {/* Header */}
         <div style={{ padding:"12px 14px 8px", flexShrink:0, background:"rgba(0,0,0,0.3)", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
           <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:7 }}>
             <button onClick={exitPuja} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:8, width:32, height:32, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", flexShrink:0 }}>
@@ -412,7 +481,6 @@ export default function AiAcharyaVoice() {
           </div>
         </div>
 
-        {/* Content */}
         <div style={{ flex:1, overflowY:"auto", padding:"16px 14px 8px" }}>
           {isDone ? (
             <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60dvh", gap:16 }}>
@@ -434,10 +502,8 @@ export default function AiAcharyaVoice() {
           )}
         </div>
 
-        {/* Controls */}
         {!isDone && (
           <div style={{ padding:"10px 16px 24px", flexShrink:0, background:"rgba(0,0,0,0.4)", backdropFilter:"blur(12px)", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
-            {/* Auto-advance row */}
             <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, marginBottom:12 }}>
               <span style={{ color:"#6b7280", fontSize:11 }}>स्वतः आगे बढ़ें</span>
               <div onClick={toggleAutoAdv} style={{ width:40, height:22, borderRadius:11, background:autoAdv?"#7c3aed":"rgba(255,255,255,0.1)", cursor:"pointer", position:"relative", transition:"background 0.2s", flexShrink:0 }}>
@@ -481,6 +547,7 @@ export default function AiAcharyaVoice() {
     : "0 0 0 10px rgba(124,58,237,0.18),0 6px 28px rgba(124,58,237,0.45)";
   const statusText = chatStatus === "listening"  ? "🎙️ सुन रहा हूँ…"
                    : chatStatus === "processing" ? "🤔 विचार कर रहा हूँ…"
+                   : chatStatus === "checking"   ? "🔍 तथ्य-जाँच हो रही है…"
                    : chatStatus === "speaking"   ? "🔊 बोल रहा हूँ…"
                    : chatStatus === "error"      ? "❌ Chrome में खोलें"
                    : "माइक दबाएँ और बोलें";
@@ -494,7 +561,7 @@ export default function AiAcharyaVoice() {
         </button>
         <div style={{ flex:1 }}>
           <h1 className="hindi-title" style={{ color:"#fbbf24", fontSize:17, fontWeight:700, margin:0 }}>AI आचार्य</h1>
-          <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>वॉइस ज्योतिष परामर्श</p>
+          <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>वॉइस ज्योतिष परामर्श • कुंडली-सचेत</p>
         </div>
         {chatMsgs.length > 0 && (
           <button onClick={() => { window.speechSynthesis.cancel(); setChatMsgs([]); convIdRef.current = null; setCS("idle"); }}
@@ -529,11 +596,14 @@ export default function AiAcharyaVoice() {
             </div>
           </div>
         ))}
-        {chatStatus === "processing" && (
+        {(chatStatus === "processing" || chatStatus === "checking") && (
           <div style={{ display:"flex", alignItems:"flex-end", gap:8 }}>
             <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#b91c1c)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13 }}>🕉</div>
             <div style={{ background:"rgba(255,255,255,0.07)", border:"1px solid rgba(124,58,237,0.28)", borderRadius:"18px 18px 18px 4px", padding:"12px 16px", display:"flex", gap:5, alignItems:"center" }}>
-              {[0,1,2].map(i => <div key={i} style={{ width:6, height:6, borderRadius:"50%", background:"#c4b5fd", animation:`typingBounce 1.2s ease-in-out ${i*0.2}s infinite` }} />)}
+              {chatStatus === "checking"
+                ? <span style={{ color:"#a78bfa", fontSize:12 }}>🔍 तथ्य-जाँच…</span>
+                : [0,1,2].map(i => <div key={i} style={{ width:6, height:6, borderRadius:"50%", background:"#c4b5fd", animation:`typingBounce 1.2s ease-in-out ${i*0.2}s infinite` }} />)
+              }
             </div>
           </div>
         )}
@@ -541,7 +611,7 @@ export default function AiAcharyaVoice() {
       </div>
 
       <div style={{ padding:"8px 18px 26px", display:"flex", flexDirection:"column", alignItems:"center", gap:10, flexShrink:0, background:"rgba(0,0,0,0.35)", backdropFilter:"blur(14px)", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
-        <p className="hindi-body" style={{ margin:0, fontSize:13, textAlign:"center", color:chatStatus==="listening"?"#34d399":chatStatus==="speaking"?"#fbbf24":chatStatus==="processing"?"#a78bfa":chatStatus==="error"?"#f87171":"#6b7280" }}>
+        <p className="hindi-body" style={{ margin:0, fontSize:13, textAlign:"center", color:chatStatus==="listening"?"#34d399":chatStatus==="speaking"?"#fbbf24":chatStatus==="processing"||chatStatus==="checking"?"#a78bfa":chatStatus==="error"?"#f87171":"#6b7280" }}>
           {statusText}
         </p>
         <button onClick={handleMic} style={{ width:70, height:70, borderRadius:"50%", border:"none", cursor:"pointer", background:btnGrad, boxShadow:btnShadow, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.25s ease", animation:chatStatus==="listening"?"voiceRipple 1.8s ease-out infinite":"none" }}>
