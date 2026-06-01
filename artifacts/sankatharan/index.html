@@ -45,40 +45,176 @@
     <link rel="apple-touch-icon" href="/logo.png" />
 
     <!-- Structured data — SEO -->
+
+    <!-- 1. WebSite — sitelinks search box eligibility -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "संकटहरण",
+      "alternateName": "Sankatharan",
       "url": "https://www.sankatharan.in",
-      "description": "भारत का पहला AI ज्योतिष मंच",
+      "description": "भारत का पहला AI ज्योतिष मंच — कुंडली, राशिफल, पंचांग, पूजा, उपाय",
+      "inLanguage": "hi",
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://www.sankatharan.in/search?q={search_term_string}",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "https://www.sankatharan.in/rashifal?q={search_term_string}"
+        },
         "query-input": "required name=search_term_string"
       }
     }
     </script>
 
+    <!-- 2. Organization — knowledge panel, logo -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "Sankatharan",
+      "legalName": "Sankatharan",
       "url": "https://www.sankatharan.in",
-      "logo": "https://www.sankatharan.in/icon-512.svg",
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+91-9129224225",
-        "contactType": "customer service",
-        "availableLanguage": "Hindi"
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.sankatharan.in/logo.png",
+        "width": 400,
+        "height": 400
       },
+      "image": "https://www.sankatharan.in/opengraph.jpg",
+      "description": "भारत का पहला AI ज्योतिष मंच। कुंडली, राशिफल, पंचांग, पूजा, उपाय — सब हिंदी में।",
+      "foundingDate": "2024",
+      "areaServed": "IN",
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "telephone": "+91-9129224225",
+          "contactType": "customer service",
+          "availableLanguage": ["Hindi"],
+          "contactOption": "TollFree"
+        }
+      ],
       "sameAs": [
         "https://wa.me/919129224225"
       ]
     }
     </script>
 
+    <!-- 3. SoftwareApplication — app store–style rich result -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "संकटहरण — AI ज्योतिष",
+      "alternateName": "Sankatharan",
+      "url": "https://www.sankatharan.in",
+      "description": "AI आचार्य से कुंडली, राशिफल, पंचांग, उपाय — 24/7 हिंदी में। पहली चैट मुफ्त।",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Android, iOS, Web",
+      "inLanguage": "hi",
+      "screenshot": "https://www.sankatharan.in/opengraph.jpg",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR",
+        "description": "पहली AI चैट बिल्कुल मुफ्त। विशेषज्ञ ज्योतिषाचार्य ₹10/मिनट से।"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "Sankatharan",
+        "url": "https://www.sankatharan.in"
+      }
+    }
+    </script>
+
+    <!-- 4. LocalBusiness / ProfessionalService — maps + local search -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      "name": "संकटहरण — AI ज्योतिष मंच",
+      "url": "https://www.sankatharan.in",
+      "logo": "https://www.sankatharan.in/logo.png",
+      "image": "https://www.sankatharan.in/opengraph.jpg",
+      "description": "AI आधारित वैदिक ज्योतिष सेवाएं — कुंडली, राशिफल, पंचांग, गुण मिलान, अंकज्योतिष, टैरो, हस्तरेखा, वास्तु, और उपाय। पहली चैट मुफ्त।",
+      "telephone": "+91-9129224225",
+      "priceRange": "₹–₹₹",
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "hasOfferCatalog": {
+        "@type": "OfferCatalog",
+        "name": "ज्योतिष सेवाएं",
+        "itemListElement": [
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "AI आचार्य चैट",
+              "description": "24/7 हिंदी में AI ज्योतिष परामर्श",
+              "url": "https://www.sankatharan.in/"
+            },
+            "price": "0",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "जन्म कुंडली",
+              "description": "Vedic जन्म कुंडली — 9 ग्रह, 12 भाव, दोष विश्लेषण",
+              "url": "https://www.sankatharan.in/free-kundli"
+            },
+            "price": "0",
+            "priceCurrency": "INR"
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "विशेषज्ञ ज्योतिषाचार्य",
+              "description": "अनुभवी ज्योतिषाचार्यों से लाइव परामर्श",
+              "url": "https://www.sankatharan.in/"
+            },
+            "price": "10",
+            "priceCurrency": "INR",
+            "priceSpecification": {
+              "@type": "UnitPriceSpecification",
+              "price": "10",
+              "priceCurrency": "INR",
+              "unitText": "प्रति मिनट"
+            }
+          }
+        ]
+      },
+      "sameAs": ["https://wa.me/919129224225"]
+    }
+    </script>
+
+    <!-- 5. ItemList — service pages for sitelinks -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "संकटहरण — सभी सेवाएं",
+      "description": "AI ज्योतिष, कुंडली, राशिफल, पंचांग, उपाय और अधिक",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free कुंडली",      "url": "https://www.sankatharan.in/free-kundli"    },
+        { "@type": "ListItem", "position": 2, "name": "राशिफल",           "url": "https://www.sankatharan.in/rashifal"       },
+        { "@type": "ListItem", "position": 3, "name": "पंचांग",           "url": "https://www.sankatharan.in/panchang"       },
+        { "@type": "ListItem", "position": 4, "name": "उपाय",             "url": "https://www.sankatharan.in/upay"           },
+        { "@type": "ListItem", "position": 5, "name": "गुण मिलान",        "url": "https://www.sankatharan.in/matching"       },
+        { "@type": "ListItem", "position": 6, "name": "अंकज्योतिष",      "url": "https://www.sankatharan.in/numerology"     },
+        { "@type": "ListItem", "position": 7, "name": "टैरो रीडिंग",      "url": "https://www.sankatharan.in/tarot"          },
+        { "@type": "ListItem", "position": 8, "name": "हस्तरेखा",         "url": "https://www.sankatharan.in/palmistry"      },
+        { "@type": "ListItem", "position": 9, "name": "वास्तु शास्त्र",   "url": "https://www.sankatharan.in/vastu"          },
+        { "@type": "ListItem", "position": 10,"name": "पूजा आकाशवाणी",   "url": "https://www.sankatharan.in/puja-akashvani" }
+      ]
+    }
+    </script>
+
+    <!-- 6. FAQPage — FAQ rich results in SERPs -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -89,7 +225,7 @@
           "name": "क्या AI आचार्य से बात करना free है?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "हाँ! संकटहरण पर पहली चैट बिल्कुल मुफ्त है।"
+            "text": "हाँ! संकटहरण पर पहली चैट बिल्कुल मुफ्त है। AI आचार्य 24/7 हिंदी में उत्तर देते हैं।"
           }
         },
         {
@@ -97,7 +233,7 @@
           "name": "कुंडली कैसे बनाएं?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "sankatharan.in/horoscope पर जाएं, जन्म तिथि, समय और स्थान भरें — AI तुरंत कुंडली बनाएगा।"
+            "text": "sankatharan.in/free-kundli पर जाएं, जन्म तिथि, समय और स्थान भरें — AI तुरंत Vedic कुंडली बनाएगा।"
           }
         },
         {
@@ -105,7 +241,7 @@
           "name": "राहुकाल कब होता है?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "राहुकाल हर दिन अलग होता है। आज का राहुकाल sankatharan.in/panchang पर देखें।"
+            "text": "राहुकाल हर दिन अलग होता है। आज का राहुकाल, शुभ मुहूर्त और चौघड़िया sankatharan.in/panchang पर देखें।"
           }
         },
         {
@@ -113,7 +249,23 @@
           "name": "ज्योतिषी से बात करने का खर्च कितना है?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "संकटहरण पर ज्योतिषाचार्य से बात करना ₹10/मिनट से शुरू होता है। पहली चैट मुफ्त है।"
+            "text": "संकटहरण पर ज्योतिषाचार्य से बात करना ₹10/मिनट से शुरू होता है। पहली AI चैट मुफ्त है।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "क्या संकटहरण एक app है?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "हाँ, संकटहरण एक Progressive Web App (PWA) है। इसे Android और iOS पर 'Add to Home Screen' से Install किया जा सकता है — बिना Play Store के।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "गुण मिलान (Kundli Milan) कैसे करें?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "sankatharan.in/matching पर वर और वधू की जन्म जानकारी भरें। AI अष्टकूट गुण मिलान, मंगल दोष और नाड़ी दोष की जाँच करेगा।"
           }
         }
       ]
