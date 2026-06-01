@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
+import { useDarkMode } from "@/hooks/useDarkMode";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -641,6 +642,7 @@ export default function Horoscope() {
   const [, navigate] = useLocation();
   const { user, token } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
+  const [formStep, setFormStep] = useState(0); // progressive form: 0=name/gender 1=dob/tob 2=place
   const [result, setResult] = useState<KundliResult | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("chart");
   const [loading, setLoading] = useState(false);
@@ -656,8 +658,11 @@ export default function Horoscope() {
     }
   }, [result, activeTab]);
 
+  const { isDark, toggle: toggleDark } = useDarkMode();
+
   const fillSample = (name: string, dob: string, tob: string, pob: string) => {
     setForm({ name, dob, tob, pob, gender: "पुरुष" });
+    setFormStep(2); // jump to final step — all fields pre-filled
     setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
   };
 
@@ -733,22 +738,32 @@ export default function Horoscope() {
     <div className="min-h-screen w-full flex justify-center" style={{ background: "#fff7ed", paddingBottom: 90 }}>
       <div className="w-full max-w-lg">
 
-        {/* Loading Overlay */}
+        {/* Skeleton loading — inline, replaces full-screen overlay */}
         {loading && (
-          <div style={{ position: "fixed", inset: 0, background: "rgba(127,29,29,0.92)", zIndex: 200,
-            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20 }}>
-            <div className="hindi-title" style={{ fontSize: 64, color: "#fbbf24",
-              animation: "omPulse 1.5s ease-in-out infinite" }}>ॐ</div>
-            <div className="hindi-body" style={{ color: "#fde8d0", fontSize: 16, textAlign: "center", lineHeight: 1.7 }}>
-              कुंडली बन रही है...<br/>
-              <span style={{ fontSize: 13, opacity: 0.7 }}>ग्रह स्थिति गणना हो रही है</span>
+          <div style={{ padding: "20px 16px 0" }}>
+            {/* OM + status */}
+            <div style={{ display: "flex", alignItems: "center", gap: 12, justifyContent: "center",
+              padding: "18px 0 14px" }}>
+              <span className="hindi-title" style={{ fontSize: 28, color: "#b91c1c",
+                animation: "omPulse 1.5s ease-in-out infinite" }}>ॐ</span>
+              <span className="hindi-body" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 600 }}>
+                कुंडली बन रही है...
+              </span>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              {[0, 0.2, 0.4].map((d, i) => (
-                <div key={i} style={{ width: 8, height: 8, borderRadius: "50%", background: "#fbbf24",
-                  animation: `omPulse 1.2s infinite ${d}s` }} />
+            {/* Person card skeleton */}
+            <div className="skeleton" style={{ height: 92, borderRadius: 18, marginBottom: 14 }} />
+            {/* Tab row skeleton */}
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              {[1,2,3,4].map(i => (
+                <div key={i} className="skeleton" style={{ height: 34, flex: 1, borderRadius: 10 }} />
               ))}
             </div>
+            {/* Chart skeleton */}
+            <div className="skeleton" style={{ height: 270, borderRadius: 18, marginBottom: 14 }} />
+            {/* Planet rows skeleton */}
+            {[1,2,3,4,5,6].map(i => (
+              <div key={i} className="skeleton" style={{ height: 42, borderRadius: 10, marginBottom: 8 }} />
+            ))}
           </div>
         )}
 
@@ -774,6 +789,12 @@ export default function Horoscope() {
                 </div>
               </div>
             </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <button className="dark-toggle" onClick={toggleDark}
+                title={isDark ? "Light mode" : "Dark mode"}
+                aria-label="Toggle dark mode">
+                {isDark ? "☀️" : "🌙"}
+              </button>
             {result && (
               <button onClick={() => shareKundliWA(form, result)}
                 style={{ background: "none", border: "none", cursor: "pointer", fontSize: 22, color: "#25d366" }}>
@@ -782,6 +803,7 @@ export default function Horoscope() {
                 </svg>
               </button>
             )}
+            </div>
           </div>
         </header>
 
@@ -816,56 +838,91 @@ export default function Horoscope() {
           </div>
         </div>
 
-        {/* Form */}
+        {/* Form — 3-step progressive */}
         <div style={{ padding: "20px 16px 0" }}>
           <div style={{ background: "#fff", borderRadius: 20, boxShadow: "0 4px 24px rgba(180,60,0,0.12)",
             border: "1px solid rgba(185,28,28,0.08)", padding: 20 }}>
 
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
-              <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
-              <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700 }}>जन्म विवरण भरें</h3>
-            </div>
-
-            {/* Sample buttons */}
-            <div style={{ marginBottom: 16 }}>
-              <p style={{ fontSize: 11, color: "#9ca3af", marginBottom: 8 }}>त्वरित उदाहरण:</p>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                {[
-                  ["राहुल (1990)", "राहुल शर्मा","1990-05-15","10:30","Delhi"],
-                  ["प्रिया (1995)", "प्रिया देवी","1995-11-22","06:15","Mumbai"],
-                  ["अर्जुन (1985)", "अर्जुन सिंह","1985-03-08","14:45","Varanasi"],
-                ].map(([label, ...args]) => (
-                  <button key={label}
-                    onClick={() => fillSample(...(args as [string,string,string,string]))}
-                    className="hindi-body"
-                    style={{ fontSize: 11, background: "#fff7ed", border: "1px solid rgba(185,28,28,0.2)",
-                      color: "#7f1d1d", padding: "4px 10px", borderRadius: 99, cursor: "pointer" }}>
-                    {label}
-                  </button>
+            {/* Step header */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
+                <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700 }}>
+                  {formStep === 0 ? "आपका परिचय" : formStep === 1 ? "जन्म तिथि व समय" : "जन्म स्थान"}
+                </h3>
+              </div>
+              {/* Step progress pills */}
+              <div style={{ display: "flex", gap: 5, alignItems: "center" }}>
+                {[0,1,2].map(i => (
+                  <div key={i} className="step-dot" style={{
+                    width: i === formStep ? 22 : 8,
+                    background: i <= formStep ? "#b91c1c" : "rgba(185,28,28,0.15)",
+                  }} />
                 ))}
+                <span style={{ fontSize: 10, color: "#9ca3af", marginLeft: 4 }}>{formStep + 1}/3</span>
               </div>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {/* Name */}
-              <div>
-                <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
-                  marginBottom: 6, display: "block" }}>👤 पूरा नाम</label>
-                <div style={{ position: "relative" }}>
-                  <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)",
-                    color: "#b91c1c", fontSize: 13, pointerEvents: "none" }}>👤</span>
+
+              {/* ── Step 0: Name + Gender ── */}
+              {formStep === 0 && <>
+                {/* Quick examples */}
+                <div>
+                  <p style={{ fontSize: 11, color: "#9ca3af", marginBottom: 8 }}>त्वरित उदाहरण (सभी भर देगा):</p>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    {[
+                      ["राहुल (1990)", "राहुल शर्मा","1990-05-15","10:30","Delhi"],
+                      ["प्रिया (1995)", "प्रिया देवी","1995-11-22","06:15","Mumbai"],
+                      ["अर्जुन (1985)", "अर्जुन सिंह","1985-03-08","14:45","Varanasi"],
+                    ].map(([label, ...args]) => (
+                      <button key={label}
+                        onClick={() => fillSample(...(args as [string,string,string,string]))}
+                        className="hindi-body"
+                        style={{ fontSize: 11, background: "#fff7ed", border: "1px solid rgba(185,28,28,0.2)",
+                          color: "#7f1d1d", padding: "4px 10px", borderRadius: 99, cursor: "pointer" }}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Name */}
+                <div>
+                  <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                    marginBottom: 6, display: "block" }}>👤 पूरा नाम</label>
                   <input type="text" placeholder="जैसे: राहुल कुमार शर्मा"
                     value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     data-testid="input-name"
                     className="kundli-input"
                     style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                      padding: "11px 14px 11px 36px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
                       background: "#fff7ed", boxSizing: "border-box" }} />
                 </div>
-              </div>
 
-              {/* DOB + TOB */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                {/* Gender */}
+                <div>
+                  <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                    marginBottom: 6, display: "block" }}>🧑 लिंग</label>
+                  <div style={{ display: "flex", gap: 10 }}>
+                    {["पुरुष","महिला"].map(g => (
+                      <label key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
+                        style={{ flex: 1, display: "flex", alignItems: "center", gap: 8,
+                          background: form.gender === g ? "#fff7ed" : "#fff",
+                          border: `1.5px solid ${form.gender === g ? "#b91c1c" : "rgba(185,28,28,0.2)"}`,
+                          borderRadius: 12, padding: "10px 14px", cursor: "pointer" }}>
+                        <input type="radio" name="gender" value={g} checked={form.gender === g}
+                          onChange={() => setForm(f => ({ ...f, gender: g }))}
+                          style={{ accentColor: "#b91c1c" }} />
+                        <span className="hindi-body" style={{ fontSize: 13, color: "#3b1a08" }}>{g}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </>}
+
+              {/* ── Step 1: DOB + TOB ── */}
+              {formStep === 1 && <>
                 <div>
                   <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
                     marginBottom: 6, display: "block" }}>📅 जन्म तिथि</label>
@@ -873,68 +930,84 @@ export default function Horoscope() {
                     value={form.dob} onChange={e => setForm(f => ({ ...f, dob: e.target.value }))}
                     data-testid="input-dob"
                     style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      padding: "12px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
                       background: "#fff7ed", boxSizing: "border-box" }} />
                 </div>
                 <div>
                   <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
-                    marginBottom: 6, display: "block" }}>⏰ जन्म समय</label>
+                    marginBottom: 6, display: "block" }}>⏰ जन्म समय <span style={{ fontWeight: 400, color: "#9ca3af" }}>(वैकल्पिक)</span></label>
                   <input type="time"
                     value={form.tob} onChange={e => setForm(f => ({ ...f, tob: e.target.value }))}
                     data-testid="input-tob"
                     style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                      padding: "11px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      padding: "12px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
                       background: "#fff7ed", boxSizing: "border-box" }} />
+                  <p style={{ fontSize: 11, color: "#9ca3af", marginTop: 5 }}>
+                    समय न पता हो तो खाली छोड़ें — सूर्योदय का उपयोग होगा
+                  </p>
                 </div>
-              </div>
+              </>}
 
-              {/* Place */}
-              <div>
-                <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
-                  marginBottom: 6, display: "block" }}>📍 जन्म स्थान</label>
-                <div style={{ position: "relative" }}>
-                  <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)",
-                    color: "#b91c1c", fontSize: 13, pointerEvents: "none" }}>📍</span>
+              {/* ── Step 2: Place + Generate ── */}
+              {formStep === 2 && <>
+                <div>
+                  <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                    marginBottom: 6, display: "block" }}>📍 जन्म स्थान</label>
                   <input type="text" placeholder="जैसे: Delhi, Mumbai, Varanasi"
                     value={form.pob} onChange={e => setForm(f => ({ ...f, pob: e.target.value }))}
                     data-testid="input-pob"
                     className="kundli-input"
                     style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                      padding: "11px 14px 11px 36px", fontSize: 13, outline: "none", color: "#3b1a08",
+                      padding: "12px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
                       background: "#fff7ed", boxSizing: "border-box" }} />
                 </div>
-              </div>
 
-              {/* Gender */}
-              <div>
-                <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
-                  marginBottom: 6, display: "block" }}>🧑 लिंग</label>
-                <div style={{ display: "flex", gap: 10 }}>
-                  {["पुरुष","महिला"].map(g => (
-                    <label key={g} onClick={() => setForm(f => ({ ...f, gender: g }))}
-                      style={{ flex: 1, display: "flex", alignItems: "center", gap: 8,
-                        background: form.gender === g ? "#fff7ed" : "#fff",
-                        border: `1.5px solid ${form.gender === g ? "#b91c1c" : "rgba(185,28,28,0.2)"}`,
-                        borderRadius: 12, padding: "10px 14px", cursor: "pointer" }}>
-                      <input type="radio" name="gender" value={g} checked={form.gender === g}
-                        onChange={() => setForm(f => ({ ...f, gender: g }))}
-                        style={{ accentColor: "#b91c1c" }} />
-                      <span className="hindi-body" style={{ fontSize: 13, color: "#3b1a08" }}>{g}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+                {/* Summary of entered data */}
+                {(form.name || form.dob) && (
+                  <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 14px",
+                    border: "1px solid rgba(185,28,28,0.12)" }}>
+                    <p style={{ fontSize: 11, color: "#9ca3af", marginBottom: 5 }}>जानकारी सारांश:</p>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                      {form.name && <span className="hindi-body" style={{ fontSize: 12, color: "#3b1a08" }}>👤 {form.name} ({form.gender})</span>}
+                      {form.dob && <span className="hindi-body" style={{ fontSize: 12, color: "#3b1a08" }}>📅 {form.dob}{form.tob ? ` ⏰ ${form.tob}` : ""}</span>}
+                    </div>
+                  </div>
+                )}
 
-              <button onClick={generate} disabled={!form.dob || loading}
-                data-testid="button-generate"
-                style={{ width: "100%", padding: 14, border: "none", borderRadius: 14,
-                  background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
-                  color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer",
-                  fontFamily: "'Noto Serif Devanagari', serif",
-                  boxShadow: "0 4px 20px rgba(185,28,28,0.35)",
-                  opacity: !form.dob || loading ? 0.6 : 1 }}>
-                🔯 कुंडली बनाएं
-              </button>
+                <button onClick={generate} disabled={!form.dob || loading}
+                  data-testid="button-generate"
+                  style={{ width: "100%", padding: 14, border: "none", borderRadius: 14,
+                    background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+                    color: "#fff", fontWeight: 700, fontSize: 15, cursor: "pointer",
+                    fontFamily: "'Noto Serif Devanagari', serif",
+                    boxShadow: "0 4px 20px rgba(185,28,28,0.35)",
+                    opacity: !form.dob || loading ? 0.6 : 1 }}>
+                  🔯 कुंडली बनाएं
+                </button>
+              </>}
+
+              {/* Navigation: Back / Next */}
+              <div style={{ display: "flex", gap: 10 }}>
+                {formStep > 0 && (
+                  <button onClick={() => setFormStep(s => s - 1)}
+                    className="hindi-body"
+                    style={{ flex: 1, padding: "11px 0", border: "1.5px solid rgba(185,28,28,0.25)",
+                      borderRadius: 12, background: "#fff", color: "#7f1d1d", fontSize: 13,
+                      fontWeight: 600, cursor: "pointer" }}>
+                    ← वापस
+                  </button>
+                )}
+                {formStep < 2 && (
+                  <button onClick={() => setFormStep(s => s + 1)}
+                    className="hindi-body"
+                    style={{ flex: 1, padding: "11px 0", border: "none", borderRadius: 12,
+                      background: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+                      color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
+                      boxShadow: "0 3px 14px rgba(185,28,28,0.3)" }}>
+                    आगे →
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

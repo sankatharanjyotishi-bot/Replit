@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { getLangData } from "@/i18n";
+import { useDarkMode } from "@/hooks/useDarkMode";
+import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
@@ -202,6 +204,10 @@ export default function Home() {
   const inputRef = useRef<HTMLInputElement>(null);
   const { t, i18n: i18nInst } = useTranslation();
   const ld = getLangData(i18nInst.language);
+  const { isDark, toggle: toggleDark } = useDarkMode();
+  const { progress: ptrProgress, triggered: ptrTriggered } = usePullToRefresh({
+    onRefresh: () => setTodayKey(new Date().toDateString()),
+  });
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -343,6 +349,20 @@ export default function Home() {
     <div className="min-h-screen bg-background w-full flex justify-center pb-20">
       <div className="w-full max-w-lg bg-background shadow-xl relative">
 
+        {/* Pull-to-refresh indicator */}
+        {ptrProgress > 0 && (
+          <div className="ptr-indicator" style={{ height: Math.min(ptrProgress * 60, 52) }}>
+            <span style={{
+              fontSize: 20, color: "#b91c1c",
+              transform: `rotate(${ptrProgress >= 1 ? 360 : ptrProgress * 270}deg)`,
+              display: "inline-block",
+              transition: ptrProgress >= 1 ? "transform 0.3s" : "none",
+            }}>
+              {ptrTriggered ? "✓" : "↓"}
+            </span>
+          </div>
+        )}
+
         {/* 1. Sticky Header */}
         <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-orange-100 px-4 py-3 flex items-center justify-between shadow-sm">
           <div className="flex items-center gap-2.5">
@@ -369,6 +389,9 @@ export default function Home() {
             </div>
             <Wallet className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-wallet" onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
             <Receipt className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-receipt" onClick={() => navigate(user ? "/profile" : "/login")} />
+            <button className="dark-toggle" onClick={toggleDark} title={isDark ? "Light mode" : "Dark mode"} aria-label="Toggle dark mode">
+              {isDark ? "☀️" : "🌙"}
+            </button>
           </div>
         </header>
 
@@ -1330,7 +1353,7 @@ export default function Home() {
         </a>
 
         {/* 12. Bottom Navigation Bar — 4 tabs + More */}
-        <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>
+        <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2 bottom-nav-ios" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>
           <div className="flex items-center justify-around">
             {/* होम */}
             <button onClick={() => setActiveTab("home")}
