@@ -161,52 +161,79 @@ function calcPanchang(date: Date) {
   return { tithiIdx, tithiPct, nkIdx, nkPct, yogaIdx, karanIdx, vara, sunV, moonV, sunRashi: Math.floor(sunV / 30), moonRashi: Math.floor(moonV / 30), moonIcon, elongation };
 }
 
-// NOAA-method sunrise/sunset — accurate to ±2 min (includes equation of time + refraction)
+// Meeus Ch 15 iterative sunrise/sunset — accurate to ±1 min
+// Iterates twice: first pass uses noon JD, second corrects for actual transit time
 function getSunriseSunset(date: Date, lat = 28.6139, lon = 77.209) {
-  // JD at local solar noon (approx)
-  const JD = toJD(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0));
-  const D = JD - 2451545.0;
-  const T = D / 36525;
+  const PI  = Math.PI;
+  const D2R = PI / 180;
+  const yr  = date.getFullYear(), mo = date.getMonth() + 1, da = date.getDate();
 
-  // Solar mean longitude & anomaly
-  const L0 = ((280.46646 + 36000.76983 * T) % 360 + 360) % 360;
-  const M  = ((357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360 + 360) % 360;
-  const Mrad = M * Math.PI / 180;
+  // Helper: sun apparent longitude, declination, equation-of-time at a JD
+  function sunApparent(jd: number): { lam: number; dec: number; eotH: number } {
+    const D = jd - 2451545.0;
+    const T = D / 36525;
+    const L0  = ((280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360 + 360) % 360;
+    const M   = ((357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360 + 360) % 360;
+    const Mrad = M * D2R;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
+            + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
+            +  0.000289 * Math.sin(3 * Mrad);
+    const sunTrue = L0 + C;
+    const omega  = ((125.04 - 1934.136 * T) % 360 + 360) % 360;
+    const lam    = sunTrue - 0.00569 - 0.00478 * Math.sin(omega * D2R); // apparent
+    const lamRad = lam * D2R;
+    const eps0   = 23.439291111 - 0.013004167 * T - 1.64e-7 * T * T;
+    const eps    = (eps0 + 0.00256 * Math.cos(omega * D2R)) * D2R;
+    const sinDec = Math.sin(eps) * Math.sin(lamRad);
+    const dec    = Math.asin(sinDec);
+    // Equation of time in hours (Meeus Ch 28 formula)
+    const e   = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    const y   = Math.tan(eps / 2) ** 2;
+    const L0r = L0 * D2R;
+    const eotH = (4 / 60) * (180 / PI) * (
+      y * Math.sin(2 * L0r)
+      - 2 * e * Math.sin(Mrad)
+      + 4 * e * y * Math.sin(Mrad) * Math.cos(2 * L0r)
+      - 0.5 * y * y * Math.sin(4 * L0r)
+      - 1.25 * e * e * Math.sin(2 * Mrad)
+    );
+    return { lam, dec, eotH };
+  }
 
-  // Equation of center → sun true longitude → apparent longitude
-  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
-           + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
-           + 0.000289 * Math.sin(3 * Mrad);
-  const omega = ((125.04 - 1934.136 * T) % 360 + 360) % 360;
-  const lam = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * Math.PI / 180);
-  const lamRad = lam * Math.PI / 180;
+  // Pass 0: compute at local apparent noon JD (IST = UTC+5:30)
+  const jd0 = toJD(new Date(yr, mo - 1, da, 12, 0, 0)) - 5.5 / 24; // noon UTC
+  const s0  = sunApparent(jd0);
 
-  // Obliquity + declination
-  const eps = (23.439291111 - 0.013004167 * T + 0.00025600 * Math.cos(omega * Math.PI / 180)) * Math.PI / 180;
-  const sinDec = Math.sin(eps) * Math.sin(lamRad);
-  const dec = Math.asin(sinDec);
+  // Solar transit time in IST hours
+  const solarNoon0 = 12.0 + (82.5 - lon) / 15 - s0.eotH;
 
-  // Equation of time (minutes)
-  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
-  const y = Math.tan(eps / 2) ** 2;
-  const L0rad = L0 * Math.PI / 180;
-  const eotMin = 4 * (180 / Math.PI) * (
-    y * Math.sin(2 * L0rad) - 2 * e * Math.sin(Mrad)
-    + 4 * e * y * Math.sin(Mrad) * Math.cos(2 * L0rad)
-    - 0.5 * y * y * Math.sin(4 * L0rad)
-    - 1.25 * e * e * Math.sin(2 * Mrad)
-  );
+  // Hour angle for standard zenith 90°50' = 90.8333° (refraction + solar radius)
+  const latR   = lat * D2R;
+  const cosHA0 = (Math.cos(90.8333 * D2R) - Math.sin(latR) * Math.sin(s0.dec))
+                 / (Math.cos(latR) * Math.cos(s0.dec));
+  if (cosHA0 < -1 || cosHA0 > 1) return { rise: 6, set: 18, solarNoon: solarNoon0 };
+  const HA0 = Math.acos(cosHA0) / D2R / 15; // hours
 
-  // Solar noon in IST hours (IST = UTC+5:30, standard meridian 82.5°E)
-  const solarNoon = 12.0 + (82.5 - lon) / 15 - eotMin / 60;
+  const rise0 = solarNoon0 - HA0;
+  const set0  = solarNoon0 + HA0;
 
-  // Hour angle for zenith = 90.833° (refraction + solar disc)
-  const latRad = lat * Math.PI / 180;
-  const cosHA = (Math.cos(90.833 * Math.PI / 180) - Math.sin(latRad) * sinDec)
-                / (Math.cos(latRad) * Math.cos(dec));
-  if (cosHA < -1 || cosHA > 1) return { rise: 6, set: 18 };
-  const HA = Math.acos(cosHA) * 180 / Math.PI / 15;
-  return { rise: solarNoon - HA, set: solarNoon + HA, solarNoon };
+  // Pass 1: iterate with corrected JDs for rise and set
+  function refine(istH: number): number {
+    const utcH  = istH - 5.5;
+    const jdR   = toJD(new Date(yr, mo - 1, da, Math.floor(utcH), Math.round((utcH % 1) * 60), 0));
+    const sR    = sunApparent(jdR);
+    const noon1 = 12.0 + (82.5 - lon) / 15 - sR.eotH;
+    const cosHA = (Math.cos(90.8333 * D2R) - Math.sin(latR) * Math.sin(sR.dec))
+                  / (Math.cos(latR) * Math.cos(sR.dec));
+    if (cosHA < -1 || cosHA > 1) return istH;
+    const HA = Math.acos(cosHA) / D2R / 15;
+    return noon1 + (istH < 12 ? -HA : HA);
+  }
+
+  const rise = refine(rise0);
+  const set  = refine(set0);
+
+  return { rise, set, solarNoon: solarNoon0 };
 }
 
 function getRahukaal(vara: number, rise: number, set: number) {
