@@ -98,6 +98,34 @@ function toJD(d: Date) {
   return day + Math.floor((153 * M + 2) / 5) + 365 * Y + Math.floor(Y / 4) - Math.floor(Y / 100) + Math.floor(Y / 400) - 32045 + (h - 12) / 24;
 }
 
+// Dur Muhurta (inauspicious periods) — muhurta number within the 15 day muhurtas (1-indexed)
+const DUR_MUHURTA: Record<number, number[]> = {
+  0: [5], 1: [7, 8], 2: [6, 7], 3: [3], 4: [6], 5: [10, 11], 6: [6],
+};
+
+// Visha Ghati position within each nakshatra (1-indexed out of 60 ghatis per nakshatra)
+// Order: Ashwini → Revati
+const VISHA_GHATI = [21,11,23,35,21,57,3,33,3,41,13,5,25,9,27,21,5,11,37,11,9,21,31,21,17,3,45];
+
+// Bhadra = Vishti Karana: karana index 0..59; Vishti repeats every 7 in the variable group
+function isBhadra(elongation: number) {
+  const k = Math.floor(elongation / 6);
+  if (k === 0 || k >= 57) return false; // fixed karanas
+  return (k - 1) % 7 === 6;
+}
+// Hours until current Vishti karana ends (elongation grows ~12.19°/day)
+function bhadraEndsInHours(elongation: number) {
+  const next = (Math.floor(elongation / 6) + 1) * 6;
+  return (next - elongation) / 12.19 * 24;
+}
+// Vishaghati: 24-min poison period at a fixed ghati within each nakshatra
+function isVishaghati(moonV: number) {
+  const nkSize = 360 / 27;
+  const nkIdx = Math.floor(moonV / nkSize);
+  const ghati = Math.floor(((moonV % nkSize) / nkSize) * 60) + 1;
+  return ghati === VISHA_GHATI[nkIdx];
+}
+
 function calcPanchang(date: Date) {
   const JD = toJD(date);
   const D = JD - 2451545.0;
@@ -133,12 +161,52 @@ function calcPanchang(date: Date) {
   return { tithiIdx, tithiPct, nkIdx, nkPct, yogaIdx, karanIdx, vara, sunV, moonV, sunRashi: Math.floor(sunV / 30), moonRashi: Math.floor(moonV / 30), moonIcon, elongation };
 }
 
-function getSunriseSunset(date: Date, lat = 28.6, lon = 77.2) {
-  const doy = Math.floor((date.getTime() - new Date(date.getFullYear(), 0, 1).getTime()) / 86400000);
-  const dec = 23.45 * Math.sin((360 / 365 * (doy - 81)) * Math.PI / 180);
-  const ha = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat * Math.PI / 180) * Math.tan(dec * Math.PI / 180)))) * 180 / Math.PI;
-  const noon = 12 - (lon - 75) / 15;
-  return { rise: noon - ha / 15, set: noon + ha / 15 };
+// NOAA-method sunrise/sunset — accurate to ±2 min (includes equation of time + refraction)
+function getSunriseSunset(date: Date, lat = 28.6139, lon = 77.209) {
+  // JD at local solar noon (approx)
+  const JD = toJD(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0));
+  const D = JD - 2451545.0;
+  const T = D / 36525;
+
+  // Solar mean longitude & anomaly
+  const L0 = ((280.46646 + 36000.76983 * T) % 360 + 360) % 360;
+  const M  = ((357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360 + 360) % 360;
+  const Mrad = M * Math.PI / 180;
+
+  // Equation of center → sun true longitude → apparent longitude
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
+           + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
+           + 0.000289 * Math.sin(3 * Mrad);
+  const omega = ((125.04 - 1934.136 * T) % 360 + 360) % 360;
+  const lam = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * Math.PI / 180);
+  const lamRad = lam * Math.PI / 180;
+
+  // Obliquity + declination
+  const eps = (23.439291111 - 0.013004167 * T + 0.00025600 * Math.cos(omega * Math.PI / 180)) * Math.PI / 180;
+  const sinDec = Math.sin(eps) * Math.sin(lamRad);
+  const dec = Math.asin(sinDec);
+
+  // Equation of time (minutes)
+  const e = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+  const y = Math.tan(eps / 2) ** 2;
+  const L0rad = L0 * Math.PI / 180;
+  const eotMin = 4 * (180 / Math.PI) * (
+    y * Math.sin(2 * L0rad) - 2 * e * Math.sin(Mrad)
+    + 4 * e * y * Math.sin(Mrad) * Math.cos(2 * L0rad)
+    - 0.5 * y * y * Math.sin(4 * L0rad)
+    - 1.25 * e * e * Math.sin(2 * Mrad)
+  );
+
+  // Solar noon in IST hours (IST = UTC+5:30, standard meridian 82.5°E)
+  const solarNoon = 12.0 + (82.5 - lon) / 15 - eotMin / 60;
+
+  // Hour angle for zenith = 90.833° (refraction + solar disc)
+  const latRad = lat * Math.PI / 180;
+  const cosHA = (Math.cos(90.833 * Math.PI / 180) - Math.sin(latRad) * sinDec)
+                / (Math.cos(latRad) * Math.cos(dec));
+  if (cosHA < -1 || cosHA > 1) return { rise: 6, set: 18 };
+  const HA = Math.acos(cosHA) * 180 / Math.PI / 15;
+  return { rise: solarNoon - HA, set: solarNoon + HA, solarNoon };
 }
 
 function getRahukaal(vara: number, rise: number, set: number) {
@@ -230,14 +298,24 @@ export default function Panchang() {
   const [chogDay, setChogDay] = useState(true);
   const [tab, setTab] = useState<"today" | "week" | "festivals">("today");
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
+  const [loc, setLoc] = useState({ lat: 28.6139, lon: 77.209, isGps: false });
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      pos => setLoc({ lat: pos.coords.latitude, lon: pos.coords.longitude, isGps: true }),
+      () => {},
+      { timeout: 8000 }
+    );
+  }, []);
+
   const p = calcPanchang(now);
-  const { rise, set } = getSunriseSunset(now);
+  const { rise, set } = getSunriseSunset(now, loc.lat, loc.lon);
   const slot = (set - rise) / 8;
   const rahukaal = getRahukaal(p.vara, rise, set);
   const yamaghanta = getYamaghanta(p.vara, rise, set);
@@ -246,14 +324,35 @@ export default function Panchang() {
   const mantra = MANTRAS[p.vara % MANTRAS.length];
   const chog = getChoghadiya(p.vara, rise, set, chogDay);
 
-  const muhurtas = [
-    { name: "ब्रह्म मुहूर्त", icon: "🌅", start: rise - (2 * slot) / 3, end: rise - slot / 3, type: "shubh" as const, desc: "ध्यान, पूजा, अध्ययन" },
-    { name: "अभिजित मुहूर्त", icon: "☀️", start: rise + 5.5 * slot, end: rise + 6.5 * slot, type: "shubh" as const, desc: "नया कार्य, यात्रा, व्यापार" },
-    { name: "विजय मुहूर्त", icon: "⚡", start: rise + 6 * slot, end: rise + 6.5 * slot, type: "shubh" as const, desc: "शत्रु जय, महत्वपूर्ण कार्य" },
-    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - slot / 4, end: set + slot / 4, type: "shubh" as const, desc: "पूजा, संगीत, विवाह" },
-    { name: "राहुकाल", icon: "⛔", start: rahukaal.start, end: rahukaal.end, type: "rahukaal" as const, desc: "नया कार्य न करें" },
-    { name: "यमघंट काल", icon: "⚠️", start: yamaghanta.start, end: yamaghanta.end, type: "ashubh" as const, desc: "शुभ कार्य वर्जित" },
-    { name: "गुलिक काल", icon: "⚠️", start: gulikStart.start, end: gulikStart.end, type: "ashubh" as const, desc: "विवाद, यात्रा न करें" },
+  // Proper muhurta calculations
+  const muhurtaLen = (set - rise) / 15;    // 1 of 15 day-muhurtas
+  const noon       = (rise + set) / 2;     // solar noon ≈ midday
+
+  // Bhadra & Vishaghati
+  const bhadraActive      = isBhadra(p.elongation);
+  const bhadraEndTime     = bhadraActive ? fmtTime((nowH + bhadraEndsInHours(p.elongation)) % 24) : null;
+  const vishaghatiActive  = isVishaghati(p.moonV);
+
+  // Dur Muhurta slots for today's vara
+  const durSlots = DUR_MUHURTA[p.vara].map(n => ({
+    start: rise + (n - 1) * muhurtaLen,
+    end:   rise + n * muhurtaLen,
+  }));
+
+  type MT = "shubh" | "rahukaal" | "ashubh";
+  const muhurtas: { name: string; icon: string; start: number; end: number; type: MT; desc: string }[] = [
+    { name: "ब्रह्म मुहूर्त",  icon: "🌅", start: rise - 1.6,            end: rise - 0.8,           type: "shubh",    desc: "ध्यान, पूजा, अध्ययन" },
+    { name: p.vara === 3 ? "अभिजित — बुध वर्जित" : "अभिजित मुहूर्त",
+                               icon: "☀️", start: noon - muhurtaLen / 2,  end: noon + muhurtaLen / 2, type: p.vara === 3 ? "ashubh" : "shubh", desc: p.vara === 3 ? "बुधवार को अभिजित वर्जित है" : "नया कार्य, यात्रा, व्यापार आरंभ" },
+    { name: "विजय मुहूर्त",   icon: "⚡", start: noon + muhurtaLen,       end: noon + 2 * muhurtaLen, type: "shubh",    desc: "शत्रु जय, महत्वपूर्ण कार्य" },
+    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - 0.3,               end: set + 0.3,             type: "shubh",    desc: "पूजा, संगीत, विवाह" },
+    { name: "राहुकाल",        icon: "⛔", start: rahukaal.start,           end: rahukaal.end,          type: "rahukaal", desc: "नया कार्य न करें" },
+    { name: "यमघंट काल",      icon: "⚠️", start: yamaghanta.start,         end: yamaghanta.end,        type: "ashubh",   desc: "शुभ कार्य वर्जित" },
+    { name: "गुलिक काल",      icon: "⚠️", start: gulikStart.start,         end: gulikStart.end,        type: "ashubh",   desc: "विवाद, यात्रा न करें" },
+    ...durSlots.map((t, i) => ({
+      name: `दुर्मुहूर्त${durSlots.length > 1 ? ` (${i + 1})` : ""}`,
+      icon: "🚫", start: t.start, end: t.end, type: "ashubh" as MT, desc: "शुभ कार्य आरंभ न करें",
+    })),
   ];
 
   const pancha = [
@@ -401,6 +500,9 @@ export default function Panchang() {
             {[VARA[p.vara], TITHI[p.tithiIdx % 15], `${NAKSHATRA[p.nkIdx]} नक्षत्र`, `${YOGA[p.yogaIdx]} योग`].map(t => (
               <span key={t} className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.18)" }}>{t}</span>
             ))}
+            <span className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.13)" }}>
+              📍 {loc.isGps ? "आपका स्थान" : "दिल्ली (डिफ़ॉल्ट)"}
+            </span>
           </div>
         </div>
       </div>
@@ -502,6 +604,43 @@ export default function Panchang() {
               </div>
             </div>
 
+            {/* Bhadra / Vishaghati */}
+            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#7f1d1d" }}>🔮 अशुभ योग — आज</h3>
+              <div className="space-y-2">
+                {/* Bhadra */}
+                <div className="flex items-start gap-3 rounded-xl p-2.5 border" style={{ background: bhadraActive ? "#fee2e2" : "#f9fafb", borderColor: bhadraActive ? "#b91c1c" : "#e5e7eb" }}>
+                  <span className="text-lg mt-0.5">🐾</span>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="hindi-title font-bold text-xs" style={{ color: bhadraActive ? "#b91c1c" : "#374151" }}>भद्रा काल (विष्टि करण)</div>
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: bhadraActive ? "#b91c1c" : "#d1fae5", color: bhadraActive ? "#fff" : "#065f46" }}>
+                        {bhadraActive ? "⚠ सक्रिय" : "✓ नहीं"}
+                      </span>
+                    </div>
+                    <div className="hindi-body text-[10px] mt-0.5" style={{ color: "#9ca3af" }}>
+                      {bhadraActive ? `समाप्ति लगभग ${bhadraEndTime} — शुभ कार्य, यात्रा, विवाह वर्जित` : "अभी भद्रा नहीं — शुभ कार्य प्रारंभ किए जा सकते हैं"}
+                    </div>
+                  </div>
+                </div>
+                {/* Vishaghati */}
+                <div className="flex items-start gap-3 rounded-xl p-2.5 border" style={{ background: vishaghatiActive ? "#fff7ed" : "#f9fafb", borderColor: vishaghatiActive ? "#f97316" : "#e5e7eb" }}>
+                  <span className="text-lg mt-0.5">⚡</span>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="hindi-title font-bold text-xs" style={{ color: vishaghatiActive ? "#f97316" : "#374151" }}>विषघटी — {NAKSHATRA[p.nkIdx]}</div>
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: vishaghatiActive ? "#f97316" : "#d1fae5", color: vishaghatiActive ? "#fff" : "#065f46" }}>
+                        {vishaghatiActive ? "⚠ सक्रिय" : "✓ नहीं"}
+                      </span>
+                    </div>
+                    <div className="hindi-body text-[10px] mt-0.5" style={{ color: "#9ca3af" }}>
+                      {vishaghatiActive ? "नक्षत्र में 24-मिनट का विष-काल — शुभ आरंभ न करें" : "अभी विषघटी नहीं — नक्षत्र शुद्ध है"}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             {/* Choghadiya */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <div className="flex items-center justify-between mb-3">
@@ -575,7 +714,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d);
+                  const { rise: r, set: s } = getSunriseSunset(d, loc.lat, loc.lon);
                   const rk = getRahukaal(vara, r, s);
                   const isToday = isoDate(d) === todayIso;
                   const isNowActive = isToday && nowH >= rk.start && nowH < rk.end;
@@ -606,7 +745,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d);
+                  const { rise: r, set: s } = getSunriseSunset(d, loc.lat, loc.lon);
                   const yk = getYamaghanta(vara, r, s);
                   const isToday = isoDate(d) === todayIso;
                   return (
@@ -629,18 +768,23 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d);
-                  const sl = (s - r) / 8;
-                  const aStart = r + 5.5 * sl, aEnd = r + 6.5 * sl;
+                  const { rise: r, set: s } = getSunriseSunset(d, loc.lat, loc.lon);
+                  const ml = (s - r) / 15;
+                  const n = (r + s) / 2;
+                  const aStart = n - ml / 2, aEnd = n + ml / 2;
                   const isToday = isoDate(d) === todayIso;
+                  const isWed = vara === 3;
                   return (
-                    <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#dcfce7" : "#fff7ed", border: `1.5px solid ${isToday ? "#16a34a" : "rgba(185,28,28,0.08)"}` }}>
+                    <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? (isWed ? "#fef3c7" : "#dcfce7") : "#fff7ed", border: `1.5px solid ${isToday ? (isWed ? "#d97706" : "#16a34a") : "rgba(185,28,28,0.08)"}` }}>
                       <div className="flex-shrink-0 w-16">
-                        <div className="hindi-title font-bold text-xs" style={{ color: isToday ? "#16a34a" : "#374151" }}>{VARA_SHORT[vara]}</div>
+                        <div className="hindi-title font-bold text-xs" style={{ color: isWed ? "#d97706" : isToday ? "#16a34a" : "#374151" }}>{VARA_SHORT[vara]}</div>
                         <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
                       </div>
-                      <span className="flex-1 text-[11px] font-bold" style={{ color: "#16a34a", fontFamily: "Poppins" }}>{fmtTime(aStart)} – {fmtTime(aEnd)}</span>
-                      {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "#16a34a", color: "#fff" }}>आज</span>}
+                      {isWed
+                        ? <span className="flex-1 hindi-body text-[10px]" style={{ color: "#d97706" }}>बुधवार — अभिजित वर्जित</span>
+                        : <span className="flex-1 text-[11px] font-bold" style={{ color: "#16a34a", fontFamily: "Poppins" }}>{fmtTime(aStart)} – {fmtTime(aEnd)}</span>
+                      }
+                      {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: isWed ? "#d97706" : "#16a34a", color: "#fff" }}>आज</span>}
                     </div>
                   );
                 })}
