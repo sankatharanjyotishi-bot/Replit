@@ -6,3 +6,9 @@ id = "fkCN0Gho_sC2qX5CKwiG1"
 uri = "file://artifacts/sankatharan/public/sitemap.xml"
 type = "unspecified"
 title = "sitemap.xml — Sankatharan"
+
+[[outputs]]
+id = "0AKC46Tex_UxKfSM9u_Fm"
+uri = "file://artifacts/sankatharan/public/robots.txt"
+type = "text"
+title = "robots.txt — Sankatharan"
