@@ -1357,6 +1357,7 @@ export default function Home() {
               data-testid="nav-chat">
               <div style={{ position: "relative", width: 34, height: 34 }}>
                 <img src="/ai-acharya.jpg" alt="AI आचार्य"
+                  fetchPriority="high" decoding="async"
                   style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover", objectPosition: "top", border: activeTab === "chat" ? "2.5px solid #b91c1c" : "2px solid #d1d5db" }} />
                 <span style={{ position: "absolute", bottom: 0, right: 0, width: 9, height: 9, borderRadius: "50%", background: "#16a34a", border: "1.5px solid #fff" }} />
               </div>
@@ -1471,7 +1472,7 @@ export default function Home() {
         data-testid="button-chat-fab"
         aria-label="AI आचार्य"
       >
-        <img src="/logo.png" alt="AI आचार्य" style={{ width: 32, height: 32, objectFit: "contain", filter: "brightness(0) invert(1)" }} />
+        <img src="/logo.png" alt="AI आचार्य" loading="lazy" decoding="async" style={{ width: 32, height: 32, objectFit: "contain", filter: "brightness(0) invert(1)" }} />
         <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-green-500 animate-pulse-shadow" />
       </button>
 

@@ -1,4 +1,5 @@
-const CACHE = "sankatharan-v2";
+const CACHE = "sankatharan-v3";
+const FONT_CACHE = "sankatharan-fonts-v1";
 
 // Shell assets to pre-cache on install
 const SHELL = ["/", "/index.html", "/manifest.json", "/icon-192.svg", "/icon-512.svg"];
@@ -15,7 +16,11 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter(k => k !== CACHE && k !== FONT_CACHE)
+          .map(k => caches.delete(k))
+      )
     ).then(() => self.clients.claim())
   );
 });
@@ -25,17 +30,39 @@ self.addEventListener("fetch", e => {
   const { request } = e;
   const url = new URL(request.url);
 
-  // 1. Skip non-GET and cross-origin requests
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Skip non-GET
+  if (request.method !== "GET") return;
 
-  // 2. API calls → network-first, no caching
+  // API calls → network only, never cache
   if (url.pathname.startsWith("/api/")) {
     e.respondWith(fetch(request));
     return;
   }
 
-  // 3. Static assets (JS / CSS / fonts / images / SVG) → cache-first
-  if (/\.(js|css|woff2?|ttf|otf|svg|png|jpg|webp|ico)$/.test(url.pathname)) {
+  // Google Fonts CSS + font files → stale-while-revalidate (long TTL)
+  if (
+    url.hostname === "fonts.googleapis.com" ||
+    url.hostname === "fonts.gstatic.com"
+  ) {
+    e.respondWith(
+      caches.open(FONT_CACHE).then(async cache => {
+        const cached = await cache.match(request);
+        const networkPromise = fetch(request).then(res => {
+          if (res.ok) cache.put(request, res.clone());
+          return res;
+        });
+        // Return cached immediately, refresh in background
+        return cached ?? networkPromise;
+      })
+    );
+    return;
+  }
+
+  // Same-origin static assets (JS / CSS / images / fonts) → cache-first
+  if (
+    url.origin === self.location.origin &&
+    /\.(js|css|woff2?|ttf|otf|svg|png|jpg|webp|ico)$/.test(url.pathname)
+  ) {
     e.respondWith(
       caches.match(request).then(cached => {
         if (cached) return cached;
@@ -51,18 +78,20 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // 4. Navigation (HTML) → network-first, fall back to cached shell
-  e.respondWith(
-    fetch(request)
-      .then(res => {
-        if (res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE).then(c => c.put(request, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match("/index.html"))
-  );
+  // Same-origin navigation (HTML) → network-first, fall back to cached shell
+  if (url.origin === self.location.origin) {
+    e.respondWith(
+      fetch(request)
+        .then(res => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE).then(c => c.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match("/index.html"))
+    );
+  }
 });
 
 // ── Push notifications ────────────────────────────────────────────────────────
@@ -72,10 +101,10 @@ self.addEventListener("push", e => {
     self.registration.showNotification(
       data.title ?? "🪔 संकटहरण",
       {
-        body:    data.body  ?? "आज का राशिफल देखें",
-        icon:    "/icon-192.svg",
-        badge:   "/icon-192.svg",
-        tag:     "sankatharan-push",
+        body:     data.body  ?? "आज का राशिफल देखें",
+        icon:     "/icon-192.svg",
+        badge:    "/icon-192.svg",
+        tag:      "sankatharan-push",
         renotify: true,
         data: { url: data.url ?? "/" },
       }
@@ -88,10 +117,12 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const target = e.notification.data?.url ?? "/";
   e.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(clients => {
-      const match = clients.find(c => c.url.includes(self.location.origin));
-      if (match) return match.focus().then(c => c.navigate(target));
-      return self.clients.openWindow(target);
-    })
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then(clients => {
+        const match = clients.find(c => c.url.includes(self.location.origin));
+        if (match) return match.focus().then(c => c.navigate(target));
+        return self.clients.openWindow(target);
+      })
   );
 });

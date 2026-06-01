@@ -57,6 +57,20 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    target: "esnext",
+    cssCodeSplit: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react":   ["react", "react-dom"],
+          "vendor-query":   ["@tanstack/react-query"],
+          "vendor-motion":  ["framer-motion"],
+          "vendor-ui":      ["lucide-react"],
+        },
+      },
+    },
+    reportCompressedSize: false,
+    chunkSizeWarningLimit: 700,
   },
   server: {
     port,
