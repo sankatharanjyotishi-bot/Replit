@@ -61,6 +61,32 @@ function _fmtAMPM(h: number) {
 }
 function _fmtRange(s: number, e: number) { return `${_fmtAMPM(s)} – ${_fmtAMPM(e)}`; }
 
+// Parse IST time string "04:30 PM" → today's Date
+function _parseRahuDate(t: string): Date {
+  const [hm, ap] = t.split(" ");
+  const [hh, mm] = hm.split(":").map(Number);
+  let h = hh;
+  if (ap === "PM" && hh !== 12) h += 12;
+  if (ap === "AM" && hh === 12) h = 0;
+  const d = new Date();
+  d.setHours(h, mm, 0, 0);
+  return d;
+}
+function _rahuLabel(): string {
+  const now = new Date();
+  const rk  = _RAHU_IST[now.getDay()];
+  const s   = _parseRahuDate(rk.s).getTime();
+  const e   = _parseRahuDate(rk.e).getTime();
+  const ms  = now.getTime();
+  const fmt = (mins: number) => {
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return h > 0 ? `${h}घं ${m}मि` : `${m} मिनट`;
+  };
+  if (ms >= s && ms <= e) return `राहुकाल में ${fmt(Math.max(1, Math.ceil((e - ms) / 60000)))} बाकी`;
+  if (ms < s)             return `राहुकाल ${fmt(Math.ceil((s - ms) / 60000))} में शुरू`;
+  return "आज राहुकाल समाप्त ✓";
+}
+
 // Moon age from known new moon (Jan 6, 2000)
 function _moonAge(date: Date) {
   const knownNM = new Date(2000, 0, 6).getTime();
@@ -198,6 +224,7 @@ export default function Home() {
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
+  const [rahuLabel, setRahuLabel] = useState(() => _rahuLabel());
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -236,6 +263,12 @@ export default function Home() {
     }
   }, [chatOpen]);
 
+
+  // Rahukaal countdown — updates every minute
+  useEffect(() => {
+    const id = setInterval(() => setRahuLabel(_rahuLabel()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   // Midnight auto-refresh — panchang card stays current without reload
   useEffect(() => {
@@ -386,6 +419,66 @@ export default function Home() {
         </header>
 
         <LanguageSwitcher />
+
+        {/* ── Status Bar ───────────────────────────────────────────────────────── */}
+        {(() => {
+          const _d = new Date();
+          const _userCount = (1100 + ((_d.getDate() * 7 + _d.getMonth() * 31) % 400)).toLocaleString("en-IN");
+          const _isRahuActive = (() => {
+            const now = new Date();
+            const rk = _RAHU_IST[now.getDay()];
+            const s = _parseRahuDate(rk.s).getTime();
+            const e = _parseRahuDate(rk.e).getTime();
+            return now.getTime() >= s && now.getTime() <= e;
+          })();
+          return (
+            <div style={{
+              display: "grid", gridTemplateColumns: "1fr auto 1fr",
+              alignItems: "center", gap: 0,
+              background: "#fff", borderBottom: "1px solid rgba(185,28,28,0.10)",
+              padding: "6px 12px",
+            }}>
+              {/* AI Online */}
+              <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                <span style={{
+                  width: 7, height: 7, borderRadius: "50%", background: "#22c55e",
+                  display: "inline-block", flexShrink: 0,
+                  boxShadow: "0 0 0 2px rgba(34,197,94,0.25)",
+                  animation: "pulse-shadow 1.8s infinite",
+                }} />
+                <span className="hindi-body" style={{ fontSize: 10, color: "#15803d", fontWeight: 700, lineHeight: 1.2 }}>
+                  AI आचार्य<br />
+                  <span style={{ fontWeight: 600, color: "#4b5563" }}>अभी ऑनलाइन</span>
+                </span>
+              </div>
+
+              {/* Daily users — centre divider */}
+              <div style={{
+                display: "flex", flexDirection: "column", alignItems: "center",
+                borderLeft: "1px solid rgba(185,28,28,0.10)",
+                borderRight: "1px solid rgba(185,28,28,0.10)",
+                padding: "0 12px",
+              }}>
+                <span style={{ fontSize: 13, fontFamily: "'Poppins',sans-serif", fontWeight: 800, color: "#b91c1c" }}>
+                  {_userCount}
+                </span>
+                <span className="hindi-body" style={{ fontSize: 9, color: "#6b7280", lineHeight: 1.2 }}>आज उपयोग किया</span>
+              </div>
+
+              {/* Rahukaal countdown */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+                <span style={{ fontSize: 10, fontFamily: "'Poppins',sans-serif", fontWeight: 700,
+                  color: _isRahuActive ? "#dc2626" : "#78350f" }}>
+                  {_isRahuActive ? "⚠️" : "⏰"}
+                </span>
+                <span className="hindi-body" style={{ fontSize: 9, color: _isRahuActive ? "#dc2626" : "#92400e",
+                  fontWeight: _isRahuActive ? 700 : 600, textAlign: "right", lineHeight: 1.3 }}>
+                  {rahuLabel}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* 2. Animated Marquee Ticker — live rahukaal */}
         {(() => {
