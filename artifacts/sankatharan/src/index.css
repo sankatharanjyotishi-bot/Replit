@@ -274,16 +274,90 @@
 .pt-safe { padding-top:    env(safe-area-inset-top,    0px); }
 
 /* ── iOS keyboard fix ─────────────────────────────────────────────────────── */
-/* Use dvh (dynamic viewport height) so layout doesn't jump when keyboard opens */
+/* interactive-widget=resizes-content in viewport meta handles keyboard resize.  */
+/* 100dvh ensures layout uses the dynamic viewport (shrinks with keyboard open). */
 @supports (height: 100dvh) {
   .min-h-screen { min-height: 100dvh !important; }
 }
-/* Bottom navs: extra padding so content never hides under the home indicator */
+
+/* Bottom nav: 8px guarantees clearance above home indicator on older devices;
+   env(safe-area-inset-bottom) wins on iPhone X+ (34px) via max() */
 .bottom-nav-ios {
-  padding-bottom: max(env(safe-area-inset-bottom, 0px), 4px);
+  padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
 }
+
 /* Prevent iOS scroll bounce from showing white gap above fixed nav */
 html, body { overscroll-behavior-y: none; }
+
+/* ── Input font-size 16px — prevents iOS auto-zoom on focus ──────────────── */
+/* Any input smaller than 16px causes Safari to zoom the viewport on tap.      */
+input, select, textarea {
+  font-size: 16px !important;
+  /* Undo iOS default rounded corners / inset shadow */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ── Date / time picker — consistent cross-platform styling ──────────────── */
+input[type="date"],
+input[type="time"] {
+  background: #fff7ed;
+  border: 1.5px solid rgba(185,28,28,0.2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  color: #3b1a08;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+  line-height: 1.4;
+}
+input[type="date"]:focus,
+input[type="time"]:focus {
+  border-color: #b91c1c;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(185,28,28,0.08);
+}
+/* Warm-tinted calendar/clock icon (Chromium/Android) */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(30%) sepia(60%) saturate(400%) hue-rotate(320deg);
+  cursor: pointer;
+  padding: 2px;
+}
+/* Firefox date placeholder */
+input[type="date"]::-moz-placeholder,
+input[type="time"]::-moz-placeholder {
+  color: #9ca3af;
+}
+
+/* ── Long-press / tap UX ─────────────────────────────────────────────────── */
+/* Suppress iOS blue tap flash on interactive elements */
+* { -webkit-tap-highlight-color: transparent; }
+
+/* Non-text elements: suppress long-press system menu (copy/select/share) */
+button, nav, a, label,
+img, svg, [role="button"],
+.bottom-nav-ios, .ptr-indicator {
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation; /* removes 300ms tap delay on older Android */
+}
+
+/* Text nodes must stay selectable */
+p, span, h1, h2, h3, h4, h5, h6, li, blockquote,
+input, textarea, [contenteditable] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* ── Fixed bottom elements: survive keyboard open ────────────────────────── */
+/* Sticky CTA bar and WhatsApp FAB use env() directly in inline style.         */
+/* This class is a utility override for any fixed bottom UI added later.       */
+.fixed-bottom-safe {
+  bottom: max(0px, env(safe-area-inset-bottom, 0px));
+}
 
 /* ── Skeleton loading shimmer ─────────────────────────────────────────────── */
 @keyframes skeleton-shine {
@@ -377,9 +451,3 @@ html, body { overscroll-behavior-y: none; }
   to   { transform: translateY(0);    opacity: 1; }
 }
 
-/* Warm-tinted date / time picker icons (Chromium) */
-input[type="date"]::-webkit-calendar-picker-indicator,
-input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(30%) sepia(60%) saturate(400%) hue-rotate(320deg);
-  cursor: pointer;
-}
