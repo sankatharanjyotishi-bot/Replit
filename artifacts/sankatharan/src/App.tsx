@@ -18,6 +18,7 @@ import WhatsAppOptIn from "@/components/WhatsAppOptIn";
 import NotifOptIn from "@/components/NotifOptIn";
 import ExitIntent from "@/components/ExitIntent";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
+import StickyCallBar from "@/components/StickyCallBar";
 
 // ── Lazy — loaded only when route is visited ──────────────────────────────────
 const Horoscope         = lazy(() => import("@/pages/Horoscope"));
@@ -119,6 +120,7 @@ function App() {
           <WelcomeOverlay />
           <PWAInstallBanner />
           <BackToTop />
+          <StickyCallBar />
           <WhatsAppFAB />
           <WhatsAppOptIn />
           <NotifOptIn />
