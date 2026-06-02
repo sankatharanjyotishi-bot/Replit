@@ -8,7 +8,8 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
-  Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles
+  Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles,
+  Star, MoreHorizontal
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -1478,9 +1479,37 @@ export default function Home() {
           </div>
         )}
 
-        {/* 12. Bottom Navigation Bar — 4 tabs + More */}
-        <nav className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 py-2 px-2 bottom-nav-ios" style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)" }}>
-          <div className="flex items-center justify-around">
+        {/* 12. Bottom Navigation — 5 items with floating AI center (56px, rises 16px) */}
+        <nav
+          className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 bottom-nav-ios"
+          style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)", position: "relative" }}
+        >
+          {/* Floating AI center button — 56px, rises 16px above nav */}
+          <button
+            onClick={() => { setActiveTab("chat"); openChat(); }}
+            data-testid="nav-ai-center"
+            aria-label="AI आचार्य"
+            style={{
+              position: "absolute",
+              top: -28,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: 56, height: 56,
+              borderRadius: "50%",
+              border: "3px solid #fff",
+              background: "linear-gradient(135deg,#fbbf24 0%,#f59e0b 55%,#d97706 100%)",
+              cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 26,
+              boxShadow: "0 4px 20px rgba(251,191,36,0.55), 0 0 0 6px rgba(251,191,36,0.15)",
+              animation: "ai-nav-glow 2.2s ease-in-out infinite",
+              zIndex: 2,
+            }}
+          >
+            🔯
+          </button>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", paddingTop: 8, paddingBottom: 6 }}>
             {/* होम */}
             <button onClick={() => setActiveTab("home")}
               className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
@@ -1489,6 +1518,18 @@ export default function Home() {
               <HomeIcon className="w-5 h-5" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af" }} />
               <span className="hindi-body text-[10px]" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "home" ? 600 : 400 }}>होम</span>
             </button>
+
+            {/* कुंडली */}
+            <button onClick={() => { setActiveTab("kundli"); navigate("/free-kundli"); }}
+              className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
+              style={{ background: activeTab === "kundli" ? "rgba(185,28,28,0.07)" : "transparent" }}
+              data-testid="nav-kundli">
+              <Star className="w-5 h-5" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af" }} />
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "kundli" ? 600 : 400 }}>कुंडली</span>
+            </button>
+
+            {/* Spacer — floating button lives here visually */}
+            <div style={{ width: 64 }} />
 
             {/* राशिफल */}
             <button onClick={() => { setActiveTab("rashifal"); navigate("/rashifal"); }}
@@ -1499,38 +1540,13 @@ export default function Home() {
               <span className="hindi-body text-[10px]" style={{ color: activeTab === "rashifal" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "rashifal" ? 600 : 400 }}>राशिफल</span>
             </button>
 
-            {/* आचार्य — centre avatar CTA */}
-            <button onClick={() => { setActiveTab("chat"); openChat(); }}
-              className="flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-colors"
-              style={{ background: activeTab === "chat" ? "rgba(185,28,28,0.07)" : "transparent" }}
-              data-testid="nav-chat">
-              <div style={{ position: "relative", width: 34, height: 34 }}>
-                <img src="/ai-acharya.jpg" alt="AI आचार्य"
-                  fetchPriority="high" decoding="async"
-                  style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover", objectPosition: "top", border: activeTab === "chat" ? "2.5px solid #b91c1c" : "2px solid #d1d5db" }} />
-                <span style={{ position: "absolute", bottom: 0, right: 0, width: 9, height: 9, borderRadius: "50%", background: "#16a34a", border: "1.5px solid #fff" }} />
-              </div>
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "chat" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "chat" ? 600 : 400 }}>आचार्य</span>
-            </button>
-
-            {/* प्रोफाइल */}
-            <button onClick={() => { setActiveTab("profile"); navigate(user ? "/profile" : "/login"); }}
-              className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
-              style={{ background: activeTab === "profile" ? "rgba(185,28,28,0.07)" : "transparent" }}
-              data-testid="nav-profile">
-              <User className="w-5 h-5" style={{ color: activeTab === "profile" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "profile" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "profile" ? 600 : 400 }}>प्रोफाइल</span>
-            </button>
-
-            {/* और — More */}
+            {/* और▾ */}
             <button onClick={() => setShowMoreDrawer(true)}
               className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
               style={{ background: showMoreDrawer ? "rgba(185,28,28,0.07)" : "transparent" }}
               data-testid="nav-more">
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 3, width: 20, height: 20 }}>
-                {[0,1,2,3].map(i => <div key={i} style={{ width: 8, height: 8, borderRadius: 2, background: showMoreDrawer ? "#b91c1c" : "#9ca3af" }} />)}
-              </div>
-              <span className="hindi-body text-[10px]" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af", fontWeight: showMoreDrawer ? 600 : 400 }}>और</span>
+              <MoreHorizontal className="w-5 h-5" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af" }} />
+              <span className="hindi-body text-[10px]" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af", fontWeight: showMoreDrawer ? 600 : 400 }}>और▾</span>
             </button>
           </div>
         </nav>
@@ -1563,28 +1579,33 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* Feature grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 4, padding: "0 12px 20px" }}>
+              {/* Feature list — vertical rows for quick scanning */}
+              <div style={{ padding: "0 16px 8px", display: "flex", flexDirection: "column", gap: 2 }}>
                 {[
-                  { icon: "🪔", label: "पूजा",        action: () => { setShowMoreDrawer(false); navigate("/puja-akashvani"); } },
-                  { icon: "📅", label: "पंचांग",       action: () => { setShowMoreDrawer(false); navigate("/panchang"); } },
-                  { icon: "🌿", label: "उपाय",        action: () => { setShowMoreDrawer(false); navigate("/upay"); } },
-                  { icon: "🔮", label: "टैरो",        action: () => { setShowMoreDrawer(false); navigate("/tarot"); } },
-                  { icon: "✋", label: "हस्तरेखा",    action: () => { setShowMoreDrawer(false); navigate("/palmistry"); } },
-                  { icon: "🏠", label: "वास्तु",      action: () => { setShowMoreDrawer(false); navigate("/vastu"); } },
-                  { icon: "🔢", label: "अंकज्योतिष", action: () => { setShowMoreDrawer(false); navigate("/numerology"); } },
-                  { icon: "💑", label: "मिलान",       action: () => { setShowMoreDrawer(false); navigate("/matching"); } },
-                  { icon: "🔯", label: "कुंडली",      action: () => { setShowMoreDrawer(false); navigate("/horoscope"); } },
-                  { icon: "📚", label: "ज्ञान",       action: () => { setShowMoreDrawer(false); navigate("/gyan"); } },
-                  { icon: "💰", label: "वॉलेट",      action: () => { setShowMoreDrawer(false); navigate("/wallet"); } },
-                  { icon: "🎁", label: "रेफर",        action: () => { setShowMoreDrawer(false); navigate(user ? "/refer" : "/login"); } },
+                  { icon: "📅", label: "पंचांग",         sub: "आज का शुभ मुहूर्त",    action: () => { setShowMoreDrawer(false); navigate("/panchang"); } },
+                  { icon: "💑", label: "कुंडली मिलान",    sub: "प्रेम · विवाह योग",    action: () => { setShowMoreDrawer(false); navigate("/matching"); } },
+                  { icon: "🌿", label: "उपाय",           sub: "धन · प्रेम · करियर",   action: () => { setShowMoreDrawer(false); navigate("/upay"); } },
+                  { icon: "🔢", label: "अंकज्योतिष",     sub: "Numerology",            action: () => { setShowMoreDrawer(false); navigate("/numerology"); } },
+                  { icon: "🪔", label: "वॉयस पूजा",      sub: "AI आचार्य सेवा",        action: () => { setShowMoreDrawer(false); navigate("/puja-akashvani"); } },
+                  { icon: "🎁", label: "रेफर & कमाएं",   sub: "दोस्त को जोड़ें",       action: () => { setShowMoreDrawer(false); navigate(user ? "/refer" : "/login"); } },
+                  { icon: "👤", label: "प्रोफाइल",        sub: "मेरा खाता",             action: () => { setShowMoreDrawer(false); navigate(user ? "/profile" : "/login"); } },
                 ].map((item, i) => (
                   <button key={i} onClick={item.action}
-                    style={{ background: "transparent", border: "none", borderRadius: 16, padding: "10px 4px", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 14, background: "linear-gradient(135deg,#fff7ed,#fef3c7)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, boxShadow: "0 2px 8px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}>
+                    style={{ background: "transparent", border: "none", borderRadius: 14, padding: "11px 8px", cursor: "pointer",
+                      display: "flex", alignItems: "center", gap: 14,
+                      borderBottom: i < 6 ? "1px solid rgba(185,28,28,0.06)" : "none" }}>
+                    <div style={{ width: 44, height: 44, borderRadius: 13, flexShrink: 0,
+                      background: "linear-gradient(135deg,#fff7ed,#fef3c7)",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      fontSize: 22, boxShadow: "0 2px 8px rgba(180,60,0,0.08)",
+                      border: "1px solid rgba(185,28,28,0.07)" }}>
                       {item.icon}
                     </div>
-                    <span className="hindi-body" style={{ fontSize: 10, color: "#7f1d1d", fontWeight: 600, textAlign: "center", lineHeight: 1.2 }}>{item.label}</span>
+                    <div style={{ textAlign: "left" }}>
+                      <div className="hindi-body" style={{ fontSize: 14, color: "#1f2937", fontWeight: 700, lineHeight: 1.2 }}>{item.label}</div>
+                      <div style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Poppins',sans-serif", marginTop: 1 }}>{item.sub}</div>
+                    </div>
+                    <div style={{ marginLeft: "auto", color: "#d1d5db", fontSize: 16 }}>›</div>
                   </button>
                 ))}
               </div>
