@@ -649,6 +649,9 @@ export default function Horoscope() {
   const [reading, setReading] = useState("");
   const [readingDone, setReadingDone] = useState(false);
   const [readingStarted, setReadingStarted] = useState(false);
+  const [showSaveModal, setShowSaveModal] = useState(false);
+  const [savePhone,     setSavePhone]     = useState("");
+  const [saveDone,      setSaveDone]      = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   // Draw chart whenever result changes or chart tab becomes active
@@ -675,6 +678,10 @@ export default function Horoscope() {
     setResult(r);
     setActiveTab("chart");
     setLoading(false);
+    // High-intent: show save modal 2 s after kundli renders
+    if (!localStorage.getItem("sk_kundli_save")) {
+      setTimeout(() => setShowSaveModal(true), 2200);
+    }
   };
 
   const startReading = async () => {
@@ -1771,6 +1778,121 @@ export default function Horoscope() {
             })}
           </div>
         </nav>
+
+        {/* ── Post-kundli save modal — high-intent phone capture ── */}
+        {showSaveModal && (
+          <>
+            {/* Scrim */}
+            <div
+              onClick={() => { setShowSaveModal(false); localStorage.setItem("sk_kundli_save", "dismissed"); }}
+              style={{ position: "fixed", inset: 0, zIndex: 2600,
+                background: "rgba(0,0,0,0.5)", backdropFilter: "blur(2px)" }}
+            />
+            {/* Sheet */}
+            <div style={{
+              position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 2700,
+              display: "flex", justifyContent: "center",
+            }}>
+              <div style={{
+                width: "100%", maxWidth: 500,
+                background: "#fff", borderRadius: "22px 22px 0 0",
+                padding: "20px 22px 36px",
+                boxShadow: "0 -8px 40px rgba(0,0,0,0.18)",
+              }}>
+                {/* Handle */}
+                <div style={{ width: 40, height: 4, borderRadius: 2, background: "#e5e7eb", margin: "0 auto 14px" }} />
+
+                {saveDone ? (
+                  <div style={{ textAlign: "center", padding: "12px 0 8px" }}>
+                    <div style={{ fontSize: 44, marginBottom: 10 }}>🔯</div>
+                    <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 17, fontWeight: 800, marginBottom: 6 }}>
+                      कुंडली सहेज ली गई!
+                    </h3>
+                    <p className="hindi-body" style={{ color: "#6b7280", fontSize: 13 }}>
+                      आपकी जन्म कुंडली सुरक्षित है।<br />
+                      ज्योतिषी से बात करने के लिए Login करें।
+                    </p>
+                  </div>
+                ) : (
+                  <form onSubmit={e => {
+                    e.preventDefault();
+                    const p = savePhone.replace(/\D/g, "");
+                    if (p.length < 10) return;
+                    localStorage.setItem("sk_kundli_save", JSON.stringify({
+                      phone: p, name: form.name, dob: form.dob, ts: Date.now()
+                    }));
+                    setSaveDone(true);
+                    setTimeout(() => setShowSaveModal(false), 2400);
+                  }}>
+                    {/* Header */}
+                    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
+                      <div style={{ width: 46, height: 46, borderRadius: 14, flexShrink: 0,
+                        background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+                        display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>
+                        🔯
+                      </div>
+                      <div>
+                        <h3 className="hindi-title" style={{ color: "#1f2937", fontSize: 15, fontWeight: 800, marginBottom: 2 }}>
+                          कुंडली सहेजें
+                        </h3>
+                        <p className="hindi-body" style={{ color: "#6b7280", fontSize: 12 }}>
+                          मोबाइल नंबर दें → कुंडली हमेशा के लिए सेव
+                        </p>
+                      </div>
+                    </div>
+
+                    <label htmlFor="save-phone" className="hindi-body"
+                      style={{ fontSize: 12, color: "#374151", fontWeight: 600, marginBottom: 6, display: "block" }}>
+                      📱 WhatsApp / मोबाइल नंबर *
+                    </label>
+                    <div style={{ display: "flex", alignItems: "center",
+                      border: "1.5px solid #d1d5db", borderRadius: 12, overflow: "hidden",
+                      background: "#f9fafb", marginBottom: 14 }}>
+                      <span style={{ padding: "11px 12px", color: "#374151", fontSize: 13, fontWeight: 600,
+                        borderRight: "1.5px solid #d1d5db", background: "#f3f4f6", flexShrink: 0 }}>+91</span>
+                      <input
+                        id="save-phone"
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="10-अंक का नंबर"
+                        value={savePhone}
+                        onChange={e => setSavePhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                        autoFocus
+                        style={{ flex: 1, padding: "11px 12px", border: "none", outline: "none",
+                          fontSize: 14, background: "transparent", color: "#111827" }}
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="hindi-title"
+                      style={{
+                        width: "100%", padding: "14px 0", border: "none", borderRadius: 14,
+                        background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+                        color: "#fff", fontWeight: 800, fontSize: 15, cursor: "pointer",
+                        boxShadow: "0 4px 16px rgba(127,29,29,0.25)", marginBottom: 10,
+                      }}
+                    >
+                      🔯 कुंडली सहेजें
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => { setShowSaveModal(false); localStorage.setItem("sk_kundli_save", "dismissed"); }}
+                      className="hindi-body"
+                      style={{ width: "100%", background: "none", border: "none",
+                        color: "#9ca3af", fontSize: 12, cursor: "pointer", padding: 4 }}
+                    >
+                      अभी नहीं
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

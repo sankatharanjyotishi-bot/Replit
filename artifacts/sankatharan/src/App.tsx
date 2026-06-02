@@ -14,6 +14,9 @@ import PWAInstallBanner from "@/components/PWAInstallBanner";
 import WelcomeOverlay from "@/components/WelcomeOverlay";
 import BackToTop from "@/components/BackToTop";
 import OfflineBanner from "@/components/OfflineBanner";
+import WhatsAppOptIn from "@/components/WhatsAppOptIn";
+import NotifOptIn from "@/components/NotifOptIn";
+import ExitIntent from "@/components/ExitIntent";
 
 // ── Lazy — loaded only when route is visited ──────────────────────────────────
 const Horoscope         = lazy(() => import("@/pages/Horoscope"));
@@ -111,6 +114,9 @@ function App() {
           <WelcomeOverlay />
           <PWAInstallBanner />
           <BackToTop />
+          <WhatsAppOptIn />
+          <NotifOptIn />
+          <ExitIntent />
           <Toaster />
         </TooltipProvider>
       </AuthProvider>
