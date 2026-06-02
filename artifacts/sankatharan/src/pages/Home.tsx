@@ -480,6 +480,40 @@ export default function Home() {
           );
         })()}
 
+        {/* ── AI Acharya Live Banner ────────────────────────────────────────────── */}
+        <button
+          onClick={openChat}
+          style={{
+            width: "100%", border: "none", cursor: "pointer",
+            background: "linear-gradient(90deg,#052e16,#14532d,#166534)",
+            padding: "10px 16px",
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{
+              width: 8, height: 8, borderRadius: "50%", background: "#4ade80",
+              display: "inline-block", flexShrink: 0,
+              boxShadow: "0 0 0 3px rgba(74,222,128,0.25)",
+              animation: "pulse-shadow 1.6s infinite",
+            }} />
+            <span className="hindi-body" style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
+              🤖 AI आचार्य अभी उपलब्ध हैं
+            </span>
+          </div>
+          <span style={{
+            background: "linear-gradient(135deg,#fbbf24,#f59e0b)",
+            color: "#7f1d1d", fontWeight: 900, fontSize: 12,
+            padding: "6px 14px", borderRadius: 99,
+            display: "flex", alignItems: "center", gap: 5,
+            flexShrink: 0,
+            fontFamily: "'Noto Sans Devanagari',sans-serif",
+            boxShadow: "0 2px 8px rgba(251,191,36,0.5)",
+          }}>
+            🎤 अभी बोलें
+          </span>
+        </button>
+
         {/* 2. Animated Marquee Ticker — live rahukaal */}
         {(() => {
           const _rk = _RAHU_IST[new Date().getDay()];
