@@ -560,15 +560,14 @@ export default function Home() {
             </div>
 
             {/* ── Main headline ── */}
-            <h1 className="hindi-title" style={{ color: "#fff", fontSize: 26, fontWeight: 900, lineHeight: 1.25, marginBottom: 10 }}>
-              पाएं विश्वसनीय ज्योतिष<br />
-              <span style={{ color: "#fbbf24" }}>मार्गदर्शन, कुंडली विश्लेषण</span><br />
-              और वैदिक उपाय
+            <h1 className="hindi-title" style={{ color: "#fff", fontSize: 28, fontWeight: 900, lineHeight: 1.22, marginBottom: 10 }}>
+              पंडित जी अब AI में हैं<br />
+              <span style={{ color: "#fbbf24" }}>— 24/7, बिल्कुल Free</span>
             </h1>
 
             {/* ── English value prop ── */}
             <p style={{ color: "rgba(255,255,255,0.75)", fontSize: 12, lineHeight: 1.65, marginBottom: 22, fontFamily: "'Poppins',sans-serif" }}>
-              Get Personalized Astrology Guidance, Kundli Analysis &amp; Vedic Remedies from Trusted Experts.
+              Your personal Pandit Ji, now powered by AI — Kundli, Rashifal, Upay &amp; Pooja guidance in Hindi, anytime.
             </p>
 
             {/* ── Primary CTA: Free Kundli ── */}
