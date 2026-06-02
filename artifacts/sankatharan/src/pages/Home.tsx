@@ -6,6 +6,7 @@ import { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOverlay";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles,
@@ -227,6 +228,7 @@ export default function Home() {
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [rahuLabel, setRahuLabel] = useState(() => _rahuLabel());
   const [showSticky, setShowSticky] = useState(false);
+  const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
   const heroRef = useRef<HTMLElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -478,6 +480,67 @@ export default function Home() {
                   ))}
                 </div>
               </div>
+            </div>
+          );
+        })()}
+
+        {/* ── Personalised greeting (shown after onboarding only) ───────── */}
+        {onboarding && (() => {
+          const rashiEmoji: Record<string, string> = {
+            "मेष":"♈","वृषभ":"♉","मिथुन":"♊","कर्क":"♋","सिंह":"♌","कन्या":"♍",
+            "तुला":"♎","वृश्चिक":"♏","धनु":"♐","मकर":"♑","कुंभ":"♒","मीन":"♓",
+          };
+          const concernRoutes: Record<string, { path: string; label: string; emoji: string }> = {
+            marriage: { path: "/matching",         label: "विवाह मिलान →",   emoji: "💍" },
+            career:   { path: "/free-kundli",      label: "करियर कुंडली →", emoji: "💼" },
+            money:    { path: "/upay",             label: "धन उपाय →",       emoji: "💰" },
+            health:   { path: "/upay",             label: "स्वास्थ्य उपाय →",emoji: "🏥" },
+            puja:     { path: "/ai-acharya-voice", label: "पूजा शुरू करें →",emoji: "🪔" },
+            other:    { path: "/ai-acharya-voice", label: "समाधान पाएं →",   emoji: "✨" },
+          };
+          const cta   = concernRoutes[onboarding.concern] ?? concernRoutes["other"];
+          const emoji = rashiEmoji[onboarding.rashi] ?? "🔯";
+          const firstName = onboarding.name?.trim().split(" ")[0] ?? "";
+          return (
+            <div
+              style={{
+                background:"linear-gradient(90deg,rgba(127,29,29,0.96),rgba(76,5,25,0.96))",
+                borderBottom:"1px solid rgba(255,255,255,0.08)",
+                padding:"10px 16px",
+                display:"flex", alignItems:"center", justifyContent:"space-between", gap:10,
+              }}
+            >
+              {/* Left: greeting + rashi */}
+              <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0 }}>
+                <span style={{ fontSize:20, flexShrink:0 }}>{emoji}</span>
+                <div style={{ minWidth:0 }}>
+                  <div className="hindi-title" style={{ color:"#fbbf24", fontSize:13, fontWeight:800, lineHeight:1.2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+                    {firstName ? `नमस्ते, ${firstName} जी!` : "नमस्ते!"}
+                  </div>
+                  {onboarding.rashi && (
+                    <div className="hindi-body" style={{ color:"rgba(255,255,255,0.5)", fontSize:11, lineHeight:1.2 }}>
+                      {onboarding.rashi} राशि
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Right: concern CTA */}
+              {onboarding.concern && (
+                <button
+                  onClick={() => navigate(cta.path)}
+                  className="hindi-body"
+                  style={{
+                    background:"rgba(251,191,36,0.15)", border:"1px solid rgba(251,191,36,0.4)",
+                    borderRadius:20, padding:"5px 12px", cursor:"pointer", flexShrink:0,
+                    color:"#fbbf24", fontSize:11, fontWeight:700, whiteSpace:"nowrap",
+                    display:"flex", alignItems:"center", gap:5,
+                  }}
+                >
+                  <span>{cta.emoji}</span>
+                  <span>{cta.label}</span>
+                </button>
+              )}
             </div>
           );
         })()}
