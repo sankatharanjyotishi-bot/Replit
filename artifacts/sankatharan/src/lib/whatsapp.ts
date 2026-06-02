@@ -2,7 +2,7 @@
 // Set VITE_WA_NUMBER  = your WhatsApp Business number (digits only, e.g. 919876543210)
 // Set VITE_WA_CHANNEL = your WhatsApp Channel link (from WhatsApp > Channels > Invite Link)
 
-export const WA_PHONE   = (import.meta.env.VITE_WA_NUMBER   as string | undefined) ?? "919000000000";
+export const WA_PHONE   = (import.meta.env.VITE_WA_NUMBER   as string | undefined) ?? "919129224225";
 export const WA_CHANNEL = (import.meta.env.VITE_WA_CHANNEL  as string | undefined) ?? "https://whatsapp.com/channel/0029Va00000000000000";
 
 /** Returns a click-to-chat URL with a pre-filled message */
