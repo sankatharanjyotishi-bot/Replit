@@ -358,18 +358,18 @@ Code: *${refCode}*
             )}
           </div>
 
-          {/* Menu */}
+          {/* Tier 3 — Settings / Account / Legal */}
           <div style={{ background:"#fff", borderRadius:20, overflow:"hidden",
             boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
             {[
-              { icon:"🎁", title:"रेफर करें & कमाएं",    sub:"दोस्त को जोड़ें, ₹30 पाएं", action: shareAndEarn },
-              { icon:"💰", title:"मेरा वॉलेट",         sub:"बैलेंस और रिचार्ज",         action:() => navigate("/wallet") },
-              { icon:"🔯", title:"मेरी कुंडली",       sub:"जन्म कुंडली देखें",        action:() => navigate("/horoscope") },
-              { icon:"♈",  title:"राशिफल",            sub:"दैनिक राशिफल पढ़ें",       action:() => navigate("/rashifal") },
-              { icon:"📅", title:"पंचांग",            sub:"आज का पंचांग देखें",       action:() => navigate("/panchang") },
-              { icon:"🌿", title:"उपाय",              sub:"मंत्र और उपाय देखें",      action:() => navigate("/upay") },
-              { icon:"💬", title:"WhatsApp पर जुड़ें", sub:"सहायता और अपडेट",         action:() => window.open("https://wa.me/919129224225?text=नमस्ते! संकटहरण से जुड़ना चाहता/चाहती हूँ।", "_blank") },
-              { icon:"🚪", title:"लॉगआउट",            sub:"खाते से बाहर निकलें",      action:doLogout, danger:true },
+              { icon:"⚙️",  title:"सेटिंग्स",            sub:"भाषा, नोटिफिकेशन",          action:() => {} },
+              { icon:"🎁",  title:"रेफर करें & कमाएं",   sub:"दोस्त को जोड़ें, ₹30 पाएं", action: shareAndEarn },
+              { icon:"💰",  title:"मेरा वॉलेट",          sub:"बैलेंस और रिचार्ज",          action:() => navigate("/wallet") },
+              { icon:"ℹ️",  title:"हमारे बारे में",        sub:"संकटहरण v1.0 · sankatharan.in", action:() => {} },
+              { icon:"🔒", title:"Privacy Policy",       sub:"डेटा और गोपनीयता नीति",      action:() => window.open("https://www.sankatharan.in/privacy", "_blank") },
+              { icon:"📜", title:"Terms of Use",         sub:"सेवा की शर्तें",              action:() => window.open("https://www.sankatharan.in/terms", "_blank") },
+              { icon:"💬", title:"WhatsApp सहायता",      sub:"सहायता और अपडेट",            action:() => window.open("https://wa.me/919129224225?text=नमस्ते! संकटहरण से जुड़ना चाहता/चाहती हूँ।", "_blank") },
+              { icon:"🚪", title:"लॉगआउट",               sub:"खाते से बाहर निकलें",         action:doLogout, danger:true },
             ].map((item, i, arr) => (
               <button key={item.title} onClick={item.action}
                 style={{ display:"flex", alignItems:"center", justifyContent:"space-between",

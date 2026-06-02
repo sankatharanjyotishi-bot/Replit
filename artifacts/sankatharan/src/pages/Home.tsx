@@ -1579,38 +1579,45 @@ export default function Home() {
                 </button>
               </div>
 
-              {/* Feature list — vertical rows for quick scanning */}
-              <div style={{ padding: "0 16px 8px", display: "flex", flexDirection: "column", gap: 2 }}>
+              {/* Tier 2 — 2×2 grid */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, padding: "0 16px 14px" }}>
                 {[
-                  { icon: "📅", label: "पंचांग",         sub: "आज का शुभ मुहूर्त",    action: () => { setShowMoreDrawer(false); navigate("/panchang"); } },
-                  { icon: "💑", label: "कुंडली मिलान",    sub: "प्रेम · विवाह योग",    action: () => { setShowMoreDrawer(false); navigate("/matching"); } },
-                  { icon: "🌿", label: "उपाय",           sub: "धन · प्रेम · करियर",   action: () => { setShowMoreDrawer(false); navigate("/upay"); } },
-                  { icon: "🔢", label: "अंकज्योतिष",     sub: "Numerology",            action: () => { setShowMoreDrawer(false); navigate("/numerology"); } },
-                  { icon: "🪔", label: "वॉयस पूजा",      sub: "AI आचार्य सेवा",        action: () => { setShowMoreDrawer(false); navigate("/puja-akashvani"); } },
-                  { icon: "🎁", label: "रेफर & कमाएं",   sub: "दोस्त को जोड़ें",       action: () => { setShowMoreDrawer(false); navigate(user ? "/refer" : "/login"); } },
-                  { icon: "👤", label: "प्रोफाइल",        sub: "मेरा खाता",             action: () => { setShowMoreDrawer(false); navigate(user ? "/profile" : "/login"); } },
+                  { icon: "📅", label: "पंचांग",       sub: "आज का शुभ मुहूर्त", action: () => { setShowMoreDrawer(false); navigate("/panchang"); } },
+                  { icon: "💑", label: "कुंडली मिलान", sub: "प्रेम · विवाह योग", action: () => { setShowMoreDrawer(false); navigate("/matching"); } },
+                  { icon: "🔢", label: "अंकज्योतिष",   sub: "Numerology",         action: () => { setShowMoreDrawer(false); navigate("/numerology"); } },
+                  { icon: "🌿", label: "उपाय",         sub: "धन · प्रेम · करियर", action: () => { setShowMoreDrawer(false); navigate("/upay"); } },
                 ].map((item, i) => (
                   <button key={i} onClick={item.action}
-                    style={{ background: "transparent", border: "none", borderRadius: 14, padding: "11px 8px", cursor: "pointer",
-                      display: "flex", alignItems: "center", gap: 14,
-                      borderBottom: i < 6 ? "1px solid rgba(185,28,28,0.06)" : "none" }}>
-                    <div style={{ width: 44, height: 44, borderRadius: 13, flexShrink: 0,
-                      background: "linear-gradient(135deg,#fff7ed,#fef3c7)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 22, boxShadow: "0 2px 8px rgba(180,60,0,0.08)",
-                      border: "1px solid rgba(185,28,28,0.07)" }}>
-                      {item.icon}
+                    style={{ background: "#fff7ed", border: "1px solid rgba(185,28,28,0.08)", borderRadius: 16,
+                      padding: "14px 12px", cursor: "pointer",
+                      display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+                    <span style={{ fontSize: 26, lineHeight: 1 }}>{item.icon}</span>
+                    <div>
+                      <div className="hindi-body" style={{ fontSize: 13, color: "#1f2937", fontWeight: 700, lineHeight: 1.2 }}>{item.label}</div>
+                      <div style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Poppins',sans-serif", marginTop: 2 }}>{item.sub}</div>
                     </div>
-                    <div style={{ textAlign: "left" }}>
-                      <div className="hindi-body" style={{ fontSize: 14, color: "#1f2937", fontWeight: 700, lineHeight: 1.2 }}>{item.label}</div>
-                      <div style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Poppins',sans-serif", marginTop: 1 }}>{item.sub}</div>
-                    </div>
-                    <div style={{ marginLeft: "auto", color: "#d1d5db", fontSize: 16 }}>›</div>
                   </button>
                 ))}
               </div>
 
-              {/* Safe area spacer */}
+              {/* Tier 3 entry — Profile */}
+              <div style={{ margin: "0 16px 8px", borderTop: "1px solid rgba(185,28,28,0.08)", paddingTop: 10 }}>
+                <button onClick={() => { setShowMoreDrawer(false); navigate(user ? "/profile" : "/login"); }}
+                  style={{ width: "100%", background: "transparent", border: "none", borderRadius: 14, padding: "10px 8px",
+                    cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0,
+                    background: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
+                    👤
+                  </div>
+                  <div style={{ textAlign: "left" }}>
+                    <div className="hindi-body" style={{ fontSize: 14, color: "#1f2937", fontWeight: 700 }}>प्रोफाइल & सेटिंग्स</div>
+                    <div style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Poppins',sans-serif" }}>Settings · Privacy · About</div>
+                  </div>
+                  <div style={{ marginLeft: "auto", color: "#b91c1c", fontSize: 18 }}>›</div>
+                </button>
+              </div>
+
               <div style={{ height: 8 }} />
             </div>
           </>
