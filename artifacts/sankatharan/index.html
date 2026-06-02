@@ -33,19 +33,39 @@
     <meta name="twitter:description" content="AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7। जन्म कुंडली, राशिफल, पंचांग, उपाय — सब AI से तुरंत।" />
     <meta name="twitter:image" content="https://www.sankatharan.in/opengraph.jpg" />
 
+    <!-- Inline critical CSS — prevents white/unstyled flash before CSS bundle loads -->
+    <style>
+      html{background:#fff8f0}
+      body{margin:0;background:#fff8f0;font-family:'Noto Sans Devanagari',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+      #root{min-height:100dvh;min-height:100vh}
+    </style>
+
     <!-- Performance: early connection to font CDN -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://api.anthropic.com" />
 
-    <!-- Non-blocking font load: all weights + scripts -->
+    <!-- LCP asset preload — logo and AI avatar are above fold on first paint -->
+    <link rel="preload" href="/logo.png" as="image" fetchpriority="high" />
+    <link rel="preload" href="/ai-acharya.jpg" as="image" fetchpriority="high" />
+
+    <!-- Critical fonts: Devanagari + Poppins only — non-blocking, smallest possible URL -->
     <link rel="stylesheet"
       media="print" onload="this.media='all'"
-      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Noto+Serif+Gujarati:wght@400;600;700;900&family=Noto+Sans+Gujarati:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" />
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" />
     <noscript>
       <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@300;400;500;600&family=Noto+Serif+Gujarati:wght@400;600;700;900&family=Noto+Sans+Gujarati:wght@300;400;500;600&family=Noto+Serif+Telugu:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600&family=Noto+Serif+Tamil:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Malayalam:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&family=Poppins:wght@400;500;600;700&display=swap" />
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" />
     </noscript>
+    <!-- Regional fonts (Gujarati/Telugu/Tamil/Malayalam): injected after load, zero blocking impact -->
+    <script>
+      window.addEventListener("load", function() {
+        var l = document.createElement("link");
+        l.rel = "stylesheet";
+        l.href = "https://fonts.googleapis.com/css2?family=Noto+Serif+Gujarati:wght@400;700&family=Noto+Sans+Gujarati:wght@400;500&family=Noto+Serif+Telugu:wght@400;700&family=Noto+Sans+Telugu:wght@400;500&family=Noto+Serif+Tamil:wght@400;700&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Sans+Malayalam:wght@400;500&display=swap";
+        document.head.appendChild(l);
+      });
+    </script>
 
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />

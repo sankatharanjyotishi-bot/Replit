@@ -1,8 +1,12 @@
-const CACHE = "sankatharan-v3";
-const FONT_CACHE = "sankatharan-fonts-v1";
+const CACHE = "sankatharan-v4";
+const FONT_CACHE = "sankatharan-fonts-v2";
 
-// Shell assets to pre-cache on install
-const SHELL = ["/", "/index.html", "/manifest.json", "/icon-192.svg", "/icon-512.svg"];
+// Shell assets to pre-cache on install — includes LCP images for instant repeat visits
+const SHELL = [
+  "/", "/index.html", "/manifest.json",
+  "/icon-192.svg", "/icon-512.svg",
+  "/logo.png", "/ai-acharya.jpg",
+];
 
 // ── Install: pre-cache the app shell ─────────────────────────────────────────
 self.addEventListener("install", e => {
