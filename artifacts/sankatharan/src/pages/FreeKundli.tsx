@@ -37,7 +37,7 @@ export default function FreeKundli() {
     document.head.appendChild(ld);
 
     return () => {
-      document.title = "संकटहरण — भारत का पहला AI ज्योतिष मंच";
+      document.title = "संकटहरण — AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7";
       canonical.remove();
       ld.remove();
     };

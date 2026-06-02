@@ -450,7 +450,7 @@ Code: *${refCode}*
           {/* App info */}
           <div style={{ textAlign:"center", padding:16, color:"#9ca3af", fontSize:11 }}>
             <div className="hindi-title" style={{ fontSize:16, color:"#7f1d1d", fontWeight:700, marginBottom:4 }}>संकटहरण</div>
-            <div>भारत का पहला AI ज्योतिष मंच</div>
+            <div>AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7</div>
             <div style={{ marginTop:4 }}>Version 1.0 &nbsp;·&nbsp; www.sankatharan.in</div>
             <div style={{ marginTop:10, display:"flex", justifyContent:"center", gap:16 }}>
               {[

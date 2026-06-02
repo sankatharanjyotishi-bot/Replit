@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-const DEFAULT_TITLE = "संकटहरण — भारत का पहला AI ज्योतिष मंच";
-const DEFAULT_DESC  = "संकटहरण — भारत का पहला AI ज्योतिष मंच। कुंडली, राशिफल, पूजा, उपाय — सब हिंदी में।";
+const DEFAULT_TITLE = "संकटहरण — AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7";
+const DEFAULT_DESC  = "AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7। कुंडली, राशिफल, पूजा, उपाय — सब हिंदी में।";
 
 export function useMeta(title: string, description?: string) {
   useEffect(() => {

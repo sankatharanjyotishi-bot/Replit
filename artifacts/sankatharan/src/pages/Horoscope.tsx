@@ -533,7 +533,7 @@ function shareKundliWA(form: {name:string;dob:string;tob:string;pob:string;gende
       `${PLANETS[i].hi}: *${RASHIS_HI[p.sign]}* भाव ${p.house} — ${p.status}`),
     ``,
     `━━━━━━━━━━━━━━━━━━`,
-    `🙏 *संकटहरण — भारत का पहला AI ज्योतिष मंच*`,
+    `🙏 *संकटहरण — AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7*`,
     `🔗 www.sankatharan.in`,
     `━━━━━━━━━━━━━━━━━━`,
   ].filter(l => l !== undefined).join("\n");

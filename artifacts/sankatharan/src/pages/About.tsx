@@ -110,7 +110,7 @@ export default function About() {
             <div style={{ fontSize: 52, marginBottom: 12 }}>🙏</div>
             <h1 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900, marginBottom: 8 }}>संकटहरण</h1>
             <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 1.7 }}>
-              भारत का पहला AI ज्योतिष मंच<br />
+              AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7<br />
               जहाँ प्राचीन वेदिक ज्ञान और<br />
               आधुनिक कृत्रिम बुद्धिमत्ता का संगम है
             </p>

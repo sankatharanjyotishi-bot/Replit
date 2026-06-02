@@ -149,7 +149,7 @@ ${r.ico} *${r.hi} राशि* (${r.en})
 ${preview}...
 
 ━━━━━━━━━━━━━━━━━━
-🙏 *संकटहरण — भारत का पहला AI ज्योतिष मंच*
+🙏 *संकटहरण — AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7*
 🔗 www.sankatharan.in
 ━━━━━━━━━━━━━━━━━━`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
