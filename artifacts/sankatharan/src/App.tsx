@@ -52,6 +52,11 @@ const FestivalCalendar  = lazy(() => import("@/pages/FestivalCalendar"));
 const MuhuratFinder     = lazy(() => import("@/pages/MuhuratFinder"));
 const GemstoneRecommender = lazy(() => import("@/pages/GemstoneRecommender"));
 const NotFound          = lazy(() => import("@/pages/not-found"));
+const AajKaRashifal     = lazy(() => import("@/pages/AajKaRashifal"));
+const KundaliMilaan     = lazy(() => import("@/pages/KundaliMilaan"));
+const MangalDosha       = lazy(() => import("@/pages/MangalDosha"));
+const SadeSati2026      = lazy(() => import("@/pages/SadeSati2026"));
+const Rashifal2026      = lazy(() => import("@/pages/Rashifal2026"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -97,6 +102,11 @@ function Router() {
         <Route path="/muhurat" component={MuhuratFinder} />
         <Route path="/gemstone" component={GemstoneRecommender} />
         <Route path="/wa-content" component={WaContent} />
+        <Route path="/aaj-ka-rashifal" component={AajKaRashifal} />
+        <Route path="/kundali-milaan" component={KundaliMilaan} />
+        <Route path="/mangal-dosha" component={MangalDosha} />
+        <Route path="/sade-sati-2026" component={SadeSati2026} />
+        <Route path="/rashifal-2026" component={Rashifal2026} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>
