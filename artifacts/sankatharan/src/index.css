@@ -316,7 +316,6 @@ input[type="time"] {
 input[type="date"]:focus,
 input[type="time"]:focus {
   border-color: #b91c1c;
-  outline: none;
   box-shadow: 0 0 0 3px rgba(185,28,28,0.08);
 }
 /* Warm-tinted calendar/clock icon (Chromium/Android) */
@@ -451,3 +450,61 @@ input, textarea, [contenteditable] {
   to   { transform: translateY(0);    opacity: 1; }
 }
 
+/* ── Skip-to-content link ─────────────────────────────────────────────────── */
+/* Visually hidden until focused via keyboard (Tab) — jumps past nav to content */
+.skip-link {
+  position: fixed;
+  top: -60px;
+  left: 0;
+  z-index: 10000;
+  background: #7f1d1d;
+  color: #fff !important;
+  padding: 12px 22px;
+  font-family: 'Noto Sans Devanagari', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 12px 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  transition: top 0.18s ease;
+}
+.skip-link:focus { top: 0; outline: 3px solid #fbbf24; outline-offset: 3px; }
+
+/* ── Keyboard focus indicators ────────────────────────────────────────────── */
+/* :focus:not(:focus-visible) — suppresses ring for mouse/touch clicks.        */
+/* :focus-visible             — shows ring only for keyboard navigation.        */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible {
+  outline: 2.5px solid #b91c1c;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2.5px solid #b91c1c;
+  outline-offset: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px rgba(185,28,28,0.12);
+}
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2.5px solid #b91c1c;
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+/* ── Screen-reader-only helper ────────────────────────────────────────────── */
+/* Hides text visually while keeping it accessible to assistive technology.    */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

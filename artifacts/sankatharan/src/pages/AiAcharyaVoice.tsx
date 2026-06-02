@@ -417,7 +417,7 @@ export default function AiAcharyaVoice() {
   if (mode === "home") return (
     <div style={{ maxWidth:480, margin:"0 auto", minHeight:"100dvh", background:"linear-gradient(180deg,#1e0a3c 0%,#2d1b47 100%)", display:"flex", flexDirection:"column" }}>
       <div style={{ padding:"18px 16px 12px", background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(255,255,255,0.06)", flexShrink:0 }}>
-        <button onClick={() => navigate("/")} style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", marginBottom:10 }}>
+        <button onClick={() => navigate("/")} aria-label="होम पर वापस जाएं" style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", marginBottom:10 }}>
           <ArrowLeft size={16} />
         </button>
         <div style={{ display:"flex", alignItems:"center", gap:12 }}>
@@ -614,7 +614,9 @@ export default function AiAcharyaVoice() {
         <p className="hindi-body" style={{ margin:0, fontSize:13, textAlign:"center", color:chatStatus==="listening"?"#34d399":chatStatus==="speaking"?"#fbbf24":chatStatus==="processing"||chatStatus==="checking"?"#a78bfa":chatStatus==="error"?"#f87171":"#6b7280" }}>
           {statusText}
         </p>
-        <button onClick={handleMic} style={{ width:70, height:70, borderRadius:"50%", border:"none", cursor:"pointer", background:btnGrad, boxShadow:btnShadow, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.25s ease", animation:chatStatus==="listening"?"voiceRipple 1.8s ease-out infinite":"none" }}>
+        <button onClick={handleMic}
+          aria-label={chatStatus === "listening" ? "माइक बंद करें" : chatStatus === "speaking" ? "बोलना रोकें" : "माइक से बोलें"}
+          style={{ width:70, height:70, borderRadius:"50%", border:"none", cursor:"pointer", background:btnGrad, boxShadow:btnShadow, display:"flex", alignItems:"center", justifyContent:"center", transition:"all 0.25s ease", animation:chatStatus==="listening"?"voiceRipple 1.8s ease-out infinite":"none" }}>
           {chatStatus==="listening" ? <MicOff size={28} color="#fff" /> : chatStatus==="speaking" ? <Volume2 size={28} color="#fff" /> : <Mic size={28} color="#fff" />}
         </button>
       </div>

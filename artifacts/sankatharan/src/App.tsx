@@ -101,9 +101,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider>
+          <a href="#main-content" className="skip-link">मुख्य सामग्री पर जाएं</a>
           <OfflineBanner />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
+            <div id="main-content" tabIndex={-1} style={{ outline: "none" }}>
+              <Router />
+            </div>
           </WouterRouter>
           <WelcomeOverlay />
           <PWAInstallBanner />

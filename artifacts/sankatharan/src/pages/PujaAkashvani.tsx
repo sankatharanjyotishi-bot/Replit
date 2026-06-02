@@ -355,7 +355,7 @@ export default function PujaAkashvani() {
       <div className="min-h-screen" style={{ background: "#fff7ed" }}>
         {/* Header */}
         <div className="sticky top-0 z-30 px-4 py-3 flex items-center gap-3 bg-white border-b border-orange-100" style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.08)" }}>
-          <button onClick={exitPuja} className="p-1.5 rounded-lg" style={{ background: "rgba(185,28,28,0.07)" }}>
+          <button onClick={exitPuja} aria-label="पूजा-सूची पर वापस जाएं" className="p-1.5 rounded-lg" style={{ background: "rgba(185,28,28,0.07)" }}>
             <ArrowLeft className="w-5 h-5" style={{ color: "#7f1d1d" }} />
           </button>
           <div>
@@ -366,8 +366,8 @@ export default function PujaAkashvani() {
             <button
               onClick={toggleMute}
               className="p-1.5 rounded-lg"
+              aria-label={muted ? "ध्वनि चालू करें" : "ध्वनि बंद करें"}
               style={{ background: muted ? "rgba(185,28,28,0.07)" : "transparent" }}
-              title={muted ? "ध्वनि चालू" : "ध्वनि बंद"}
             >
               {muted
                 ? <VolumeX className="w-5 h-5" style={{ color: "#b91c1c" }} />
@@ -450,11 +450,12 @@ export default function PujaAkashvani() {
           {/* Controls */}
           <div className="rounded-2xl p-4 bg-white border border-orange-100" style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.06)" }}>
             <div className="flex items-center justify-center gap-4 mb-3">
-              <button onClick={() => goToStep(stepIdx - 1)} disabled={stepIdx === 0} className="p-2.5 rounded-xl disabled:opacity-30 transition-all" style={{ background: "rgba(185,28,28,0.07)" }}>
+              <button onClick={() => goToStep(stepIdx - 1)} disabled={stepIdx === 0} aria-label="पिछला चरण" className="p-2.5 rounded-xl disabled:opacity-30 transition-all" style={{ background: "rgba(185,28,28,0.07)" }}>
                 <SkipBack className="w-5 h-5" style={{ color: "#7f1d1d" }} />
               </button>
               <button
                 onClick={handlePlayPause}
+                aria-label={isPlaying ? "रोकें" : "चलाएं"}
                 className="w-14 h-14 rounded-full flex items-center justify-center transition-all active:scale-95"
                 style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)", boxShadow: "0 4px 16px rgba(185,28,28,0.35)" }}
               >
@@ -462,7 +463,7 @@ export default function PujaAkashvani() {
                   ? <Pause className="w-6 h-6 text-white" />
                   : <Play  className="w-6 h-6 text-white ml-0.5" />}
               </button>
-              <button onClick={() => goToStep(stepIdx + 1)} disabled={stepIdx === puja.steps.length - 1} className="p-2.5 rounded-xl disabled:opacity-30 transition-all" style={{ background: "rgba(185,28,28,0.07)" }}>
+              <button onClick={() => goToStep(stepIdx + 1)} disabled={stepIdx === puja.steps.length - 1} aria-label="अगला चरण" className="p-2.5 rounded-xl disabled:opacity-30 transition-all" style={{ background: "rgba(185,28,28,0.07)" }}>
                 <SkipForward className="w-5 h-5" style={{ color: "#7f1d1d" }} />
               </button>
             </div>
@@ -518,7 +519,7 @@ export default function PujaAkashvani() {
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white border-b border-orange-100" style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.08)" }}>
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center gap-3">
-          <button onClick={() => navigate("/")} className="p-1.5 rounded-lg" style={{ background: "rgba(185,28,28,0.07)" }}>
+          <button onClick={() => navigate("/")} aria-label="होम पर वापस जाएं" className="p-1.5 rounded-lg" style={{ background: "rgba(185,28,28,0.07)" }}>
             <ArrowLeft className="w-5 h-5" style={{ color: "#7f1d1d" }} />
           </button>
           <div>

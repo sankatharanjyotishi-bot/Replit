@@ -415,14 +415,36 @@ export default function Home() {
               संकटहरण
             </h1>
           </div>
-          <div className="flex items-center gap-4" style={{ color: "#7f1d1d" }}>
-            <Search className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-search" onClick={() => { const el = document.getElementById("section-astrologers"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
-            <div className="relative cursor-pointer" onClick={() => navigate(user ? "/profile" : "/login")}>
-              <Bell className="w-[18px] h-[18px]" data-testid="icon-bell" />
-            </div>
-            <Wallet className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-wallet" onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
-            <Receipt className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-receipt" onClick={() => navigate(user ? "/profile" : "/login")} />
-            <button className="dark-toggle" onClick={toggleDark} title={isDark ? "Light mode" : "Dark mode"} aria-label="Toggle dark mode">
+          <div className="flex items-center gap-1" style={{ color: "#7f1d1d" }}>
+            <button
+              aria-label="ज्योतिषी खोजें"
+              data-testid="icon-search"
+              onClick={() => { const el = document.getElementById("section-astrologers"); if (el) el.scrollIntoView({ behavior: "smooth" }); }}
+              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <Search className="w-[18px] h-[18px]" />
+            </button>
+            <button
+              aria-label="सूचनाएं"
+              data-testid="icon-bell"
+              onClick={() => navigate(user ? "/profile" : "/login")}
+              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <Bell className="w-[18px] h-[18px]" />
+            </button>
+            <button
+              aria-label="वॉलेट"
+              data-testid="icon-wallet"
+              onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior: "smooth" }); }}
+              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <Wallet className="w-[18px] h-[18px]" />
+            </button>
+            <button
+              aria-label="लेनदेन इतिहास"
+              data-testid="icon-receipt"
+              onClick={() => navigate(user ? "/profile" : "/login")}
+              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <Receipt className="w-[18px] h-[18px]" />
+            </button>
+            <button className="dark-toggle" onClick={toggleDark} aria-label={isDark ? "Light mode पर जाएं" : "Dark mode पर जाएं"}>
               {isDark ? "☀️" : "🌙"}
             </button>
           </div>

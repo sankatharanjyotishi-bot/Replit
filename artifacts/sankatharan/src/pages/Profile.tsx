@@ -258,33 +258,33 @@ Code: *${refCode}*
             </div>
             <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
               <div>
-                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>👤 पूरा नाम</label>
-                <input style={FIELD_STYLE} type="text" placeholder="आपका नाम"
+                <label htmlFor="profile-name" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>👤 पूरा नाम</label>
+                <input id="profile-name" style={FIELD_STYLE} type="text" placeholder="आपका नाम"
                   value={pName} onChange={e => setPName(e.target.value)} />
               </div>
               <div>
-                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📱 मोबाइल नंबर</label>
-                <input style={{ ...FIELD_STYLE, background:"#f3f4f6", color:"#9ca3af" }} type="tel"
-                  value={pPhone} readOnly placeholder="मोबाइल नंबर" />
+                <label htmlFor="profile-phone" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📱 मोबाइल नंबर</label>
+                <input id="profile-phone" style={{ ...FIELD_STYLE, background:"#f3f4f6", color:"#9ca3af" }} type="tel"
+                  value={pPhone} readOnly placeholder="मोबाइल नंबर" aria-readonly="true" />
               </div>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
                 <div>
-                  <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📅 जन्म तिथि</label>
-                  <input style={FIELD_STYLE} type="date" value={pDob} onChange={e => setPDob(e.target.value)} />
+                  <label htmlFor="profile-dob" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📅 जन्म तिथि</label>
+                  <input id="profile-dob" style={FIELD_STYLE} type="date" value={pDob} onChange={e => setPDob(e.target.value)} />
                 </div>
                 <div>
-                  <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>⏰ जन्म समय</label>
-                  <input style={FIELD_STYLE} type="time" value={pTime} onChange={e => setPTime(e.target.value)} />
+                  <label htmlFor="profile-time" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>⏰ जन्म समय</label>
+                  <input id="profile-time" style={FIELD_STYLE} type="time" value={pTime} onChange={e => setPTime(e.target.value)} />
                 </div>
               </div>
               <div>
-                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📍 जन्म स्थान</label>
-                <input style={FIELD_STYLE} type="text" placeholder="शहर का नाम"
+                <label htmlFor="profile-place" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📍 जन्म स्थान</label>
+                <input id="profile-place" style={FIELD_STYLE} type="text" placeholder="शहर का नाम"
                   value={pPlace} onChange={e => setPPlace(e.target.value)} />
               </div>
               <div>
-                <label className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>♈ राशि</label>
-                <select style={FIELD_STYLE} value={pRashi} onChange={e => setPRashi(e.target.value)}>
+                <label htmlFor="profile-rashi" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>♈ राशि</label>
+                <select id="profile-rashi" style={FIELD_STYLE} value={pRashi} onChange={e => setPRashi(e.target.value)}>
                   <option value="">राशि चुनें</option>
                   {RASHIS.map(r => <option key={r} value={r}>{r}</option>)}
                 </select>

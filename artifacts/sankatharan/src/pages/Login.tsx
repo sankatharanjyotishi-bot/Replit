@@ -121,12 +121,14 @@ export default function Login() {
 
             {/* Phone input */}
             <div className="w-full mb-4">
+              <label htmlFor="login-phone" className="sr-only">मोबाइल नंबर (10 अंक)</label>
               <div className="flex items-center gap-3 bg-white rounded-2xl px-4 py-4 border-2 transition-all" style={{ borderColor: error ? "#dc2626" : "#f3f4f6", boxShadow: "0 2px 12px rgba(0,0,0,0.06)" }}>
                 <div className="flex items-center gap-2 border-r border-gray-200 pr-3 flex-shrink-0">
                   <span className="text-xl">🇮🇳</span>
                   <span className="font-semibold text-sm" style={{ color: "#374151" }}>+91</span>
                 </div>
                 <input
+                  id="login-phone"
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
@@ -183,6 +185,7 @@ export default function Login() {
                 <input
                   key={i}
                   ref={el => { otpRefs.current[i] = el; }}
+                  aria-label={`OTP का ${i + 1}वाँ अंक`}
                   type="tel"
                   inputMode="numeric"
                   maxLength={1}
