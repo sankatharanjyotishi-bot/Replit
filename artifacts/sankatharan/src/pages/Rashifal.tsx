@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
+import { useSchema } from "@/hooks/useSchema";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -52,9 +53,24 @@ function renderReading(text: string) {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Rashifal() {
   useMeta(
-    "आज का राशिफल 2025 | Aaj Ka Rashifal in Hindi — संकटहरण",
+    "आज का राशिफल 2026 | Aaj Ka Rashifal in Hindi — संकटहरण",
     "12 राशियों का आज का राशिफल हिंदी में — मेष से मीन तक। प्रेम, करियर, स्वास्थ्य और धन का दैनिक ज्योतिष विश्लेषण।"
   );
+  useSchema({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://www.sankatharan.in/rashifal",
+    "name": "आज का राशिफल 2026 | Aaj Ka Rashifal in Hindi — संकटहरण",
+    "description": "12 राशियों का आज का राशिफल हिंदी में — मेष से मीन तक। प्रेम, करियर, स्वास्थ्य और धन का दैनिक ज्योतिष विश्लेषण।",
+    "inLanguage": "hi",
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "संकटहरण", "item": "https://www.sankatharan.in/" },
+        { "@type": "ListItem", "position": 2, "name": "राशिफल", "item": "https://www.sankatharan.in/rashifal" }
+      ]
+    }
+  });
   const [, navigate] = useLocation();
   const search = useSearch();
   const { user } = useAuth();

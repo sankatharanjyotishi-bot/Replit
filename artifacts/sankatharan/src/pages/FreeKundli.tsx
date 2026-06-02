@@ -1,7 +1,34 @@
 import { useEffect } from "react";
 import Horoscope from "./Horoscope";
+import { useSchema } from "@/hooks/useSchema";
 
 export default function FreeKundli() {
+  useSchema([
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://www.sankatharan.in/free-kundli",
+      "name": "Free Kundli Online | मुफ्त जन्म कुंडली ऑनलाइन — संकटहरण",
+      "description": "भारत की सबसे सटीक मुफ्त ऑनलाइन कुंडली — Vedic birth chart, 9 ग्रह, 12 भाव, दशा-अंतरदशा, नवांश और AI विश्लेषण।",
+      "inLanguage": "hi",
+      "breadcrumb": {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "संकटहरण", "item": "https://www.sankatharan.in/" },
+          { "@type": "ListItem", "position": 2, "name": "Free Kundli", "item": "https://www.sankatharan.in/free-kundli" }
+        ]
+      }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "मुफ्त जन्म कुंडली (Vedic Birth Chart)",
+      "description": "AI-powered Vedic जन्म कुंडली — 9 ग्रह, 12 भाव, दशा, नवांश, मंगल दोष विश्लेषण। पहली कुंडली बिल्कुल मुफ्त।",
+      "provider": { "@type": "Organization", "name": "Sankatharan", "url": "https://www.sankatharan.in" },
+      "areaServed": "IN",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
+    }
+  ]);
   useEffect(() => {
     const title = "Free Kundli Online | मुफ्त जन्म कुंडली ऑनलाइन — संकटहरण";
     const desc  = "भारत में सबसे सटीक मुफ्त कुंडली ऑनलाइन बनाएं — जन्म तिथि, समय और स्थान डालें। Vedic birth chart, ग्रह स्थिति, दशा, नवांश और AI विश्लेषण बिल्कुल मुफ्त।";

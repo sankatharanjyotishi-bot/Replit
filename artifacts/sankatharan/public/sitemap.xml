@@ -2,116 +2,144 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
-  <!-- ── Core SPA pages ──────────────────────────────────────────────────── -->
+  <!-- ── Core pages — highest priority ──────────────────────────────────── -->
 
   <url>
     <loc>https://www.sankatharan.in/</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/free-kundli</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.98</priority>
   </url>
 
   <url>
-    <loc>https://www.sankatharan.in/horoscope</loc>
-    <lastmod>2026-06-01</lastmod>
-    <changefreq>weekly</changefreq>
+    <loc>https://www.sankatharan.in/rashifal</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/panchang</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>daily</changefreq>
+    <priority>0.93</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/love-calculator</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.92</priority>
   </url>
 
   <url>
-    <loc>https://www.sankatharan.in/rashifal</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.sankatharan.in/muhurat</loc>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.92</priority>
+    <priority>0.90</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/horoscope</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/matching</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.87</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/festival-calendar</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/upay</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
-    <loc>https://www.sankatharan.in/gyan</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.sankatharan.in/numerology</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.83</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/tarot</loc>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
   </url>
 
   <url>
-    <loc>https://www.sankatharan.in/matching</loc>
-    <lastmod>2026-06-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-
-  <url>
-    <loc>https://www.sankatharan.in/numerology</loc>
-    <lastmod>2026-06-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-
-  <url>
-    <loc>https://www.sankatharan.in/tarot</loc>
-    <lastmod>2026-06-01</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.80</priority>
-  </url>
-
-  <url>
     <loc>https://www.sankatharan.in/palmistry</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.78</priority>
+    <priority>0.82</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/vastu</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.78</priority>
+    <priority>0.82</priority>
   </url>
 
   <url>
-    <loc>https://www.sankatharan.in/personalized</loc>
-    <lastmod>2026-06-01</lastmod>
+    <loc>https://www.sankatharan.in/gemstone</loc>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.78</priority>
+    <priority>0.80</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/puja-akashvani</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.78</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/gyan</loc>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/ai-acharya-voice</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
+    <priority>0.72</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/personalized</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.70</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/about</loc>
-    <lastmod>2026-05-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.55</priority>
   </url>
@@ -130,41 +158,41 @@
     <priority>0.25</priority>
   </url>
 
-  <!-- ── Static HTML landing pages (real files in /public) ───────────────── -->
+  <!-- ── Static HTML landing pages ───────────────────────────────────────── -->
 
   <url>
     <loc>https://www.sankatharan.in/kundli.html</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/panchang.html</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.88</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/voice-agent.html</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.65</priority>
   </url>
 
-  <!-- ── Blog articles ───────────────────────────────────────────────────── -->
+  <!-- ── Blog articles ────────────────────────────────────────────────────── -->
 
   <url>
     <loc>https://www.sankatharan.in/blog/index.html</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/blog/aaj-ka-rashifal.html</loc>
-    <lastmod>2026-06-01</lastmod>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
   </url>
@@ -225,106 +253,32 @@
     <priority>0.82</priority>
   </url>
 
-</urlset>
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-  <!-- HOMEPAGE -->
   <url>
-    <loc>https://www.sankatharan.in/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-
-  <!-- KUNDLI -->
-  <url>
-    <loc>https://www.sankatharan.in/kundli.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- HOROSCOPE -->
-  <url>
-    <loc>https://www.sankatharan.in/horoscope.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- PANCHANG -->
-  <url>
-    <loc>https://www.sankatharan.in/panchang.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-
-  <!-- MATCHING -->
-  <url>
-    <loc>https://www.sankatharan.in/matching.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- NUMEROLOGY -->
-  <url>
-    <loc>https://www.sankatharan.in/numerology.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- UPAY -->
-  <url>
-    <loc>https://www.sankatharan.in/upay.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- PERSONALIZED HOROSCOPE -->
-  <url>
-    <loc>https://www.sankatharan.in/personalized.html</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- AI ACHARYA VOICE -->
-  <url>
-    <loc>https://www.sankatharan.in/ai-acharya-voice.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- VOICE AGENT -->
-  <url>
-    <loc>https://www.sankatharan.in/voice-agent.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <!-- ABOUT -->
-  <url>
-    <loc>https://www.sankatharan.in/about.html</loc>
+    <loc>https://www.sankatharan.in/blog/love-calculator-hindi.html</loc>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.84</priority>
   </url>
 
-  <!-- REFERRAL -->
   <url>
-    <loc>https://www.sankatharan.in/referral.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://www.sankatharan.in/blog/shubh-muhurat-2026.html</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
   </url>
 
-  <!-- PRIVACY -->
   <url>
-    <loc>https://www.sankatharan.in/privacy.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://www.sankatharan.in/blog/festival-calendar-2026.html</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
   </url>
 
-  <!-- TERMS -->
   <url>
-    <loc>https://www.sankatharan.in/terms.html</loc>
+    <loc>https://www.sankatharan.in/blog/ratan-gemstone-guide.html</loc>
+    <lastmod>2026-06-02</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <priority>0.80</priority>
   </url>
 
 </urlset>

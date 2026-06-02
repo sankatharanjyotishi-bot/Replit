@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Heart, Share2 } from "lucide-react";
+import { useMeta } from "@/hooks/useMeta";
+import { useSchema } from "@/hooks/useSchema";
 
 // ─── Vedic numerology: letter → number ──────────────────────────────────────
 const CHALDEAN: Record<string, number> = {
@@ -68,6 +70,25 @@ function ScoreBar({ label, value, color }: { label: string; value: number; color
 }
 
 export default function LoveCalculator() {
+  useMeta(
+    "Love Calculator | प्रेम अनुकूलता — नाम से प्यार नापें — संकटहरण",
+    "Vedic अंकज्योतिष से प्रेम अनुकूलता जांचें — नाम से love percentage, चल्डियन अंक और राशिफल मिलान। क्या आप दोनों का जोड़ बनता है?"
+  );
+  useSchema({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://www.sankatharan.in/love-calculator",
+    "name": "Love Calculator | प्रेम अनुकूलता — नाम से प्यार नापें",
+    "description": "Vedic अंकज्योतिष से प्रेम अनुकूलता जांचें — नाम से love percentage और चल्डियन अंक मिलान।",
+    "inLanguage": "hi",
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "संकटहरण", "item": "https://www.sankatharan.in/" },
+        { "@type": "ListItem", "position": 2, "name": "Love Calculator", "item": "https://www.sankatharan.in/love-calculator" }
+      ]
+    }
+  });
   const [, navigate] = useLocation();
   const [name1, setName1] = useState("");
   const [name2, setName2] = useState("");

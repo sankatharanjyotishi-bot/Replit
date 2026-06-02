@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Clock } from "lucide-react";
+import { useMeta } from "@/hooks/useMeta";
+import { useSchema } from "@/hooks/useSchema";
 
 // ─── Muhurat categories ───────────────────────────────────────────────────────
 const MUHURAT_TYPES = [
@@ -72,6 +74,25 @@ const MUHURATS: Record<string, Array<{
 const QUALITY_COLOR = { उत्तम: "#16a34a", शुभ: "#ea580c", सामान्य: "#6366f1" };
 
 export default function MuhuratFinder() {
+  useMeta(
+    "शुभ मुहूर्त 2026 | Shubh Muhurat — विवाह, गृह प्रवेश, व्यापार — संकटहरण",
+    "2026 का शुभ मुहूर्त — विवाह, गृह प्रवेश, व्यापार आरंभ, वाहन खरीद, नामकरण के लिए शुभ तिथि, नक्षत्र और योग।"
+  );
+  useSchema({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://www.sankatharan.in/muhurat",
+    "name": "शुभ मुहूर्त 2026 | Shubh Muhurat Finder — विवाह, गृह प्रवेश, व्यापार",
+    "description": "2026 का शुभ मुहूर्त — विवाह, गृह प्रवेश, व्यापार आरंभ, वाहन खरीद, नामकरण के लिए शुभ तिथि और नक्षत्र।",
+    "inLanguage": "hi",
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "संकटहरण", "item": "https://www.sankatharan.in/" },
+        { "@type": "ListItem", "position": 2, "name": "शुभ मुहूर्त", "item": "https://www.sankatharan.in/muhurat" }
+      ]
+    }
+  });
   const [, navigate] = useLocation();
   const [selected, setSelected] = useState<string | null>(null);
   const [filterDate, setFilterDate] = useState("");

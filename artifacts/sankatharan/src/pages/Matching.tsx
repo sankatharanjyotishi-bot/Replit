@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Heart, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useMeta } from "@/hooks/useMeta";
+import { useSchema } from "@/hooks/useSchema";
 
 const RASHIS = [
   { name: "मेष",    sym: "♈", lord: "मंगल",    elem: "अग्नि", nat: "चर" },
@@ -71,6 +73,25 @@ function getCompatDetails(boyIdx: number, girlIdx: number) {
 }
 
 export default function Matching() {
+  useMeta(
+    "कुंडली मिलान | Kundli Milan — अष्टकूट गुण मिलान — संकटहरण",
+    "Vedic अष्टकूट पद्धति से कुंडली मिलान — गुण अंक, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता का सम्पूर्ण विश्लेषण।"
+  );
+  useSchema({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "url": "https://www.sankatharan.in/matching",
+    "name": "कुंडली मिलान | Kundli Milan — अष्टकूट गुण मिलान",
+    "description": "Vedic अष्टकूट पद्धति से कुंडली मिलान — गुण अंक, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता का सम्पूर्ण विश्लेषण।",
+    "inLanguage": "hi",
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "संकटहरण", "item": "https://www.sankatharan.in/" },
+        { "@type": "ListItem", "position": 2, "name": "कुंडली मिलान", "item": "https://www.sankatharan.in/matching" }
+      ]
+    }
+  });
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [boyRashi, setBoyRashi] = useState("");

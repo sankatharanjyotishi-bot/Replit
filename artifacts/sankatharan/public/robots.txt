@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# Block private / utility routes from indexing
+# Block private / utility routes
 Disallow: /login
 Disallow: /profile
 Disallow: /wallet
@@ -10,13 +10,13 @@ Disallow: /dashboard
 Disallow: /content-calendar
 Disallow: /api/
 
-# Allow all public content
+# Explicitly allow all public content
 Allow: /blog/
 Allow: /kundli.html
 Allow: /panchang.html
 Allow: /voice-agent.html
 
-# Crawl-delay for aggressive bots
+# Throttle aggressive SEO crawlers
 User-agent: AhrefsBot
 Crawl-delay: 10
 
@@ -26,7 +26,4 @@ Crawl-delay: 10
 User-agent: MJ12bot
 Disallow: /
 
-Sitemap: https://www.sankatharan.in/sitemap.xml
-User-agent: *
-Allow: /
 Sitemap: https://www.sankatharan.in/sitemap.xml
