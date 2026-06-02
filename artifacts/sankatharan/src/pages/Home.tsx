@@ -174,6 +174,7 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  type?: "upsell";
 }
 
 async function createConversation(title: string, token: string): Promise<{ id: number }> {
@@ -242,6 +243,7 @@ export default function Home() {
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [rahuLabel, setRahuLabel] = useState(() => _rahuLabel());
   const [liveUsers, setLiveUsers] = useState(() => _liveUsers());
+  const [chatQUsed, setChatQUsed] = useState(0);
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
   const heroRef = useRef<HTMLElement>(null);
@@ -303,6 +305,20 @@ export default function Home() {
     const usersId = setInterval(() => setLiveUsers(_liveUsers()), 30_000);
     return () => { clearInterval(rahuId); clearInterval(usersId); };
   }, []);
+
+  // Auto-open chat when arriving from /consult concern-selection page
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("chat") === "1") setChatOpen(true);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Inject upsell card in chat after 3rd AI response
+  useEffect(() => {
+    if (chatQUsed === 3) {
+      setChatMessages(m => [...m, {
+        id: `upsell-${Date.now()}`, role: "assistant" as const, content: "", type: "upsell" as const,
+      }]);
+    }
+  }, [chatQUsed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Midnight auto-refresh — panchang card stays current without reload
   useEffect(() => {
@@ -393,6 +409,7 @@ export default function Home() {
       );
     } finally {
       setIsTyping(false);
+      setChatQUsed(q => q + 1);
     }
   };
 
@@ -652,7 +669,7 @@ export default function Home() {
             {/* ── Secondary CTAs — 2-col ghost ── */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
               <button
-                onClick={openChat}
+                onClick={() => navigate("/consult")}
                 data-testid="button-talk-astrologer"
                 style={{ padding: "10px 8px", border: "1.5px solid rgba(255,255,255,0.6)",
                   color: "#fff", fontWeight: 800, fontSize: 12, borderRadius: 12,
@@ -660,8 +677,8 @@ export default function Home() {
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
                   backdropFilter: "blur(6px)" }}
               >
-                <span style={{ fontSize: 18 }}>🧘</span>
-                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>ज्योतिषी से बात</span>
+                <span style={{ fontSize: 18 }}>🤖</span>
+                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>AI से बात करें</span>
               </button>
               <button
                 onClick={() => window.open("https://play.google.com/store/apps/details?id=in.sankatharan.app", "_blank")}
@@ -1892,20 +1909,56 @@ export default function Home() {
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2" style={{ scrollbarWidth: "thin", scrollbarColor: "#fde8d0 transparent" }}>
           {chatMessages.map((msg) => (
-            <div key={msg.id} className={`flex gap-2 items-end max-w-[88%] ${msg.role === "user" ? "flex-row-reverse self-end" : "self-start"}`}>
-              {msg.role === "assistant" && (
+            <div key={msg.id} className={`flex gap-2 items-end ${msg.type === "upsell" ? "self-stretch" : msg.role === "user" ? "flex-row-reverse self-end max-w-[88%]" : "self-start max-w-[88%]"}`}>
+              {msg.role === "assistant" && msg.type !== "upsell" && (
                 <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🤖</div>
               )}
-              <div
-                className="px-3 py-2 rounded-2xl text-[13px] leading-relaxed hindi-body"
-                style={
-                  msg.role === "user"
-                    ? { background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff", borderBottomRightRadius: 4 }
-                    : { background: "#fff7ed", color: "#3b1a08", borderBottomLeftRadius: 4, border: "1px solid rgba(185,28,28,0.1)" }
-                }
-              >
-                {msg.content || (msg.role === "assistant" && <span className="opacity-40">...</span>)}
-              </div>
+              {msg.type === "upsell" ? (
+                <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.15)", borderRadius: 16, padding: "14px", width: "100%" }}>
+                  <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>🔯 3 प्रश्न पूरे हुए!</p>
+                  <p className="hindi-body" style={{ color: "#6b7280", fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
+                    और जानना है? जन्म-जानकारी दें — 5 मिनट में Full Kundli
+                  </p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <button
+                      onClick={() => { setChatOpen(false); navigate("/free-kundli"); }}
+                      style={{ width: "100%", padding: "10px", borderRadius: 12, border: "none",
+                        background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff",
+                        fontSize: 13, fontWeight: 700, cursor: "pointer",
+                        fontFamily: "'Noto Serif Devanagari',serif" }}
+                    >
+                      🔯 मुफ्त Full Kundli बनाएं →
+                    </button>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                      <button
+                        onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent("नमस्ते! WhatsApp पर Full Kundli Report चाहिए")}`, "_blank")}
+                        style={{ padding: "8px", borderRadius: 10, border: "1.5px solid #25d366",
+                          background: "#fff", color: "#16a34a", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                      >
+                        📱 WA Report
+                      </button>
+                      <button
+                        onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent("₹49 में Full PDF Kundli Report चाहिए")}`, "_blank")}
+                        style={{ padding: "8px", borderRadius: 10, border: "1.5px solid #b91c1c",
+                          background: "#fff", color: "#b91c1c", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
+                      >
+                        📄 PDF ₹49
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="px-3 py-2 rounded-2xl text-[13px] leading-relaxed hindi-body"
+                  style={
+                    msg.role === "user"
+                      ? { background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff", borderBottomRightRadius: 4 }
+                      : { background: "#fff7ed", color: "#3b1a08", borderBottomLeftRadius: 4, border: "1px solid rgba(185,28,28,0.1)" }
+                  }
+                >
+                  {msg.content || (msg.role === "assistant" && <span className="opacity-40">...</span>)}
+                </div>
+              )}
             </div>
           ))}
 

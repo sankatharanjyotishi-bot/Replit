@@ -39,6 +39,7 @@ const Dashboard         = lazy(() => import("@/pages/Dashboard"));
 const Matching          = lazy(() => import("@/pages/Matching"));
 const Numerology        = lazy(() => import("@/pages/Numerology"));
 const PujaAkashvani     = lazy(() => import("@/pages/PujaAkashvani"));
+const Consult           = lazy(() => import("@/pages/Consult"));
 const Tarot             = lazy(() => import("@/pages/Tarot"));
 const Palmistry         = lazy(() => import("@/pages/Palmistry"));
 const Vastu             = lazy(() => import("@/pages/Vastu"));
@@ -83,6 +84,7 @@ function Router() {
         <Route path="/matching" component={Matching} />
         <Route path="/numerology" component={Numerology} />
         <Route path="/puja-akashvani" component={PujaAkashvani} />
+        <Route path="/consult" component={Consult} />
         <Route path="/tarot" component={Tarot} />
         <Route path="/palmistry" component={Palmistry} />
         <Route path="/vastu" component={Vastu} />

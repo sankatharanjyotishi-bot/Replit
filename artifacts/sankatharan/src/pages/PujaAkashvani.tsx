@@ -269,6 +269,7 @@ export default function PujaAkashvani() {
   const [stepIdx, setStepIdx]     = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isDone, setIsDone]       = useState(false);
+  const [pujaRashi, setPujaRashi] = useState("");
   const [autoAdv, setAutoAdv]     = useState(true);
   const [muted, setMuted]         = useState(false);
 
@@ -431,18 +432,82 @@ export default function PujaAkashvani() {
             </div>
           )}
 
+          {/* ── Mid-puja rashi personalization (shows after first step) ── */}
+          {puja && stepIdx >= 1 && !isDone && (
+            <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)",
+              border: "1.5px solid rgba(217,119,6,0.28)", borderRadius: 18, padding: 16 }}>
+              {!pujaRashi ? (
+                <>
+                  <p className="hindi-title" style={{ color: "#92400e", fontSize: 14,
+                    fontWeight: 700, marginBottom: 4 }}>✨ आपकी राशि के लिए विशेष मंत्र</p>
+                  <p className="hindi-body" style={{ color: "#6b7280", fontSize: 12,
+                    marginBottom: 12 }}>राशि चुनें — {puja.name} का व्यक्तिगत मंत्र पाएं</p>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 7 }}>
+                    {["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"].map(r => (
+                      <button key={r} onClick={() => setPujaRashi(r)}
+                        className="hindi-body"
+                        style={{ padding: "7px 2px", borderRadius: 10,
+                          border: "1.5px solid rgba(217,119,6,0.25)",
+                          background: "#fff", color: "#7f1d1d",
+                          fontSize: 11, fontWeight: 600, cursor: "pointer" }}>
+                        {r}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="hindi-title" style={{ color: "#92400e", fontSize: 14,
+                    fontWeight: 700, marginBottom: 8 }}>✨ {pujaRashi} राशि — विशेष मंत्र</p>
+                  <p className="hindi-body" style={{ color: "#374151", fontSize: 13,
+                    lineHeight: 1.8, padding: "10px 12px",
+                    background: "rgba(255,255,255,0.75)", borderRadius: 10 }}>
+                    {({"मेष":"ॐ भौमाय नमः — शक्ति और साहस मिले।","वृषभ":"ॐ शुक्राय नमः — ऐश्वर्य और सुख मिले।","मिथुन":"ॐ बुधाय नमः — बुद्धि और विद्या मिले।","कर्क":"ॐ चंद्राय नमः — मन की शांति मिले।","सिंह":"ॐ सूर्याय नमः — यश और पद मिले।","कन्या":"ॐ बुधाय नमः — सफलता और कुशलता मिले।","तुला":"ॐ शुक्राय नमः — प्रेम और समृद्धि मिले।","वृश्चिक":"ॐ भौमाय नमः — रक्षा और विजय मिले।","धनु":"ॐ बृहस्पतये नमः — ज्ञान और गुरुकृपा मिले।","मकर":"ॐ शनये नमः — कर्म और धैर्य मिले।","कुंभ":"ॐ शनये नमः — न्याय और उन्नति मिले।","मीन":"ॐ बृहस्पतये नमः — भक्ति और मोक्ष मिले।"} as Record<string,string>)[pujaRashi]}
+                  </p>
+                  <button onClick={() => setPujaRashi("")}
+                    style={{ marginTop: 8, background: "none", border: "none",
+                      color: "#9ca3af", fontSize: 11, cursor: "pointer" }}>
+                    राशि बदलें ×
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
           {/* Done card */}
           {isDone && (
             <div className="rounded-2xl p-5 text-center bg-white border border-orange-100" style={{ boxShadow: "0 4px 16px rgba(180,60,0,0.1)" }}>
               <div className="text-4xl mb-2">🙏</div>
               <h3 className="hindi-title font-bold text-lg mb-1" style={{ color: "#7f1d1d" }}>पूजन सम्पन्न</h3>
-              <p className="hindi-body text-xs text-gray-500 mb-4">आपकी {puja.name} सफलतापूर्वक पूर्ण हुई।\nभगवान आपकी मनोकामना पूर्ण करें।</p>
+              <p className="hindi-body text-xs text-gray-500 mb-4">
+                आपकी {puja.name} सफलतापूर्वक पूर्ण हुई।<br />भगवान आपकी मनोकामना पूर्ण करें।
+              </p>
+              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 14 }}>
+                <button
+                  onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent(`🙏 आज मैंने ${puja.name} पूरी की!\n\nSankatharan AI पर मुफ्त पूजा गाइड पाएं:\nhttps://www.sankatharan.in/puja-akashvani`)}`, "_blank")}
+                  style={{ width: "100%", padding: "11px", borderRadius: 12,
+                    border: "1.5px solid #25d366", background: "#f0fdf4",
+                    color: "#15803d", fontSize: 13, fontWeight: 700, cursor: "pointer",
+                    fontFamily: "'Noto Sans Devanagari',sans-serif" }}
+                >
+                  📱 दोस्त को पूजा का न्योता भेजें
+                </button>
+                <button
+                  onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent(`नमस्ते! मैंने आज ${puja.name} पूरी की। क्या आप मेरी राशि के अनुसार Full Puja Report दे सकते हैं?`)}`, "_blank")}
+                  style={{ width: "100%", padding: "11px", borderRadius: 12,
+                    border: "none", background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+                    color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer",
+                    fontFamily: "'Noto Sans Devanagari',sans-serif" }}
+                >
+                  🔯 Full Puja Report WhatsApp पर पाएं
+                </button>
+              </div>
               <button
                 onClick={exitPuja}
-                className="px-6 py-2.5 rounded-xl text-white hindi-body text-sm font-bold"
-                style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
+                style={{ background: "none", border: "none", cursor: "pointer",
+                  color: "#9ca3af", fontSize: 13, fontFamily: "'Noto Sans Devanagari',sans-serif" }}
               >
-                पूजा-सूची पर वापस जाएं
+                पूजा-सूची पर वापस जाएं →
               </button>
             </div>
           )}

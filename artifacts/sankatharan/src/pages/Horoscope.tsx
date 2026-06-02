@@ -646,6 +646,7 @@ export default function Horoscope() {
   const [result, setResult] = useState<KundliResult | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("chart");
   const [loading, setLoading] = useState(false);
+  const [loadingStage, setLoadingStage] = useState(0);
   const [reading, setReading] = useState("");
   const [readingDone, setReadingDone] = useState(false);
   const [readingStarted, setReadingStarted] = useState(false);
@@ -672,8 +673,13 @@ export default function Horoscope() {
   const generate = async () => {
     if (!form.dob) return;
     setLoading(true);
+    setLoadingStage(0);
     setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
-    await new Promise(r => setTimeout(r, 900)); // brief loading feel
+    await new Promise(r => setTimeout(r, 700));   // Stage 1: kundli calculation
+    setLoadingStage(1);
+    await new Promise(r => setTimeout(r, 800));   // Stage 2: planets & houses
+    setLoadingStage(2);
+    await new Promise(r => setTimeout(r, 700));   // Stage 3: AI analysis
     const r = calcKundli(form.dob, form.tob, form.pob);
     setResult(r);
     setActiveTab("chart");
@@ -754,7 +760,7 @@ export default function Horoscope() {
               <span className="hindi-title" style={{ fontSize: 28, color: "#b91c1c",
                 animation: "omPulse 1.5s ease-in-out infinite" }}>ॐ</span>
               <span className="hindi-body" style={{ color: "#b91c1c", fontSize: 14, fontWeight: 600 }}>
-                कुंडली बन रही है...
+                {loadingStage === 0 ? "जन्म कुंडली बन रही है... ✨" : loadingStage === 1 ? "ग्रहों की गणना हो रही है... 🪐" : "AI विश्लेषण तैयार हो रही है... 🔯"}
               </span>
             </div>
             {/* Person card skeleton */}
@@ -1067,6 +1073,32 @@ export default function Horoscope() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* ── Funnel: ₹49 PDF upsell + WA virality ── */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+              <button
+                onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent("नमस्ते! मुझे ₹49 में Full Kundli PDF Report चाहिए। नाम: " + (form.name || "—") + ", DOB: " + form.dob)}`, "_blank")}
+                style={{ padding: "12px 10px", borderRadius: 14, border: "none",
+                  background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff",
+                  cursor: "pointer", display: "flex", flexDirection: "column",
+                  alignItems: "center", gap: 3 }}
+              >
+                <span style={{ fontSize: 10, opacity: 0.8, fontFamily: "'Poppins',sans-serif" }}>Full PDF Report</span>
+                <span className="hindi-title" style={{ fontSize: 20, fontWeight: 900 }}>₹49</span>
+                <span className="hindi-body" style={{ fontSize: 9, opacity: 0.8 }}>WhatsApp पर पाएं</span>
+              </button>
+              <button
+                onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent("मेरी कुंडली बन गई! 🔯\n\nSankatharan AI पर अपनी मुफ्त कुंडली बनाएं:\nhttps://www.sankatharan.in/free-kundli")}`, "_blank")}
+                style={{ padding: "12px 10px", borderRadius: 14,
+                  border: "1.5px solid #25d366", background: "#fff",
+                  cursor: "pointer", display: "flex", flexDirection: "column",
+                  alignItems: "center", gap: 3 }}
+              >
+                <span style={{ fontSize: 10, color: "#16a34a", fontFamily: "'Poppins',sans-serif" }}>दोस्त की कुंडली</span>
+                <span style={{ fontSize: 22 }}>📱</span>
+                <span className="hindi-body" style={{ fontSize: 9, color: "#16a34a" }}>WhatsApp भेजें</span>
+              </button>
             </div>
 
             {/* Tabs */}
