@@ -8,6 +8,7 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOverlay";
 import EmailCapture from "@/components/EmailCapture";
+import WhatsAppChannelCard from "@/components/WhatsAppChannelCard";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles,
@@ -738,6 +739,9 @@ export default function Home() {
 
         {/* ── Lead capture: Free 2026 Rashifal PDF email opt-in ── */}
         <EmailCapture />
+
+        {/* ── WhatsApp Channel CTA ── */}
+        <WhatsAppChannelCard />
 
         {/* 4. AI Acharya Highlight Card */}
         <section ref={addToRefs} className="px-4 pt-5 opacity-0 translate-y-4 transition-all duration-700 delay-100">

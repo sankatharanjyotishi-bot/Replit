@@ -17,6 +17,7 @@ import OfflineBanner from "@/components/OfflineBanner";
 import WhatsAppOptIn from "@/components/WhatsAppOptIn";
 import NotifOptIn from "@/components/NotifOptIn";
 import ExitIntent from "@/components/ExitIntent";
+import WhatsAppFAB from "@/components/WhatsAppFAB";
 
 // ── Lazy — loaded only when route is visited ──────────────────────────────────
 const Horoscope         = lazy(() => import("@/pages/Horoscope"));
@@ -42,6 +43,7 @@ const Tarot             = lazy(() => import("@/pages/Tarot"));
 const Palmistry         = lazy(() => import("@/pages/Palmistry"));
 const Vastu             = lazy(() => import("@/pages/Vastu"));
 const FreeKundli        = lazy(() => import("@/pages/FreeKundli"));
+const WaContent         = lazy(() => import("@/pages/WaContent"));
 const LoveCalculator    = lazy(() => import("@/pages/LoveCalculator"));
 const FestivalCalendar  = lazy(() => import("@/pages/FestivalCalendar"));
 const MuhuratFinder     = lazy(() => import("@/pages/MuhuratFinder"));
@@ -89,6 +91,7 @@ function Router() {
         <Route path="/festival-calendar" component={FestivalCalendar} />
         <Route path="/muhurat" component={MuhuratFinder} />
         <Route path="/gemstone" component={GemstoneRecommender} />
+        <Route path="/wa-content" component={WaContent} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>
@@ -114,6 +117,7 @@ function App() {
           <WelcomeOverlay />
           <PWAInstallBanner />
           <BackToTop />
+          <WhatsAppFAB />
           <WhatsAppOptIn />
           <NotifOptIn />
           <ExitIntent />

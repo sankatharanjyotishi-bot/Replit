@@ -4,6 +4,7 @@ import openaiRouter from "./openai/index";
 import horoscopeRouter from "./horoscope/index";
 import authRouter from "./auth/index";
 import profileRouter from "./profile/index";
+import webhooksRouter from "./webhooks/index";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use("/openai", openaiRouter);
 router.use("/horoscope", horoscopeRouter);
 router.use("/auth", authRouter);
 router.use("/profile", profileRouter);
+router.use("/webhooks", webhooksRouter);
 
 export default router;
