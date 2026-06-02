@@ -345,6 +345,22 @@ html, body { overscroll-behavior-y: none; }
   50%       { transform: scale(1.18); opacity: 1;   }
 }
 
+@keyframes cta-gold-pulse {
+  0%, 100% { box-shadow: 0 6px 28px rgba(251,191,36,0.52); }
+  50%       { box-shadow: 0 8px 42px rgba(251,191,36,0.88), 0 0 0 7px rgba(251,191,36,0.18); }
+}
+.animate-cta-pulse {
+  animation: cta-gold-pulse 2s ease-in-out infinite;
+}
+
+@keyframes sticky-slide-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.animate-sticky-slide-up {
+  animation: sticky-slide-up 0.28s cubic-bezier(0.34,1.56,0.64,1) forwards;
+}
+
 @keyframes slideUp {
   from { transform: translateY(100%); opacity: 0; }
   to   { transform: translateY(0);    opacity: 1; }
