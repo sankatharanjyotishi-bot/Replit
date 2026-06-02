@@ -197,7 +197,6 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState(false);
   const [conversationId, setConversationId] = useState<number | null>(null);
   const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
-  const [consultCount, setConsultCount] = useState(2847);
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -237,14 +236,6 @@ export default function Home() {
     }
   }, [chatOpen]);
 
-  // Animated consultation counter — increments every 8–15s to feel live
-  useEffect(() => {
-    const tick = () => {
-      setConsultCount(n => n + Math.floor(Math.random() * 3) + 1);
-    };
-    const id = setInterval(tick, 11000);
-    return () => clearInterval(id);
-  }, []);
 
   // Midnight auto-refresh — panchang card stays current without reload
   useEffect(() => {
@@ -385,7 +376,6 @@ export default function Home() {
             <Search className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-search" onClick={() => { const el = document.getElementById("section-astrologers"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
             <div className="relative cursor-pointer" onClick={() => navigate(user ? "/profile" : "/login")}>
               <Bell className="w-[18px] h-[18px]" data-testid="icon-bell" />
-              <span className="absolute -top-1 -right-1 bg-[#b91c1c] text-white text-[9px] w-4 h-4 flex items-center justify-center rounded-full font-bold">3</span>
             </div>
             <Wallet className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-wallet" onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior: "smooth" }); }} />
             <Receipt className="w-[18px] h-[18px] cursor-pointer" data-testid="icon-receipt" onClick={() => navigate(user ? "/profile" : "/login")} />
@@ -402,11 +392,11 @@ export default function Home() {
           const _rk = _RAHU_IST[new Date().getDay()];
           const _rkStr = `${_rk.s} – ${_rk.e}`;
           const items = [
-            "🪔 पहली चैट बिल्कुल मुफ़्त!",
-            "✨ पहले रिचार्ज पर 100% कैशबैक",
+            "🪔 AI आचार्य से जन्म कुंडली बनवाएं",
             "🤖 AI आचार्य अभी उपलब्ध है!",
             `🌙 आज राहुकाल: ${_rkStr}`,
-            "💫 10,000+ ज्योतिषाचार्य Live",
+            "💫 वैदिक ज्योतिष · पंचांग · उपाय",
+            "🔯 12 राशियों का विस्तृत राशिफल",
           ];
           return (
             <div
@@ -510,16 +500,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Live consultation counter strip ── */}
-        <div style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-          <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ade80", display: "inline-block", animation: "pulse-shadow 1.5s infinite" }} />
-          <span className="hindi-body" style={{ color: "#fff", fontSize: 12, fontWeight: 600 }}>
-            <span style={{ color: "#fbbf24", fontWeight: 900, fontSize: 14, fontFamily: "'Poppins',sans-serif" }}>
-              {consultCount.toLocaleString("en-IN")}
-            </span>
-            {" "}{t("hero.consult")}
-          </span>
-        </div>
 
         {/* 4. AI Acharya Highlight Card */}
         <section ref={addToRefs} className="px-4 pt-5 opacity-0 translate-y-4 transition-all duration-700 delay-100">
@@ -1004,30 +984,24 @@ export default function Home() {
             {[
               {
                 name: "पं. राजेश शर्मा", emoji: "🧙", bg: "linear-gradient(135deg,#fef3c7,#fde68a)",
-                sub: "वैदिक ज्योतिष • 18 वर्ष", rating: "(4.9) • 12.4K sessions",
-                stars: "★★★★★", oldPrice: "₹25/min", price: "₹15/min", busy: false,
+                sub: "वैदिक ज्योतिष • 18 वर्ष", rating: "4.9 ★",
+                stars: "★★★★★", price: "₹15/मिनट", busy: false,
                 tags: ["कुंडली", "विवाह", "करियर"], tagColor: "bg-orange-50 text-orange-700",
-                dot: "green",
                 review: "बहुत सटीक भविष्यवाणी। जीवन बदल गया।", reviewer: "Rahul, Delhi",
-                chats: "12.4K", ratingNum: "4.9",
               },
               {
                 name: "आचार्या सुनीता देवी", emoji: "🧝‍♀️", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)",
-                sub: "नुमेरोलॉजी • 12 वर्ष", rating: "(4.8) • 8.2K sessions",
-                stars: "★★★★★", price: "₹20/min", popular: true, busy: false,
+                sub: "नुमेरोलॉजी • 12 वर्ष", rating: "4.8 ★",
+                stars: "★★★★★", price: "₹20/मिनट", popular: true, busy: false,
                 tags: ["अंक ज्योतिष", "वास्तु", "रत्न"], tagColor: "bg-pink-50 text-pink-700",
-                dot: "green",
                 review: "इनकी सलाह से मेरी नौकरी मिली। बहुत आभारी हूँ।", reviewer: "Priya, Mumbai",
-                chats: "8.2K", ratingNum: "4.8",
               },
               {
                 name: "पं. विनोद त्रिपाठी", emoji: "👳", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)",
-                sub: "तंत्र-मंत्र • 25 वर्ष", rating: "(4.7) • 20K sessions",
-                stars: "★★★★☆", price: "₹30/min", busy: true,
+                sub: "तंत्र-मंत्र • 25 वर्ष", rating: "4.7 ★",
+                stars: "★★★★☆", price: "₹30/मिनट", busy: true,
                 tags: ["उपाय", "मंत्र", "पूजा"], tagColor: "bg-green-50 text-green-700",
-                dot: "yellow",
                 review: "शनि दोष का उपाय बताया, सच में फर्क पड़ा।", reviewer: "Amit, Varanasi",
-                chats: "20K", ratingNum: "4.7",
               },
             ].map((ast, i) => (
               <div
@@ -1041,10 +1015,7 @@ export default function Home() {
                     <div className="w-16 h-16 rounded-2xl border-2 border-orange-200 flex items-center justify-center text-3xl" style={{ background: ast.bg }}>
                       {ast.emoji}
                     </div>
-                    <div
-                      className={`absolute -bottom-1 -right-1 w-[10px] h-[10px] rounded-full border-2 border-white ${ast.dot === "green" ? "bg-green-500 animate-pulse-shadow" : "bg-yellow-400"}`}
-                    />
-                  </div>
+                      </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between">
                       <div>
@@ -1055,7 +1026,6 @@ export default function Home() {
                         </p>
                       </div>
                       <div className="text-right flex-shrink-0 ml-2">
-                        {"oldPrice" in ast && <p className="text-xs text-gray-400 line-through">{ast.oldPrice}</p>}
                         <p className="text-sm font-bold" style={{ color: "#b91c1c" }}>{ast.price}</p>
                         {"popular" in ast && ast.popular && (
                           <span className="text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>Popular</span>
@@ -1092,21 +1062,10 @@ export default function Home() {
                   )}
                 </div>
 
-                {/* Trust badges */}
+                {/* Testimonial quote */}
                 <div style={{ background: "#fffbeb", borderRadius: 12, padding: 10, marginTop: 10, border: "1px solid #fde68a" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
-                    <span style={{ background: "#16a34a", color: "#fff", fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 99 }}>✅ Verified Expert</span>
-                    <span style={{ background: "#2563eb", color: "#fff", fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 99 }}>🔒 Certified</span>
-                  </div>
                   <div className="hindi-body" style={{ fontSize: 11, color: "#4b5563", fontStyle: "italic" }}>
-                    "{ast.review}" <span style={{ color: "#9ca3af" }}>— {ast.reviewer} ★★★★★</span>
-                  </div>
-                  <div style={{ display: "flex", gap: 12, marginTop: 8 }}>
-                    <span style={{ fontSize: 10, color: "#6b7280" }}>💬 {ast.chats} Chats</span>
-                    <span style={{ fontSize: 10, color: "#6b7280" }}>⭐ {ast.ratingNum}/5 Rating</span>
-                    <span style={{ fontSize: 10, color: ast.dot === "green" ? "#22c55e" : "#ca8a04", fontWeight: 600 }}>
-                      {ast.dot === "green" ? "🟢 Online Now" : "🟡 Busy"}
-                    </span>
+                    "{ast.review}" <span style={{ color: "#9ca3af" }}>— {ast.reviewer}</span>
                   </div>
                 </div>
               </div>

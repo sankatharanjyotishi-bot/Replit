@@ -21,10 +21,10 @@ const STEPS = [
     cta: "शुरू करें →",
   },
   {
-    emoji: "🎁",
-    title: "₹30 स्वागत बोनस",
-    sub: "आज साइन अप करें, तुरंत पाएं",
-    offer: "पहली AI चैट बिल्कुल मुफ्त\nसाइन अप पर ₹30 Wallet में",
+    emoji: "🚀",
+    title: "शुरू करें — बिल्कुल मुफ़्त",
+    sub: "कोई भुगतान नहीं, कोई छिपी शर्त नहीं",
+    offer: "पहली AI कुंडली व चैट मुफ़्त\nकभी भी अकाउंट बंद करें",
     cta: "🚀 मुफ्त शुरू करें",
   },
 ];
@@ -49,19 +49,6 @@ export default function WelcomeOverlay() {
   }
 
   function startFree() {
-    try {
-      const wallet = JSON.parse(localStorage.getItem("sk_wallet") ?? '{"balance":0}');
-      if (!wallet.welcomeBonus) {
-        wallet.balance = (wallet.balance ?? 0) + 30;
-        wallet.welcomeBonus = true;
-        wallet.transactions = [
-          { type: "credit", amount: 30, bonus: 0,
-            date: new Date().toLocaleDateString("hi-IN"), desc: "🎁 स्वागत बोनस" },
-          ...(wallet.transactions ?? []),
-        ];
-        localStorage.setItem("sk_wallet", JSON.stringify(wallet));
-      }
-    } catch { /* ignore */ }
     dismiss();
     navigate("/login");
   }
