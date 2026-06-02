@@ -75,11 +75,22 @@ export default function Rashifal() {
   const search = useSearch();
   const { user } = useAuth();
 
-  // Pre-select rashi from query param e.g. ?rashi=2
+  // Pre-select rashi: URL param takes priority, then onboarding localStorage
   const initRashi = (() => {
     const p = new URLSearchParams(search).get("rashi");
     const n = p ? parseInt(p) : -1;
-    return n >= 0 && n < 12 ? n : -1;
+    if (n >= 0 && n < 12) return n;
+    try {
+      const ob = JSON.parse(localStorage.getItem("sk_onboarding") || "{}");
+      if (typeof ob.rashi === "number" && ob.rashi >= 0 && ob.rashi < 12) return ob.rashi;
+      if (typeof ob.rashi === "string") {
+        const idx = RASHIS.findIndex(
+          r => r.hi === ob.rashi || r.en.toLowerCase() === ob.rashi.toLowerCase()
+        );
+        if (idx >= 0) return idx;
+      }
+    } catch { /* ignore */ }
+    return -1;
   })();
 
   const [period, setPeriod]           = useState<Period>("daily");

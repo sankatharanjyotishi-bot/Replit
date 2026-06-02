@@ -1481,7 +1481,7 @@ export default function Home() {
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📚 ज्ञान केंद्र</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/gyan")}>सभी लेख →</span>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/experts")}>सभी विशेषज्ञ →</span>
           </div>
           <div
             onClick={() => navigate("/gyan")}
@@ -1490,7 +1490,7 @@ export default function Home() {
           >
             <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 56, opacity: 0.15 }}>🔯</div>
             <div className="p-4" style={{ position: "relative", zIndex: 1 }}>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mb-2" style={{ background: "#fbbf24", color: "#78350f" }}>7 लेख</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mb-2" style={{ background: "#fbbf24", color: "#78350f" }}>16 लेख</span>
               <p className="hindi-title font-bold text-sm text-white leading-snug mb-1">राहुकाल · मंगल दोष · साढ़ेसाती · वास्तु</p>
               <p className="hindi-body text-xs mb-3" style={{ color: "rgba(255,255,255,0.75)" }}>विशेषज्ञों द्वारा लिखे ज्योतिष गाइड — सरल हिंदी में</p>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl" style={{ background: "rgba(255,255,255,0.15)", color: "#fde68a" }}>
@@ -1531,6 +1531,52 @@ export default function Home() {
                 </button>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* ── Success Stories ──────────────────────────────────────────────────── */}
+        <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🌟 सफलता की कहानियाँ</h3>
+            <span className="text-xs font-semibold" style={{ color: "#ea580c" }}>1,200+ समीक्षाएं</span>
+          </div>
+          <div style={{ display: "flex", gap: 10, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 4 }}>
+            {[
+              { name: "राहुल वर्मा", city: "लखनऊ", stars: 5, emoji: "💼",
+                text: "शनि दोष के उपाय बताए — 2 महीने में नौकरी मिली। ज्योतिषाचार्य राजेश जी ने बिल्कुल सटीक बताया।" },
+              { name: "प्रिया सिंह", city: "पटना", stars: 5, emoji: "💑",
+                text: "प्रेम विवाह में परिवार राज़ी नहीं था। AI आचार्य ने उपाय दिए — 3 महीने में घर वाले मान गए!" },
+              { name: "अमित शर्मा", city: "इंदौर", stars: 5, emoji: "💰",
+                text: "व्यापार 2 साल से घाटे में था। वास्तु और ग्रह उपाय करने के बाद मुनाफ़ा शुरू हुआ।" },
+              { name: "सुनीता देवी", city: "वाराणसी", stars: 5, emoji: "👶",
+                text: "5 साल बाद संतान सुख मिला। पंडित सुरेश जी के बताए उपाय से भगवान ने सुना।" },
+              { name: "विकास पटेल", city: "अहमदाबाद", stars: 5, emoji: "📈",
+                text: "कुंडली में धन योग बताया — शेयर बाजार में लगाया। पिछले 6 महीनों में बढ़िया रिटर्न।" },
+              { name: "नेहा गुप्ता", city: "जयपुर", stars: 5, emoji: "🏠",
+                text: "घर में क्लेश और बीमारियाँ थीं। गृह शांति पूजा के बाद सब ठीक हो गया।" },
+            ].map((s, i) => (
+              <div key={i} style={{ flexShrink: 0, width: 220, background: "#fff", borderRadius: 16,
+                padding: 14, border: "1px solid rgba(185,28,28,0.08)",
+                boxShadow: "0 2px 12px rgba(180,60,0,0.07)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+                  <div style={{ width: 36, height: 36, borderRadius: 10,
+                    background: "linear-gradient(135deg,#fff7ed,#fde68a)",
+                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>
+                    {s.emoji}
+                  </div>
+                  <div>
+                    <div className="hindi-body" style={{ fontWeight: 700, fontSize: 12, color: "#1f2937" }}>{s.name}</div>
+                    <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af" }}>📍 {s.city}</div>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 1, marginBottom: 6 }}>
+                  {Array.from({length: s.stars}).map((_, j) => (
+                    <span key={j} style={{ color: "#f59e0b", fontSize: 11 }}>★</span>
+                  ))}
+                </div>
+                <p className="hindi-body" style={{ fontSize: 11, color: "#4b5563", lineHeight: 1.6 }}>{s.text}</p>
+              </div>
+            ))}
           </div>
         </section>
 

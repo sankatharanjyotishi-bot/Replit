@@ -22,6 +22,7 @@ import StickyCallBar from "@/components/StickyCallBar";
 
 // ── Lazy — loaded only when route is visited ──────────────────────────────────
 const Horoscope         = lazy(() => import("@/pages/Horoscope"));
+const Experts           = lazy(() => import("@/pages/Experts"));
 const Panchang          = lazy(() => import("@/pages/Panchang"));
 const Login             = lazy(() => import("@/pages/Login"));
 const Profile           = lazy(() => import("@/pages/Profile"));
@@ -86,6 +87,7 @@ function Router() {
         <Route path="/numerology" component={Numerology} />
         <Route path="/puja-akashvani" component={PujaAkashvani} />
         <Route path="/consult" component={Consult} />
+        <Route path="/experts" component={Experts} />
         <Route path="/tarot" component={Tarot} />
         <Route path="/palmistry" component={Palmistry} />
         <Route path="/vastu" component={Vastu} />
