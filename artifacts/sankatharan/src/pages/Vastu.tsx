@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Sparkles, RotateCcw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useMeta } from "@/hooks/useMeta";
 
 // ─── Vastu Data ───────────────────────────────────────────────────────────────
 const DIRECTIONS = [
@@ -71,6 +72,10 @@ async function getAIVastuAdvice(issue: string, token: string, onChunk: (c: strin
 }
 
 export default function Vastu() {
+  useMeta(
+    "Vastu Tips in Hindi — वास्तु टिप्स | घर की दिशाएं | Sankatharan",
+    "Vastu tips in Hindi — घर के कमरों की सही दिशा, वास्तु दोष निवारण और 8 दिशाओं का पूर्ण गाइड। Kitchen, bedroom, puja room vastu tips। Free।"
+  );
   const [, navigate] = useLocation();
   const { token } = useAuth();
   const [tab, setTab] = useState<"compass" | "tips" | "ai">("compass");

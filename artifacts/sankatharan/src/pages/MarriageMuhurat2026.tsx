@@ -64,8 +64,8 @@ const MONTHS = Object.keys(MUHURAT_2026);
 
 export default function MarriageMuhurat2026() {
   useMeta(
-    "विवाह मुहूर्त 2026 | Marriage Muhurat 2026 — शुभ विवाह तिथियाँ — संकटहरण",
-    "2026 में विवाह के शुभ मुहूर्त — जनवरी से दिसम्बर तक सभी शुभ विवाह तिथियाँ, नक्षत्र और तिथि सहित। संकटहरण पर मुफ्त विवाह मुहूर्त सूची।"
+    "Shadi Muhurat 2026 — विवाह मुहूर्त 2026 List | Free | Sankatharan",
+    "Shadi Muhurat 2026 — 2026 में शादी के शुभ मुहूर्त की पूरी सूची। जनवरी से दिसंबर तक सभी शुभ विवाह तिथियाँ, नक्षत्र और तिथि सहित। Free।"
   );
   useSchema([
     {

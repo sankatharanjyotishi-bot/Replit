@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
+import { useMeta } from "@/hooks/useMeta";
 
 const DEVANAGARI_NUMS: Record<number, string> = { 1:"१",2:"२",3:"३",4:"४",5:"५",6:"६",7:"७",8:"८",9:"९" };
 
@@ -45,6 +46,10 @@ function calcNamank(name: string): number {
 }
 
 export default function Numerology() {
+  useMeta(
+    "Numerology in Hindi — अंकज्योतिष | मूलांक | भाग्यांक | Sankatharan",
+    "Numerology in Hindi — जन्म तिथि से मूलांक, भाग्यांक और नामांक निकालें। Vedic अंकज्योतिष से करियर, प्रेम और भाग्य जानें। Free।"
+  );
   const [, navigate] = useLocation();
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");

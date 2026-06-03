@@ -1,4 +1,5 @@
 import { useLocation } from "wouter";
+import { useMeta } from "@/hooks/useMeta";
 
 const CONCERNS = [
   { id: "jyotish",  emoji: "🔮", label: "ज्योतिष / ग्रह-दोष",  desc: "राशि, कुंडली, ग्रह की चाल" },
@@ -10,6 +11,10 @@ const CONCERNS = [
 ];
 
 export default function Consult() {
+  useMeta(
+    "Free Astrology Consultation — मुफ्त ज्योतिष परामर्श | Sankatharan",
+    "Free astrology consultation — AI आचार्य से ज्योतिष, कुंडली, विवाह, करियर और स्वास्थ्य पर मुफ्त परामर्श। 24/7 हिंदी में।"
+  );
   const [, navigate] = useLocation();
 
   const handleSelect = (id: string, label: string) => {

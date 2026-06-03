@@ -34,8 +34,8 @@ const REMEDIES = [
 
 export default function MangalDosha() {
   useMeta(
-    "मंगल दोष उपाय | Mangal Dosha Check & Remedies — संकटहरण",
-    "मंगल दोष क्या है, कैसे जानें, और उपाय क्या हैं — AI आचार्य से मुफ्त परामर्श। मंगल दोष चेकर, उपाय, मंत्र — सब एक जगह।"
+    "Mangal Dosha Upay — मंगल दोष उपाय | Remedies | Sankatharan",
+    "Mangal Dosha upay हिंदी में — मंगल दोष के उपाय, मंत्र, रत्न और पूजा विधि। Mangal dosha checker से जानें दोष है या नहीं। Kundali dosha free check।"
   );
   useSchema({
     "@context": "https://schema.org",

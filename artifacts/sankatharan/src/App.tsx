@@ -64,6 +64,12 @@ const MarriageMuhurat2026 = lazy(() => import("@/pages/MarriageMuhurat2026"));
 const BabyNames         = lazy(() => import("@/pages/BabyNames"));
 const GemstoneGuide     = lazy(() => import("@/pages/GemstoneGuide"));
 const MeshRashi2026     = lazy(() => import("@/pages/MeshRashi2026"));
+const GaneshPujaVidhi  = lazy(() => import("@/pages/GaneshPujaVidhi"));
+const ShivPujaVidhi    = lazy(() => import("@/pages/ShivPujaVidhi"));
+const LakshmiPujaVidhi = lazy(() => import("@/pages/LakshmiPujaVidhi"));
+const KaalSarpDosh     = lazy(() => import("@/pages/KaalSarpDosh"));
+const MeshRashiToday   = lazy(() => import("@/pages/MeshRashiToday"));
+const VrisabhRashiToday = lazy(() => import("@/pages/VrisabhRashiToday"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -115,6 +121,12 @@ function Router() {
         <Route path="/sade-sati-2026" component={SadeSati2026} />
         <Route path="/rashifal-2026" component={Rashifal2026} />
         <Route path="/mesh-rashi-2026" component={MeshRashi2026} />
+        <Route path="/mesh-rashi-today" component={MeshRashiToday} />
+        <Route path="/vrishabh-rashi-today" component={VrisabhRashiToday} />
+        <Route path="/ganesh-puja-vidhi" component={GaneshPujaVidhi} />
+        <Route path="/shiv-puja-vidhi" component={ShivPujaVidhi} />
+        <Route path="/lakshmi-puja-vidhi" component={LakshmiPujaVidhi} />
+        <Route path="/kaal-sarp-dosh" component={KaalSarpDosh} />
         <Route path="/grah-dasha-calculator" component={GrahDashaCalculator} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />

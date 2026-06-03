@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Shuffle, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useMeta } from "@/hooks/useMeta";
 
 // ─── Card Data ───────────────────────────────────────────────────────────────
 const MAJOR_ARCANA = [
@@ -77,6 +78,10 @@ async function getAIReading(cards: DrawnCard[], token: string): Promise<string> 
 }
 
 export default function Tarot() {
+  useMeta(
+    "Tarot Reading Online Free — टैरो कार्ड रीडिंग | Sankatharan",
+    "Tarot reading online free — AI-powered Tarot card reading in Hindi। Love, career, health टैरो रीडिंग। Major Arcana cards। मुफ्त, 24/7।"
+  );
   const [, navigate] = useLocation();
   const { token } = useAuth();
   const [spread, setSpread] = useState<Spread | null>(null);

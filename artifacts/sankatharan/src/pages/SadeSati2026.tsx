@@ -69,8 +69,8 @@ const normalStatus = (idx: number): SaturnStatus => ({
 
 export default function SadeSati2026() {
   useMeta(
-    "साढ़ेसाती 2026 | Sade Sati Calculator — कौन-सी राशि में है शनि — संकटहरण",
-    "2026 में साढ़ेसाती किस राशि में है? शनि मीन राशि में — कुम्भ, मीन, मेष, धनु, सिंह राशि पर असर। अपनी राशि का साढ़ेसाती स्टेटस जानें।"
+    "Sade Sati 2026 — साढ़ेसाती 2026 Calculator | Shani Transit | Sankatharan",
+    "Sade Sati 2026 — अपनी राशि की साढ़ेसाती जांचें। Shani transit 2026 — शनि मीन राशि में। मेष, मीन, कुम्भ पर Sade Sati का असर और उपाय।"
   );
   useSchema({
     "@context": "https://schema.org",
