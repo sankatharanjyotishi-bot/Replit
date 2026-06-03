@@ -2205,6 +2205,19 @@ export default function Home() {
               <p className="hindi-body" style={{ textAlign:"center", fontSize:9.5, color:"#9ca3af", marginTop:10 }}>
                 Payment के बाद "Unlock करें" दबाएं — तुरंत चालू हो जाएगा
               </p>
+              <div style={{ textAlign:"center", marginTop:14, paddingTop:14, borderTop:"1px solid #f3f4f6" }}>
+                <p className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginBottom:6 }}>
+                  Monthly subscription में और भी सुविधाएं —
+                </p>
+                <button
+                  onClick={() => { setShowPaywall(false); navigate("/plans"); }}
+                  style={{ background:"none", border:"none", color:"#b91c1c", fontSize:12,
+                    fontWeight:700, cursor:"pointer", textDecoration:"underline",
+                    fontFamily:"'Noto Serif Devanagari',serif" }}
+                >
+                  📋 सभी Plans देखें (₹99/month से) →
+                </button>
+              </div>
             </div>
           </div>
         )}
