@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Mic, MicOff, Volume2, Play, Pause, SkipForward, SkipBack, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { useMeta } from "@/hooks/useMeta";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type AppMode   = "home" | "puja" | "ai-chat";
@@ -191,6 +192,11 @@ function ttsSpeak(text: string, onEnd?: () => void) {
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 export default function AiAcharyaVoice() {
+  useMeta(
+    "AI Astrology in Hindi — Voice Puja Guide | AI Acharya | Sankatharan",
+    "AI astrology in Hindi — AI Acharya से voice puja guide। Hindi astrology app free — ज्योतिष, पूजा, उपाय सब हिंदी में। 24/7 free voice consultation।",
+    "/ai-acharya-voice"
+  );
   const [, navigate]  = useLocation();
   const { token }     = useAuth();
 

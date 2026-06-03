@@ -116,8 +116,8 @@ const GENERAL_TIPS = [
 
 export default function StudentSuccess() {
   useMeta(
-    "विद्यार्थी ज्योतिष | Student Astrology — पढ़ाई में सफलता के उपाय — संकटहरण",
-    "पढ़ाई में सफलता के ज्योतिषीय उपाय — सरस्वती मंत्र, परीक्षा के उपाय, राशि अनुसार पढ़ाई का सही समय। विद्यार्थियों के लिए AI आचार्य।"
+    "Student Success Astrology — पढ़ाई में सफलता | ज्योतिषीय उपाय | Sankatharan",
+    "Student success astrology — पढ़ाई में सफलता के ज्योतिषीय उपाय। सरस्वती मंत्र, परीक्षा उपाय, राशि अनुसार study time। Free AI guidance।"
   );
   useSchema({
     "@context": "https://schema.org",

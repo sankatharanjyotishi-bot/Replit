@@ -69,7 +69,12 @@ const ShivPujaVidhi    = lazy(() => import("@/pages/ShivPujaVidhi"));
 const LakshmiPujaVidhi = lazy(() => import("@/pages/LakshmiPujaVidhi"));
 const KaalSarpDosh     = lazy(() => import("@/pages/KaalSarpDosh"));
 const MeshRashiToday   = lazy(() => import("@/pages/MeshRashiToday"));
-const VrisabhRashiToday = lazy(() => import("@/pages/VrisabhRashiToday"));
+const VrisabhRashiToday    = lazy(() => import("@/pages/VrisabhRashiToday"));
+const PitraDosha           = lazy(() => import("@/pages/PitraDosha"));
+const Ekadashi2026         = lazy(() => import("@/pages/Ekadashi2026"));
+const NavagrahaMantra      = lazy(() => import("@/pages/NavagrahaMantra"));
+const SankashtiChaturthi2026 = lazy(() => import("@/pages/SankashtiChaturthi2026"));
+const PradoshVrat2026      = lazy(() => import("@/pages/PradoshVrat2026"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -127,6 +132,11 @@ function Router() {
         <Route path="/shiv-puja-vidhi" component={ShivPujaVidhi} />
         <Route path="/lakshmi-puja-vidhi" component={LakshmiPujaVidhi} />
         <Route path="/kaal-sarp-dosh" component={KaalSarpDosh} />
+        <Route path="/pitra-dosha" component={PitraDosha} />
+        <Route path="/ekadashi-2026" component={Ekadashi2026} />
+        <Route path="/navagraha-mantra" component={NavagrahaMantra} />
+        <Route path="/sankashti-chaturthi-2026" component={SankashtiChaturthi2026} />
+        <Route path="/pradosh-vrat-2026" component={PradoshVrat2026} />
         <Route path="/grah-dasha-calculator" component={GrahDashaCalculator} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />

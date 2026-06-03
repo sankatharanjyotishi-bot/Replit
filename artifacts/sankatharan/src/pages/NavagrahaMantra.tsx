@@ -1,0 +1,274 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { ArrowLeft } from "lucide-react";
+import { useMeta } from "@/hooks/useMeta";
+import { useSchema } from "@/hooks/useSchema";
+import RelatedLinks from "@/components/RelatedLinks";
+
+const NAV = [
+  { label: "होम",    icon: "🏠", href: "/" },
+  { label: "AI",     icon: "🤖", href: "/ai-acharya" },
+  { label: "कुंडली", icon: "♈", href: "/free-kundli" },
+  { label: "पंचांग", icon: "📅", href: "/panchang" },
+  { label: "उपाय",   icon: "🧿", href: "/upay" },
+  { label: "प्रोफाइल",icon: "👤", href: "/profile" },
+];
+
+const GRAHAS = [
+  {
+    name: "सूर्य",   eng: "Sun",    symbol: "☀️", day: "रविवार",  color: "#f97316", bg: "#fff7ed",
+    mantra: "ॐ ह्रां ह्रीं ह्रौं सः सूर्याय नमः",
+    beej:   "ॐ ह्रीं",
+    gayatri:"ॐ भास्कराय विद्महे महातेजाय धीमहि तन्नो सूर्यः प्रचोदयात्॥",
+    jap: "7,000", ratan: "माणिक्य (Ruby)", benefits: "आत्मविश्वास, पद-प्रतिष्ठा, नेतृत्व, पिता का आशीर्वाद",
+    upay: "रविवार को सूर्य को जल दें। गेहूँ और गुड़ का दान करें।"
+  },
+  {
+    name: "चंद्र",   eng: "Moon",   symbol: "🌙", day: "सोमवार",  color: "#6366f1", bg: "#eef2ff",
+    mantra: "ॐ श्रां श्रीं श्रौं सः चंद्राय नमः",
+    beej:   "ॐ श्रीं",
+    gayatri:"ॐ क्षीरपुत्राय विद्महे अमृततत्त्वाय धीमहि तन्नो चंद्रः प्रचोदयात्॥",
+    jap: "11,000", ratan: "मोती (Pearl)", benefits: "मन की शांति, माता का सुख, भावनात्मक स्थिरता, स्मरण शक्ति",
+    upay: "सोमवार को शिव जी को दूध चढ़ाएं। सफेद वस्त्र पहनें।"
+  },
+  {
+    name: "मंगल",    eng: "Mars",   symbol: "🔴", day: "मंगलवार", color: "#dc2626", bg: "#fef2f2",
+    mantra: "ॐ क्रां क्रीं क्रौं सः भौमाय नमः",
+    beej:   "ॐ क्रीं",
+    gayatri:"ॐ अंगारकाय विद्महे शक्तिहस्ताय धीमहि तन्नो भौमः प्रचोदयात्॥",
+    jap: "10,000", ratan: "लाल मूंगा (Red Coral)", benefits: "साहस, पराक्रम, भाई का सहयोग, विवाह योग, शत्रु नाश",
+    upay: "मंगलवार हनुमान जी पूजा। मसूर दाल दान। लाल वस्त्र पहनें।"
+  },
+  {
+    name: "बुध",     eng: "Mercury",symbol: "💚", day: "बुधवार",  color: "#16a34a", bg: "#f0fdf4",
+    mantra: "ॐ ब्रां ब्रीं ब्रौं सः बुधाय नमः",
+    beej:   "ॐ ब्रीं",
+    gayatri:"ॐ सौम्यरूपाय विद्महे वाणेशाय धीमहि तन्नो बुधः प्रचोदयात्॥",
+    jap: "9,000", ratan: "पन्ना (Emerald)", benefits: "बुद्धि, वाकपटुता, व्यापार सफलता, शिक्षा, संचार",
+    upay: "बुधवार को हरी मूंग दान। गणेश पूजा। हरे वस्त्र पहनें।"
+  },
+  {
+    name: "गुरु",    eng: "Jupiter",symbol: "🌟", day: "गुरुवार", color: "#d97706", bg: "#fffbeb",
+    mantra: "ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः",
+    beej:   "ॐ ग्रीं",
+    gayatri:"ॐ वृषभध्वजाय विद्महे क्रूनीहस्ताय धीमहि तन्नो गुरुः प्रचोदयात्॥",
+    jap: "19,000", ratan: "पुखराज (Yellow Sapphire)", benefits: "ज्ञान, धन, संतान, गुरु कृपा, विवाह योग, भाग्योदय",
+    upay: "गुरुवार को केला दान। पीले वस्त्र। विष्णु पूजा।"
+  },
+  {
+    name: "शुक्र",   eng: "Venus",  symbol: "💎", day: "शुक्रवार",color: "#ec4899", bg: "#fdf2f8",
+    mantra: "ॐ द्रां द्रीं द्रौं सः शुक्राय नमः",
+    beej:   "ॐ द्रीं",
+    gayatri:"ॐ रजदाभाय विद्महे भृगुसुताय धीमहि तन्नो शुक्रः प्रचोदयात्॥",
+    jap: "16,000", ratan: "हीरा (Diamond)", benefits: "सौंदर्य, प्रेम, विवाह सुख, कला, वाहन-संपत्ति, ऐश्वर्य",
+    upay: "शुक्रवार को लक्ष्मी पूजा। सफेद मिठाई दान। सफेद-गुलाबी वस्त्र।"
+  },
+  {
+    name: "शनि",     eng: "Saturn", symbol: "🪐", day: "शनिवार",  color: "#374151", bg: "#f9fafb",
+    mantra: "ॐ प्रां प्रीं प्रौं सः शनिचराय नमः",
+    beej:   "ॐ प्रीं",
+    gayatri:"ॐ सूर्यपुत्राय विद्महे मृत्युरूपाय धीमहि तन्नो शनिः प्रचोदयात्॥",
+    jap: "23,000", ratan: "नीलम (Blue Sapphire)", benefits: "कर्मफल, न्याय, धैर्य, दीर्घायु, साढ़ेसाती निवारण",
+    upay: "शनिवार को काले तिल दान। शनि मंदिर दर्शन। काले वस्त्र।"
+  },
+  {
+    name: "राहु",    eng: "Rahu",   symbol: "🌀", day: "शनिवार",  color: "#6b21a8", bg: "#faf5ff",
+    mantra: "ॐ भ्रां भ्रीं भ्रौं सः राहवे नमः",
+    beej:   "ॐ भ्रीं",
+    gayatri:"ॐ शिरोरूपाय विद्महे अमृतेशाय धीमहि तन्नो राहुः प्रचोदयात्॥",
+    jap: "18,000", ratan: "गोमेद (Hessonite)", benefits: "राहु बाधा निवारण, अचानक लाभ, विदेश यात्रा, तंत्र रक्षा",
+    upay: "शनिवार राहु यंत्र पूजा। नारियल दान। गोमेद धारण।"
+  },
+  {
+    name: "केतु",    eng: "Ketu",   symbol: "🔮", day: "मंगलवार", color: "#059669", bg: "#ecfdf5",
+    mantra: "ॐ स्रां स्रीं स्रौं सः केतवे नमः",
+    beej:   "ॐ स्रीं",
+    gayatri:"ॐ पद्मपुत्राय विद्महे अमृतेशाय धीमहि तन्नो केतुः प्रचोदयात्॥",
+    jap: "17,000", ratan: "लहसुनिया (Cat's Eye)", benefits: "आध्यात्मिक उन्नति, मोक्ष, रहस्य-ज्ञान, केतु दोष निवारण",
+    upay: "मंगलवार गणेश पूजा। तिल-गुड़ दान। ध्यान और साधना।"
+  },
+];
+
+const FAQS = [
+  { q: "नवग्रह मंत्र का जप कितनी बार करना चाहिए?", a: "सामान्य पूजा में प्रत्येक ग्रह के मंत्र का 108 बार जप करें। अनुष्ठान के लिए प्रत्येक ग्रह के मंत्र की निर्धारित संख्या (सूर्य 7000, चंद्र 11000, आदि) जप करें।" },
+  { q: "नवग्रह मंत्र जप का सबसे अच्छा समय कौन-सा है?", a: "प्रत्येक ग्रह के लिए उनका विशेष दिन और ब्रह्म मुहूर्त (सूर्योदय से पहले) सबसे शुभ समय है। स्नान के बाद पूर्व दिशा में बैठकर जप करें।" },
+  { q: "किस ग्रह का मंत्र सबसे जल्दी फल देता है?", a: "गुरु (बृहस्पति) और शुक्र के मंत्र जल्दी फल देते हैं। मंगल मंत्र साहस और तुरंत ऊर्जा देता है। सभी ग्रह मंत्रों का नियमित जप श्रेयस्कर है।" },
+  { q: "नवग्रह शांति पूजा कब करानी चाहिए?", a: "जब कुंडली में कोई ग्रह पीड़ित हो, महादशा-अंतर्दशा बदले, या जीवन में लगातार बाधाएं आ रही हों — तब नवग्रह शांति पूजा करानी चाहिए। AI आचार्य से परामर्श लें।" },
+];
+
+export default function NavagrahaMantra() {
+  const [, navigate] = useLocation();
+  const [selected, setSelected] = useState<number | null>(null);
+  const [openFaq, setOpenFaq]   = useState<number | null>(null);
+
+  useMeta(
+    "Navagraha Mantra in Hindi — नवग्रह मंत्र | 9 Planets | Sankatharan",
+    "Navagraha mantra in Hindi — सभी 9 ग्रहों (सूर्य, चंद्र, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु) के बीज मंत्र, गायत्री मंत्र और उपाय। Free।",
+    "/navagraha-mantra"
+  );
+
+  useSchema([
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://www.sankatharan.in/navagraha-mantra",
+      "name": "Navagraha Mantra in Hindi — नवग्रह मंत्र | Sankatharan",
+      "description": "9 ग्रहों के मंत्र, बीज मंत्र, गायत्री मंत्र और उपाय हिंदी में।",
+      "inLanguage": "hi"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": FAQS.map(f => ({
+        "@type": "Question", "name": f.q,
+        "acceptedAnswer": { "@type": "Answer", "text": f.a }
+      }))
+    }
+  ]);
+
+  return (
+    <div style={{ background: "#faf5ff", minHeight: "100dvh", display: "flex", justifyContent: "center" }}>
+      <div style={{ width: "100%", maxWidth: 500, position: "relative", paddingBottom: 80 }}>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 16px 10px",
+          background: "#fff", borderBottom: "1px solid rgba(109,40,217,0.1)", position: "sticky", top: 0, zIndex: 50 }}>
+          <button onClick={() => navigate(-1 as never)}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "#6d28d9", padding: 4, display: "flex" }}>
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#6d28d9", margin: 0, lineHeight: 1.2 }}>नवग्रह मंत्र</p>
+            <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>NAVAGRAHA MANTRA • 9 PLANETS</p>
+          </div>
+        </div>
+
+        <div style={{ margin: "16px 16px 0", borderRadius: 20,
+          background: "linear-gradient(135deg,#6d28d9 0%,#4c1d95 100%)", padding: "24px 20px 20px", position: "relative" }}>
+          <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🪐</div>
+          <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
+            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>VEDIC ASTROLOGY • BEEJ MANTRA</p>
+          <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
+            नवग्रह मंत्र<br />सभी 9 ग्रहों के मंत्र
+          </h1>
+          <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 1.6, margin: "0 0 14px" }}>
+            Navagraha mantra in Hindi — नौ ग्रहों को अनुकूल करने के लिए बीज मंत्र, गायत्री मंत्र और प्रभावी उपाय।
+            नीचे किसी भी ग्रह पर tap करें।
+          </p>
+        </div>
+
+        {/* Planet Grid */}
+        <div style={{ margin: "16px 16px 0", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+          {GRAHAS.map((g, i) => (
+            <button key={g.name} onClick={() => setSelected(selected === i ? null : i)}
+              style={{ background: selected === i ? g.color : "#fff", borderRadius: 14, padding: "12px 8px",
+                textAlign: "center", border: selected === i ? `2px solid ${g.color}` : "1px solid rgba(109,40,217,0.12)",
+                cursor: "pointer", transition: "all 0.15s" }}>
+              <div style={{ fontSize: 24, marginBottom: 4 }}>{g.symbol}</div>
+              <p className="hindi-title" style={{ fontSize: 12, fontWeight: 800,
+                color: selected === i ? "#fff" : "#1f2937", margin: "0 0 2px" }}>{g.name}</p>
+              <p style={{ fontSize: 9, color: selected === i ? "rgba(255,255,255,0.8)" : "#9ca3af",
+                fontFamily: "Poppins,sans-serif", margin: 0 }}>{g.eng}</p>
+            </button>
+          ))}
+        </div>
+
+        {/* Selected planet detail */}
+        {selected !== null && (() => {
+          const g = GRAHAS[selected];
+          return (
+            <div style={{ margin: "16px 16px 0", background: g.bg, borderRadius: 16, padding: "16px",
+              border: `1px solid ${g.color}40` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <div style={{ width: 44, height: 44, borderRadius: 12, background: g.color, display: "flex",
+                  alignItems: "center", justifyContent: "center", fontSize: 22 }}>{g.symbol}</div>
+                <div>
+                  <p className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: g.color, margin: "0 0 2px" }}>{g.name} ({g.eng})</p>
+                  <p style={{ fontSize: 11, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>
+                    शुभ दिन: {g.day} • रत्न: {g.ratan}
+                  </p>
+                </div>
+              </div>
+              <div style={{ background: "#fff", borderRadius: 12, padding: "12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 4px" }}>मूल मंत्र</p>
+                <p className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#1f2937", margin: "0 0 4px" }}>{g.mantra}</p>
+                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>जप संख्या: {g.jap}</p>
+              </div>
+              <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>बीज मंत्र</p>
+                <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: 0 }}>{g.beej}</p>
+              </div>
+              <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>गायत्री मंत्र</p>
+                <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0, lineHeight: 1.5 }}>{g.gayatri}</p>
+              </div>
+              <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>लाभ</p>
+                <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.benefits}</p>
+              </div>
+              <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", border: `1px solid ${g.color}30` }}>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>सरल उपाय</p>
+                <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.upay}</p>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* FAQ */}
+        <div style={{ margin: "16px 16px 0", background: "#fff", borderRadius: 16, padding: "16px",
+          border: "1px solid rgba(109,40,217,0.15)" }}>
+          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#6d28d9", margin: "0 0 12px" }}>❓ अक्सर पूछे जाने वाले सवाल</h2>
+          {FAQS.map((f, i) => (
+            <div key={i} style={{ marginBottom: 8, border: "1px solid rgba(109,40,217,0.12)", borderRadius: 12, overflow: "hidden" }}>
+              <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "flex-start",
+                  padding: "10px 12px", background: openFaq === i ? "#faf5ff" : "#fff",
+                  border: "none", cursor: "pointer", textAlign: "left", gap: 8 }}>
+                <span className="hindi-body" style={{ fontSize: 12, fontWeight: 700, color: "#1f2937", lineHeight: 1.5 }}>{f.q}</span>
+                {openFaq === i
+                  ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2"><path d="M18 15l-6-6-6 6"/></svg>
+                  : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2"><path d="M6 9l6 6 6-6"/></svg>}
+              </button>
+              {openFaq === i && (
+                <div style={{ padding: "0 12px 12px", background: "#faf5ff" }}>
+                  <p className="hindi-body" style={{ fontSize: 12, color: "#4b5563", margin: 0, lineHeight: 1.6 }}>{f.a}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div style={{ margin: "16px 16px 0", background: "linear-gradient(135deg,#6d28d9,#4c1d95)",
+          borderRadius: 16, padding: "18px 20px", textAlign: "center" }}>
+          <p className="hindi-title" style={{ color: "#fff", fontSize: 16, fontWeight: 900, margin: "0 0 6px" }}>
+            🔭 अपने ग्रहों का विश्लेषण करें
+          </p>
+          <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, margin: "0 0 14px", lineHeight: 1.5 }}>
+            Free Kundli से जानें आपकी कुंडली में कौन-से ग्रह पीड़ित हैं और किस मंत्र का जप करें।
+          </p>
+          <button onClick={() => navigate("/free-kundli" as never)}
+            style={{ background: "#fbbf24", color: "#4c1d95", border: "none", borderRadius: 20,
+              padding: "10px 24px", fontFamily: "inherit", fontWeight: 800, fontSize: 13, cursor: "pointer" }}>
+            🔭 Free Kundli बनाएं
+          </button>
+        </div>
+
+        <RelatedLinks exclude={["/navagraha-mantra"]} limit={6} />
+
+        <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#fff",
+          borderTop: "1px solid rgba(109,40,217,0.1)", zIndex: 100, maxWidth: 500, margin: "0 auto",
+          boxShadow: "0 -4px 20px rgba(109,40,217,0.1)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", padding: "6px 4px" }}>
+            {NAV.map(({ label, icon, href }) => (
+              <button key={href} onClick={() => navigate(href as never)}
+                style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
+                  padding: "6px 10px", borderRadius: 12, border: "none", cursor: "pointer", background: "transparent" }}>
+                <span style={{ fontSize: 18 }}>{icon}</span>
+                <span className="hindi-body" style={{ fontSize: 10, color: "#9ca3af" }}>{label}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
+      </div>
+    </div>
+  );
+}

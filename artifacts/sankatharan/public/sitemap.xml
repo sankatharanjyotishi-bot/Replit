@@ -210,6 +210,41 @@
   </url>
 
   <url>
+    <loc>https://www.sankatharan.in/pitra-dosha</loc>
+    <lastmod>2026-06-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/ekadashi-2026</loc>
+    <lastmod>2026-06-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.91</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/navagraha-mantra</loc>
+    <lastmod>2026-06-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/sankashti-chaturthi-2026</loc>
+    <lastmod>2026-06-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.89</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/pradosh-vrat-2026</loc>
+    <lastmod>2026-06-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
     <loc>https://www.sankatharan.in/aaj-ka-rashifal</loc>
     <lastmod>2026-06-03</lastmod>
     <changefreq>daily</changefreq>

@@ -74,8 +74,8 @@ function getCompatDetails(boyIdx: number, girlIdx: number) {
 
 export default function Matching() {
   useMeta(
-    "Kundli Matching Free — Kundli Milan | 36 गुण | Sankatharan",
-    "Free Kundli Matching (Kundli Milan) — अष्टकूट 36 गुण मिलान, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता। शादी से पहले मुफ्त में जानें।"
+    "Kundli Matching Free — Marriage Compatibility Vedic | Sankatharan",
+    "Free Kundli Matching — Vedic marriage compatibility calculator। अष्टकूट 36 गुण मिलान, मंगल दोष, नाड़ी दोष। Vedic compatibility for marriage — free।"
   );
   useSchema({
     "@context": "https://schema.org",

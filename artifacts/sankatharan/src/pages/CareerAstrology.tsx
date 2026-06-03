@@ -95,8 +95,8 @@ const RASHIS = [
 
 export default function CareerAstrology() {
   useMeta(
-    "करियर ज्योतिष | Career Astrology Hindi — राशि अनुसार करियर — संकटहरण",
-    "अपनी राशि के अनुसार सर्वश्रेष्ठ करियर जानें — 2026 में कौन-सा करियर चुनें? ज्योतिष से करियर मार्गदर्शन, उपाय और AI परामर्श।"
+    "Career Astrology in Hindi — करियर ज्योतिष | राशि अनुसार | Sankatharan",
+    "Career astrology in Hindi — अपनी राशि के अनुसार सर्वश्रेष्ठ करियर और व्यापार जानें। 2026 में career guidance, उपाय और AI ज्योतिष परामर्श।"
   );
   useSchema({
     "@context": "https://schema.org",

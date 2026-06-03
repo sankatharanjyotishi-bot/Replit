@@ -69,8 +69,8 @@ const normalStatus = (idx: number): SaturnStatus => ({
 
 export default function SadeSati2026() {
   useMeta(
-    "Sade Sati 2026 — साढ़ेसाती 2026 Calculator | Shani Transit | Sankatharan",
-    "Sade Sati 2026 — अपनी राशि की साढ़ेसाती जांचें। Shani transit 2026 — शनि मीन राशि में। मेष, मीन, कुम्भ पर Sade Sati का असर और उपाय।"
+    "Sade Sati 2026 — Shani & Rahu Ketu Transit 2026 | Sankatharan",
+    "Sade Sati 2026 calculator — Shani transit 2026 + Rahu Ketu transit 2026। Guru transit 2026 का प्रभाव। शनि मीन राशि — मेष, मीन, कुम्भ पर असर और उपाय।"
   );
   useSchema({
     "@context": "https://schema.org",

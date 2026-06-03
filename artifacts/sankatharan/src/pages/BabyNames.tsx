@@ -124,8 +124,8 @@ const NAKSHATRAS: Nakshatra[] = [
 
 export default function BabyNames() {
   useMeta(
-    "नक्षत्र अनुसार बच्चे के नाम | Baby Names by Nakshatra — संकटहरण",
-    "नक्षत्र के अनुसार बच्चे का नाम — 27 नक्षत्रों के नाम अक्षर और सुझाए नाम। जन्म नक्षत्र से बच्चे का नाम कैसे रखें? संकटहरण पर मुफ्त।"
+    "Baby Names by Nakshatra — नक्षत्र अनुसार बच्चे का नाम | Sankatharan",
+    "Baby names by nakshatra — 27 नक्षत्रों के अनुसार बच्चे का नाम अक्षर और सुझाए नाम। जन्म नक्षत्र से बच्चे का Vedic नाम कैसे रखें? Free।"
   );
   useSchema({
     "@context": "https://schema.org",

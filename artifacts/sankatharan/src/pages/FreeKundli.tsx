@@ -30,8 +30,8 @@ export default function FreeKundli() {
     }
   ]);
   useEffect(() => {
-    const title = "Free Kundli Online — जन्म कुंडली बनाएं Free | Sankatharan";
-    const desc  = "Free Kundli online बनाएं — जन्म तिथि, समय और स्थान डालें। Vedic जन्म कुंडली, 9 ग्रह, विंशोत्तरी दशा, नवांश चार्ट और AI विश्लेषण — बिल्कुल मुफ्त। 50,000+ कुंडलियां बनाई।";
+    const title = "Free Kundli Online — Kundli in Hindi Free | Lagna Calculator | Sankatharan";
+    const desc  = "Free Kundli online (Kundli in Hindi) बनाएं — lagna kundli calculator, vimshottari dasha calculator, 9 ग्रह और AI विश्लेषण। 50,000+ कुंडलियां — बिल्कुल मुफ्त।";
     document.title = title;
     const setMeta = (sel: string, val: string, attr = "content") => {
       const el = document.querySelector<HTMLMetaElement>(sel);
