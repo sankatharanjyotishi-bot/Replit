@@ -53,8 +53,8 @@ function renderReading(text: string) {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Rashifal() {
   useMeta(
-    "आज का राशिफल 2026 | Aaj Ka Rashifal in Hindi — संकटहरण",
-    "12 राशियों का आज का राशिफल हिंदी में — मेष से मीन तक। प्रेम, करियर, स्वास्थ्य और धन का दैनिक ज्योतिष विश्लेषण।"
+    "Horoscope in Hindi | आज का राशिफल 2026 — Sankatharan",
+    "Horoscope in Hindi — 12 राशियों का आज का राशिफल। Aries to Pisces — love, career, health and money daily horoscope हिंदी में। Free, 24/7।"
   );
   useSchema({
     "@context": "https://schema.org",

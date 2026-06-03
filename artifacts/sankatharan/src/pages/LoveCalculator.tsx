@@ -71,8 +71,8 @@ function ScoreBar({ label, value, color }: { label: string; value: number; color
 
 export default function LoveCalculator() {
   useMeta(
-    "Love Calculator | प्रेम अनुकूलता — नाम से प्यार नापें — संकटहरण",
-    "Vedic अंकज्योतिष से प्रेम अनुकूलता जांचें — नाम से love percentage, चल्डियन अंक और राशिफल मिलान। क्या आप दोनों का जोड़ बनता है?"
+    "Love Calculator — नाम से Love % जानें Free | Sankatharan",
+    "Love Calculator — दोनों के नाम से love percentage जानें। Vedic अंकज्योतिष + राशि से प्रेम अनुकूलता। क्या आपका जोड़ बनता है? 100% free।"
   );
   useSchema({
     "@context": "https://schema.org",

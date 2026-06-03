@@ -161,6 +161,13 @@
   <!-- ── Sprint 2 SEO pages ──────────────────────────────────────────────── -->
 
   <url>
+    <loc>https://www.sankatharan.in/mesh-rashi-2026</loc>
+    <lastmod>2026-06-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.94</priority>
+  </url>
+
+  <url>
     <loc>https://www.sankatharan.in/aaj-ka-rashifal</loc>
     <lastmod>2026-06-03</lastmod>
     <changefreq>daily</changefreq>

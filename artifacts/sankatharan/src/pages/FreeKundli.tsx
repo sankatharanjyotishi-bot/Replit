@@ -30,8 +30,8 @@ export default function FreeKundli() {
     }
   ]);
   useEffect(() => {
-    const title = "Free Kundli Online | मुफ्त जन्म कुंडली ऑनलाइन — संकटहरण";
-    const desc  = "भारत में सबसे सटीक मुफ्त कुंडली ऑनलाइन बनाएं — जन्म तिथि, समय और स्थान डालें। Vedic birth chart, ग्रह स्थिति, दशा, नवांश और AI विश्लेषण बिल्कुल मुफ्त।";
+    const title = "Free Kundli Online — जन्म कुंडली बनाएं Free | Sankatharan";
+    const desc  = "Free Kundli online बनाएं — जन्म तिथि, समय और स्थान डालें। Vedic जन्म कुंडली, 9 ग्रह, विंशोत्तरी दशा, नवांश चार्ट और AI विश्लेषण — बिल्कुल मुफ्त। 50,000+ कुंडलियां बनाई।";
     document.title = title;
     const setMeta = (sel: string, val: string, attr = "content") => {
       const el = document.querySelector<HTMLMetaElement>(sel);

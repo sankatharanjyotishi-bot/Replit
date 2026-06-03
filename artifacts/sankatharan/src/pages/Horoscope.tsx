@@ -636,8 +636,8 @@ function fmtDate(d: Date): string {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Horoscope() {
   useMeta(
-    "मुफ्त जन्म कुंडली ऑनलाइन | Free Kundli Calculator — संकटहरण",
-    "जन्म तिथि, समय और स्थान से Vedic जन्म कुंडली बनाएं — ग्रह स्थिति, विंशोत्तरी दशा, नवांश और AI ज्योतिष विश्लेषण बिल्कुल मुफ्त।"
+    "Horoscope in Hindi 2026 — Vedic राशिफल | Free | Sankatharan",
+    "Horoscope in Hindi 2026 — Vedic birth chart से पूरा annual horoscope। Love, career, health और wealth prediction। AI-powered analysis, बिल्कुल मुफ्त।"
   );
   const [, navigate] = useLocation();
   const { user, token } = useAuth();

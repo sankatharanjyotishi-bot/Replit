@@ -31,8 +31,8 @@ export default function AajKaRashifal() {
   ]);
 
   useEffect(() => {
-    const title = "आज का राशिफल 2026 | Aaj Ka Rashifal Today — मेष से मीन — संकटहरण";
-    const desc  = "आज का राशिफल हिंदी में — 12 राशियों का AI-powered दैनिक राशिफल 2026। मेष से मीन — प्रेम, करियर, स्वास्थ्य और धन का पूर्ण विश्लेषण।";
+    const title = "आज का राशिफल | Today Rashifal in Hindi 2026 — Sankatharan";
+    const desc  = "आज का राशिफल हिंदी में — today rashifal for all 12 zodiac signs। मेष से मीन — प्रेम, करियर, स्वास्थ्य और धन का पूर्ण दैनिक विश्लेषण। Free, 24/7।";
     document.title = title;
     const setMeta = (sel: string, val: string) => {
       const el = document.querySelector<HTMLMetaElement>(sel);

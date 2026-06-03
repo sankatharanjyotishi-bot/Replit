@@ -74,8 +74,8 @@ function getCompatDetails(boyIdx: number, girlIdx: number) {
 
 export default function Matching() {
   useMeta(
-    "कुंडली मिलान | Kundli Milan — अष्टकूट गुण मिलान — संकटहरण",
-    "Vedic अष्टकूट पद्धति से कुंडली मिलान — गुण अंक, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता का सम्पूर्ण विश्लेषण।"
+    "Kundli Matching Free — Kundli Milan | 36 गुण | Sankatharan",
+    "Free Kundli Matching (Kundli Milan) — अष्टकूट 36 गुण मिलान, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता। शादी से पहले मुफ्त में जानें।"
   );
   useSchema({
     "@context": "https://schema.org",

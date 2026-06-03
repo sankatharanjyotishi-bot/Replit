@@ -316,8 +316,8 @@ function daysUntil(dateStr: string, from: Date) {
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function Panchang() {
   useMeta(
-    "आज का पंचांग | Aaj Ka Panchang — तिथि, नक्षत्र, राहुकाल — संकटहरण",
-    "आज का शुभ मुहूर्त, तिथि, नक्षत्र, योग, करण और राहुकाल देखें। हिंदी में दैनिक वैदिक पंचांग।"
+    "Panchang Today | आज का पंचांग — तिथि, राहुकाल, मुहूर्त | Sankatharan",
+    "Panchang today — आज की तिथि, नक्षत्र, योग, करण और राहुकाल। Aaj ka panchang, shubh muhurat और choghadiya। Free Hindu panchang daily।"
   );
   const [, navigate] = useLocation();
   const { user } = useAuth();

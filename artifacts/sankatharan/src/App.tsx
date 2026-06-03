@@ -63,6 +63,7 @@ const StudentSuccess    = lazy(() => import("@/pages/StudentSuccess"));
 const MarriageMuhurat2026 = lazy(() => import("@/pages/MarriageMuhurat2026"));
 const BabyNames         = lazy(() => import("@/pages/BabyNames"));
 const GemstoneGuide     = lazy(() => import("@/pages/GemstoneGuide"));
+const MeshRashi2026     = lazy(() => import("@/pages/MeshRashi2026"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -113,6 +114,7 @@ function Router() {
         <Route path="/mangal-dosha" component={MangalDosha} />
         <Route path="/sade-sati-2026" component={SadeSati2026} />
         <Route path="/rashifal-2026" component={Rashifal2026} />
+        <Route path="/mesh-rashi-2026" component={MeshRashi2026} />
         <Route path="/grah-dasha-calculator" component={GrahDashaCalculator} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />

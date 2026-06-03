@@ -31,8 +31,8 @@ export default function KundaliMilaan() {
   ]);
 
   useEffect(() => {
-    const title = "कुंडली मिलान | Kundali Matching Free — 36 गुण मिलान — संकटहरण";
-    const desc  = "मुफ्त कुंडली मिलान ऑनलाइन — अष्टकूट पद्धति से 36 गुण मिलान, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता। संकटहरण पर तुरंत जानें।";
+    const title = "Kundli Milan — Free Kundali Matching | 36 गुण मिलान | Sankatharan";
+    const desc  = "Kundli Milan मुफ्त — Free Kundali Matching for marriage। अष्टकूट 36 गुण मिलान, मंगल दोष, नाड़ी दोष और विवाह अनुकूलता का सम्पूर्ण विश्लेषण।";
     document.title = title;
     const setMeta = (sel: string, val: string) => {
       const el = document.querySelector<HTMLMetaElement>(sel);
