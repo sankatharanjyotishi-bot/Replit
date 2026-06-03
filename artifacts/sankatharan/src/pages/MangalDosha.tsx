@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
@@ -261,6 +262,7 @@ export default function MangalDosha() {
               </button>
             </div>
           </div>
+        <RelatedLinks exclude={["/mangal-dosha"]} limit={6} />
         </div>
 
         {/* Bottom Nav */}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Briefcase } from "lucide-react";
+import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
@@ -243,6 +244,7 @@ export default function CareerAstrology() {
                 background:"#fff", color:"#7f1d1d", fontSize:12, fontWeight:700,
                 border:"1.5px solid rgba(127,29,29,0.2)" }} className="hindi-title">👤 ज्योतिषी से पूछें</button>
           </div>
+        <RelatedLinks exclude={["/career-astrology"]} limit={6} />
         </div>
 
         <nav style={{ position:"fixed", bottom:0, left:0, right:0, background:"#fff",

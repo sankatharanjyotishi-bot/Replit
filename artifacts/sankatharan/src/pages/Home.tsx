@@ -447,9 +447,9 @@ export default function Home() {
               className="w-8 h-8 rounded-xl object-contain"
               style={{ background: "#fff8f0", border: "1.5px solid rgba(185,28,28,0.15)" }}
             />
-            <h1 className="hindi-title text-[15px] font-bold leading-none" style={{ color: "#7f1d1d" }}>
+            <p className="hindi-title text-[15px] font-bold leading-none" style={{ color: "#7f1d1d", margin: 0 }}>
               संकटहरण
-            </h1>
+            </p>
           </div>
           <div className="flex items-center gap-1" style={{ color: "#7f1d1d" }}>
             <button

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
+import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
@@ -247,6 +248,7 @@ export default function MarriageMuhurat2026() {
                   border:"1.5px solid rgba(131,24,67,0.2)" }} className="hindi-title">💑 कुंडली मिलान</button>
             </div>
           </div>
+        <RelatedLinks exclude={["/marriage-muhurat-2026"]} limit={6} />
         </div>
 
         <nav style={{ position:"fixed", bottom:0, left:0, right:0, background:"#fff",

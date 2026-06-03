@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
+import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
@@ -319,6 +320,7 @@ export default function BabyNames() {
               🤖 AI आचार्य से नामकरण मुहूर्त पूछें →
             </button>
           </div>
+        <RelatedLinks exclude={["/baby-names"]} limit={6} />
         </div>
 
         <nav style={{ position:"fixed", bottom:0, left:0, right:0, background:"#fff",
