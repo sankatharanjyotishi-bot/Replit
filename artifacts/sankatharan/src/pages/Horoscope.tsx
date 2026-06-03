@@ -1079,7 +1079,10 @@ export default function Horoscope() {
             {/* ── Funnel: ₹49 PDF upsell + WA virality ── */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
               <button
-                onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent("नमस्ते! मुझे ₹49 में Full Kundli PDF Report चाहिए। नाम: " + (form.name || "—") + ", DOB: " + form.dob)}`, "_blank")}
+                onClick={() => {
+                  localStorage.setItem("sk_pdf_data", JSON.stringify({ form, result }));
+                  navigate("/kundli-report" as never);
+                }}
                 style={{ padding: "12px 10px", borderRadius: 14, border: "none",
                   background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff",
                   cursor: "pointer", display: "flex", flexDirection: "column",
@@ -1087,7 +1090,7 @@ export default function Horoscope() {
               >
                 <span style={{ fontSize: 10, opacity: 0.8, fontFamily: "'Poppins',sans-serif" }}>Full PDF Report</span>
                 <span className="hindi-title" style={{ fontSize: 20, fontWeight: 900 }}>₹49</span>
-                <span className="hindi-body" style={{ fontSize: 9, opacity: 0.8 }}>WhatsApp पर पाएं</span>
+                <span className="hindi-body" style={{ fontSize: 9, opacity: 0.8 }}>तुरंत Download करें</span>
               </button>
               <button
                 onClick={() => window.open(`https://wa.me/?text=${encodeURIComponent("मेरी कुंडली बन गई! 🔯\n\nSankatharan AI पर अपनी मुफ्त कुंडली बनाएं:\nhttps://www.sankatharan.in/free-kundli")}`, "_blank")}
