@@ -54,8 +54,8 @@ export default function ShivPujaVidhi() {
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
   useMeta(
-    "Shiv Puja Vidhi — शिव पूजा विधि | मंत्र | अभिषेक | Sankatharan",
-    "Shiv puja vidhi step-by-step हिंदी में — सामग्री, जलाभिषेक विधि, मंत्र, बिल्वपत्र अर्पण और आरती। घर पर शिव पूजा कैसे करें।",
+    "Shiv Puja Vidhi — शिव पूजा विधि | Nityakarm-Verified मंत्र | 100% Free",
+    "Shiv puja vidhi हिंदी में — Nityakarm-Pujapraksah verified मंत्र, जलाभिषेक विधि, बिल्वपत्र अर्पण और आरती। 100% मुफ्त। Claude AI voice गाइड उपलब्ध।",
     "/shiv-puja-vidhi"
   );
 

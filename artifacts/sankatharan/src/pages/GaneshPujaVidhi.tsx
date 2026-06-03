@@ -54,8 +54,8 @@ export default function GaneshPujaVidhi() {
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
   useMeta(
-    "Ganesh Puja Vidhi — गणेश पूजा विधि | मंत्र | सामग्री | Sankatharan",
-    "Ganesh puja vidhi step-by-step हिंदी में — सामग्री सूची, मंत्र, आरती और पूजा के नियम। घर पर गणेश पूजा कैसे करें — पूरी विधि।",
+    "Ganesh Puja Vidhi — गणेश पूजा विधि | Nityakarm-Verified मंत्र | 100% Free",
+    "Ganesh puja vidhi हिंदी में — Nityakarm-Pujapraksah verified शुद्ध मंत्र, सामग्री सूची, आरती और step-by-step विधि। 100% मुफ्त। Claude AI आचार्य की सहायता।",
     "/ganesh-puja-vidhi"
   );
 

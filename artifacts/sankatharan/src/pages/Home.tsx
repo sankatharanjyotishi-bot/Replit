@@ -840,6 +840,28 @@ export default function Home() {
           </div>
         </section>
 
+        {/* 4b. Why Sankatharan — USP strip */}
+        <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
+          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>संकटहरण क्यों?</h3>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              { emoji: "🤖", title: "असली Claude AI", desc: "Chatbot नहीं — भारत का पहला Claude-powered हिंदी ज्योतिष" },
+              { emoji: "🎙️", title: "Voice पूजा गाइड", desc: "Step-by-step audio विधि — AI आचार्य आपके साथ" },
+              { emoji: "📱", title: "WhatsApp शेयर", desc: "हर output तुरंत WhatsApp पर भेजें — family के साथ" },
+              { emoji: "📖", title: "Nityakarm Verified", desc: "Nityakarm-Pujapraksah से verified शुद्ध मंत्र" },
+              { emoji: "🕊️", title: "डर नहीं — ज्ञान", desc: "शिक्षाप्रद दृष्टिकोण — competitors जैसी डरावनी बातें नहीं" },
+              { emoji: "🆓", title: "100% मुफ्त", desc: "सभी सुविधाएं बिल्कुल मुफ्त — कोई hidden charge नहीं" },
+            ].map((f, i) => (
+              <div key={i} className="bg-white rounded-2xl p-3 border border-orange-50"
+                style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.07)" }}>
+                <div className="text-xl mb-1.5">{f.emoji}</div>
+                <p className="hindi-body text-[11px] font-bold mb-0.5" style={{ color: "#7f1d1d" }}>{f.title}</p>
+                <p className="hindi-body text-[10px] text-gray-500 leading-snug">{f.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* 5. Services Grid */}
         <section ref={addToRefs} className="px-4 pt-5 pb-2 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div className="flex items-center justify-between mb-4">

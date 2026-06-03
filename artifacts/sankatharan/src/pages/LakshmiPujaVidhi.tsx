@@ -54,8 +54,8 @@ export default function LakshmiPujaVidhi() {
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
   useMeta(
-    "Lakshmi Puja Vidhi — लक्ष्मी पूजा विधि | मंत्र | Sankatharan",
-    "Lakshmi puja vidhi step-by-step हिंदी में — सामग्री, श्री सूक्त, मंत्र, आरती और दीपावली पूजा विधि। घर में लक्ष्मी कैसे बुलाएं।",
+    "Lakshmi Puja Vidhi — लक्ष्मी पूजा विधि | Nityakarm-Verified | 100% Free",
+    "Lakshmi puja vidhi हिंदी में — Nityakarm-Pujapraksah verified श्री सूक्त, मंत्र, आरती और दीपावली पूजा विधि। 100% मुफ्त। Claude AI voice आचार्य।",
     "/lakshmi-puja-vidhi"
   );
 

@@ -193,8 +193,8 @@ function ttsSpeak(text: string, onEnd?: () => void) {
 // ─── Main Component ────────────────────────────────────────────────────────────
 export default function AiAcharyaVoice() {
   useMeta(
-    "AI Astrology in Hindi — Voice Puja Guide | AI Acharya | Sankatharan",
-    "AI astrology in Hindi — AI Acharya से voice puja guide। Hindi astrology app free — ज्योतिष, पूजा, उपाय सब हिंदी में। 24/7 free voice consultation।",
+    "AI Astrology in Hindi — Claude Voice Puja Guide | 100% Free | Sankatharan",
+    "Claude AI-powered voice puja guide — step-by-step audio पूजा विधि हिंदी में। डर नहीं, शिक्षाप्रद — ज्योतिष, मंत्र और उपाय 100% मुफ्त। 24/7 AI आचार्य।",
     "/ai-acharya-voice"
   );
   const [, navigate]  = useLocation();
