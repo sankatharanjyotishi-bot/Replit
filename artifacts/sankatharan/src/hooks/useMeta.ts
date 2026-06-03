@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
-const DEFAULT_TITLE = "संकटहरण — AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7";
-const DEFAULT_DESC  = "AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7। कुंडली, राशिफल, पूजा, उपाय — सब हिंदी में।";
+const DEFAULT_TITLE = "मुफ्त कुंडली • राशिफल • AI आचार्य — Sankatharan | Hindi Jyotish";
+const DEFAULT_DESC  = "Free जन्म कुंडली बनाएं • आज का राशिफल देखें • AI आचार्य से हिंदी में बात करें। 50,000+ users। 24/7 free।";
 const BASE_URL      = "https://www.sankatharan.in";
 
 function setCanonical(href: string) {
