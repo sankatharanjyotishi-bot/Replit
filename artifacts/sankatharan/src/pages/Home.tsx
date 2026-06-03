@@ -175,7 +175,16 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  type?: "upsell";
+  type?: "upsell" | "paywall";
+}
+
+const _todayDateStr = new Date().toISOString().split("T")[0];
+const FREE_LIMIT    = 3;
+function isUnlocked(): boolean {
+  try {
+    const e = localStorage.getItem("sk_acharya_expiry");
+    return !!e && Date.now() < parseInt(e, 10);
+  } catch { return false; }
 }
 
 async function createConversation(title: string, token: string): Promise<{ id: number }> {
@@ -244,7 +253,12 @@ export default function Home() {
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [rahuLabel, setRahuLabel] = useState(() => _rahuLabel());
   const [liveUsers, setLiveUsers] = useState(() => _liveUsers());
-  const [chatQUsed, setChatQUsed] = useState(0);
+  const [chatQUsed, setChatQUsed] = useState(() => {
+    try { const s = localStorage.getItem(`sk_acharya_q_${_todayDateStr}`); return s ? Math.min(parseInt(s, 10), FREE_LIMIT) : 0; }
+    catch { return 0; }
+  });
+  const [showPaywall, setShowPaywall]   = useState(false);
+  const [paywallPlan, setPaywallPlan]   = useState<"day"|"month">("day");
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
   const heroRef = useRef<HTMLElement>(null);
@@ -312,11 +326,11 @@ export default function Home() {
     if (new URLSearchParams(window.location.search).get("chat") === "1") setChatOpen(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Inject upsell card in chat after 3rd AI response
+  // Inject paywall card in chat after FREE_LIMIT AI responses
   useEffect(() => {
-    if (chatQUsed === 3) {
+    if (chatQUsed === FREE_LIMIT && !isUnlocked()) {
       setChatMessages(m => [...m, {
-        id: `upsell-${Date.now()}`, role: "assistant" as const, content: "", type: "upsell" as const,
+        id: `paywall-${Date.now()}`, role: "assistant" as const, content: "", type: "paywall" as const,
       }]);
     }
   }, [chatQUsed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -356,9 +370,24 @@ export default function Home() {
 
   const openChat = () => setChatOpen(true);
 
+  const handleUnlock = (days: number) => {
+    try { localStorage.setItem("sk_acharya_expiry", String(Date.now() + days * 24 * 60 * 60 * 1000)); } catch {}
+    setShowPaywall(false);
+    setChatMessages(m => [
+      ...m.filter(msg => msg.type !== "paywall" && msg.type !== "upsell"),
+      { id: `unlocked-${Date.now()}`, role: "assistant" as const,
+        content: `🎉 Unlock हो गया! ${days === 1 ? "आज पूरे दिन" : "30 दिनों"} के लिए AI आचार्य आपके साथ है। बेझिझक पूछें! 🙏` }
+    ]);
+  };
+
   const handleSend = async (text?: string) => {
     const content = (text ?? inputText).trim();
     if (!content || isTyping) return;
+
+    if (chatQUsed >= FREE_LIMIT && !isUnlocked()) {
+      setShowPaywall(true);
+      return;
+    }
 
     setInputText("");
     const userMsg: ChatMessage = {
@@ -410,7 +439,11 @@ export default function Home() {
       );
     } finally {
       setIsTyping(false);
-      setChatQUsed(q => q + 1);
+      setChatQUsed(q => {
+        const next = q + 1;
+        try { localStorage.setItem(`sk_acharya_q_${_todayDateStr}`, String(next)); } catch {}
+        return next;
+      });
     }
   };
 
@@ -2008,42 +2041,34 @@ export default function Home() {
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-2" style={{ scrollbarWidth: "thin", scrollbarColor: "#fde8d0 transparent" }}>
           {chatMessages.map((msg) => (
-            <div key={msg.id} className={`flex gap-2 items-end ${msg.type === "upsell" ? "self-stretch" : msg.role === "user" ? "flex-row-reverse self-end max-w-[88%]" : "self-start max-w-[88%]"}`}>
-              {msg.role === "assistant" && msg.type !== "upsell" && (
+            <div key={msg.id} className={`flex gap-2 items-end ${(msg.type === "upsell" || msg.type === "paywall") ? "self-stretch" : msg.role === "user" ? "flex-row-reverse self-end max-w-[88%]" : "self-start max-w-[88%]"}`}>
+              {msg.role === "assistant" && msg.type !== "upsell" && msg.type !== "paywall" && (
                 <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🤖</div>
               )}
-              {msg.type === "upsell" ? (
-                <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.15)", borderRadius: 16, padding: "14px", width: "100%" }}>
-                  <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>🔯 3 प्रश्न पूरे हुए!</p>
-                  <p className="hindi-body" style={{ color: "#6b7280", fontSize: 12, marginBottom: 12, lineHeight: 1.5 }}>
-                    और जानना है? जन्म-जानकारी दें — 5 मिनट में Full Kundli
+              {(msg.type === "upsell" || msg.type === "paywall") ? (
+                <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 16, padding: "14px", width: "100%" }}>
+                  <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>🔒 ३ मुफ्त प्रश्न समाप्त!</p>
+                  <p className="hindi-body" style={{ color: "#374151", fontSize: 11.5, marginBottom: 10, lineHeight: 1.6 }}>
+                    ₹29 में आज पूरा दिन AI आचार्य से बात करें — एक चाय से भी सस्ता ☕
                   </p>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <button
-                      onClick={() => { setChatOpen(false); navigate("/free-kundli"); }}
+                      onClick={() => setShowPaywall(true)}
                       style={{ width: "100%", padding: "10px", borderRadius: 12, border: "none",
                         background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff",
                         fontSize: 13, fontWeight: 700, cursor: "pointer",
                         fontFamily: "'Noto Serif Devanagari',serif" }}
                     >
+                      🔓 ₹29 में Unlock करें — आज पूरा दिन
+                    </button>
+                    <button
+                      onClick={() => { setChatOpen(false); navigate("/free-kundli"); }}
+                      style={{ width: "100%", padding: "8px", borderRadius: 10, border: "1.5px solid #b91c1c",
+                        background: "#fff", color: "#b91c1c", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                        fontFamily: "'Noto Serif Devanagari',serif" }}
+                    >
                       🔯 मुफ्त Full Kundli बनाएं →
                     </button>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                      <button
-                        onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent("नमस्ते! WhatsApp पर Full Kundli Report चाहिए")}`, "_blank")}
-                        style={{ padding: "8px", borderRadius: 10, border: "1.5px solid #25d366",
-                          background: "#fff", color: "#16a34a", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-                      >
-                        📱 WA Report
-                      </button>
-                      <button
-                        onClick={() => window.open(`https://wa.me/919129224225?text=${encodeURIComponent("₹49 में Full PDF Kundli Report चाहिए")}`, "_blank")}
-                        style={{ padding: "8px", borderRadius: 10, border: "1.5px solid #b91c1c",
-                          background: "#fff", color: "#b91c1c", fontSize: 11, fontWeight: 700, cursor: "pointer" }}
-                      >
-                        📄 PDF ₹49
-                      </button>
-                    </div>
                   </div>
                 </div>
               ) : (
@@ -2077,6 +2102,112 @@ export default function Home() {
           )}
           <div ref={messagesEndRef} />
         </div>
+
+        {/* ── Paywall modal ── */}
+        {showPaywall && (
+          <div
+            onClick={(e) => { if (e.target === e.currentTarget) setShowPaywall(false); }}
+            style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.65)", zIndex:200,
+              display:"flex", alignItems:"flex-end", justifyContent:"center" }}
+          >
+            <div style={{ background:"#fff", borderRadius:"20px 20px 0 0", width:"100%", maxWidth:440,
+              padding:"20px 16px 36px", boxShadow:"0 -8px 40px rgba(0,0,0,0.25)" }}>
+
+              {/* Header */}
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
+                <p className="hindi-title" style={{ fontSize:16, fontWeight:900, color:"#7f1d1d", margin:0 }}>
+                  🔒 ३ मुफ्त प्रश्न समाप्त!
+                </p>
+                <button
+                  onClick={() => setShowPaywall(false)}
+                  style={{ width:28, height:28, borderRadius:"50%", border:"none", background:"#f3f4f6",
+                    cursor:"pointer", fontSize:16, display:"flex", alignItems:"center", justifyContent:"center" }}
+                >✕</button>
+              </div>
+              <p className="hindi-body" style={{ fontSize:11.5, color:"#6b7280", marginBottom:16, lineHeight:1.7 }}>
+                AI आचार्य से असीमित प्रश्न पूछें — ज्योतिष, पूजा, उपाय, कुंडली — सब कुछ बिना रुकावट 🙏
+              </p>
+
+              {/* Plan cards */}
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
+                {([
+                  { key:"day",   price:"₹29",  label:"१ दिन",  sub:"आज पूरा दिन",  badge:"सबसे लोकप्रिय" },
+                  { key:"month", price:"₹199", label:"३० दिन", sub:"महीने भर",       badge:""               },
+                ] as const).map(plan => (
+                  <div
+                    key={plan.key}
+                    onClick={() => setPaywallPlan(plan.key)}
+                    style={{ border:`2px solid ${paywallPlan===plan.key?"#b91c1c":"#e5e7eb"}`,
+                      borderRadius:14, padding:"14px 10px", cursor:"pointer", textAlign:"center",
+                      background:paywallPlan===plan.key?"#fff7ed":"#fff", position:"relative",
+                      transition:"all .15s" }}
+                  >
+                    {plan.badge && (
+                      <div style={{ position:"absolute", top:-10, left:"50%", transform:"translateX(-50%)",
+                        background:"#b91c1c", color:"#fff", fontSize:8.5, padding:"2px 10px",
+                        borderRadius:99, fontFamily:"Poppins,sans-serif", whiteSpace:"nowrap", letterSpacing:.3 }}>
+                        {plan.badge}
+                      </div>
+                    )}
+                    <div className="hindi-title" style={{ fontSize:20, fontWeight:900, color:"#b91c1c" }}>{plan.price}</div>
+                    <div className="hindi-body" style={{ fontSize:12, fontWeight:700, color:"#111" }}>{plan.label}</div>
+                    <div className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginTop:2 }}>{plan.sub}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* UPI info box */}
+              <div style={{ background:"#fffbeb", borderRadius:12, padding:"10px 14px", marginBottom:12,
+                border:"1px solid #fde68a", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+                <div>
+                  <div className="hindi-body" style={{ fontSize:10, color:"#92400e", marginBottom:2 }}>
+                    UPI ID पर {paywallPlan==="day"?"₹29":"₹199"} भेजें:
+                  </div>
+                  <div style={{ fontFamily:"Poppins,sans-serif", fontSize:15, fontWeight:800, color:"#111", letterSpacing:.3 }}>
+                    sankatharan@ybl
+                  </div>
+                  <div className="hindi-body" style={{ fontSize:9, color:"#78716c", marginTop:1 }}>
+                    GPay · PhonePe · Paytm · BHIM
+                  </div>
+                </div>
+                <button
+                  onClick={() => { try { navigator.clipboard.writeText("sankatharan@ybl"); } catch {} }}
+                  style={{ background:"#fff", border:"1px solid #fde68a", borderRadius:8, padding:"6px 10px",
+                    fontSize:10, color:"#92400e", cursor:"pointer", fontFamily:"Poppins,sans-serif" }}
+                >
+                  Copy
+                </button>
+              </div>
+
+              {/* UPI deep link */}
+              <a
+                href={`upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=${paywallPlan==="day"?29:199}&cu=INR&tn=AI+Acharya`}
+                style={{ display:"block", marginBottom:10, textDecoration:"none" }}
+              >
+                <button style={{ width:"100%", background:"linear-gradient(135deg,#7f1d1d,#b91c1c)",
+                  color:"#fff", border:"none", borderRadius:14, padding:"13px",
+                  fontSize:14, fontWeight:700, cursor:"pointer",
+                  fontFamily:"'Noto Serif Devanagari',serif" }}>
+                  📱 UPI से Pay करें — {paywallPlan==="day"?"₹29":"₹199"}
+                </button>
+              </a>
+
+              {/* Honor-based unlock */}
+              <button
+                onClick={() => handleUnlock(paywallPlan==="day" ? 1 : 30)}
+                style={{ width:"100%", background:"#15803d", color:"#fff", border:"none",
+                  borderRadius:14, padding:"13px", fontSize:14, fontWeight:700, cursor:"pointer",
+                  fontFamily:"'Noto Serif Devanagari',serif" }}
+              >
+                ✅ मैंने Pay किया — Unlock करें
+              </button>
+
+              <p className="hindi-body" style={{ textAlign:"center", fontSize:9.5, color:"#9ca3af", marginTop:10 }}>
+                Payment के बाद "Unlock करें" दबाएं — तुरंत चालू हो जाएगा
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Input */}
         <div className="border-t border-orange-100 px-3 py-2.5 flex gap-2 items-center bg-white flex-shrink-0">
