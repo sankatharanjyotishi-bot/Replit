@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
+import RelatedLinks from "@/components/RelatedLinks";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -466,6 +467,8 @@ ${preview}...
             </p>
           </div>
         )}
+
+        <RelatedLinks category="rashifal" limit={10} heading="राशिफल और ज्योतिष टूल्स" />
 
         {/* WhatsApp FAB */}
         <a href="https://wa.me/919129224225?text=नमस्ते!%20मुझे%20राशिफल%20और%20ज्योतिष%20परामर्श%20चाहिए।"

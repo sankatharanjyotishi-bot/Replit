@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft, Share2 } from "lucide-react";
+import RelatedLinks from "@/components/RelatedLinks";
 import { useAuth } from "@/context/AuthContext";
 
 // ── Festival Calendar 2025–2026 ────────────────────────────────────────────────
@@ -921,6 +922,8 @@ export default function Panchang() {
           </button>
         </div>
       </div>
+
+      <RelatedLinks category="vrat" limit={10} heading="पूजा विधि और व्रत कैलेंडर" />
 
       {/* WhatsApp FAB */}
       <a href="https://wa.me/919129224225?text=नमस्ते!%20आज%20के%20पंचांग%20के%20बारे%20में%20ज्योतिष%20परामर्श%20चाहिए।" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp पर संपर्क करें" style={{ position: "fixed", bottom: "90px", left: "16px", zIndex: 999, background: "#25d366", width: "52px", height: "52px", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 16px rgba(37,211,102,0.4)" }}>

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { useDarkMode } from "@/hooks/useDarkMode";
+import RelatedLinks from "@/components/RelatedLinks";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -1777,6 +1778,8 @@ export default function Horoscope() {
             )}
           </div>
         )}
+
+        <RelatedLinks category="kundli" limit={10} heading="कुंडली टूल्स और उपाय" />
 
         {/* WhatsApp FAB */}
         <a href="https://wa.me/919129224225?text=नमस्ते!%20मुझे%20कुंडली%20परामर्श%20चाहिए।"

@@ -10,6 +10,7 @@ import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOver
 import EmailCapture from "@/components/EmailCapture";
 import WhatsAppChannelCard from "@/components/WhatsAppChannelCard";
 import UrgencyBar from "@/components/UrgencyBar";
+import RelatedLinks from "@/components/RelatedLinks";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles,
@@ -1497,6 +1498,36 @@ export default function Home() {
                 📖 पढ़ना शुरू करें →
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* 11b. Puja & Vrat section */}
+        <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
+          <div className="flex items-center justify-between px-4 mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🪔 पूजा विधि & व्रत 2026</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/panchang")}>पंचांग देखें →</span>
+          </div>
+          <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2">
+            {[
+              { emoji: "🐘", label: "गणेश पूजा विधि",       path: "/ganesh-puja-vidhi" },
+              { emoji: "🔱", label: "शिव पूजा विधि",        path: "/shiv-puja-vidhi" },
+              { emoji: "🪔", label: "लक्ष्मी पूजा विधि",    path: "/lakshmi-puja-vidhi" },
+              { emoji: "🙏", label: "एकादशी 2026",           path: "/ekadashi-2026" },
+              { emoji: "🐘", label: "संकष्टी चतुर्थी",       path: "/sankashti-chaturthi-2026" },
+              { emoji: "🔱", label: "प्रदोष व्रत 2026",      path: "/pradosh-vrat-2026" },
+              { emoji: "🪐", label: "नवग्रह मंत्र",           path: "/navagraha-mantra" },
+              { emoji: "🤖", label: "AI आचार्य गाइड",        path: "/ai-acharya-voice" },
+            ].map(item => (
+              <div
+                key={item.path}
+                onClick={() => navigate(item.path)}
+                className="w-28 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform text-center"
+                style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)" }}
+              >
+                <div className="text-2xl mb-2">{item.emoji}</div>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>{item.label}</p>
+              </div>
+            ))}
           </div>
         </section>
 

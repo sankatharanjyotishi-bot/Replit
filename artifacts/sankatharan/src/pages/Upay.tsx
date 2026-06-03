@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft } from "lucide-react";
+import RelatedLinks from "@/components/RelatedLinks";
 import { useAuth } from "@/context/AuthContext";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
@@ -265,6 +266,8 @@ ${u.vidhi}
             </div>
           ))}
         </div>
+
+        <RelatedLinks category="dosha" limit={10} heading="दोष निवारण और उपाय" />
 
         {/* WhatsApp FAB */}
         <a href="https://wa.me/919129224225?text=नमस्ते!%20मुझे%20उपाय%20और%20ज्योतिष%20परामर्श%20चाहिए।"
