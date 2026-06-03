@@ -57,6 +57,12 @@ const KundaliMilaan     = lazy(() => import("@/pages/KundaliMilaan"));
 const MangalDosha       = lazy(() => import("@/pages/MangalDosha"));
 const SadeSati2026      = lazy(() => import("@/pages/SadeSati2026"));
 const Rashifal2026      = lazy(() => import("@/pages/Rashifal2026"));
+const GrahDashaCalculator = lazy(() => import("@/pages/GrahDashaCalculator"));
+const CareerAstrology   = lazy(() => import("@/pages/CareerAstrology"));
+const StudentSuccess    = lazy(() => import("@/pages/StudentSuccess"));
+const MarriageMuhurat2026 = lazy(() => import("@/pages/MarriageMuhurat2026"));
+const BabyNames         = lazy(() => import("@/pages/BabyNames"));
+const GemstoneGuide     = lazy(() => import("@/pages/GemstoneGuide"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -107,6 +113,12 @@ function Router() {
         <Route path="/mangal-dosha" component={MangalDosha} />
         <Route path="/sade-sati-2026" component={SadeSati2026} />
         <Route path="/rashifal-2026" component={Rashifal2026} />
+        <Route path="/grah-dasha-calculator" component={GrahDashaCalculator} />
+        <Route path="/career-astrology" component={CareerAstrology} />
+        <Route path="/student-success" component={StudentSuccess} />
+        <Route path="/marriage-muhurat-2026" component={MarriageMuhurat2026} />
+        <Route path="/baby-names" component={BabyNames} />
+        <Route path="/gemstone-guide" component={GemstoneGuide} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>

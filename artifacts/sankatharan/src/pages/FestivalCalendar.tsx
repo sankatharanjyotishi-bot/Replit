@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, CalendarDays } from "lucide-react";
+import { useSchema } from "@/hooks/useSchema";
 
 // ─── 2026 Hindu Festival Data ─────────────────────────────────────────────────
 const FESTIVALS_2026 = [
@@ -53,6 +54,48 @@ export default function FestivalCalendar() {
   const [, navigate] = useLocation();
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
+
+  useSchema([
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "url": "https://www.sankatharan.in/festival-calendar",
+      "name": "हिंदू त्योहार कैलेंडर 2026 | Hindu Festival Calendar 2026 — संकटहरण",
+      "description": "2026 के सभी हिंदू त्योहार और व्रत — मकर संक्रांति, महाशिवरात्रि, होली, राम नवमी, दिवाली, छठ पूजा और अधिक। तिथि, नक्षत्र और महत्व सहित।",
+      "inLanguage": "hi"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "2026 में होली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में होली 4 मार्च (बुधवार) को है। होलिका दहन 3 मार्च को होगा।" } },
+        { "@type": "Question", "name": "2026 में दिवाली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में दिवाली 20 अक्टूबर (मंगलवार) को है।" } },
+        { "@type": "Question", "name": "2026 में महाशिवरात्रि कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में महाशिवरात्रि 11 फरवरी (बुधवार) को है।" } }
+      ]
+    }
+  ]);
+
+  useEffect(() => {
+    const title = "हिंदू त्योहार कैलेंडर 2026 | Hindu Festival Calendar 2026 — संकटहरण";
+    const desc  = "2026 के सभी हिंदू त्योहार, व्रत और पर्व — होली, दिवाली, नवरात्रि, महाशिवरात्रि, जन्माष्टमी और 50+ पर्वों की पूरी सूची। तिथि और महत्व सहित।";
+    document.title = title;
+    const setMeta = (sel: string, val: string) => {
+      const el = document.querySelector<HTMLMetaElement>(sel);
+      if (el) el.setAttribute("content", val);
+    };
+    setMeta('meta[name="description"]', desc);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', desc);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', desc);
+    const existing = document.querySelector('link[rel="canonical"]');
+    if (existing) existing.setAttribute("href", "https://www.sankatharan.in/festival-calendar");
+    else {
+      const c = document.createElement("link");
+      c.rel = "canonical"; c.href = "https://www.sankatharan.in/festival-calendar";
+      document.head.appendChild(c);
+    }
+  }, []);
 
   const today = new Date();
 
