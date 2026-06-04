@@ -163,35 +163,35 @@ export default function About() {
             </div>
 
             {/* Founder photo + manifesto */}
-            <div style={{ padding: "16px 20px 20px", display: "flex", gap: 16, alignItems: "flex-start" }}>
-              {/* Photo */}
-              <div style={{ flexShrink: 0 }}>
+            <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+              {/* Photo — centered */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
                 <img
                   src="/founder.jpg"
                   alt="Vinayak Tripathi — Founder"
-                  style={{ width: 72, height: 72, borderRadius: 16, objectFit: "cover",
+                  style={{ width: 80, height: 80, borderRadius: 20, objectFit: "cover",
                     border: "2.5px solid rgba(251,191,36,0.6)",
                     boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}
                 />
-                <div style={{ marginTop: 6, textAlign: "center" }}>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9, color: "rgba(255,255,255,0.55)",
+                <div style={{ marginTop: 8, textAlign: "center" }}>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 10, color: "rgba(255,255,255,0.7)",
                     lineHeight: 1.3 }}>विनायक त्रिपाठी</div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 8, color: "rgba(251,191,36,0.7)",
-                    marginTop: 1 }}>Founder</div>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9, color: "rgba(251,191,36,0.8)",
+                    marginTop: 2 }}>Founder, Sankatharan</div>
                 </div>
               </div>
 
-              {/* Manifesto lines */}
-              <div style={{ flex: 1, minWidth: 0 }}>
+              {/* Manifesto lines — centered below photo */}
+              <div style={{ textAlign: "center" }}>
                 {[
                   { text: "हमने देखा कि ज्योतिष में", size: 12 },
-                  { text: "डर और झूठ बहुत है।", size: 16, bold: true, gold: true },
+                  { text: "डर और झूठ बहुत है।", size: 17, bold: true, gold: true },
                   { text: "लोग असली मार्गदर्शन से", size: 12 },
                   { text: "वंचित हैं।", size: 15, bold: true },
                   { text: "इसीलिए AI और वेदिक ज्ञान को", size: 12 },
                   { text: "मिलाकर संकटहरण बनाया —", size: 13, bold: true },
-                  { text: "जहाँ कोई डर नहीं,", size: 14, bold: true, gold: true },
-                  { text: "सिर्फ सच। 🙏", size: 18, bold: true, gold: true },
+                  { text: "जहाँ कोई डर नहीं,", size: 15, bold: true, gold: true },
+                  { text: "सिर्फ सच। 🙏", size: 20, bold: true, gold: true },
                 ].map((line, i) => (
                   <div key={i}
                     className="hindi-title"
