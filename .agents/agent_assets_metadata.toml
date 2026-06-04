@@ -18,3 +18,45 @@ id = "b53jYSQrJqna9L8e5xwOg"
 uri = "file://artifacts/sankatharan/public/index-download.txt"
 type = "text"
 title = "index.html — Sankatharan"
+
+[[outputs]]
+id = "bvEo3bRhOF88x48Xj2dhf"
+uri = "file://store-listing/PLAY_STORE_LISTING.md"
+type = "text"
+title = "Play Store Listing — Complete"
+
+[[outputs]]
+id = "TiBLjseUrmJWl-ePJGxSd"
+uri = "file://screenshots/02-free-kundli.jpg"
+type = "image"
+title = "Screen 2 — Free Kundli"
+
+[[outputs]]
+id = "Q3nZi21KsGeDVCf5kz5tl"
+uri = "file://screenshots/03-rashifal.jpg"
+type = "image"
+title = "Screen 3 — आज का राशिफल"
+
+[[outputs]]
+id = "_Ov-KfynpCySnqLGuh4-v"
+uri = "file://screenshots/04-matching.jpg"
+type = "image"
+title = "Screen 4 — 36 गुण मिलान"
+
+[[outputs]]
+id = "bNRbWgW94s3fp81byfIp5"
+uri = "file://screenshots/05-panchang.jpg"
+type = "image"
+title = "Screen 5 — पंचांग"
+
+[[outputs]]
+id = "A3_NsMZ5m_5SGfkYl1zSm"
+uri = "file://screenshots/06-puja.jpg"
+type = "image"
+title = "Screen 6 — Puja Akashvani"
+
+[[outputs]]
+id = "tu7TP77vAZs1j3v30Tasg"
+uri = "file://screenshots/08-free-features.jpg"
+type = "image"
+title = "Screen 8 — Pricing / Wallet"
