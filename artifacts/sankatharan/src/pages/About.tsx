@@ -46,11 +46,11 @@ const TEAM = [
 ];
 
 const MILESTONES = [
-  { year: "2024", icon: "🚀", label: "संकटहरण की शुरुआत",    desc: "IIT Bombay alumni ने AI + Jyotish को जोड़ा" },
-  { year: "2024", icon: "👥", label: "10,000 users",          desc: "पहले 6 महीने में 10 हज़ार भरोसेमंद उपयोगकर्ता" },
-  { year: "2025", icon: "🤖", label: "AI आचार्य v2.0",        desc: "GPT-4o Mini + Fact-check layer launch" },
-  { year: "2025", icon: "⭐", label: "50,000+ परिवार",        desc: "4.9★ रेटिंग के साथ 50 हज़ार परिवारों का विश्वास" },
-  { year: "2026", icon: "🏆", label: "Premium Subscription",  desc: "Human astrologer calls + monthly reports" },
+  { year: "2026", icon: "🚀", label: "संकटहरण की शुरुआत",   desc: "IIT BHU Varanasi के छात्र विनायक त्रिपाठी ने AI + Jyotish को जोड़कर शुरुआत की" },
+  { year: "2026", icon: "👥", label: "1,000 उपयोगकर्ता",    desc: "पहले ही महीनों में 1 हज़ार भरोसेमंद उपयोगकर्ता जुड़े" },
+  { year: "2026", icon: "🤖", label: "AI आचार्य Launch",     desc: "हिंदी में पहला conversational Vedic Jyotish AI — 24/7 निःशुल्क" },
+  { year: "2026", icon: "⭐", label: "10,000+ परिवार",       desc: "भारत के 10 हज़ार से अधिक परिवारों का विश्वास अर्जित किया" },
+  { year: "2026", icon: "🏆", label: "Premium Subscription", desc: "Human astrologer calls + monthly reports + Kundli PDF" },
 ];
 
 // ─── Component ─────────────────────────────────────────────────────────────
@@ -113,7 +113,7 @@ export default function About() {
               जहाँ प्राचीन वैदिक ज्ञान और<br />आधुनिक AI का संगम होता है
             </p>
             <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-              {[["📅","2024 में स्थापित"],["🤖","AI Powered"],["🇮🇳","Made in India"]].map(([i,l]) => (
+              {[["📅","2026 में स्थापित"],["🎓","IIT BHU Varanasi"],["🇮🇳","Made in India"]].map(([i,l]) => (
                 <span key={l} className="hindi-body"
                   style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(6px)",
                     borderRadius: 99, padding: "5px 14px", color: "#fff", fontSize: 10, fontWeight: 600,
@@ -127,10 +127,10 @@ export default function About() {
           {/* ── Stats row ────────────────────────────────────────────────── */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 20 }}>
             {[
-              { val: "50K+",  lbl: "उपयोगकर्ता",   emoji: "👥" },
-              { val: "1L+",   lbl: "AI चैट",        emoji: "🤖" },
+              { val: "10K+",  lbl: "परिवार",        emoji: "👥" },
+              { val: "1K+",   lbl: "AI चैट",        emoji: "🤖" },
               { val: "4.9★",  lbl: "रेटिंग",         emoji: "⭐" },
-              { val: "25+",   lbl: "विशेषज्ञ",       emoji: "🧙" },
+              { val: "3+",    lbl: "विशेषज्ञ",       emoji: "🧙" },
             ].map(({ val, lbl, emoji }) => (
               <div key={lbl} style={{ background: "#fff", borderRadius: 16, padding: "12px 8px",
                 textAlign: "center", border: "1px solid rgba(185,28,28,0.08)",
@@ -180,16 +180,16 @@ export default function About() {
               <div style={{ width: 3, borderRadius: 3, background: "linear-gradient(#7f1d1d,#ea580c)",
                 flexShrink: 0, alignSelf: "stretch", minHeight: 40 }} />
               <p className="hindi-body" style={{ fontSize: 13, color: "#3b1a08", lineHeight: 1.85 }}>
-                "2022 में जब मेरे पिताजी बीमार पड़े, तो मैं किसी अच्छे ज्योतिषी की तलाश में निकला। हर जगह डर दिखाया गया,
-                बड़ी-बड़ी रकम माँगी गई — लेकिन सही मार्गदर्शन कहीं नहीं मिला।
+                "2026 में IIT BHU Varanasi में पढ़ाई के दौरान मैंने देखा कि लोग ज्योतिष के नाम पर डराए जाते हैं,
+                बड़ी-बड़ी रकम माँगी जाती है — लेकिन सच्चा और सस्ता मार्गदर्शन कहीं नहीं मिलता।
               </p>
             </div>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
               <div style={{ width: 3, borderRadius: 3, background: "linear-gradient(#ea580c,#fbbf24)",
                 flexShrink: 0, alignSelf: "stretch", minHeight: 40 }} />
               <p className="hindi-body" style={{ fontSize: 13, color: "#3b1a08", lineHeight: 1.85 }}>
-                तभी मैंने सोचा — IIT की तकनीक और वैदिक ज्ञान को जोड़कर एक ऐसा मंच बनाऊँगा जहाँ हर भारतीय को
-                बिना डर, बिना धोखे, सच्चा ज्योतिषीय मार्गदर्शन मिले।"
+                तभी मैंने IIT BHU की तकनीकी शिक्षा और वैदिक ज्ञान को जोड़कर Sankatharan बनाया — एक ऐसा मंच
+                जहाँ हर भारतीय को बिना डर, बिना धोखे, मुफ्त में ज्योतिषीय मार्गदर्शन मिले।"
               </p>
             </div>
             <div style={{ background: "#fff7ed", borderRadius: 14, padding: "12px 14px",
