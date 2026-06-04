@@ -882,13 +882,13 @@ export default function Home() {
               boxShadow: "0 4px 24px rgba(127,29,29,0.09)", cursor: "pointer" }}
           >
             <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-              <div style={{ width: 54, height: 54, borderRadius: "50%",
-                background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 24, flexShrink: 0,
-                border: "3px solid #fbbf24", boxShadow: "0 0 0 4px rgba(251,191,36,0.15)" }}>
-                🧑‍💻
-              </div>
+              <img
+                src="/founder.jpg"
+                alt="Vinayak Tripathi"
+                style={{ width: 54, height: 54, borderRadius: "50%", objectFit: "cover",
+                  flexShrink: 0, border: "3px solid #fbbf24",
+                  boxShadow: "0 0 0 4px rgba(251,191,36,0.15)" }}
+              />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="hindi-body" style={{ fontSize: 10, color: "#92400e", marginBottom: 4,
                   fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em",
@@ -902,10 +902,10 @@ export default function Home() {
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div>
                     <span className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#7f1d1d" }}>
-                      अर्जुन शर्मा
+                      विनायक त्रिपाठी
                     </span>
                     <span className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginLeft: 6 }}>
-                      Founder · IIT Bombay
+                      Founder · IIT BHU Varanasi
                     </span>
                   </div>
                   <span style={{ fontSize: 11, color: "#ea580c", fontWeight: 700,

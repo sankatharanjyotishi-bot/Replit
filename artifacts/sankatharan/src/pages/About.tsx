@@ -151,22 +151,22 @@ export default function About() {
             <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 16,
               padding: "14px", background: "linear-gradient(135deg,#fff7ed,#fffbeb)",
               borderRadius: 18, border: "1px solid rgba(251,191,36,0.25)" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%",
-                background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontSize: 28, flexShrink: 0,
-                border: "3px solid #fbbf24", boxShadow: "0 4px 16px rgba(127,29,29,0.25)" }}>
-                🧑‍💻
-              </div>
+              <img
+                src="/founder.jpg"
+                alt="Vinayak Tripathi — Founder, Sankatharan"
+                style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover",
+                  flexShrink: 0, border: "3px solid #fbbf24",
+                  boxShadow: "0 4px 16px rgba(127,29,29,0.25)" }}
+              />
               <div>
                 <div className="hindi-title" style={{ fontSize: 15, fontWeight: 900, color: "#7f1d1d" }}>
-                  अर्जुन शर्मा
+                  विनायक त्रिपाठी
                 </div>
-                <div className="hindi-body" style={{ fontSize: 10, color: "#6b7280", marginTop: 2 }}>
-                  Founder & CEO, Sankatharan
+                <div style={{ fontSize: 10, color: "#6b7280", marginTop: 2, fontFamily: "Poppins,sans-serif" }}>
+                  Founder, Sankatharan
                 </div>
                 <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                  {["IIT Bombay '16", "Vedic Jyotish", "AI/ML"].map(t => (
+                  {["IIT BHU Varanasi", "BTech 3rd Sem", "Vedic Jyotish"].map(t => (
                     <span key={t} style={{ background: "rgba(127,29,29,0.08)", borderRadius: 99,
                       padding: "2px 8px", fontSize: 9, color: "#7f1d1d", fontFamily: "Poppins,sans-serif",
                       fontWeight: 600 }}>{t}</span>
