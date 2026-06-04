@@ -38,27 +38,22 @@ const NAKSH: Record<LangCode, string[]> = {
 const YOGA: Record<LangCode, string[]> = {
   hi: ["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"],
   en: ["Vishkambha","Priti","Ayushman","Saubhagya","Shobhana","Atiganda","Sukarma","Dhriti","Shula","Ganda","Vriddhi","Dhruva","Vyaghata","Harshana","Vajra","Siddhi","Vyatipata","Variyan","Parigha","Shiva","Siddha","Sadhya","Shubha","Shukla","Brahma","Indra","Vaidhrti"],
-  gu: ["વિષ્કમ્ભ","પ્રીતિ","આયુષ્માન","સૌભાગ્ય","શોભન","અતિગ઼ ","સુ ","ધ ","શ ","ગ ","વ ","ધ ","વ ","હ ","વ ","સ ","વ ","વ ","પ ","શ ","સ ","સ ","શ ","શ ","બ ","ઇ ","વ "],
+  gu: ["વિષ્કમ્ભ","પ્રીતિ","આયુષ્માન","સૌભાગ્ય","શોભન","અતિગ","સુ","ધ","શ","ગ","વ","ધ","વ","હ","વ","સ","વ","વ","પ","શ","સ","સ","શ","શ","બ","ઇ","વ"],
   mr: ["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"],
   te: ["విష్కంభ","ప్రీతి","ఆయుష్మాన్","సౌభాగ్య","శోభన","అతిగండ","సుకర్మ","ధృతి","శూల","గండ","వృద్ధి","ధ్రువ","వ్యాఘాత","హర్షణ","వజ్ర","సిద్ధి","వ్యతీపాత","వరీయాన్","పరిఘ","శివ","సిద్ధ","సాధ్య","శుభ","శుక్ల","బ్రహ్మ","ఇంద్ర","వైధృతి"],
   ta: ["விஷ்கம்பம்","பிரீதி","ஆயுஷ்மான்","சௌபாக்யம்","சோபனம்","அதிகண்டம்","சுகர்மா","த்ருதி","சூலம்","கண்டம்","வ்ருத்தி","த்ருவம்","வ்யாகாதம்","ஹர்ஷணம்","வஜ்ரம்","சித்தி","வ்யதீபாதம்","வரீயான்","பரிகம்","சிவம்","சித்தம்","சாத்யம்","சுபம்","சுக்லம்","பிரம்மம்","இந்திரம்","வைத்ருதி"],
   ml: ["വിഷ്കംഭം","പ്രീതി","ആയുഷ്മാൻ","സൗഭാഗ്യം","ശോഭനം","അതിഗണ്ഡം","സുകർമ","ധൃതി","ശൂലം","ഗണ്ഡം","വൃദ്ധി","ധ്രുവം","വ്യാഘാതം","ഹർഷണം","വജ്രം","സിദ്ധി","വ്യതീപാതം","വരീയാൻ","പരിഘം","ശിവം","സിദ്ധം","സാധ്യം","ശുഭം","ശുക്ലം","ബ്രഹ്മം","ഇന്ദ്രം","വൈധൃതി"],
 };
-// Gujarati Yoga — clean transliterations
-YOGA.gu = ["વિષ્કમ્ભ","પ્રીતિ","આયુષ્માન","સૌભાગ્ય","શોભન","અતિગ","સુ","ધ","શ","ગ","વ","ધ","વ","હ","વ","સ","વ","વ","પ","શ","સ","સ","શ","શ","બ","ઇ","વ"];
-YOGA.gu = ["વિષ્કમ્ભ","પ્રીતિ","આયુષ્માન","સૌભાગ્ય","શોભન","અતિગ઼","સુ","ધ","શ","ગ","વ","ધ","વ","હ","વ","સ","વ","વ","પ","શ","સ","સ","શ","શ","બ","ઇ","વ"];
-YOGA.gu = ["વિષ્કમ્ભ","પ્રીતિ","આયુષ્માન","સૌભાગ્ય","શોભન","અતિ","સુ","ધ","શ","ગ","વ","ધ","વ","હ","વ","સ","વ","વ","પ","શ","સ","સ","શ","શ","બ","ઇ","વ"];
 
 const KARAN: Record<LangCode, string[]> = {
   hi: ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि","शकुनि","चतुष्पद","नाग","किंस्तुघ्न"],
   en: ["Bava","Balava","Kaulava","Taitila","Gara","Vanija","Vishti","Shakuni","Chatushpada","Naga","Kinstughna"],
-  gu: ["બવ","બાલ","કૌળ","તૈ","ગ","વ","વ","શ","ચ","ન","કિ"],
+  gu: ["બવ","બાલવ","કૌલવ","તૈ","ગ","વ","વ","શ","ચ","ન","કિ"],
   mr: ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि","शकुनि","चतुष्पद","नाग","किंस्तुघ्न"],
   te: ["బవ","బాలవ","కౌలవ","తైతిల","గర","వణిజ","విష్టి","శకుని","చతుష్పద","నాగ","కింస్తుఘ్న"],
   ta: ["பவம்","பாலவம்","கௌலவம்","தைதிலம்","கரம்","வணிஜம்","விஷ்டி","சகுனி","சதுஷ்பதம்","நாகம்","கிம்ஸ்துக்னம்"],
   ml: ["ബവ","ബാലവ","കൌലവ","തൈതില","ഗര","വണിജ","വിഷ്ടി","ശകുനി","ചതുഷ്പദ","നാഗ","കിംസ്തുഘ്ന"],
 };
-KARAN.gu = ["બવ","બાલવ","કૌલવ","તૈ","ગ","વ","વ","શ","ચ","ન","કિ"];
 
 const VARA: Record<LangCode, string[]> = {
   hi: ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"],
@@ -120,70 +115,70 @@ const resources = {
   hi: {
     translation: {
       panchang: { title:"आज का पंचांग", detail:"विस्तार से →", sunrise:"सूर्योदय", sunset:"सूर्यास्त", nakshatra:"नक्षत्र", yoga:"योग", karan:"करण", shubh:"शुभ मुहूर्त", rahukaal:"राहुकाल", avoid:"बचें इस समय", active:"⚠ अभी चल रहा है", share:"आज का पंचांग WhatsApp पर शेयर करें", today:"Today" },
-      hero: { headline:"हिंदी ज्योतिष — AI से", subline:"राशिफल · कुंडली · पूजा · उपाय", cta:"🤖 AI आचार्य से बात करें — Free", kundli:"🔯 Free कुंडली", puja:"🪔 आज की पूजा", panchang:"📅 पंचांग", consult:"परामर्श हुए — अभी जुड़ें 🔴 Live", ask:"AI आचार्य से पूछें — निःशुल्क — हिंदी में — अभी" },
-      stats: { users:"यूज़र", rating:"रेटिंग", available:"उपलब्ध", free:"पहली चैट" },
+      hero: { headline:"हिंदी ज्योतिष — AI से", subline:"राशिफल · कुंडली · पूजा · उपाय", cta:"🤖 AI पंडित जी से बात करें — मुफ्त", kundli:"🔯 Free कुंडली", puja:"🪔 आज की पूजा", panchang:"📅 पंचांग", consult:"परामर्श हुए — अभी जुड़ें 🔴 Live", ask:"AI पंडित जी से पूछें — मुफ्त — हिंदी में — अभी" },
+      stats: { users:"परिवार", rating:"रेटिंग", available:"उपलब्ध", free:"पहली बात" },
       services: { title:"हमारी सेवाएं", show_all:"सभी देखें →", show_less:"कम दिखाएं ↑" },
-      ai: { available:"अभी उपलब्ध", text:"🤖 टेक्स्ट चैट", voice:"🎙️ Voice चैट", desc:"पूजा विधि, मंत्र, उपाय, राशिफल — सब हिंदी में" },
+      ai: { available:"अभी आपसे बात कर सकते हैं 🙏", text:"🤖 टेक्स्ट चैट", voice:"🎙️ Voice चैट", desc:"पूजा विधि, मंत्र, उपाय, राशिफल — सब हिंदी में" },
       nav: { home:"होम", panchang:"पंचांग", rashifal:"राशिफल", profile:"प्रोफाइल", more:"अधिक" },
     },
   },
   en: {
     translation: {
       panchang: { title:"Today's Panchang", detail:"Details →", sunrise:"Sunrise", sunset:"Sunset", nakshatra:"Nakshatra", yoga:"Yoga", karan:"Karan", shubh:"Auspicious Time", rahukaal:"Rahukaal", avoid:"Avoid this time", active:"⚠ Active now", share:"Share Panchang on WhatsApp", today:"Today" },
-      hero: { headline:"Astrology & Guidance — with AI", subline:"Horoscope · Kundli · Puja · Remedies", cta:"🤖 Talk to AI Acharya — Free", kundli:"🔯 Free Kundli", puja:"🪔 Today's Puja", panchang:"📅 Panchang", consult:"consultations today — Join 🔴 Live", ask:"Ask AI Acharya — Free — Now" },
-      stats: { users:"Users", rating:"Rating", available:"Available", free:"1st Chat" },
+      hero: { headline:"Astrology & Guidance — with AI", subline:"Horoscope · Kundli · Puja · Remedies", cta:"🤖 Talk to AI Pandit Ji — Free", kundli:"🔯 Free Kundli", puja:"🪔 Today's Puja", panchang:"📅 Panchang", consult:"consultations today — Join 🔴 Live", ask:"Ask AI Pandit Ji — Free — Now" },
+      stats: { users:"Families", rating:"Rating", available:"Available", free:"1st Chat" },
       services: { title:"Our Services", show_all:"See All →", show_less:"Show Less ↑" },
-      ai: { available:"Available Now", text:"🤖 Text Chat", voice:"🎙️ Voice Chat", desc:"Puja, Mantras, Remedies, Horoscope — all in your language" },
+      ai: { available:"Available to talk now 🙏", text:"🤖 Text Chat", voice:"🎙️ Voice Chat", desc:"Puja, Mantras, Remedies, Horoscope — all in your language" },
       nav: { home:"Home", panchang:"Panchang", rashifal:"Horoscope", profile:"Profile", more:"More" },
     },
   },
   gu: {
     translation: {
       panchang: { title:"આજનું પંચાંગ", detail:"વિગત →", sunrise:"સૂર્યોદય", sunset:"સૂર્યાસ્ત", nakshatra:"નક્ષત્ર", yoga:"યોગ", karan:"કરણ", shubh:"શુભ મુહૂર્ત", rahukaal:"રાહુકાળ", avoid:"આ સમય ટાળો", active:"⚠ હમણાં ચાલુ", share:"WhatsApp પર શેર કરો", today:"આજ" },
-      hero: { headline:"જ્યોતિષ — AI સાથે", subline:"રાશિફળ · કુંડળી · પૂજા · ઉપાય", cta:"🤖 AI આચાર્ય સાથે વાત — Free", kundli:"🔯 Free કુંડળી", puja:"🪔 આજની પૂજા", panchang:"📅 પંચાંગ", consult:"પ ","ask":"AI આચ "},
-      stats: { users:"યૂઝ ", rating:"રેટ ", available:"ઉ ", free:"પ "},
-      services: { title:"અ ", show_all:"બ →", show_less:"ઓ ↑" },
-      ai: { available:"ઉ ", text:"🤖 ", voice:"🎙️ ", desc:"" },
-      nav: { home:"હ ", panchang:"પ ", rashifal:"ર ", profile:"પ ", more:"વ " },
+      hero: { headline:"જ્યોતિષ — AI સાથે", subline:"રાશિફળ · કુંડળી · પૂજા · ઉપાય", cta:"🤖 AI પંડિત જી સાથે વાત — મફત", kundli:"🔯 Free કુંડળી", puja:"🪔 આજની પૂજા", panchang:"📅 પંચાંગ", consult:"સલ્લાહ — અત્યારે જોડાઓ 🔴 Live", ask:"AI પંડિત જી ને પૂછો — મફત — ગુજરાતીમાં — અત્યારે" },
+      stats: { users:"પરિવારો", rating:"રેટિંગ", available:"ઉપલબ્ધ", free:"પ્રથમ વાત" },
+      services: { title:"આપણી સેવાઓ", show_all:"બધું જુઓ →", show_less:"ઓછું જુઓ ↑" },
+      ai: { available:"હમણાં આપની સાથે વાત કરી શકે છે 🙏", text:"🤖 ટેક્સ્ટ ચેટ", voice:"🎙️ વૉઇસ ચેટ", desc:"પૂજા, મંત્ર, ઉપાય — બધું ગુજરાતીમાં" },
+      nav: { home:"હોમ", panchang:"પંચાંગ", rashifal:"રાશિફળ", profile:"પ્રોફાઇલ", more:"વધુ" },
     },
   },
   mr: {
     translation: {
       panchang: { title:"आजचे पंचांग", detail:"सविस्तर →", sunrise:"सूर्योदय", sunset:"सूर्यास्त", nakshatra:"नक्षत्र", yoga:"योग", karan:"करण", shubh:"शुभ मुहूर्त", rahukaal:"राहुकाळ", avoid:"हा वेळ टाळा", active:"⚠ आता चालू", share:"WhatsApp वर शेअर करा", today:"आज" },
-      hero: { headline:"ज्योतिष — AI सह", subline:"राशीभविष्य · कुंडली · पूजा · उपाय", cta:"🤖 AI आचार्यांशी बोला — Free", kundli:"🔯 Free कुंडली", puja:"🪔 आजची पूजा", panchang:"📅 पंचांग", consult:"सल्लामसलत आज — लाइव्ह जोडा 🔴", ask:"AI आचार्यांना विचारा — मोफत — आत्ता" },
-      stats: { users:"युजर", rating:"रेटिंग", available:"उपलब्ध", free:"पहिली चॅट" },
+      hero: { headline:"ज्योतिष — AI सह", subline:"राशीभविष्य · कुंडली · पूजा · उपाय", cta:"🤖 AI पंडित जींशी बोला — मोफत", kundli:"🔯 Free कुंडली", puja:"🪔 आजची पूजा", panchang:"📅 पंचांग", consult:"सल्लामसलत आज — लाइव्ह जोडा 🔴", ask:"AI पंडित जींना विचारा — मोफत — आत्ता" },
+      stats: { users:"कुटुंबे", rating:"रेटिंग", available:"उपलब्ध", free:"पहिली बात" },
       services: { title:"आमच्या सेवा", show_all:"सर्व पहा →", show_less:"कमी दाखवा ↑" },
-      ai: { available:"आता उपलब्ध", text:"🤖 टेक्स्ट चॅट", voice:"🎙️ व्हॉइस चॅट", desc:"पूजा, मंत्र, उपाय — सर्व मराठीत" },
-      nav: { home:"होम", panchang:"पंचांग", rashifal:"राशीभ ", profile:"प्रोफाइल", more:"अधिक" },
+      ai: { available:"आत्ता तुमच्याशी बोलू शकतात 🙏", text:"🤖 टेक्स्ट चॅट", voice:"🎙️ व्हॉइस चॅट", desc:"पूजा, मंत्र, उपाय — सर्व मराठीत" },
+      nav: { home:"होम", panchang:"पंचांग", rashifal:"राशीभविष्य", profile:"प्रोफाइल", more:"अधिक" },
     },
   },
   te: {
     translation: {
       panchang: { title:"నేటి పంచాంగం", detail:"వివరాలు →", sunrise:"సూర్యోదయం", sunset:"సూర్యాస్తమయం", nakshatra:"నక్షత్రం", yoga:"యోగం", karan:"కరణం", shubh:"శుభముహూర్తం", rahukaal:"రాహుకాలం", avoid:"ఈ సమయం మానండి", active:"⚠ ఇప్పుడు ఉంది", share:"WhatsApp లో షేర్ చేయి", today:"నేడు" },
-      hero: { headline:"జ్యోతిష్యం — AI తో", subline:"రాశిఫలం · కుండలి · పూజ · పరిహారాలు", cta:"🤖 AI ఆచార్యతో మాట్లాడు — Free", kundli:"🔯 Free కుండలి", puja:"🪔 నేటి పూజ", panchang:"📅 పంచాంగం", consult:"సంప్రదింపులు — ఇప్పుడు చేరండి 🔴 Live", ask:"AI ఆచార్యను అడగండి — ఉచితంగా — ఇప్పుడే" },
-      stats: { users:"యూజర్లు", rating:"రేటింగ్", available:"అందుబాటు", free:"1వ చాట్" },
+      hero: { headline:"జ్యోతిష్యం — AI తో", subline:"రాశిఫలం · కుండలి · పూజ · పరిహారాలు", cta:"🤖 AI పండిత్ జీతో మాట్లాడు — ఉచితం", kundli:"🔯 Free కుండలి", puja:"🪔 నేటి పూజ", panchang:"📅 పంచాంగం", consult:"సంప్రదింపులు — ఇప్పుడు చేరండి 🔴 Live", ask:"AI పండిత్ జీని అడగండి — ఉచితంగా — ఇప్పుడే" },
+      stats: { users:"కుటుంబాలు", rating:"రేటింగ్", available:"అందుబాటు", free:"మొదటి మాట" },
       services: { title:"మా సేవలు", show_all:"అన్నీ చూడు →", show_less:"తక్కువ చూపు ↑" },
-      ai: { available:"ఇప్పుడు అందుబాటు", text:"🤖 టెక్స్ట్ చాట్", voice:"🎙️ వాయిస్ చాట్", desc:"పూజ, మంత్రాలు, పరిహారాలు — అన్నీ తెలుగులో" },
+      ai: { available:"ఇప్పుడు మీతో మాట్లాడగలరు 🙏", text:"🤖 టెక్స్ట్ చాట్", voice:"🎙️ వాయిస్ చాట్", desc:"పూజ, మంత్రాలు, పరిహారాలు — అన్నీ తెలుగులో" },
       nav: { home:"హోమ్", panchang:"పంచాంగం", rashifal:"రాశిఫలం", profile:"ప్రొఫైల్", more:"మరిన్ని" },
     },
   },
   ta: {
     translation: {
       panchang: { title:"இன்றைய பஞ்சாங்கம்", detail:"விவரங்கள் →", sunrise:"சூரிய உதயம்", sunset:"சூரிய அஸ்தமனம்", nakshatra:"நட்சத்திரம்", yoga:"யோகம்", karan:"கரணம்", shubh:"சுப முகூர்த்தம்", rahukaal:"ராகு காலம்", avoid:"இந்த நேரம் தவிர்க்கவும்", active:"⚠ இப்போது நடக்கிறது", share:"WhatsApp இல் பகிர்", today:"இன்று" },
-      hero: { headline:"ஜோதிடம் — AI உடன்", subline:"ராசிபலன் · ஜாதகம் · பூஜை · தீர்வுகள்", cta:"🤖 AI ஆசார்யரிடம் பேசு — Free", kundli:"🔯 Free ஜாதகம்", puja:"🪔 இன்றைய பூஜை", panchang:"📅 பஞ்சாங்கம்", consult:"ஆலோசனைகள் — இப்போது இணை 🔴 Live", ask:"AI ஆசார்யரிடம் கேளுங்கள் — இலவசம் — இப்போதே" },
-      stats: { users:"பயனர்கள்", rating:"மதிப்பீடு", available:"கிடைக்கிறது", free:"1வது சாட்" },
+      hero: { headline:"ஜோதிடம் — AI உடன்", subline:"ராசிபலன் · ஜாதகம் · பூஜை · தீர்வுகள்", cta:"🤖 AI பண்டித் ஜியிடம் பேசுங்கள் — இலவசம்", kundli:"🔯 Free ஜாதகம்", puja:"🪔 இன்றைய பூஜை", panchang:"📅 பஞ்சாங்கம்", consult:"ஆலோசனைகள் — இப்போது இணை 🔴 Live", ask:"AI பண்டித் ஜியிடம் கேளுங்கள் — இலவசம் — இப்போதே" },
+      stats: { users:"குடும்பங்கள்", rating:"மதிப்பீடு", available:"கிடைக்கிறது", free:"முதல் உரை" },
       services: { title:"எங்கள் சேவைகள்", show_all:"அனைத்தும் காண →", show_less:"குறைவாக காட்டு ↑" },
-      ai: { available:"இப்போது கிடைக்கும்", text:"🤖 உரை அரட்டை", voice:"🎙️ குரல் அரட்டை", desc:"பூஜை, மந்திரங்கள் — அனைத்தும் தமிழில்" },
+      ai: { available:"இப்போது உங்களிடம் பேசலாம் 🙏", text:"🤖 உரை அரட்டை", voice:"🎙️ குரல் அரட்டை", desc:"பூஜை, மந்திரங்கள் — அனைத்தும் தமிழில்" },
       nav: { home:"முகப்பு", panchang:"பஞ்சாங்கம்", rashifal:"ராசிபலன்", profile:"சுயவிவரம்", more:"மேலும்" },
     },
   },
   ml: {
     translation: {
       panchang: { title:"ഇന്നത്തെ പഞ്ചാംഗം", detail:"വിശദാംശങ്ങൾ →", sunrise:"സൂര്യോദയം", sunset:"സൂര്യാസ്തമനം", nakshatra:"നക്ഷത്രം", yoga:"യോഗം", karan:"കരണം", shubh:"ശുഭ മുഹൂർത്തം", rahukaal:"രാഹുകാലം", avoid:"ഈ സമയം ഒഴിവാക്കുക", active:"⚠ ഇപ്പോൾ ഉണ്ട്", share:"WhatsApp ൽ ഷെയർ ചെയ്യൂ", today:"ഇന്ന്" },
-      hero: { headline:"ജ്യോതിഷം — AI ഉപയോഗിച്ച്", subline:"രാശിഫലം · കുണ്ഡലി · പൂജ · പരിഹാരങ്ങൾ", cta:"🤖 AI ആചാര്യനോട് സംസാരിക്കൂ — Free", kundli:"🔯 Free കുണ്ഡലി", puja:"🪔 ഇന്നത്തെ പൂജ", panchang:"📅 പഞ്ചാംഗം", consult:"കൂടിയാലോചനകൾ — ഇപ്പോൾ ചേരൂ 🔴 Live", ask:"AI ആചാര്യനോട് ചോദിക്കൂ — സൗജന്യം — ഇപ്പോൾ" },
-      stats: { users:"ഉപയോക്താക്കൾ", rating:"റേറ്റിംഗ്", available:"ലഭ്യം", free:"1-ാം ചാറ്റ്" },
+      hero: { headline:"ജ്യോതിഷം — AI ഉപയോഗിച്ച്", subline:"രാശിഫലം · കുണ്ഡലി · പൂജ · പരിഹാരങ്ങൾ", cta:"🤖 AI പണ്ഡിത് ജിയോട് സംസാരിക്കൂ — സൗജന്യം", kundli:"🔯 Free കുണ്ഡലി", puja:"🪔 ഇന്നത്തെ പൂജ", panchang:"📅 പഞ്ചാംഗം", consult:"കൂടിയാലോചനകൾ — ഇപ്പോൾ ചേരൂ 🔴 Live", ask:"AI പണ്ഡിത് ജിയോട് ചോദിക്കൂ — സൗജന്യം — ഇപ്പോൾ" },
+      stats: { users:"കുടുംബങ്ങൾ", rating:"റേറ്റിംഗ്", available:"ലഭ്യം", free:"ആദ്യ സംഭാഷണം" },
       services: { title:"ഞങ്ങളുടെ സേവനങ്ങൾ", show_all:"എല്ലാം കാണൂ →", show_less:"കുറവ് കാണൂ ↑" },
-      ai: { available:"ഇപ്പോൾ ലഭ്യം", text:"🤖 ടെക്സ്റ്റ് ചാറ്റ്", voice:"🎙️ വോയ്സ് ചാറ്റ്", desc:"പൂജ, മന്ത്രങ്ങൾ — എല്ലാം മലയാളത്തിൽ" },
+      ai: { available:"ഇപ്പോൾ നിങ്ങളോട് സംസാരിക്കാം 🙏", text:"🤖 ടെക്സ്റ്റ് ചാറ്റ്", voice:"🎙️ വോയ്സ് ചാറ്റ്", desc:"പൂജ, മന്ത്രങ്ങൾ — എല്ലാം മലയാളത്തിൽ" },
       nav: { home:"ഹോം", panchang:"പഞ്ചാംഗം", rashifal:"രാശിഫലം", profile:"പ്രൊഫൈൽ", more:"കൂടുതൽ" },
     },
   },
