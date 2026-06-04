@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useDarkMode } from "@/hooks/useDarkMode";
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { AnimatePresence, motion } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import { Toaster } from "@/components/ui/toaster";
@@ -88,7 +89,17 @@ function PageFallback() {
 const queryClient = new QueryClient();
 
 function Router() {
+  const [location] = useLocation();
   return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -6 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
+        style={{ minHeight: "100dvh" }}
+      >
     <Suspense fallback={<PageFallback />}>
       <Switch>
         <Route path="/" component={Home} />
@@ -150,6 +161,8 @@ function Router() {
         <Route component={NotFound} />
       </Switch>
     </Suspense>
+      </motion.div>
+    </AnimatePresence>
   );
 }
 

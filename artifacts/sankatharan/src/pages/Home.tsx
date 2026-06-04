@@ -261,6 +261,7 @@ export default function Home() {
   const [paywallPlan, setPaywallPlan]   = useState<"day"|"month">("day");
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
+  const [heroScrollY, setHeroScrollY] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -268,6 +269,14 @@ export default function Home() {
   const { t, i18n: i18nInst } = useTranslation();
   const ld = getLangData(i18nInst.language);
   const { isDark, toggle: toggleDark } = useDarkMode();
+
+  // Parallax scroll listener — drives hero OM watermark
+  useEffect(() => {
+    const onScroll = () => setHeroScrollY(window.scrollY);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const { progress: ptrProgress, triggered: ptrTriggered } = usePullToRefresh({
     onRefresh: () => setTodayKey(new Date().toDateString()),
   });
@@ -618,9 +627,11 @@ export default function Home() {
           ref={heroRef}
           style={{ padding: "14px 20px 16px", background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)", position: "relative" }}
         >
-          {/* OM watermark — decorative only, no layout cost */}
+          {/* OM watermark — parallax decorative */}
           <div className="absolute top-2 right-3 hindi-title pointer-events-none select-none"
-            style={{ fontSize: 48, color: "rgba(255,255,255,0.08)", lineHeight: 1 }}>ॐ</div>
+            style={{ fontSize: 72, color: "rgba(255,255,255,0.07)", lineHeight: 1,
+              transform: `translateY(${heroScrollY * 0.28}px) scale(${1 + heroScrollY * 0.0003})`,
+              willChange: "transform", transition: "transform 0.05s linear" }}>ॐ</div>
 
           <div className="relative z-10">
 
@@ -629,14 +640,14 @@ export default function Home() {
               marginBottom: 10, gap: 8 }}>
               {/* ③ Online badge */}
               <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0,
-                background: "rgba(0,0,0,0.3)", borderRadius: 99, padding: "5px 12px",
-                border: "1px solid rgba(74,222,128,0.25)" }}>
+                background: "rgba(13,148,136,0.22)", borderRadius: 99, padding: "5px 12px",
+                border: "1px solid rgba(94,234,212,0.35)" }}>
                 <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%",
-                  background: "#4ade80", boxShadow: "0 0 0 3px rgba(74,222,128,0.25)",
+                  background: "#34d399", boxShadow: "0 0 0 3px rgba(52,211,153,0.3)",
                   animation: "pulse 2s ease-in-out infinite", flexShrink: 0 }} />
                 <span className="hindi-body" style={{ color: "#fff", fontSize: 11, fontWeight: 700,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  AI आचार्य अभी ऑनलाइन हैं 🟢
+                  AI पंडित जी live हैं — अभी पूछें 🤖
                 </span>
               </div>
               {/* ① Live concurrent users — updates every 30 s */}
@@ -1346,7 +1357,7 @@ export default function Home() {
         {/* 9. Astrologers Section */}
         <section id="section-astrologers" ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🧘 शीर्ष ज्योतिषाचार्य</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🧘 हमारे पंडित जी</h3>
             <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={openChat}>सभी देखें →</span>
           </div>
           <div className="flex flex-col gap-3">
@@ -1504,14 +1515,41 @@ export default function Home() {
           </div>
           <div className="flex flex-col gap-3">
             {[
-              { emoji: "👩", name: "प्रिया वर्मा", city: "लखनऊ", stars: 5, date: "2 दिन पहले", tag: "कुंडली", tagBg: "#fef3c7", tagColor: "#92400e", review: "AI आचार्य ने मेरी पूरी कुंडली समझाई। शनि दोष का उपाय बताया जो बिल्कुल सटीक निकला। अब जीवन में शांति है।" },
-              { emoji: "👨", name: "अमित सिंह", city: "वाराणसी", stars: 5, date: "5 दिन पहले", tag: "उपाय", tagBg: "#f0fdf4", tagColor: "#15803d", review: "नौकरी में बाधा आ रही थी। पं. राजेश जी ने मंगल दोष उपाय बताया। 15 दिन में प्रमोशन मिल गया! सच में चमत्कार।" },
-              { emoji: "👩‍🦱", name: "सुनीता देवी", city: "पटना", stars: 5, date: "1 हफ्ते पहले", tag: "राशिफल", tagBg: "#ede9fe", tagColor: "#6d28d9", review: "रोज़ सुबह राशिफल पढ़ती हूँ। बिल्कुल सच होता है। बेटे की शादी के मुहूर्त के लिए भी यहीं से सलाह ली।" },
-              { emoji: "🧑", name: "राहुल गुप्ता", city: "दिल्ली", stars: 5, date: "2 हफ्ते पहले", tag: "पूजा", tagBg: "#fff7ed", tagColor: "#c2410c", review: "गणेश पूजा की पूरी विधि AI आचार्य ने स्टेप-बाय-स्टेप बताई। बहुत सरल और हिंदी में — परिवार को बहुत अच्छा लगा।" },
+              { initials: "प्र", avatarBg: "linear-gradient(135deg,#fbbf24,#f59e0b)", avatarColor: "#7f1d1d",
+                name: "प्रिया वर्मा", city: "लखनऊ", verified: true, stars: 5, date: "2 दिन पहले",
+                tag: "कुंडली", tagBg: "#fef3c7", tagColor: "#92400e",
+                review: "AI पंडित जी ने पूरी कुंडली समझाई — शनि दोष का उपाय बिल्कुल सटीक निकला। अब life में शांति है 🙏" },
+              { initials: "अ", avatarBg: "linear-gradient(135deg,#86efac,#22c55e)", avatarColor: "#14532d",
+                name: "अमित सिंह", city: "वाराणसी", verified: true, stars: 5, date: "5 दिन पहले",
+                tag: "उपाय", tagBg: "#f0fdf4", tagColor: "#15803d",
+                review: "नौकरी में बाधा थी। पं. राजेश जी ने मंगल दोष उपाय दिया — 15 दिन में promotion मिल गया! सच में 🔥" },
+              { initials: "सु", avatarBg: "linear-gradient(135deg,#c4b5fd,#8b5cf6)", avatarColor: "#4c1d95",
+                name: "सुनीता देवी", city: "पटना", verified: false, stars: 5, date: "1 हफ्ते पहले",
+                tag: "राशिफल", tagBg: "#ede9fe", tagColor: "#6d28d9",
+                review: "रोज़ सुबह राशिफल पढ़ती हूँ — बिल्कुल सच होता है। बेटे की शादी का मुहूर्त भी यहीं से निकाला ❤️" },
+              { initials: "रा", avatarBg: "linear-gradient(135deg,#fdba74,#ea580c)", avatarColor: "#7f1d1d",
+                name: "राहुल गुप्ता", city: "दिल्ली", verified: true, stars: 5, date: "2 हफ्ते पहले",
+                tag: "पूजा", tagBg: "#fff7ed", tagColor: "#c2410c",
+                review: "Ganesh puja की पूरी विधि AI पंडित जी ने step-by-step बताई। हिंदी में — परिवार को बहुत पसंद आया 🙌" },
             ].map((t, i) => (
               <div key={i} className="bg-white rounded-2xl p-4 border border-orange-50" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.08)" }}>
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0" style={{ background: "linear-gradient(135deg,#fff7ed,#fde68a)" }}>{t.emoji}</div>
+                  {/* Photo-style avatar with initials */}
+                  <div style={{ position: "relative", flexShrink: 0 }}>
+                    <div style={{ width: 44, height: 44, borderRadius: "50%",
+                      background: t.avatarBg, display: "flex", alignItems: "center",
+                      justifyContent: "center", fontFamily: "'Noto Serif Devanagari',serif",
+                      fontSize: 14, fontWeight: 900, color: t.avatarColor,
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.15)", border: "2px solid rgba(255,255,255,0.8)" }}>
+                      {t.initials}
+                    </div>
+                    {t.verified && (
+                      <div style={{ position: "absolute", bottom: -1, right: -1, width: 16, height: 16,
+                        borderRadius: "50%", background: "#0d9488", border: "2px solid #fff",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        fontSize: 8, color: "#fff", fontWeight: 900 }}>✓</div>
+                    )}
+                  </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <div>
@@ -1537,7 +1575,7 @@ export default function Home() {
             <div className="text-center flex-shrink-0">
               <div className="hindi-title text-3xl font-black" style={{ color: "#7f1d1d" }}>4.9</div>
               <div style={{ color: "#f59e0b", fontSize: 14 }}>★★★★★</div>
-              <div className="hindi-body text-[10px] text-gray-500 mt-0.5">50K+ रिव्यू</div>
+              <div className="hindi-body text-[10px] text-gray-500 mt-0.5">10K+ रिव्यू</div>
             </div>
             <div className="flex-1">
               {([["5★", 88], ["4★", 9], ["3★", 2], ["2★", 1], ["1★", 0]] as [string, number][]).map(([lbl, pct], j) => (

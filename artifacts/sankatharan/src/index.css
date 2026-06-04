@@ -509,6 +509,75 @@ a:focus-visible,
   border-width: 0;
 }
 
+/* ── Dark mode: .dark class vars (mirrors OS media query block) ────────────── */
+.dark {
+  --background: 10 80% 5%;
+  --foreground: 28 100% 97%;
+  --card: 10 80% 8%;
+  --card-foreground: 28 100% 97%;
+  --card-border: 10 60% 20%;
+  --primary: 0 72% 40%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 28 80% 65%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 10 50% 15%;
+  --muted-foreground: 28 30% 75%;
+  --accent: 28 80% 55%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 40%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 10 40% 20%;
+  --input: 10 40% 20%;
+  --ring: 0 72% 40%;
+  --popover: 10 80% 8%;
+  --popover-foreground: 28 100% 97%;
+  --popover-border: 10 60% 20%;
+}
+
+/* Dark mode — page & surface overrides */
+.dark body,
+.dark #root { background: #120805 !important; }
+.dark .bg-white { background: #1e120d !important; color: #f5e6d3 !important; }
+.dark [data-dark-card] { background: #1e120d !important; border-color: rgba(251,191,36,0.15) !important; }
+
+/* Dark mode toggle button */
+.dark-toggle {
+  background: none;
+  border: 1.5px solid rgba(127,29,29,0.25);
+  border-radius: 99px;
+  padding: 4px 9px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  line-height: 1;
+}
+.dark .dark-toggle {
+  border-color: rgba(251,191,36,0.4);
+  background: rgba(251,191,36,0.08);
+}
+.dark-toggle:hover { background: rgba(127,29,29,0.08); }
+
+/* ── Teal accent — for AI / tech features ─────────────────────────────────── */
+:root { --sk-teal: #0d9488; --sk-teal-light: #ccfbf1; --sk-teal-mid: #5eead4; }
+.ai-teal-badge {
+  background: linear-gradient(135deg, var(--sk-teal-light), #a7f3d0);
+  color: var(--sk-teal);
+  border: 1px solid rgba(13,148,136,0.3);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ai-teal-btn {
+  background: linear-gradient(135deg, var(--sk-teal) 0%, #0f766e 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ai-teal-btn:hover { opacity: 0.92; }
+
 /* ── Glassmorphism utilities ───────────────────────────────────────────────── */
 .glass {
   background: rgba(255, 255, 255, 0.18);
