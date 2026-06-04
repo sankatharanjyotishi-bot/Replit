@@ -142,6 +142,84 @@ export default function About() {
             ))}
           </div>
 
+          {/* ── संकटहरण की कहानी — cinematic manifesto ──────────────────── */}
+          <div style={{ borderRadius: 24, overflow: "hidden", marginBottom: 16,
+            background: "linear-gradient(160deg,#1a0505 0%,#3b0e0e 40%,#7f1d1d 75%,#b91c1c 100%)",
+            boxShadow: "0 8px 40px rgba(127,29,29,0.35), 0 2px 8px rgba(0,0,0,0.3)",
+            position: "relative" }}>
+
+            {/* Decorative OM watermark */}
+            <div style={{ position: "absolute", right: -8, bottom: -12, fontSize: 130,
+              fontFamily: "'Noto Serif Devanagari',serif", color: "rgba(251,191,36,0.06)",
+              lineHeight: 1, pointerEvents: "none", userSelect: "none" }}>ॐ</div>
+
+            {/* Title bar */}
+            <div style={{ padding: "18px 20px 0", display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ width: 3, height: 20, background: "#fbbf24", borderRadius: 2, flexShrink: 0 }} />
+              <span style={{ fontFamily: "'Noto Serif Devanagari',serif", fontWeight: 900,
+                fontSize: 13, color: "#fbbf24", letterSpacing: ".02em" }}>
+                संकटहरण की कहानी
+              </span>
+            </div>
+
+            {/* Founder photo + manifesto */}
+            <div style={{ padding: "16px 20px 20px", display: "flex", gap: 16, alignItems: "flex-start" }}>
+              {/* Photo */}
+              <div style={{ flexShrink: 0 }}>
+                <img
+                  src="/founder.jpg"
+                  alt="Vinayak Tripathi — Founder"
+                  style={{ width: 72, height: 72, borderRadius: 16, objectFit: "cover",
+                    border: "2.5px solid rgba(251,191,36,0.6)",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}
+                />
+                <div style={{ marginTop: 6, textAlign: "center" }}>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9, color: "rgba(255,255,255,0.55)",
+                    lineHeight: 1.3 }}>विनायक त्रिपाठी</div>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 8, color: "rgba(251,191,36,0.7)",
+                    marginTop: 1 }}>Founder</div>
+                </div>
+              </div>
+
+              {/* Manifesto lines */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                {[
+                  { text: "हमने देखा कि ज्योतिष में", size: 12 },
+                  { text: "डर और झूठ बहुत है।", size: 16, bold: true, gold: true },
+                  { text: "लोग असली मार्गदर्शन से", size: 12 },
+                  { text: "वंचित हैं।", size: 15, bold: true },
+                  { text: "इसीलिए AI और वेदिक ज्ञान को", size: 12 },
+                  { text: "मिलाकर संकटहरण बनाया —", size: 13, bold: true },
+                  { text: "जहाँ कोई डर नहीं,", size: 14, bold: true, gold: true },
+                  { text: "सिर्फ सच। 🙏", size: 18, bold: true, gold: true },
+                ].map((line, i) => (
+                  <div key={i}
+                    className="hindi-title"
+                    style={{
+                      fontSize: line.size,
+                      fontWeight: line.bold ? 900 : 400,
+                      color: line.gold ? "#fbbf24" : "rgba(255,255,255,0.82)",
+                      lineHeight: 1.4,
+                      marginBottom: line.size >= 15 ? 4 : 2,
+                      fontFamily: "'Noto Serif Devanagari',serif",
+                    }}>
+                    {line.text}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom strip — mission */}
+            <div style={{ borderTop: "1px solid rgba(251,191,36,0.15)", padding: "12px 20px",
+              display: "flex", alignItems: "center", gap: 8,
+              background: "rgba(0,0,0,0.2)" }}>
+              <span style={{ fontSize: 14 }}>🎯</span>
+              <span className="hindi-body" style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>
+                Mission: हर भारतीय को बिना डर, बिना धोखे, मुफ्त में ज्योतिषीय मार्गदर्शन मिले।
+              </span>
+            </div>
+          </div>
+
           {/* ── Founder's Story ───────────────────────────────────────────── */}
           <div style={{ background: "#fff", borderRadius: 24, padding: "20px 18px",
             marginBottom: 16, border: "1.5px solid rgba(185,28,28,0.08)",
