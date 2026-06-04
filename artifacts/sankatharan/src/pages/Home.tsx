@@ -243,7 +243,7 @@ export default function Home() {
     {
       id: "welcome",
       role: "assistant",
-      content: "🙏 नमस्ते! मैं AI आचार्य हूँ। पूजा, राशिफल, उपाय — किसी भी विषय में पूछें।",
+      content: "🙏 नमस्ते! मैं AI पंडित जी हूँ। पूजा, राशिफल, उपाय — जो मन में आए, बेझिझक पूछें। 🙏",
     },
   ]);
   const [inputText, setInputText] = useState("");
@@ -385,7 +385,7 @@ export default function Home() {
     setChatMessages(m => [
       ...m.filter(msg => msg.type !== "paywall" && msg.type !== "upsell"),
       { id: `unlocked-${Date.now()}`, role: "assistant" as const,
-        content: `🎉 Unlock हो गया! ${days === 1 ? "आज पूरे दिन" : "30 दिनों"} के लिए AI आचार्य आपके साथ है। बेझिझक पूछें! 🙏` }
+        content: `🎉 Unlock हो गया! ${days === 1 ? "आज पूरे दिन" : "30 दिनों"} के लिए AI पंडित जी आपके साथ है। बेझिझक पूछें! 🙏` }
     ]);
   };
 
@@ -415,7 +415,7 @@ export default function Home() {
     let convId = conversationId;
     if (!convId) {
       try {
-        const conv = await createConversation("AI आचार्य संवाद", token);
+        const conv = await createConversation("AI पंडित जी संवाद", token);
         convId = conv.id;
         setConversationId(convId);
       } catch {
@@ -841,7 +841,7 @@ export default function Home() {
                   </span>
                 </div>
                 <h4 className="hindi-title font-bold text-sm leading-tight" style={{ color: "#7f1d1d" }}>
-                  AI आचार्य — संकटहरण
+                  AI पंडित जी — संकटहरण
                 </h4>
                 <p className="hindi-body text-xs text-gray-500 mt-0.5">
                   {t("ai.desc")}
@@ -934,12 +934,12 @@ export default function Home() {
           <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>संकटहरण क्यों?</h3>
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { emoji: "🤖", title: "असली Claude AI", desc: "Chatbot नहीं — भारत का पहला Claude-powered हिंदी ज्योतिष" },
-              { emoji: "🎙️", title: "Voice पूजा गाइड", desc: "Step-by-step audio विधि — AI आचार्य आपके साथ" },
-              { emoji: "📱", title: "WhatsApp शेयर", desc: "हर output तुरंत WhatsApp पर भेजें — family के साथ" },
-              { emoji: "📖", title: "Nityakarm Verified", desc: "Nityakarm-Pujapraksah से verified शुद्ध मंत्र" },
-              { emoji: "🕊️", title: "डर नहीं — ज्ञान", desc: "शिक्षाप्रद दृष्टिकोण — competitors जैसी डरावनी बातें नहीं" },
-              { emoji: "🆓", title: "100% मुफ्त", desc: "सभी सुविधाएं बिल्कुल मुफ्त — कोई hidden charge नहीं" },
+              { emoji: "🤖", title: "AI पंडित जी", desc: "Chatbot नहीं — हिंदी में सोचने-समझने वाले असली पंडित जी 🙏" },
+              { emoji: "🎙️", title: "Voice पूजा गाइड", desc: "चरण-दर-चरण audio विधि — पंडित जी हर कदम साथ हैं" },
+              { emoji: "📱", title: "WhatsApp पर भेजें", desc: "हर उत्तर तुरंत WhatsApp पर — परिवार के साथ बाँटें 🙏" },
+              { emoji: "📖", title: "शुद्ध मंत्र", desc: "प्राचीन ग्रंथों से verified — कोई गलत मंत्र नहीं" },
+              { emoji: "🕊️", title: "डर नहीं — ज्ञान", desc: "हम डराते नहीं — सच्चा मार्गदर्शन देते हैं, बस इतना" },
+              { emoji: "🆓", title: "100% मुफ्त", desc: "पहली बात बिल्कुल मुफ्त — कोई छुपा पैसा नहीं 🙏" },
             ].map((f, i) => (
               <div key={i} className="bg-white rounded-2xl p-3 border border-orange-50"
                 style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.07)" }}>
@@ -1002,7 +1002,7 @@ export default function Home() {
               <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
                 style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>🤖</div>
               <div>
-                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI आचार्य</p>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI पंडित जी</p>
                 <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>त्वरित पूजा</p>
                 <p className="text-[10px] text-orange-500 mt-0.5">Free Chat</p>
               </div>
@@ -1626,10 +1626,10 @@ export default function Home() {
           <div className="flex flex-col gap-2">
             {[
               { q: "क्या मेरा डेटा सुरक्षित है?", a: "हाँ, आपकी जन्म जानकारी और चैट पूरी तरह एन्क्रिप्टेड और गोपनीय है। हम कभी भी आपका डेटा किसी तीसरे पक्ष को नहीं देते।" },
-              { q: "AI आचार्य कितने सटीक हैं?", a: "AI आचार्य वैदिक ज्योतिष के प्राचीन सिद्धांतों पर आधारित हैं। 50,000+ उपयोगकर्ताओं ने 4.9/5 रेटिंग दी है। यह मार्गदर्शन के लिए है, अंतिम निर्णय आपका होगा।" },
-              { q: "क्या पहली चैट सच में Free है?", a: "बिल्कुल! पहली AI आचार्य चैट 100% निःशुल्क है। कोई क्रेडिट कार्ड नहीं, कोई छुपा शुल्क नहीं। बस जुड़ें और पूछें।" },
-              { q: "कुंडली बनाने में कितना समय लगता है?", a: "जन्म तिथि, समय और स्थान देने के बाद 30 सेकंड से कम में आपकी पूरी वैदिक कुंडली तैयार हो जाती है — 9 ग्रह, 12 भाव, दोष विश्लेषण सहित।" },
-              { q: "क्या रात को भी सेवा मिलती है?", a: "हाँ! AI आचार्य 24 घंटे, 7 दिन उपलब्ध हैं — चाहे रात के 3 बजे हों। मानव ज्योतिषाचार्य सुबह 7 बजे से रात 11 बजे तक उपलब्ध हैं।" },
+              { q: "AI पंडित जी कितना सटीक बताते हैं?", a: "10,000+ परिवारों ने 4.9/5 रेटिंग दी है। वैदिक ज्योतिष के प्राचीन ज्ञान पर आधारित — मार्गदर्शन के लिए उत्तम। अंतिम निर्णय सदा आपका होगा। 🙏" },
+              { q: "क्या पहली बात सच में मुफ्त है?", a: "बिल्कुल! AI पंडित जी से पहली बात 100% मुफ्त है। कोई card नहीं, कोई छुपा पैसा नहीं। बस नमस्ते करें और पूछें। 🙏" },
+              { q: "कुंडली बनाने में कितना वक्त लगता है?", a: "जन्म तिथि, समय और जगह बताएं — 30 सेकंड से कम में पूरी वैदिक कुंडली तैयार। 9 ग्रह, 12 भाव, सब हिंदी में। तुरंत! 🙏" },
+              { q: "क्या रात को भी बात हो सकती है?", a: "हाँ जी! AI पंडित जी 24 घंटे, 7 दिन आपके साथ हैं — चाहे रात के 3 बजे हों। हमारे पंडित जी सुबह 7 से रात 11 बजे तक आपकी सेवा में हैं। 🙏" },
             ].map((faq, i) => (
               <div key={i} className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.07)" }}>
                 <button
@@ -1717,7 +1717,7 @@ export default function Home() {
               { emoji: "🐘", label: "संकष्टी चतुर्थी",       path: "/sankashti-chaturthi-2026" },
               { emoji: "🔱", label: "प्रदोष व्रत 2026",      path: "/pradosh-vrat-2026" },
               { emoji: "🪐", label: "नवग्रह मंत्र",           path: "/navagraha-mantra" },
-              { emoji: "🤖", label: "AI आचार्य गाइड",        path: "/ai-acharya-voice" },
+              { emoji: "🤖", label: "AI पंडित जी गाइड",        path: "/ai-acharya-voice" },
             ].map(item => (
               <div
                 key={item.path}
@@ -1743,8 +1743,8 @@ export default function Home() {
               <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>
                 AI Powered
               </span>
-              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#7f1d1d" }}>AI आचार्य से पूजा मार्गदर्शन</h4>
-              <p className="hindi-body text-xs text-gray-600 mb-3">कोई भी पूजा, कहीं भी — AI आचार्य आपको चरण-दर-चरण मार्गदर्शन देंगे</p>
+              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#7f1d1d" }}>AI पंडित जी से पूजा की तैयारी 🙏</h4>
+              <p className="hindi-body text-xs text-gray-600 mb-3">कोई भी पूजा, कहीं भी — AI पंडित जी हर कदम पर आपके साथ हैं</p>
               <div className="flex gap-2 flex-wrap">
                 <button
                   onClick={openChat}
@@ -1777,7 +1777,7 @@ export default function Home() {
               { name: "राहुल वर्मा", city: "लखनऊ", stars: 5, emoji: "💼",
                 text: "शनि दोष के उपाय बताए — 2 महीने में नौकरी मिली। ज्योतिषाचार्य राजेश जी ने बिल्कुल सटीक बताया।" },
               { name: "प्रिया सिंह", city: "पटना", stars: 5, emoji: "💑",
-                text: "प्रेम विवाह में परिवार राज़ी नहीं था। AI आचार्य ने उपाय दिए — 3 महीने में घर वाले मान गए!" },
+                text: "प्रेम विवाह में परिवार राज़ी नहीं था। AI पंडित जी ने उपाय दिए — 3 महीने में घर वाले मान गए!" },
               { name: "अमित शर्मा", city: "इंदौर", stars: 5, emoji: "💰",
                 text: "व्यापार 2 साल से घाटे में था। वास्तु और ग्रह उपाय करने के बाद मुनाफ़ा शुरू हुआ।" },
               { name: "सुनीता देवी", city: "वाराणसी", stars: 5, emoji: "👶",
@@ -1872,7 +1872,7 @@ export default function Home() {
         <footer style={{ background: "#fff", borderTop: "1px solid rgba(185,28,28,0.1)", padding: "20px 16px 80px", textAlign: "center" }}>
           <div style={{ fontSize: 24, marginBottom: 6 }}>🙏</div>
           <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 2 }}>संकटहरण</div>
-          <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginBottom: 14 }}>वैदिक ज्योतिष · AI आचार्य · आध्यात्मिक मार्गदर्शन</div>
+          <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginBottom: 14 }}>वैदिक ज्योतिष · AI पंडित जी · आध्यात्मिक मार्गदर्शन</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 0", justifyContent: "center", marginBottom: 14 }}>
             {[
               { l: "हमारे बारे में", p: "/about" },
@@ -1966,7 +1966,7 @@ export default function Home() {
           <button
             onClick={() => { setActiveTab("chat"); openChat(); }}
             data-testid="nav-ai-center"
-            aria-label="AI आचार्य"
+            aria-label="AI पंडित जी"
             style={{
               position: "absolute",
               top: -28,
@@ -2125,9 +2125,9 @@ export default function Home() {
           animation: "fabPulse 2.5s ease-in-out infinite",
         }}
         data-testid="button-chat-fab"
-        aria-label="AI आचार्य"
+        aria-label="AI पंडित जी"
       >
-        <img src="/logo.png" alt="AI आचार्य" loading="lazy" decoding="async" style={{ width: 32, height: 32, objectFit: "contain", filter: "brightness(0) invert(1)" }} />
+        <img src="/logo.png" alt="AI पंडित जी" loading="lazy" decoding="async" style={{ width: 32, height: 32, objectFit: "contain", filter: "brightness(0) invert(1)" }} />
         <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-green-500 animate-pulse-shadow" />
       </button>
 
@@ -2153,10 +2153,10 @@ export default function Home() {
             🤖
           </div>
           <div className="flex-1">
-            <h4 className="hindi-title text-white text-sm font-bold leading-tight">AI आचार्य</h4>
+            <h4 className="hindi-title text-white text-sm font-bold leading-tight">AI पंडित जी</h4>
             <p className="text-white/80 text-[11px] flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
-              अभी उपलब्ध है
+              अभी आपसे बात कर सकते हैं 🙏
             </p>
           </div>
           <button
@@ -2195,7 +2195,7 @@ export default function Home() {
                 <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 16, padding: "14px", width: "100%" }}>
                   <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>🔒 ३ मुफ्त प्रश्न समाप्त!</p>
                   <p className="hindi-body" style={{ color: "#374151", fontSize: 11.5, marginBottom: 10, lineHeight: 1.6 }}>
-                    ₹29 में आज पूरा दिन AI आचार्य से बात करें — एक चाय से भी सस्ता ☕
+                    ₹29 में आज पूरा दिन AI पंडित जी से बात करें — एक चाय से भी सस्ता ☕
                   </p>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <button
@@ -2271,7 +2271,7 @@ export default function Home() {
                 >✕</button>
               </div>
               <p className="hindi-body" style={{ fontSize:11.5, color:"#6b7280", marginBottom:16, lineHeight:1.7 }}>
-                AI आचार्य से असीमित प्रश्न पूछें — ज्योतिष, पूजा, उपाय, कुंडली — सब कुछ बिना रुकावट 🙏
+                AI पंडित जी से असीमित प्रश्न पूछें — ज्योतिष, पूजा, उपाय, कुंडली — सब कुछ बिना रुकावट 🙏
               </p>
 
               {/* Plan cards */}

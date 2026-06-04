@@ -48,7 +48,7 @@ const TEAM = [
 const MILESTONES = [
   { year: "2026", icon: "🚀", label: "संकटहरण की शुरुआत",   desc: "IIT BHU Varanasi के छात्र विनायक त्रिपाठी ने AI + Jyotish को जोड़कर शुरुआत की" },
   { year: "2026", icon: "👥", label: "1,000 उपयोगकर्ता",    desc: "पहले ही महीनों में 1 हज़ार भरोसेमंद उपयोगकर्ता जुड़े" },
-  { year: "2026", icon: "🤖", label: "AI आचार्य Launch",     desc: "हिंदी में पहला conversational Vedic Jyotish AI — 24/7 निःशुल्क" },
+  { year: "2026", icon: "🤖", label: "AI पंडित जी Launch",     desc: "हिंदी में पहला conversational Vedic Jyotish AI — 24/7 निःशुल्क" },
   { year: "2026", icon: "⭐", label: "10,000+ परिवार",       desc: "भारत के 10 हज़ार से अधिक परिवारों का विश्वास अर्जित किया" },
   { year: "2026", icon: "🏆", label: "Premium Subscription", desc: "Human astrologer calls + monthly reports + Kundli PDF" },
 ];
@@ -427,9 +427,9 @@ export default function About() {
             </div>
             {[
               { n: "01", title: "वैदिक ज्योतिष", desc: "लाहिरी अयनांश, परशर होरा शास्त्र और नित्यकर्म-पूजाप्रकाश ग्रंथ पर आधारित", emoji: "📜" },
-              { n: "02", title: "Swiss Ephemeris", desc: "ग्रहों की सटीक स्थिति के लिए विश्व-मान्य Swiss Ephemeris algorithm", emoji: "🌏" },
-              { n: "03", title: "GPT-4o Mini AI", desc: "हिंदी में सटीक, करुणामय और शिक्षाप्रद उत्तर देने में प्रशिक्षित", emoji: "🤖" },
-              { n: "04", title: "Expert Fact-Check", desc: "हर AI उत्तर की real-time fact-checking एवं expert oversight", emoji: "✅" },
+              { n: "02", title: "ग्रह गणना", desc: "ग्रहों की सटीक स्थिति — ताकि आपकी कुंडली बिल्कुल सही बने 🙏", emoji: "🌏" },
+              { n: "03", title: "AI पंडित जी", desc: "हिंदी में सोचते हैं, हिंदी में समझाते हैं — करुणा और प्रेम के साथ 🙏", emoji: "🤖" },
+              { n: "04", title: "विशेषज्ञ जाँच", desc: "हर उत्तर हमारे पंडित जी देखते हैं — ताकि कुछ गलत न जाए ✅", emoji: "✅" },
             ].map(({ n, title, desc, emoji }, i) => (
               <div key={n} style={{ display: "flex", gap: 14, alignItems: "flex-start",
                 padding: "12px 0", borderBottom: i < 3 ? "1px solid #f9fafb" : "none" }}>
@@ -460,7 +460,7 @@ export default function About() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[
-                { icon: "🤖", title: "AI आचार्य — पहले हम", desc: "Hindi conversational AI + Jyotish", bg: "#f0fdf4", border: "#86efac", color: "#15803d" },
+                { icon: "🤖", title: "AI पंडित जी — पहले हम", desc: "Hindi conversational AI + Jyotish", bg: "#f0fdf4", border: "#86efac", color: "#15803d" },
                 { icon: "📚", title: "शास्त्रीय आधार", desc: "परशर होरा शास्त्र पर आधारित", bg: "#fff7ed", border: "rgba(185,28,28,0.12)", color: "#7f1d1d" },
                 { icon: "🆓", title: "निःशुल्क पहले", desc: "पहली chat, कुंडली, राशिफल — Free", bg: "#eff6ff", border: "#93c5fd", color: "#1e40af" },
                 { icon: "🛡️", title: "भय-मुक्त", desc: "डर नहीं — सकारात्मक मार्गदर्शन", bg: "#fdf4ff", border: "#d8b4fe", color: "#7e22ce" },
@@ -491,7 +491,7 @@ export default function About() {
             </div>
             {[
               { emoji: "👩", name: "प्रिया वर्मा", city: "लखनऊ", bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)",
-                text: "\"AI आचार्य ने मेरी पूरी कुंडली समझाई। शनि दोष का उपाय बताया जो बिल्कुल सटीक निकला। अब जीवन में शांति है।\"" },
+                text: "\"AI पंडित जी ने मेरी पूरी कुंडली समझाई। शनि दोष का उपाय बताया जो बिल्कुल सटीक निकला। अब जीवन में शांति है।\"" },
               { emoji: "👨", name: "अमित सिंह", city: "वाराणसी", bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)",
                 text: "\"नौकरी में बाधा आ रही थी। मंगल दोष उपाय बताया। 15 दिन में प्रमोशन मिल गया! सच में चमत्कार।\"" },
               { emoji: "👩‍🦱", name: "सुनीता देवी", city: "पटना", bg: "linear-gradient(135deg,#fef3c7,#fde68a)",
@@ -524,7 +524,7 @@ export default function About() {
               <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 800 }}>अक्सर पूछे जाने वाले सवाल</h2>
             </div>
             {[
-              { q: "AI आचार्य कितने सटीक हैं?", a: "50,000+ उपयोगकर्ताओं ने 4.9/5 रेटिंग दी है। Swiss Ephemeris + परशर होरा पर आधारित, हर उत्तर fact-checked है। मार्गदर्शन के लिए उत्तम — अंतिम निर्णय आपका होगा।" },
+              { q: "AI पंडित जी कितना सटीक बताते हैं?", a: "10,000+ परिवारों ने 4.9/5 रेटिंग दी है। वैदिक ज्योतिष के प्राचीन ज्ञान पर आधारित — हमारे पंडित जी हर उत्तर जाँचते हैं। मार्गदर्शन के लिए उत्तम, अंतिम निर्णय सदा आपका। 🙏" },
               { q: "क्या मेरा डेटा सुरक्षित है?", a: "हाँ! आपकी जन्म जानकारी और चैट AES-256 एन्क्रिप्शन से सुरक्षित है। हम कभी भी आपका डेटा किसी तीसरे पक्ष को नहीं देते।" },
               { q: "Refund Policy क्या है?", a: "अगर सेवा से संतुष्ट नहीं हैं तो 3 दिन के अंदर WhatsApp करें — 100% refund, कोई सवाल नहीं।" },
             ].map((faq, i) => (
