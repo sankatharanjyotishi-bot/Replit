@@ -999,7 +999,7 @@ export default function Home() {
                       विनायक त्रिपाठी
                     </div>
                     <div style={{ fontSize: 9, color: "#9ca3af", fontFamily: "Poppins,sans-serif", marginTop: 1 }}>
-                      Founder · B.Tech, IIT (BHU), Varanasi
+                      Founder · Pursuing B.Tech, IIT (BHU), Varanasi
                     </div>
                   </div>
                   <span style={{ fontSize: 11, color: "#ea580c", fontWeight: 700,

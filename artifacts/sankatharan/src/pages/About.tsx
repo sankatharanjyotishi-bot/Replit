@@ -184,7 +184,7 @@ export default function About() {
                   </div>
                   <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9.5,
                     color: "rgba(255,255,255,0.65)", marginTop: 3, lineHeight: 1.4 }}>
-                    B.Tech, IIT (BHU), Varanasi
+                    Pursuing B.Tech, IIT (BHU), Varanasi
                   </div>
                   <div style={{ marginTop: 10, width: "100%", height: 1.5,
                     background: "linear-gradient(90deg,rgba(251,191,36,0.4),transparent)" }} />
@@ -252,7 +252,7 @@ export default function About() {
                   Founder, Sankatharan
                 </div>
                 <div style={{ fontSize: 10, color: "#6b7280", marginTop: 2, fontFamily: "Poppins,sans-serif" }}>
-                  B.Tech, IIT (BHU), Varanasi
+                  Pursuing B.Tech, IIT (BHU), Varanasi
                 </div>
                 <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
                   {["IIT (BHU)", "Vedic Jyotish", "AI & Tech"].map(t => (
