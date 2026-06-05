@@ -839,7 +839,7 @@ export default function Horoscope() {
             <h2 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900,
               lineHeight: 1.2, marginBottom: 6 }}>वैदिक जन्म कुंडली</h2>
             <p className="hindi-body" style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, lineHeight: 1.6 }}>
-              जन्म तिथि, समय और स्थान दर्ज करें — AI आचार्य पूरी कुंडली बनाएंगे
+              जन्म तिथि, समय और स्थान दर्ज करें — AI पंडित जी पूरी कुंडली बनाएंगे
             </p>
             <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
               {[["🔯","12 भाव"],["🪐","9 ग्रह"],["📱","WhatsApp शेयर"]].map(([ic,lb]) => (

@@ -375,6 +375,27 @@
   <!-- ── Static HTML landing pages ───────────────────────────────────────── -->
 
   <url>
+    <loc>https://www.sankatharan.in/love-calculator.html</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.94</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/muhurat-2026.html</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.93</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/tarot.html</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.91</priority>
+  </url>
+
+  <url>
     <loc>https://www.sankatharan.in/free-kundli.html</loc>
     <lastmod>2026-06-05</lastmod>
     <changefreq>weekly</changefreq>
