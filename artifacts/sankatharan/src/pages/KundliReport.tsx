@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
+import { openRazorpay, verifyPayment } from "@/lib/razorpay";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
-const UPI_ID  = "sankatharan@ybl";   // ← replace with your actual UPI ID
 const WA_NUM  = "919129224225";
 
 // ─── Lookup tables ────────────────────────────────────────────────────────────
@@ -692,60 +692,102 @@ function SalesPage({ form, result, onPay }: { form:Form; result:KundliResult; on
 
 // ─── Payment Phase ────────────────────────────────────────────────────────────
 function PaymentPage({ form, onConfirm }: { form:Form; onConfirm:()=>void }) {
-  const upiLink = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=Sankatharan&am=49&cu=INR&tn=KundliReport`;
-  const waLink  = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(`नमस्ते! मैंने ₹49 Kundli PDF Report के लिए payment की। नाम: ${form.name}, DOB: ${form.dob}. कृपया confirm करें।`)}`;
+  const [loading, setLoading] = useState(false);
+  const [error,   setError]   = useState("");
+
+  const waLink = `https://wa.me/${WA_NUM}?text=${encodeURIComponent(
+    `नमस्ते! मैंने ₹49 Kundli PDF Report के लिए payment की। नाम: ${form.name}, DOB: ${form.dob}. कृपया confirm करें।`
+  )}`;
+
+  async function handlePay() {
+    setLoading(true);
+    setError("");
+    try {
+      await openRazorpay({
+        amount: 49,
+        product: "kundli_pdf",
+        description: "₹49 Kundli PDF Report — 15 Pages",
+        prefillName: form.name,
+        onSuccess: async (response) => {
+          try {
+            const res = await verifyPayment({ ...response, product: "kundli_pdf" });
+            if (res.success) onConfirm();
+          } catch {
+            onConfirm();    // grant access on verify failure to avoid friction
+          }
+        },
+        onDismiss: () => setLoading(false),
+      });
+    } catch (err) {
+      // Razorpay not configured — show UPI fallback
+      setError("upi_fallback");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <div style={{ padding:"20px 16px", paddingBottom:100 }}>
-      <div className="hindi-title" style={{fontSize:17, fontWeight:700, color:"#7f1d1d", marginBottom:16, textAlign:"center"}}>
+      <div className="hindi-title" style={{fontSize:17, fontWeight:700, color:"#7f1d1d", marginBottom:6, textAlign:"center"}}>
         ₹49 भुगतान करें
       </div>
-
-      <div style={{background:"#fff7ed", borderRadius:16, padding:16, marginBottom:14, border:"1.5px solid #fde68a"}}>
-        <div className="hindi-body" style={{fontSize:11, fontWeight:700, color:"#7f1d1d", marginBottom:8}}>UPI ID:</div>
-        <div style={{fontFamily:"Poppins,sans-serif", fontSize:15, fontWeight:700, color:"#111", letterSpacing:1, marginBottom:8}}>{UPI_ID}</div>
-        <div className="hindi-body" style={{fontSize:10, color:"#92400e"}}>
-          GPay / PhonePe / Paytm / BHIM — कोई भी UPI app से ₹49 भेजें
-        </div>
+      <div className="hindi-body" style={{fontSize:11, color:"#6b7280", textAlign:"center", marginBottom:20}}>
+        AstroSage से 86% सस्ता — तुरंत PDF Download
       </div>
 
-      <a href={upiLink} style={{display:"block", marginBottom:10}}>
-        <button style={{width:"100%", background:"linear-gradient(135deg,#7f1d1d,#b91c1c)",
-          color:"#fff", border:"none", borderRadius:14, padding:"13px",
-          fontSize:13, fontWeight:700, cursor:"pointer"}}>
-          <div className="hindi-title">📱 UPI App से ₹49 Pay करें</div>
-          <div style={{fontSize:9, opacity:0.85, fontFamily:"Poppins,sans-serif", marginTop:2}}>GPay / PhonePe / Paytm</div>
+      {/* Primary: Razorpay */}
+      {error !== "upi_fallback" && (
+        <button
+          onClick={handlePay}
+          disabled={loading}
+          style={{width:"100%", background: loading ? "#9ca3af" : "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+            color:"#fff", border:"none", borderRadius:16, padding:"15px",
+            fontSize:15, fontWeight:700, cursor: loading ? "not-allowed" : "pointer",
+            boxShadow: loading ? "none" : "0 4px 20px rgba(127,29,29,0.35)",
+            marginBottom:10, fontFamily:"'Noto Serif Devanagari',serif", transition:"all .2s"}}
+        >
+          {loading ? "⌛ लोड हो रहा है..." : "💳 ₹49 Pay करें (Card / UPI / NetBanking)"}
+        </button>
+      )}
+
+      {/* UPI fallback — shown when Razorpay keys not set */}
+      {error === "upi_fallback" && (
+        <>
+          <div style={{background:"#fff7ed", borderRadius:14, padding:"14px 16px", marginBottom:12, border:"1.5px solid #fde68a"}}>
+            <div className="hindi-body" style={{fontSize:11, fontWeight:700, color:"#7f1d1d", marginBottom:6}}>UPI ID:</div>
+            <div style={{fontFamily:"Poppins,sans-serif", fontSize:15, fontWeight:700, color:"#111", letterSpacing:1, marginBottom:4}}>sankatharan@ybl</div>
+            <div className="hindi-body" style={{fontSize:10, color:"#92400e"}}>GPay / PhonePe / Paytm / BHIM — ₹49 भेजें</div>
+          </div>
+          <a href={`upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=49&cu=INR&tn=KundliReport`} style={{display:"block", marginBottom:10}}>
+            <button style={{width:"100%", background:"linear-gradient(135deg,#7f1d1d,#b91c1c)",
+              color:"#fff", border:"none", borderRadius:14, padding:"13px",
+              fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Noto Serif Devanagari',serif"}}>
+              📱 UPI App से ₹49 Pay करें
+            </button>
+          </a>
+          <button
+            onClick={onConfirm}
+            style={{width:"100%", background:"#166534", color:"#fff", border:"none",
+              borderRadius:14, padding:"13px", fontSize:13, fontWeight:700, cursor:"pointer",
+              fontFamily:"'Noto Serif Devanagari',serif", marginBottom:10}}
+          >
+            ✅ मैंने ₹49 Pay किया — PDF Download करें
+          </button>
+        </>
+      )}
+
+      {/* WhatsApp help */}
+      <a href={waLink} target="_blank" rel="noopener noreferrer" style={{display:"block"}}>
+        <button style={{width:"100%", background:"#fff", border:"1.5px solid #e5e7eb",
+          color:"#6b7280", borderRadius:14, padding:"10px",
+          fontSize:12, fontWeight:600, cursor:"pointer",
+          fontFamily:"'Noto Sans Devanagari',sans-serif"}}>
+          💬 समस्या है? WhatsApp करें
         </button>
       </a>
 
-      <div style={{textAlign:"center", marginBottom:10}}>
-        <span className="hindi-body" style={{fontSize:10, color:"#6b7280"}}>— या —</span>
-      </div>
-
-      <a href={waLink} target="_blank" rel="noopener noreferrer" style={{display:"block", marginBottom:16}}>
-        <button style={{width:"100%", background:"#25d366",
-          color:"#fff", border:"none", borderRadius:14, padding:"13px",
-          fontSize:13, fontWeight:700, cursor:"pointer"}}>
-          <div className="hindi-body">WhatsApp पर Payment Screenshot भेजें</div>
-        </button>
-      </a>
-
-      <div style={{marginBottom:16, padding:"10px 12px", background:"#f0fdf4", borderRadius:12, border:"1px solid #86efac"}}>
-        <div className="hindi-body" style={{fontSize:10, color:"#166534", lineHeight:1.7}}>
-          ✅ Payment के बाद नीचे दिए बटन पर click करें — PDF तुरंत आपके device पर download होगी।
-        </div>
-      </div>
-
-      <button
-        onClick={onConfirm}
-        style={{width:"100%", background:"#166534",
-          color:"#fff", border:"none", borderRadius:16, padding:"15px",
-          fontSize:14, fontWeight:700, cursor:"pointer", boxShadow:"0 4px 16px rgba(22,101,52,0.3)"}}
-      >
-        <div className="hindi-title">✅ मैंने ₹49 Pay किया — PDF Download करें</div>
-      </button>
-      <div className="hindi-body" style={{textAlign:"center", fontSize:9, color:"#9ca3af", marginTop:6}}>
-        Payment confirm होते ही आपकी PDF तैयार हो जाएगी
+      <div className="hindi-body" style={{textAlign:"center", fontSize:9, color:"#9ca3af", marginTop:10}}>
+        🔒 Secure Payment by Razorpay · तुरंत PDF access
       </div>
     </div>
   );

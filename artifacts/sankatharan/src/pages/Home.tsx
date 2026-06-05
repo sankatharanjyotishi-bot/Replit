@@ -7,6 +7,7 @@ import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOverlay";
+import { openRazorpay, verifyPayment } from "@/lib/razorpay";
 import EmailCapture from "@/components/EmailCapture";
 import WhatsAppChannelCard from "@/components/WhatsAppChannelCard";
 import UrgencyBar from "@/components/UrgencyBar";
@@ -258,6 +259,7 @@ export default function Home() {
     catch { return 0; }
   });
   const [showPaywall, setShowPaywall]   = useState(false);
+  const [rzpLoading,  setRzpLoading]   = useState(false);
   const [paywallPlan, setPaywallPlan]   = useState<"day"|"month">("day");
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
@@ -387,6 +389,32 @@ export default function Home() {
       { id: `unlocked-${Date.now()}`, role: "assistant" as const,
         content: `🎉 Unlock हो गया! ${days === 1 ? "आज पूरे दिन" : "30 दिनों"} के लिए AI पंडित जी आपके साथ है। बेझिझक पूछें! 🙏` }
     ]);
+  };
+
+  const handleRazorpayPay = async () => {
+    const days    = paywallPlan === "day" ? 1 : 30;
+    const amount  = paywallPlan === "day" ? 29 : 199;
+    const product = paywallPlan === "day" ? "day_pass" : "month_pass";
+    setRzpLoading(true);
+    try {
+      await openRazorpay({
+        amount,
+        product,
+        description: paywallPlan === "day" ? "AI पंडित जी — 1 दिन Unlimited" : "AI पंडित जी — 30 दिन Unlimited",
+        onSuccess: async (response) => {
+          try {
+            const res = await verifyPayment({ ...response, product });
+            if (res.success) handleUnlock(days);
+          } catch { handleUnlock(days); }   // grant on verify failure to avoid friction
+        },
+        onDismiss: () => setRzpLoading(false),
+      });
+    } catch {
+      // Razorpay not configured — fall back to UPI deep-link
+      window.location.href = `upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=${amount}&cu=INR&tn=AI+Acharya`;
+    } finally {
+      setRzpLoading(false);
+    }
   };
 
   const handleSend = async (text?: string) => {
@@ -2356,54 +2384,37 @@ export default function Home() {
                 ))}
               </div>
 
-              {/* UPI info box */}
-              <div style={{ background:"#fffbeb", borderRadius:12, padding:"10px 14px", marginBottom:12,
-                border:"1px solid #fde68a", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                <div>
-                  <div className="hindi-body" style={{ fontSize:10, color:"#92400e", marginBottom:2 }}>
-                    UPI ID पर {paywallPlan==="day"?"₹29":"₹199"} भेजें:
-                  </div>
-                  <div style={{ fontFamily:"Poppins,sans-serif", fontSize:15, fontWeight:800, color:"#111", letterSpacing:.3 }}>
-                    sankatharan@ybl
-                  </div>
-                  <div className="hindi-body" style={{ fontSize:9, color:"#78716c", marginTop:1 }}>
-                    GPay · PhonePe · Paytm · BHIM
-                  </div>
-                </div>
-                <button
-                  onClick={() => { try { navigator.clipboard.writeText("sankatharan@ybl"); } catch {} }}
-                  style={{ background:"#fff", border:"1px solid #fde68a", borderRadius:8, padding:"6px 10px",
-                    fontSize:10, color:"#92400e", cursor:"pointer", fontFamily:"Poppins,sans-serif" }}
-                >
-                  Copy
-                </button>
-              </div>
+              {/* Razorpay CTA */}
+              <button
+                onClick={handleRazorpayPay}
+                disabled={rzpLoading}
+                style={{ width:"100%", background: rzpLoading ? "#9ca3af" : "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+                  color:"#fff", border:"none", borderRadius:14, padding:"14px",
+                  fontSize:15, fontWeight:700, cursor: rzpLoading ? "not-allowed" : "pointer",
+                  fontFamily:"'Noto Serif Devanagari',serif", marginBottom:10,
+                  boxShadow: rzpLoading ? "none" : "0 4px 16px rgba(127,29,29,0.35)",
+                  transition:"all .2s" }}
+              >
+                {rzpLoading
+                  ? "⌛ लोड हो रहा है..."
+                  : `💳 Pay करें — ${paywallPlan==="day"?"₹29":"₹199"} (Card / UPI / NetBanking)`}
+              </button>
 
-              {/* UPI deep link */}
+              {/* UPI fallback link */}
               <a
                 href={`upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=${paywallPlan==="day"?29:199}&cu=INR&tn=AI+Acharya`}
-                style={{ display:"block", marginBottom:10, textDecoration:"none" }}
+                style={{ display:"block", textDecoration:"none", marginBottom:10 }}
               >
-                <button style={{ width:"100%", background:"linear-gradient(135deg,#7f1d1d,#b91c1c)",
-                  color:"#fff", border:"none", borderRadius:14, padding:"13px",
-                  fontSize:14, fontWeight:700, cursor:"pointer",
-                  fontFamily:"'Noto Serif Devanagari',serif" }}>
-                  📱 UPI से Pay करें — {paywallPlan==="day"?"₹29":"₹199"}
+                <button style={{ width:"100%", background:"#fff", border:"1.5px solid #e5e7eb",
+                  color:"#6b7280", borderRadius:14, padding:"10px",
+                  fontSize:12, fontWeight:600, cursor:"pointer",
+                  fontFamily:"'Noto Sans Devanagari',sans-serif" }}>
+                  📱 UPI App से Pay करें (GPay / PhonePe / Paytm)
                 </button>
               </a>
 
-              {/* Honor-based unlock */}
-              <button
-                onClick={() => handleUnlock(paywallPlan==="day" ? 1 : 30)}
-                style={{ width:"100%", background:"#15803d", color:"#fff", border:"none",
-                  borderRadius:14, padding:"13px", fontSize:14, fontWeight:700, cursor:"pointer",
-                  fontFamily:"'Noto Serif Devanagari',serif" }}
-              >
-                ✅ मैंने Pay किया — Unlock करें
-              </button>
-
-              <p className="hindi-body" style={{ textAlign:"center", fontSize:9.5, color:"#9ca3af", marginTop:10 }}>
-                Payment के बाद "Unlock करें" दबाएं — तुरंत चालू हो जाएगा
+              <p className="hindi-body" style={{ textAlign:"center", fontSize:9, color:"#9ca3af", marginTop:4 }}>
+                🔒 Secure Payment by Razorpay · No subscription
               </p>
               <div style={{ textAlign:"center", marginTop:14, paddingTop:14, borderTop:"1px solid #f3f4f6" }}>
                 <p className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginBottom:6 }}>
