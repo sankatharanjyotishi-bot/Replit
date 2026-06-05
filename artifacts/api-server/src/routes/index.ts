@@ -5,6 +5,7 @@ import horoscopeRouter from "./horoscope/index";
 import authRouter from "./auth/index";
 import profileRouter from "./profile/index";
 import webhooksRouter from "./webhooks/index";
+import referralRouter from "./referral/index";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use("/horoscope", horoscopeRouter);
 router.use("/auth", authRouter);
 router.use("/profile", profileRouter);
 router.use("/webhooks", webhooksRouter);
+router.use("/referral", referralRouter);
 
 export default router;

@@ -78,7 +78,9 @@ export default function Login() {
     setLoading(true);
     setError("");
     try {
-      const data = await apiPost("/api/auth/verify-otp", { phone, otp: otpCode });
+      const referredBy = localStorage.getItem("sk_ref_code") || undefined;
+      const data = await apiPost("/api/auth/verify-otp", { phone, otp: otpCode, ...(referredBy ? { referredBy } : {}) });
+      if (data.token) localStorage.removeItem("sk_ref_code");
       if (data.error) { setError("गलत OTP, पुनः प्रयास करें"); setOtp(["","","","","",""]); otpRefs.current[0]?.focus(); return; }
       login(data.token, data.user);
       navigate("/profile");

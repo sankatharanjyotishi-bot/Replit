@@ -78,6 +78,7 @@ const NavagrahaMantra      = lazy(() => import("@/pages/NavagrahaMantra"));
 const SankashtiChaturthi2026 = lazy(() => import("@/pages/SankashtiChaturthi2026"));
 const PradoshVrat2026      = lazy(() => import("@/pages/PradoshVrat2026"));
 const Plans                = lazy(() => import("@/pages/Plans"));
+const JoinPage             = lazy(() => import("@/pages/JoinPage"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -153,6 +154,7 @@ function Router() {
         <Route path="/grah-dasha-calculator" component={GrahDashaCalculator} />
         <Route path="/kundli-report" component={KundliReport} />
         <Route path="/plans" component={Plans} />
+        <Route path="/join/:code" component={JoinPage} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />
         <Route path="/marriage-muhurat-2026" component={MarriageMuhurat2026} />

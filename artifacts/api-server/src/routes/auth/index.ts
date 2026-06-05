@@ -75,10 +75,18 @@ router.post("/verify-otp", async (req, res) => {
   // Clean up used OTP
   await db.delete(otpSessions).where(eq(otpSessions.phone, phone));
 
-  // Upsert user
+  // Parse optional referral code
+  const { referredBy } = req.body as { referredBy?: string };
+
+  // Upsert user — generate a referral code and record referredBy on first sign-up
   let [user] = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
   if (!user) {
-    [user] = await db.insert(users).values({ phone }).returning();
+    const referralCode = "SK" + phone.replace(/\D/g, "").slice(-6).toUpperCase();
+    const cleanRef = referredBy?.trim().toUpperCase() || null;
+    // Don't let someone refer themselves
+    const finalRef = cleanRef && cleanRef !== referralCode ? cleanRef : null;
+    [user] = await db.insert(users).values({ phone, referralCode, referredBy: finalRef }).returning();
+    req.log.info({ referralCode, referredBy: finalRef }, "New user created");
   }
 
   const token = signToken({ userId: user.id, phone: user.phone });
