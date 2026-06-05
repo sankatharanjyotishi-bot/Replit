@@ -6,6 +6,7 @@ import authRouter from "./auth/index";
 import profileRouter from "./profile/index";
 import webhooksRouter from "./webhooks/index";
 import referralRouter from "./referral/index";
+import notificationsRouter from "./notifications/index";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use("/auth", authRouter);
 router.use("/profile", profileRouter);
 router.use("/webhooks", webhooksRouter);
 router.use("/referral", referralRouter);
+router.use("/notifications", notificationsRouter);
 
 export default router;

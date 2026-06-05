@@ -22,3 +22,4 @@ export * from "./messages";
 export * from "./users";
 export * from "./otpSessions";
 export * from "./userKundlis";
+export * from "./pushSubscriptions";

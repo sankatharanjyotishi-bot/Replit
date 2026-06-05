@@ -108,9 +108,14 @@ self.addEventListener("push", e => {
         body:     data.body  ?? "आज का राशिफल देखें",
         icon:     "/icon-192.svg",
         badge:    "/icon-192.svg",
-        tag:      "sankatharan-push",
+        tag:      data.tag ?? "sankatharan-push",
         renotify: true,
-        data: { url: data.url ?? "/" },
+        vibrate:  [200, 100, 200],
+        data:     { url: data.url ?? "/" },
+        actions: [
+          { action: "open",  title: "देखें 🙏" },
+          { action: "close", title: "बाद में"  },
+        ],
       }
     )
   );

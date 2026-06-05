@@ -1,25 +1,72 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 
-const KEY   = "sk_notif";
-const DELAY = 10_000; // 10 s after page load
+const KEY = "sk_notif";
+const DELAY = 10_000;
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = window.atob(base64);
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+async function registerPushSubscription(): Promise<boolean> {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
+
+  try {
+    // Register SW
+    const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+    await navigator.serviceWorker.ready;
+
+    // Get VAPID public key
+    const res = await fetch("/api/notifications/vapid-public-key");
+    const { publicKey } = await res.json() as { publicKey: string };
+    if (!publicKey) return false;
+
+    // Subscribe
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(publicKey),
+    });
+
+    const json = sub.toJSON();
+    const keys = json.keys as { p256dh: string; auth: string } | undefined;
+    if (!json.endpoint || !keys?.p256dh || !keys?.auth) return false;
+
+    // Send to backend
+    const token = localStorage.getItem("sk_token");
+    await fetch("/api/notifications/subscribe", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({ endpoint: json.endpoint, keys }),
+    });
+
+    return true;
+  } catch (err) {
+    console.warn("Push subscription failed:", err);
+    return false;
+  }
+}
 
 export default function NotifOptIn() {
-  const [visible,  setVisible]  = useState(false);
-  const [slid,     setSlid]     = useState(false);
-  const [status,   setStatus]   = useState<"idle"|"granted"|"denied">("idle");
+  const [visible, setVisible] = useState(false);
+  const [slid, setSlid] = useState(false);
+  const [status, setStatus] = useState<"idle" | "loading" | "granted" | "denied">("idle");
   const [location] = useLocation();
 
   useEffect(() => {
     if (location !== "/" && location !== "") return;
     if (localStorage.getItem(KEY)) return;
-    if (localStorage.getItem("sk_wa_opted") === "dismissed") return; // don't stack with WA sheet
+    if (localStorage.getItem("sk_wa_opted") === "dismissed") return;
     if (!("Notification" in window)) return;
     if (Notification.permission !== "default") return;
     if (!localStorage.getItem("sk_visited")) return;
 
     const t = setTimeout(() => {
-      // Only show if WA opt-in has already been answered
       if (!localStorage.getItem("sk_wa_opted")) return;
       setVisible(true);
       requestAnimationFrame(() => requestAnimationFrame(() => setSlid(true)));
@@ -33,18 +80,22 @@ export default function NotifOptIn() {
     localStorage.setItem(KEY, "dismissed");
   }
 
-  async function allow() {
+  const allow = useCallback(async () => {
     if (!("Notification" in window)) return;
+    setStatus("loading");
     const result = await Notification.requestPermission();
     localStorage.setItem(KEY, result);
+
     if (result === "granted") {
+      // Register Web Push subscription in background
+      registerPushSubscription().catch(() => { /* silent fail */ });
       setStatus("granted");
       setTimeout(() => { setSlid(false); setTimeout(() => setVisible(false), 320); }, 2200);
     } else {
       setStatus("denied");
       setTimeout(dismiss, 1200);
     }
-  }
+  }, []);
 
   if (!visible) return null;
 
@@ -64,26 +115,32 @@ export default function NotifOptIn() {
         display: "flex", alignItems: "center", gap: 12,
       }}>
         <div style={{ fontSize: 28, flexShrink: 0 }}>
-          {status === "granted" ? "✅" : status === "denied" ? "❌" : "🔔"}
+          {status === "granted" ? "✅" : status === "denied" ? "❌" : status === "loading" ? "⏳" : "🔔"}
         </div>
 
         {status === "granted" ? (
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
-              Daily reminders चालू हो गए!
+              Daily reminders चालू हो गए! 🙏
             </div>
             <div className="hindi-body" style={{ color: "#9ca3af", fontSize: 11 }}>
-              रोज सुबह राशिफल notification आएगा।
+              रोज सुबह राशिफल, राहुकाल, और पूजा reminders आएंगे।
+            </div>
+          </div>
+        ) : status === "loading" ? (
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
+              Subscribe हो रहे हैं…
             </div>
           </div>
         ) : (
           <>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>
-                Daily 7 AM राशिफल notification
+                Daily Notifications — मुफ्त
               </div>
               <div className="hindi-body" style={{ color: "#9ca3af", fontSize: 11 }}>
-                रोज पंचांग + राशिफल reminder पाएं
+                🌅 6:30 AM राशिफल · ⚠️ राहुकाल · 🪔 संध्या पूजा
               </div>
             </div>
             <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>

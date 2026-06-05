@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { startScheduler } from "./scheduler.js";
 
 if (!process.env["SESSION_SECRET"]) {
   throw new Error(
@@ -28,4 +29,5 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+  startScheduler();
 });
