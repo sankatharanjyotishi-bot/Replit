@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useDarkMode } from "@/hooks/useDarkMode";
+import { getRouteMeta, getCanonical } from "@/lib/pageMeta";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -96,6 +97,34 @@ const queryClient = new QueryClient();
 
 function Router() {
   const [location] = useLocation();
+
+  // Centralised SEO injection — fires on every route change.
+  // Individual page-level document.title calls still win (they run after mount).
+  useEffect(() => {
+    const meta = getRouteMeta(location);
+
+    // Title
+    document.title = meta.title;
+
+    // Meta description — update existing tag created in index.html
+    const descEl = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (descEl) descEl.content = meta.description;
+
+    // OG / Twitter titles + descriptions (nice to have for in-page shares)
+    const ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]');
+    const ogDesc  = document.querySelector<HTMLMetaElement>('meta[property="og:description"]');
+    const twTitle = document.querySelector<HTMLMetaElement>('meta[name="twitter:title"]');
+    const twDesc  = document.querySelector<HTMLMetaElement>('meta[name="twitter:description"]');
+    if (ogTitle) ogTitle.content = meta.title;
+    if (ogDesc)  ogDesc.content  = meta.description;
+    if (twTitle) twTitle.content = meta.title;
+    if (twDesc)  twDesc.content  = meta.description;
+
+    // Canonical — update existing tag from index.html
+    const canonEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonEl) canonEl.href = getCanonical(location);
+  }, [location]);
+
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
