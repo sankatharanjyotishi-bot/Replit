@@ -142,7 +142,7 @@ export default function About() {
             ))}
           </div>
 
-          {/* ── संकटहरण की कहानी — cinematic manifesto ──────────────────── */}
+          {/* ── Founder's Message ────────────────────────────────────────── */}
           <div style={{ borderRadius: 24, overflow: "hidden", marginBottom: 16,
             background: "linear-gradient(160deg,#1a0505 0%,#3b0e0e 40%,#7f1d1d 75%,#b91c1c 100%)",
             boxShadow: "0 8px 40px rgba(127,29,29,0.35), 0 2px 8px rgba(0,0,0,0.3)",
@@ -158,69 +158,76 @@ export default function About() {
               <div style={{ width: 3, height: 20, background: "#fbbf24", borderRadius: 2, flexShrink: 0 }} />
               <span style={{ fontFamily: "'Noto Serif Devanagari',serif", fontWeight: 900,
                 fontSize: 13, color: "#fbbf24", letterSpacing: ".02em" }}>
-                संकटहरण की कहानी
+                Founder's Message
               </span>
             </div>
 
-            {/* Founder photo + manifesto */}
-            <div style={{ padding: "16px 20px 20px", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-              {/* Photo — centered */}
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+            {/* Photo + quote */}
+            <div style={{ padding: "18px 20px 22px" }}>
+              {/* Founder photo — prominent, portrait style */}
+              <div style={{ display: "flex", gap: 16, alignItems: "flex-start", marginBottom: 18 }}>
                 <img
                   src="/founder.jpg"
-                  alt="Vinayak Tripathi — Founder"
-                  style={{ width: 80, height: 80, borderRadius: 20, objectFit: "cover",
-                    border: "2.5px solid rgba(251,191,36,0.6)",
-                    boxShadow: "0 4px 20px rgba(0,0,0,0.4)" }}
+                  alt="Vinayak Tripathi — Founder, Sankatharan"
+                  style={{ width: 90, height: 110, borderRadius: 18, objectFit: "cover",
+                    objectPosition: "center top", flexShrink: 0,
+                    border: "2.5px solid rgba(251,191,36,0.7)",
+                    boxShadow: "0 6px 24px rgba(0,0,0,0.45)" }}
                 />
-                <div style={{ marginTop: 8, textAlign: "center" }}>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 10, color: "rgba(255,255,255,0.7)",
-                    lineHeight: 1.3 }}>विनायक त्रिपाठी</div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9, color: "rgba(251,191,36,0.8)",
-                    marginTop: 2 }}>Founder, Sankatharan</div>
+                <div style={{ flex: 1 }}>
+                  <div className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: "#fff", lineHeight: 1.3 }}>
+                    विनायक त्रिपाठी
+                  </div>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 10, color: "rgba(251,191,36,0.9)",
+                    marginTop: 4, fontWeight: 600 }}>
+                    Founder, Sankatharan
+                  </div>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9.5,
+                    color: "rgba(255,255,255,0.65)", marginTop: 3, lineHeight: 1.4 }}>
+                    B.Tech, IIT (BHU), Varanasi
+                  </div>
+                  <div style={{ marginTop: 10, width: "100%", height: 1.5,
+                    background: "linear-gradient(90deg,rgba(251,191,36,0.4),transparent)" }} />
                 </div>
               </div>
 
-              {/* Manifesto lines — centered below photo */}
-              <div style={{ textAlign: "center" }}>
-                {[
-                  { text: "हमने देखा कि ज्योतिष में", size: 12 },
-                  { text: "डर और झूठ बहुत है।", size: 17, bold: true, gold: true },
-                  { text: "लोग असली मार्गदर्शन से", size: 12 },
-                  { text: "वंचित हैं।", size: 15, bold: true },
-                  { text: "इसीलिए AI और वेदिक ज्ञान को", size: 12 },
-                  { text: "मिलाकर संकटहरण बनाया —", size: 13, bold: true },
-                  { text: "जहाँ कोई डर नहीं,", size: 15, bold: true, gold: true },
-                  { text: "सिर्फ सच। 🙏", size: 20, bold: true, gold: true },
-                ].map((line, i) => (
-                  <div key={i}
-                    className="hindi-title"
-                    style={{
-                      fontSize: line.size,
-                      fontWeight: line.bold ? 900 : 400,
-                      color: line.gold ? "#fbbf24" : "rgba(255,255,255,0.82)",
-                      lineHeight: 1.4,
-                      marginBottom: line.size >= 15 ? 4 : 2,
-                      fontFamily: "'Noto Serif Devanagari',serif",
-                    }}>
-                    {line.text}
+              {/* Opening quote mark */}
+              <div style={{ fontSize: 48, lineHeight: 0.6, color: "rgba(251,191,36,0.35)",
+                fontFamily: "Georgia,serif", marginBottom: 10, marginLeft: -4 }}>"</div>
+
+              {/* Full message */}
+              <p className="hindi-body" style={{ fontSize: 13.5, color: "rgba(255,255,255,0.88)",
+                lineHeight: 1.9, marginBottom: 14, fontStyle: "italic" }}>
+                Sankatharan की स्थापना एक सरल उद्देश्य के साथ की गई है — भारत की प्राचीन वैदिक ज्योतिष विद्या को समाज के हर वर्ग तक पहुँचाना। आज का जीवन चुनौतियों, तनाव और अनिश्चितताओं से भरा है। हमारा प्रयास है कि तकनीक और सनातन ज्ञान के संगम से लोगों को सही मार्गदर्शन, सकारात्मकता और समाधान प्राप्त हो। Sankatharan केवल एक प्लेटफ़ॉर्म नहीं, बल्कि जीवन की कठिनाइयों को समझने और उनसे उबरने की दिशा में एक छोटा सा कदम है।
+              </p>
+
+              {/* Attribution */}
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <div style={{ flex: 1, height: 1, background: "rgba(251,191,36,0.25)" }} />
+                <div style={{ textAlign: "right" }}>
+                  <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#fbbf24" }}>
+                    — विनायक त्रिपाठी
                   </div>
-                ))}
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9,
+                    color: "rgba(255,255,255,0.55)", marginTop: 2 }}>
+                    Founder, Sankatharan
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Bottom strip — mission */}
+            {/* Bottom strip */}
             <div style={{ borderTop: "1px solid rgba(251,191,36,0.15)", padding: "12px 20px",
               display: "flex", alignItems: "center", gap: 8,
               background: "rgba(0,0,0,0.2)" }}>
               <span style={{ fontSize: 14 }}>🎯</span>
               <span className="hindi-body" style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", lineHeight: 1.5 }}>
-                Mission: हर भारतीय को बिना डर, बिना धोखे, मुफ्त में ज्योतिषीय मार्गदर्शन मिले।
+                तकनीक और सनातन ज्ञान के संगम से — सही मार्गदर्शन, सकारात्मकता और समाधान।
               </span>
             </div>
           </div>
 
-          {/* ── Founder's Story ───────────────────────────────────────────── */}
+          {/* ── Founder card (white) ───────────────────────────────────────── */}
           <div style={{ background: "#fff", borderRadius: 24, padding: "20px 18px",
             marginBottom: 16, border: "1.5px solid rgba(185,28,28,0.08)",
             boxShadow: "0 4px 24px rgba(127,29,29,0.09)" }}>
@@ -232,19 +239,23 @@ export default function About() {
               <img
                 src="/founder.jpg"
                 alt="Vinayak Tripathi — Founder, Sankatharan"
-                style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover",
-                  flexShrink: 0, border: "3px solid #fbbf24",
+                style={{ width: 68, height: 82, borderRadius: 14, objectFit: "cover",
+                  objectPosition: "center top", flexShrink: 0,
+                  border: "2.5px solid #fbbf24",
                   boxShadow: "0 4px 16px rgba(127,29,29,0.25)" }}
               />
               <div>
-                <div className="hindi-title" style={{ fontSize: 15, fontWeight: 900, color: "#7f1d1d" }}>
+                <div className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: "#7f1d1d" }}>
                   विनायक त्रिपाठी
                 </div>
-                <div style={{ fontSize: 10, color: "#6b7280", marginTop: 2, fontFamily: "Poppins,sans-serif" }}>
+                <div style={{ fontSize: 11, color: "#374151", marginTop: 3, fontFamily: "Poppins,sans-serif", fontWeight: 600 }}>
                   Founder, Sankatharan
                 </div>
-                <div style={{ display: "flex", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                  {["IIT BHU Varanasi", "BTech 3rd Sem", "Vedic Jyotish"].map(t => (
+                <div style={{ fontSize: 10, color: "#6b7280", marginTop: 2, fontFamily: "Poppins,sans-serif" }}>
+                  B.Tech, IIT (BHU), Varanasi
+                </div>
+                <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+                  {["IIT (BHU)", "Vedic Jyotish", "AI & Tech"].map(t => (
                     <span key={t} style={{ background: "rgba(127,29,29,0.08)", borderRadius: 99,
                       padding: "2px 8px", fontSize: 9, color: "#7f1d1d", fontFamily: "Poppins,sans-serif",
                       fontWeight: 600 }}>{t}</span>
@@ -253,21 +264,19 @@ export default function About() {
               </div>
             </div>
 
-            {/* Story */}
+            {/* Message */}
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
               <div style={{ width: 3, borderRadius: 3, background: "linear-gradient(#7f1d1d,#ea580c)",
                 flexShrink: 0, alignSelf: "stretch", minHeight: 40 }} />
-              <p className="hindi-body" style={{ fontSize: 13, color: "#3b1a08", lineHeight: 1.85 }}>
-                "2026 में IIT BHU Varanasi में पढ़ाई के दौरान मैंने देखा कि लोग ज्योतिष के नाम पर डराए जाते हैं,
-                बड़ी-बड़ी रकम माँगी जाती है — लेकिन सच्चा और सस्ता मार्गदर्शन कहीं नहीं मिलता।
+              <p className="hindi-body" style={{ fontSize: 13, color: "#3b1a08", lineHeight: 1.85, fontStyle: "italic" }}>
+                "Sankatharan की स्थापना एक सरल उद्देश्य के साथ की गई है — भारत की प्राचीन वैदिक ज्योतिष विद्या को समाज के हर वर्ग तक पहुँचाना। हमारा प्रयास है कि तकनीक और सनातन ज्ञान के संगम से लोगों को सही मार्गदर्शन, सकारात्मकता और समाधान प्राप्त हो।"
               </p>
             </div>
             <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
               <div style={{ width: 3, borderRadius: 3, background: "linear-gradient(#ea580c,#fbbf24)",
                 flexShrink: 0, alignSelf: "stretch", minHeight: 40 }} />
-              <p className="hindi-body" style={{ fontSize: 13, color: "#3b1a08", lineHeight: 1.85 }}>
-                तभी मैंने IIT BHU की तकनीकी शिक्षा और वैदिक ज्ञान को जोड़कर Sankatharan बनाया — एक ऐसा मंच
-                जहाँ हर भारतीय को बिना डर, बिना धोखे, मुफ्त में ज्योतिषीय मार्गदर्शन मिले।"
+              <p className="hindi-body" style={{ fontSize: 13, color: "#3b1a08", lineHeight: 1.85, fontStyle: "italic" }}>
+                "Sankatharan केवल एक प्लेटफ़ॉर्म नहीं, बल्कि जीवन की कठिनाइयों को समझने और उनसे उबरने की दिशा में एक छोटा सा कदम है।"
               </p>
             </div>
             <div style={{ background: "#fff7ed", borderRadius: 14, padding: "12px 14px",

@@ -974,36 +974,37 @@ export default function Home() {
               padding: "16px", border: "1.5px solid rgba(251,191,36,0.3)",
               boxShadow: "0 4px 24px rgba(127,29,29,0.09)", cursor: "pointer" }}
           >
-            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
               <img
                 src="/founder.jpg"
-                alt="Vinayak Tripathi"
-                style={{ width: 54, height: 54, borderRadius: "50%", objectFit: "cover",
-                  flexShrink: 0, border: "3px solid #fbbf24",
-                  boxShadow: "0 0 0 4px rgba(251,191,36,0.15)" }}
+                alt="Vinayak Tripathi — Founder, Sankatharan"
+                style={{ width: 58, height: 68, borderRadius: 14, objectFit: "cover",
+                  objectPosition: "center top", flexShrink: 0,
+                  border: "2.5px solid #fbbf24",
+                  boxShadow: "0 4px 16px rgba(127,29,29,0.2)" }}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="hindi-body" style={{ fontSize: 10, color: "#92400e", marginBottom: 4,
+                <div className="hindi-body" style={{ fontSize: 10, color: "#92400e", marginBottom: 5,
                   fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em",
                   fontFamily: "Poppins,sans-serif" }}>
-                  Founder's Note
+                  🙏 Founder's Message
                 </div>
-                <p className="hindi-body" style={{ fontSize: 12, color: "#3b1a08", lineHeight: 1.65,
-                  fontStyle: "italic", marginBottom: 8 }}>
-                  "हमने Sankatharan इसलिए बनाया क्योंकि हर भारतीय को डर के बिना, मुफ्त में, ज्योतिषीय मार्गदर्शन मिलना चाहिए।"
+                <p className="hindi-body" style={{ fontSize: 12, color: "#3b1a08", lineHeight: 1.7,
+                  fontStyle: "italic", marginBottom: 9 }}>
+                  "Sankatharan की स्थापना एक सरल उद्देश्य के साथ की गई है — भारत की प्राचीन वैदिक ज्योतिष विद्या को समाज के हर वर्ग तक पहुँचाना।"
                 </p>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div>
-                    <span className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#7f1d1d" }}>
+                    <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#7f1d1d" }}>
                       विनायक त्रिपाठी
-                    </span>
-                    <span className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginLeft: 6 }}>
-                      Founder · IIT BHU Varanasi
-                    </span>
+                    </div>
+                    <div style={{ fontSize: 9, color: "#9ca3af", fontFamily: "Poppins,sans-serif", marginTop: 1 }}>
+                      Founder · B.Tech, IIT (BHU), Varanasi
+                    </div>
                   </div>
                   <span style={{ fontSize: 11, color: "#ea580c", fontWeight: 700,
-                    fontFamily: "Poppins,sans-serif" }}>
-                    हमारी कहानी →
+                    fontFamily: "Poppins,sans-serif", flexShrink: 0 }}>
+                    पूरा पढ़ें →
                   </span>
                 </div>
               </div>
