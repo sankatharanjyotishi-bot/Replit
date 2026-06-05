@@ -165,6 +165,50 @@
     <priority>0.25</priority>
   </url>
 
+  <!-- ── Viral & shareable features ─────────────────────────────────────── -->
+
+  <url>
+    <loc>https://www.sankatharan.in/lucky-number</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/celebrity-kundli</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/birth-personality</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/prediction-2026</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.87</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/challenge</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.84</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/plans</loc>
+    <lastmod>2026-06-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.80</priority>
+  </url>
+
   <!-- ── Sprint 2 SEO pages ──────────────────────────────────────────────── -->
 
   <url>
