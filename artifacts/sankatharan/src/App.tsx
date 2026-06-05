@@ -79,6 +79,11 @@ const SankashtiChaturthi2026 = lazy(() => import("@/pages/SankashtiChaturthi2026
 const PradoshVrat2026      = lazy(() => import("@/pages/PradoshVrat2026"));
 const Plans                = lazy(() => import("@/pages/Plans"));
 const JoinPage             = lazy(() => import("@/pages/JoinPage"));
+const LuckyNumber          = lazy(() => import("@/pages/LuckyNumber"));
+const CelebrityKundli      = lazy(() => import("@/pages/CelebrityKundli"));
+const BirthPersonality     = lazy(() => import("@/pages/BirthPersonality"));
+const Prediction2026       = lazy(() => import("@/pages/Prediction2026"));
+const SankaTaranChallenge  = lazy(() => import("@/pages/SankaTaranChallenge"));
 
 // Minimal fallback — matches body bg, invisible to user
 function PageFallback() {
@@ -155,6 +160,11 @@ function Router() {
         <Route path="/kundli-report" component={KundliReport} />
         <Route path="/plans" component={Plans} />
         <Route path="/join/:code" component={JoinPage} />
+        <Route path="/lucky-number" component={LuckyNumber} />
+        <Route path="/celebrity-kundli" component={CelebrityKundli} />
+        <Route path="/birth-personality" component={BirthPersonality} />
+        <Route path="/prediction-2026" component={Prediction2026} />
+        <Route path="/challenge" component={SankaTaranChallenge} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />
         <Route path="/marriage-muhurat-2026" component={MarriageMuhurat2026} />

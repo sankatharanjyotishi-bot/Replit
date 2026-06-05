@@ -884,6 +884,60 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ── Viral & Shareable Features ── */}
+        <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="hindi-title font-bold text-base" style={{ color:"#7f1d1d" }}>🔥 Viral — Share करें, Fame पाएं</h3>
+            <span className="hindi-body" style={{ fontSize:10, color:"#ea580c", fontWeight:700, background:"rgba(234,88,12,0.1)", padding:"3px 8px", borderRadius:20 }}>TRENDING</span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5">
+            {/* Row 1 — Lucky Number + Celebrity */}
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+              <div onClick={() => navigate("/lucky-number")} style={{ background:"linear-gradient(135deg,#1c1917,#44403c)", borderRadius:18, padding:14, cursor:"pointer", border:"1px solid rgba(251,191,36,0.25)", position:"relative", overflow:"hidden" }}>
+                <div style={{ position:"absolute", top:-12, right:-12, fontSize:60, opacity:0.12 }}>🔢</div>
+                <div style={{ fontSize:28, marginBottom:6 }}>🔢</div>
+                <div className="hindi-title" style={{ fontSize:13, color:"#fbbf24", fontWeight:800, marginBottom:3 }}>Daily Lucky Number</div>
+                <div className="hindi-body" style={{ fontSize:10, color:"rgba(251,191,36,0.6)", lineHeight:1.5 }}>WhatsApp Status पर Share करें</div>
+                <div style={{ marginTop:8, fontSize:10, color:"#ea580c", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>10M+ Daily Shares →</div>
+              </div>
+              <div onClick={() => navigate("/celebrity-kundli")} style={{ background:"linear-gradient(135deg,#2e1065,#4c1d95)", borderRadius:18, padding:14, cursor:"pointer", border:"1px solid rgba(167,139,250,0.3)", position:"relative", overflow:"hidden" }}>
+                <div style={{ position:"absolute", top:-12, right:-12, fontSize:60, opacity:0.12 }}>⭐</div>
+                <div style={{ fontSize:28, marginBottom:6 }}>🌟</div>
+                <div className="hindi-title" style={{ fontSize:13, color:"#c4b5fd", fontWeight:800, marginBottom:3 }}>Celebrity Kundli Match</div>
+                <div className="hindi-body" style={{ fontSize:10, color:"rgba(196,181,253,0.65)", lineHeight:1.5 }}>Virat जैसी राशि है आपकी?</div>
+                <div style={{ marginTop:8, fontSize:10, color:"#a78bfa", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>Ultra Viral →</div>
+              </div>
+            </div>
+            {/* Row 2 — Personality + 2026 Prediction */}
+            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+              <div onClick={() => navigate("/birth-personality")} style={{ background:"linear-gradient(135deg,#0c4a6e,#0369a1)", borderRadius:18, padding:14, cursor:"pointer", border:"1px solid rgba(56,189,248,0.25)", position:"relative", overflow:"hidden" }}>
+                <div style={{ position:"absolute", top:-12, right:-12, fontSize:60, opacity:0.12 }}>🧿</div>
+                <div style={{ fontSize:28, marginBottom:6 }}>🧿</div>
+                <div className="hindi-title" style={{ fontSize:13, color:"#7dd3fc", fontWeight:800, marginBottom:3 }}>Birth Personality</div>
+                <div className="hindi-body" style={{ fontSize:10, color:"rgba(125,211,252,0.65)", lineHeight:1.5 }}>जन्म तारीख से जानें खुद को</div>
+                <div style={{ marginTop:8, fontSize:10, color:"#38bdf8", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>Like Meesho Viral →</div>
+              </div>
+              <div onClick={() => navigate("/prediction-2026")} style={{ background:"linear-gradient(135deg,#78350f,#b45309)", borderRadius:18, padding:14, cursor:"pointer", border:"1px solid rgba(251,191,36,0.3)", position:"relative", overflow:"hidden" }}>
+                <div style={{ position:"absolute", top:-12, right:-12, fontSize:60, opacity:0.12 }}>🔮</div>
+                <div style={{ fontSize:28, marginBottom:6 }}>🔮</div>
+                <div className="hindi-title" style={{ fontSize:13, color:"#fbbf24", fontWeight:800, marginBottom:3 }}>2026 Prediction Poster</div>
+                <div className="hindi-body" style={{ fontSize:10, color:"rgba(251,191,36,0.6)", lineHeight:1.5 }}>Instagram Story + Watermark</div>
+                <div style={{ marginTop:8, fontSize:10, color:"#f59e0b", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>200+ Impressions/Share →</div>
+              </div>
+            </div>
+            {/* Row 3 — Challenge (full width) */}
+            <div onClick={() => navigate("/challenge")} style={{ background:"linear-gradient(135deg,#450a0a,#7f1d1d,#b45309)", borderRadius:18, padding:"14px 16px", cursor:"pointer", border:"1px solid rgba(251,191,36,0.35)", position:"relative", overflow:"hidden", display:"flex", alignItems:"center", gap:14 }}>
+              <div style={{ position:"absolute", right:-10, top:"50%", transform:"translateY(-50%)", fontSize:80, opacity:0.1 }}>🔥</div>
+              <div style={{ fontSize:36 }}>🔥</div>
+              <div style={{ flex:1 }}>
+                <div className="hindi-title" style={{ fontSize:14, color:"#fbbf24", fontWeight:900, marginBottom:2 }}>#SankaTaranChallenge</div>
+                <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.75)", lineHeight:1.5 }}>अपनी राशि का 2026 भाग्य देखो → Tag करो 3 दोस्तों को</div>
+                <div style={{ marginTop:6, fontSize:10, color:"#ea580c", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>Viral Chain शुरू करें →</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* ── Founder's Note strip ── */}
         <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div
