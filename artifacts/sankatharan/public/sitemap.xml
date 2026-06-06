@@ -523,4 +523,27 @@
     <priority>0.80</priority>
   </url>
 
+  <!-- ── June 2026 SEO pages ─────────────────────────────────────────────── -->
+
+  <url>
+    <loc>https://www.sankatharan.in/vastu.html</loc>
+    <lastmod>2026-06-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/baby-names.html</loc>
+    <lastmod>2026-06-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/rashifal-2026.html</loc>
+    <lastmod>2026-06-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
 </urlset>
