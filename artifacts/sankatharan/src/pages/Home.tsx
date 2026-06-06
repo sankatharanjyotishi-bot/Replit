@@ -10,6 +10,7 @@ import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOver
 import { openRazorpay, verifyPayment } from "@/lib/razorpay";
 import EmailCapture from "@/components/EmailCapture";
 import WhatsAppChannelCard from "@/components/WhatsAppChannelCard";
+import PushOptIn from "@/components/PushOptIn";
 import UrgencyBar from "@/components/UrgencyBar";
 import RelatedLinks from "@/components/RelatedLinks";
 import {
@@ -2039,6 +2040,9 @@ export default function Home() {
             </button>
           </div>
         )}
+
+        {/* Push notification opt-in banner — floats above bottom nav */}
+        <PushOptIn />
 
         {/* 12. Bottom Navigation — 5 items with floating AI center (56px, rises 16px) */}
         <nav
