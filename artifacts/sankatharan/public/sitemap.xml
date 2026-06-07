@@ -546,4 +546,50 @@
     <priority>0.95</priority>
   </url>
 
+  <!-- ── June 2026 new blog posts ───────────────────────────────────────── -->
+
+  <url>
+    <loc>https://www.sankatharan.in/blog/vivah-muhurat-2026.html</loc>
+    <lastmod>2026-06-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.92</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/blog/pitra-dosh.html</loc>
+    <lastmod>2026-06-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/blog/rahu-ketu-prabhav.html</loc>
+    <lastmod>2026-06-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/blog/kundli-dosh-nivarana.html</loc>
+    <lastmod>2026-06-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+
+  <!-- ── Missing blog posts (already exist, now indexed) ────────────────── -->
+
+  <url>
+    <loc>https://www.sankatharan.in/blog/kaal-sarp-dosh.html</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <url>
+    <loc>https://www.sankatharan.in/blog/numerology-ank-jyotish.html</loc>
+    <lastmod>2026-06-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
+
 </urlset>
