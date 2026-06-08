@@ -1155,6 +1155,7 @@ export default function Home() {
                 { name: "वास्तु",  icon: "🏠", bg: "linear-gradient(135deg,#f0fdf4,#bbf7d0)", action: () => navigate("/vastu") },
                 { name: "वॉलेट",   icon: "💰", bg: "linear-gradient(135deg,#fefce8,#fef08a)", action: () => navigate("/wallet") },
                 { name: "राशि",    icon: "🌙", bg: "linear-gradient(135deg,#f5f3ff,#ddd6fe)", action: () => navigate("/rashifal") },
+                { name: "Corporate", icon: "🏢", bg: "linear-gradient(135deg,#f1f5f9,#e2e8f0)", action: () => window.location.href = "/corporate.html" },
                 { name: "WhatsApp", icon: "💬", bg: "linear-gradient(135deg,#dcfce7,#86efac)", action: () => window.open("https://wa.me/919129224225", "_blank") },
                 { name: "प्रोफाइल",icon: "👤", bg: "linear-gradient(135deg,#fff1f2,#fecdd3)", action: () => navigate(user ? "/profile" : "/login") },
                 { name: "रेफर",    icon: "🎁", bg: "linear-gradient(135deg,#fff7ed,#fed7aa)", action: () => navigate(user ? "/profile" : "/login") },
