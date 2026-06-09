@@ -1187,41 +1187,107 @@ export default function Home() {
             </div>
           </div>
 
-          {/* AI Specialist Voice Agents */}
-          <div className="mt-4">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>🎙️ AI विशेषज्ञ</span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
-                style={{ color: "#ea580c", background: "#fff7ed", border: "1px solid rgba(185,28,28,0.12)" }}>VOICE AI</span>
+          {/* ══ AI Specialist Voice Agents — Premium dark panel ══ */}
+          <div className="mt-4 -mx-4 px-4 pt-5 pb-4 relative overflow-hidden" style={{
+            background: "linear-gradient(160deg,#0e0614 0%,#1a0a24 45%,#3b0f1f 100%)",
+          }}>
+            {/* Ambient glow orbs */}
+            <div style={{ position:"absolute",top:-50,right:-50,width:160,height:160,borderRadius:"50%",background:"radial-gradient(circle,rgba(234,88,12,0.2),transparent)",pointerEvents:"none" }}/>
+            <div style={{ position:"absolute",bottom:-30,left:-30,width:130,height:130,borderRadius:"50%",background:"radial-gradient(circle,rgba(127,29,29,0.3),transparent)",pointerEvents:"none" }}/>
+            {/* OM watermark */}
+            <div className="hindi-title" style={{ position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:130,color:"rgba(251,191,36,0.035)",pointerEvents:"none",lineHeight:1,userSelect:"none" }}>ॐ</div>
+
+            {/* Section header */}
+            <div className="flex items-center justify-between mb-4 relative z-10">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span style={{ fontSize:20 }}>🎙️</span>
+                  <span className="hindi-title font-black" style={{ fontSize:18,color:"#fde68a",textShadow:"0 0 24px rgba(251,191,36,0.4)" }}>
+                    AI विशेषज्ञ
+                  </span>
+                  {/* Live badge */}
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full"
+                    style={{ background:"rgba(34,197,94,0.15)",border:"1px solid rgba(34,197,94,0.35)",fontSize:8,fontWeight:800,color:"#4ade80",letterSpacing:.4 }}>
+                    <span style={{ width:5,height:5,borderRadius:"50%",background:"#22c55e",display:"inline-block",animation:"pulseDot 2s ease-in-out infinite" }}/>
+                    LIVE
+                  </span>
+                </div>
+                <p className="hindi-body" style={{ fontSize:10,color:"rgba(251,191,36,0.5)" }}>
+                  5 AI विशेषज्ञ · Voice Call · २४/७ उपलब्ध
+                </p>
+              </div>
+              <button
+                onClick={() => window.location.href = "/voice-agent.html"}
+                style={{ background:"linear-gradient(135deg,#7f1d1d,#ea580c)",color:"#fff",border:"none",borderRadius:99,padding:"7px 14px",fontSize:10,fontWeight:800,cursor:"pointer",boxShadow:"0 3px 14px rgba(234,88,12,0.45)",letterSpacing:.3,fontFamily:"Poppins,sans-serif",flexShrink:0 }}
+              >
+                🎤 VOICE AI
+              </button>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {[
-                { icon: "🔯", name: "कुंडली विशेषज्ञ AI", sub: "Kundli AI",     agent: "kundli",    bg: "linear-gradient(135deg,#fef3c7,#fde68a)" },
-                { icon: "💑", name: "विवाह परामर्श AI",  sub: "Vivah AI",      agent: "vivah",     bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)" },
-                { icon: "🏆", name: "करियर मार्गदर्शन AI", sub: "Career AI",  agent: "career",    bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)" },
-                { icon: "🪔", name: "पूजा विधि AI",       sub: "Puja AI",      agent: "puja",      bg: "linear-gradient(135deg,#fff7ed,#fed7aa)" },
-                { icon: "🏢", name: "Corporate Jyotish AI", sub: "Business AI", agent: "corporate", bg: "linear-gradient(135deg,#f1f5f9,#e2e8f0)" },
-              ].map((a, i) => (
+
+            {/* Agent cards */}
+            <div className="grid grid-cols-2 gap-2.5 relative z-10">
+              {([
+                { icon:"🔯", name:"कुंडली विशेषज्ञ AI", sub:"Kundli Analysis",  agent:"kundli",    iconBg:"linear-gradient(135deg,#fef3c7,#fde68a)", glow:"rgba(251,191,36,0.35)" },
+                { icon:"💑", name:"विवाह परामर्श AI",  sub:"Marriage Guidance", agent:"vivah",     iconBg:"linear-gradient(135deg,#fce7f3,#fbcfe8)", glow:"rgba(244,114,182,0.35)" },
+                { icon:"🏆", name:"करियर मार्गदर्शन AI",sub:"Career & Business", agent:"career",  iconBg:"linear-gradient(135deg,#dcfce7,#86efac)",  glow:"rgba(34,197,94,0.30)"  },
+                { icon:"🪔", name:"पूजा विधि AI",       sub:"Puja & Remedies",  agent:"puja",      iconBg:"linear-gradient(135deg,#fff7ed,#fed7aa)", glow:"rgba(234,88,12,0.35)"  },
+                { icon:"🏢", name:"Corporate Jyotish AI",sub:"Business Astro",  agent:"corporate", iconBg:"linear-gradient(135deg,#e0f2fe,#bae6fd)", glow:"rgba(56,189,248,0.30)" },
+              ] as const).map((a, i) => (
                 <div
                   key={i}
                   onClick={() => window.location.href = `/voice-agent.html?agent=${a.agent}`}
-                  className="flex flex-row items-center gap-2.5 bg-white rounded-2xl p-2.5 cursor-pointer transition-all hover:-translate-y-1 relative"
-                  style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.07)", border: "1px solid rgba(185,28,28,0.06)" }}
+                  className={i === 4 ? "col-span-2" : ""}
+                  style={{
+                    background:"rgba(255,255,255,0.06)",
+                    border:"1px solid rgba(255,255,255,0.1)",
+                    borderRadius:18,
+                    padding: i === 4 ? "12px 16px" : "14px 12px",
+                    cursor:"pointer",
+                    backdropFilter:"blur(6px)",
+                    transition:"all .2s",
+                    display: i === 4 ? "flex" : "block",
+                    alignItems: i === 4 ? "center" : undefined,
+                    gap: i === 4 ? 14 : undefined,
+                    position:"relative",
+                    overflow:"hidden",
+                  }}
                   data-testid={`ai-agent-${a.agent}`}
+                  onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.boxShadow = `0 0 0 1.5px ${a.glow}, 0 6px 28px ${a.glow}`; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.boxShadow = "none"; }}
+                  onPointerDown={e => { (e.currentTarget as HTMLDivElement).style.transform="scale(0.97)"; }}
+                  onPointerUp={e => { (e.currentTarget as HTMLDivElement).style.transform="scale(1)"; }}
                 >
-                  <div className="absolute top-1.5 right-1.5">
-                    <span className="text-[7px] font-bold px-1 py-0.5 rounded-full text-white"
-                      style={{ background: "linear-gradient(90deg,#7f1d1d,#ea580c)" }}>AI</span>
+                  {/* Subtle inner glow top-right */}
+                  <div style={{ position:"absolute",top:-20,right:-20,width:60,height:60,borderRadius:"50%",background:`radial-gradient(circle,${a.glow},transparent)`,pointerEvents:"none" }}/>
+
+                  {/* Icon */}
+                  <div style={{ width:46,height:46,borderRadius:14,background:a.iconBg,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,marginBottom: i===4?0:10,flexShrink:0,boxShadow:`0 4px 14px ${a.glow}` }}>
+                    {a.icon}
                   </div>
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
-                    style={{ background: a.bg }}>{a.icon}</div>
-                  <div className="min-w-0">
-                    <p className="hindi-body text-[10px] font-bold leading-tight truncate" style={{ color: "#7f1d1d" }}>{a.name}</p>
-                    <p className="text-[9px] text-orange-400 mt-0.5 font-semibold">Voice Call →</p>
+
+                  <div style={{ flex: i===4?1:undefined }}>
+                    <p className="hindi-body font-bold" style={{ color:"#fde68a",fontSize: i===4?12:11.5,lineHeight:1.3,marginBottom:3 }}>{a.name}</p>
+                    <p style={{ color:"rgba(255,255,255,0.38)",fontSize:9,fontFamily:"Poppins,sans-serif" }}>{a.sub}</p>
+                    <div style={{ display:"flex",alignItems:"center",gap:6,marginTop:8 }}>
+                      <span style={{ width:6,height:6,borderRadius:"50%",background:"#22c55e",display:"inline-block",flexShrink:0,boxShadow:"0 0 6px #22c55e" }}/>
+                      <span style={{ color:"rgba(255,255,255,0.5)",fontSize:9,fontFamily:"Poppins,sans-serif" }}>Voice Call →</span>
+                    </div>
                   </div>
+
+                  {/* AI pill */}
+                  <span style={{ position:"absolute",top:8,right:8,background:"linear-gradient(90deg,#7f1d1d,#ea580c)",color:"#fff",fontSize:7,fontWeight:800,padding:"2px 7px",borderRadius:99,letterSpacing:.3,fontFamily:"Poppins,sans-serif" }}>AI</span>
                 </div>
               ))}
             </div>
+
+            {/* Bottom CTA bar */}
+            <button
+              onClick={() => window.location.href = "/voice-agent.html"}
+              className="w-full mt-3 relative z-10 hindi-title"
+              style={{ background:"linear-gradient(135deg,rgba(127,29,29,0.75),rgba(234,88,12,0.75))",color:"#fde68a",border:"1px solid rgba(251,191,36,0.2)",borderRadius:16,padding:"13px 16px",fontSize:13,fontWeight:800,cursor:"pointer",backdropFilter:"blur(6px)",letterSpacing:.3,boxShadow:"0 4px 20px rgba(234,88,12,0.25)" }}
+            >
+              🎙️ अभी Voice Call करें — पहले ५ मिनट मुफ्त
+            </button>
           </div>
 
           {/* Extra services — visible when "सभी देखें" tapped */}
