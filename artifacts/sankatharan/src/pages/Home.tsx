@@ -189,6 +189,47 @@ function isUnlocked(): boolean {
   } catch { return false; }
 }
 
+type SessionMemory = { name?: string; rashi?: string; concern?: string };
+
+function loadMemory(): SessionMemory {
+  try { return JSON.parse(localStorage.getItem("sk_memory") || "{}"); } catch { return {}; }
+}
+function saveMemory(m: SessionMemory) {
+  try { localStorage.setItem("sk_memory", JSON.stringify(m)); } catch {}
+}
+
+const RASHIS = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"];
+const CONCERNS: [RegExp, string][] = [
+  [/करियर|नौकरी|job|career/i, "करियर"],
+  [/विवाह|शादी|marriage/i,    "विवाह"],
+  [/धन|पैसा|money|व्यापार/i,  "धन"],
+  [/स्वास्थ्य|बीमारी|health/i,"स्वास्थ्य"],
+  [/संतान|बच्चा|child/i,      "संतान"],
+  [/प्रेम|love|रिश्ता/i,       "प्रेम"],
+];
+
+function extractMemory(userMsg: string, aiMsg: string, cur: SessionMemory): SessionMemory | null {
+  const u = { ...cur };
+  let changed = false;
+  const combined = userMsg + " " + aiMsg;
+
+  if (!u.name) {
+    const m = combined.match(/(?:मेरा नाम|नाम है)\s+([^\s।,।]{2,15})/);
+    if (m) { u.name = m[1].replace(/\s*जी\s*$/, "").trim(); changed = true; }
+  }
+  if (!u.rashi) {
+    for (const r of RASHIS) {
+      if (combined.includes(r)) { u.rashi = r; changed = true; break; }
+    }
+  }
+  if (!u.concern) {
+    for (const [re, label] of CONCERNS) {
+      if (re.test(userMsg)) { u.concern = label; changed = true; break; }
+    }
+  }
+  return changed ? u : null;
+}
+
 async function createConversation(title: string, token: string): Promise<{ id: number }> {
   const res = await fetch("/api/openai/conversations", {
     method: "POST",
@@ -251,6 +292,7 @@ export default function Home() {
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [conversationId, setConversationId] = useState<number | null>(null);
+  const [sessionMemory, setSessionMemory] = useState<SessionMemory>(loadMemory);
   const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [rahuLabel, setRahuLabel] = useState(() => _rahuLabel());
@@ -443,6 +485,7 @@ export default function Home() {
     }
 
     let convId = conversationId;
+    const isFirstMsg = !convId;
     if (!convId) {
       try {
         const conv = await createConversation("AI पंडित जी संवाद", token);
@@ -454,20 +497,35 @@ export default function Home() {
       }
     }
 
+    // Inject remembered context into first message of the session
+    let messageContent = content;
+    if (isFirstMsg && (sessionMemory.name || sessionMemory.rashi || sessionMemory.concern)) {
+      const parts: string[] = [];
+      if (sessionMemory.name)    parts.push(`नाम: ${sessionMemory.name}`);
+      if (sessionMemory.rashi)   parts.push(`राशि: ${sessionMemory.rashi}`);
+      if (sessionMemory.concern) parts.push(`विषय: ${sessionMemory.concern}`);
+      messageContent = `[पिछली बातचीत से — ${parts.join(", ")}]\n\n${content}`;
+    }
+
     const botMsgId = `bot-${Date.now()}`;
     setChatMessages((prev) => [
       ...prev,
       { id: botMsgId, role: "assistant", content: "" },
     ]);
 
+    let fullResponse = "";
     try {
-      for await (const chunk of streamMessage(convId, content, token)) {
+      for await (const chunk of streamMessage(convId, messageContent, token)) {
+        fullResponse += chunk;
         setChatMessages((prev) =>
           prev.map((m) =>
             m.id === botMsgId ? { ...m, content: m.content + chunk } : m
           )
         );
       }
+      // Extract name / rashi / concern from this exchange and persist
+      const updated = extractMemory(content, fullResponse, sessionMemory);
+      if (updated) { setSessionMemory(updated); saveMemory(updated); }
     } catch {
       setChatMessages((prev) =>
         prev.map((m) =>
@@ -2144,12 +2202,28 @@ export default function Home() {
           >
             🤖
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <h4 className="hindi-title text-white text-sm font-bold leading-tight">AI पंडित जी</h4>
-            <p className="text-white/80 text-[11px] flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
-              अभी आपसे बात कर सकते हैं 🙏
-            </p>
+            {(sessionMemory.name || sessionMemory.rashi || sessionMemory.concern) ? (
+              <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+                  style={{ background: "rgba(251,191,36,0.25)", color: "#fde68a" }}>🧠 याद है</span>
+                {sessionMemory.name && (
+                  <span className="text-[9px] text-white/70">{sessionMemory.name}</span>
+                )}
+                {sessionMemory.rashi && (
+                  <span className="text-[9px] text-white/70">· {sessionMemory.rashi} राशि</span>
+                )}
+                {sessionMemory.concern && (
+                  <span className="text-[9px] text-white/60">· {sessionMemory.concern}</span>
+                )}
+              </div>
+            ) : (
+              <p className="text-white/80 text-[11px] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-400 inline-block" />
+                अभी आपसे बात कर सकते हैं 🙏
+              </p>
+            )}
           </div>
           <button
             onClick={() => setChatOpen(false)}
