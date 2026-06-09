@@ -8,6 +8,7 @@
   "theme_color": "#7f1d1d",
   "orientation": "portrait",
   "lang": "hi",
+  "categories": ["lifestyle", "spirituality"],
   "icons": [
     {
       "src": "/icon-192.svg",
