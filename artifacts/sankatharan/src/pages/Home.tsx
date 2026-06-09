@@ -1106,39 +1106,60 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Wide cards row */}
-          <div className="grid grid-cols-2 gap-3 mt-3">
-            <div
-              className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer relative transition-all hover:-translate-y-1"
-              style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
-              onClick={openChat}
-              data-testid="service-ai-acharya"
-            >
-              <div className="absolute top-1.5 right-2">
-                <span className="text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full"
-                  style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>NEW AI</span>
-              </div>
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-                style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>🤖</div>
-              <div>
-                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI पंडित जी</p>
-                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>त्वरित पूजा</p>
-                <p className="text-[10px] text-orange-500 mt-0.5">Free Chat</p>
-              </div>
+          {/* AI पंडित जी — full width */}
+          <div
+            className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer relative transition-all hover:-translate-y-1 mt-3"
+            style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
+            onClick={openChat}
+            data-testid="service-ai-acharya"
+          >
+            <div className="absolute top-1.5 right-2">
+              <span className="text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full"
+                style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>FREE AI</span>
             </div>
-            <div
-              className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
-              style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
-              onClick={() => window.open("https://wa.me/919129224225?text=नमस्ते!%20पंडित%20बुकिंग%20चाहिए।", "_blank")}
-              data-testid="service-pandit"
-            >
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-                style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🙏</div>
-              <div>
-                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>पंडित जी</p>
-                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>बुक करें</p>
-                <p className="text-[10px] text-orange-500 mt-0.5">Book Pandit</p>
-              </div>
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+              style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>🤖</div>
+            <div>
+              <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI पंडित जी — Free Chat</p>
+              <p className="hindi-body text-[10px] leading-tight mt-0.5" style={{ color: "#9ca3af" }}>ज्योतिष · पूजा · राशिफल · उपाय</p>
+              <p className="text-[10px] text-orange-500 mt-0.5">अभी पूछें →</p>
+            </div>
+          </div>
+
+          {/* AI Specialist Voice Agents */}
+          <div className="mt-4">
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>🎙️ AI विशेषज्ञ</span>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                style={{ color: "#ea580c", background: "#fff7ed", border: "1px solid rgba(185,28,28,0.12)" }}>VOICE AI</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { icon: "🔯", name: "कुंडली विशेषज्ञ AI", sub: "Kundli AI",     agent: "kundli",    bg: "linear-gradient(135deg,#fef3c7,#fde68a)" },
+                { icon: "💑", name: "विवाह परामर्श AI",  sub: "Vivah AI",      agent: "vivah",     bg: "linear-gradient(135deg,#fce7f3,#fbcfe8)" },
+                { icon: "🏆", name: "करियर मार्गदर्शन AI", sub: "Career AI",  agent: "career",    bg: "linear-gradient(135deg,#dcfce7,#bbf7d0)" },
+                { icon: "🪔", name: "पूजा विधि AI",       sub: "Puja AI",      agent: "puja",      bg: "linear-gradient(135deg,#fff7ed,#fed7aa)" },
+                { icon: "🏢", name: "Corporate Jyotish AI", sub: "Business AI", agent: "corporate", bg: "linear-gradient(135deg,#f1f5f9,#e2e8f0)" },
+              ].map((a, i) => (
+                <div
+                  key={i}
+                  onClick={() => window.location.href = `/voice-agent.html?agent=${a.agent}`}
+                  className="flex flex-row items-center gap-2.5 bg-white rounded-2xl p-2.5 cursor-pointer transition-all hover:-translate-y-1 relative"
+                  style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.07)", border: "1px solid rgba(185,28,28,0.06)" }}
+                  data-testid={`ai-agent-${a.agent}`}
+                >
+                  <div className="absolute top-1.5 right-1.5">
+                    <span className="text-[7px] font-bold px-1 py-0.5 rounded-full text-white"
+                      style={{ background: "linear-gradient(90deg,#7f1d1d,#ea580c)" }}>AI</span>
+                  </div>
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
+                    style={{ background: a.bg }}>{a.icon}</div>
+                  <div className="min-w-0">
+                    <p className="hindi-body text-[10px] font-bold leading-tight truncate" style={{ color: "#7f1d1d" }}>{a.name}</p>
+                    <p className="text-[9px] text-orange-400 mt-0.5 font-semibold">Voice Call →</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 
