@@ -581,7 +581,14 @@ if (!isConfigured) {
 async function initVapi() {
   if (vapi) return vapi;
   try {
-    const { default: Vapi } = await import('https://cdn.jsdelivr.net/npm/@vapi-ai/web@latest/dist/index.js');
+    // esm.sh transpiles the npm package into a clean browser ES module
+    let Vapi;
+    try {
+      ({ default: Vapi } = await import('https://esm.sh/@vapi-ai/web'));
+    } catch {
+      // fallback: pinned version via jsDelivr ESM path
+      ({ default: Vapi } = await import('https://cdn.jsdelivr.net/npm/@vapi-ai/web@2.0.0/+esm'));
+    }
     vapi = new Vapi(VAPI_PUBLIC_KEY);
 
     vapi.on('call-start', () => {
