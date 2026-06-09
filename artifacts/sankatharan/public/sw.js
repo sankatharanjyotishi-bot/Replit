@@ -1,4 +1,4 @@
-const CACHE = "sankatharan-v5";
+const CACHE = "sankatharan-v6";
 const FONT_CACHE = "sankatharan-fonts-v2";
 
 // Shell assets to pre-cache on install — includes LCP images for instant repeat visits
@@ -10,6 +10,9 @@ const SHELL = [
   "/kundli.html", "/panchang.html",
   "/voice-agent.html", "/tarot.html",
   "/vastu.html",
+  // Additional pages
+  "/horoscope.html", "/upay.html", "/matching.html",
+  "/numerology.html", "/ai-acharya-premium.html",
 ];
 
 // ── Install: pre-cache the app shell ─────────────────────────────────────────
