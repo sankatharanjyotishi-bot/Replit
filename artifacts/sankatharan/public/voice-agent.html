@@ -226,6 +226,42 @@ main::-webkit-scrollbar{display:none}
 .send-btn:hover{transform:scale(1.07)}
 .send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 
+/* ── Post-call summary card ── */
+.summary-card{
+  background:linear-gradient(160deg,rgba(34,197,94,0.08) 0%,rgba(15,23,42,0.7) 100%);
+  border:1px solid rgba(34,197,94,0.2);
+  border-radius:22px;padding:20px;display:none;
+  animation:summaryIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.summary-card.show{display:block}
+@keyframes summaryIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.summary-header{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.summary-icon{font-size:22px}
+.summary-title{font-family:'Noto Serif Devanagari',serif;font-size:14px;font-weight:800;color:#86efac}
+.summary-subtitle{font-size:10px;color:rgba(134,239,172,0.6);margin-top:1px}
+.summary-rows{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.summary-row{display:flex;gap:10px;align-items:flex-start}
+.summary-label{font-size:10px;font-weight:700;color:rgba(251,191,36,0.7);min-width:58px;padding-top:1px;letter-spacing:.02em;text-transform:uppercase}
+.summary-value{font-family:'Noto Sans Devanagari',sans-serif;font-size:12.5px;color:#e2e8f0;line-height:1.55;flex:1}
+.summary-divider{height:1px;background:rgba(255,255,255,0.05);margin:4px 0 12px}
+.summary-actions{display:flex;gap:8px}
+.wa-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 14px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  font-family:'Noto Sans Devanagari',sans-serif;
+  font-size:13px;font-weight:700;color:#fff;
+  box-shadow:0 4px 16px rgba(34,197,94,0.25);transition:transform .2s;
+}
+.wa-btn:hover{transform:scale(1.02)}
+.recall-btn{
+  padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);
+  background:rgba(255,255,255,0.04);cursor:pointer;
+  font-family:'Noto Sans Devanagari',sans-serif;
+  font-size:12px;color:rgba(226,232,240,0.6);transition:all .2s;
+}
+.recall-btn:hover{background:rgba(255,255,255,0.08);color:#e2e8f0}
+
 /* ── Toast ── */
 #toast{
   position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
@@ -374,6 +410,26 @@ main::-webkit-scrollbar{display:none}
     </div>
   </div>
 
+  <!-- ── Post-call summary ── -->
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-header">
+      <div class="summary-icon">📋</div>
+      <div>
+        <div class="summary-title">बातचीत का सारांश</div>
+        <div class="summary-subtitle">AI पंडित जी की सलाह — WhatsApp पर सेव करें</div>
+      </div>
+    </div>
+    <div class="summary-rows" id="summaryRows"></div>
+    <div class="summary-divider"></div>
+    <div class="summary-actions">
+      <button class="wa-btn" id="waSendBtn" onclick="sendToWhatsApp()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp पर भेजें
+      </button>
+      <button class="recall-btn" onclick="startCall()">🔄 दोबारा</button>
+    </div>
+  </div>
+
   <!-- ── Text fallback ── -->
   <div class="text-card">
     <div class="section-hd">टाइप करके पूछें</div>
@@ -488,6 +544,8 @@ let muted = false;
 let timerInterval = null;
 let seconds = 0;
 let pendingTopic = null;
+let transcriptLog = []; // {role, text}
+let lastSummary = null;
 
 // ─────────────────────────────────────────────────────────────────
 // ██  DOM REFS
@@ -529,6 +587,8 @@ async function initVapi() {
     vapi.on('call-start', () => {
       connecting.classList.remove('show');
       callActive = true;
+      transcriptLog = [];
+      document.getElementById('summaryCard').classList.remove('show');
       ring.className = 'ring active';
       onlineDot.className = 'online-dot busy';
       startBtn.style.display = 'none';
@@ -553,7 +613,19 @@ async function initVapi() {
       callHint.textContent = 'दोबारा कॉल करने के लिए दबाएं';
       callTimer.style.visibility = 'hidden';
       connecting.classList.remove('show');
-      toast('🙏 कॉल समाप्त — धन्यवाद!');
+      toast('🙏 कॉल समाप्त — सारांश तैयार हो रहा है…', 2000);
+
+      // Show summary card and auto-send to WhatsApp after short delay
+      if (transcriptLog.length > 1) {
+        setTimeout(() => {
+          lastSummary = buildSummary(transcriptLog);
+          renderSummaryCard(lastSummary);
+          document.getElementById('summaryCard').classList.add('show');
+          document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          // Auto-open WhatsApp after 2.5 more seconds
+          setTimeout(() => sendToWhatsApp(), 2500);
+        }, 800);
+      }
     });
 
     vapi.on('speech-start', () => {
@@ -660,12 +732,112 @@ window.startCallWithTopic = function(topic) {
 // ██  TRANSCRIPT HELPERS
 // ─────────────────────────────────────────────────────────────────
 function addTranscriptMsg(role, text) {
+  transcriptLog.push({ role, text });
   const div = document.createElement('div');
   div.className = 'tx-msg ' + (role === 'user' ? 'user' : 'ai');
   div.textContent = text;
   txLog.appendChild(div);
   transcriptWrap.scrollTop = transcriptWrap.scrollHeight;
 }
+
+// ─────────────────────────────────────────────────────────────────
+// ██  POST-CALL SUMMARY
+// ─────────────────────────────────────────────────────────────────
+function buildSummary(log) {
+  const aiText  = log.filter(m => m.role !== 'user').map(m => m.text).join(' ');
+  const userText = log.filter(m => m.role === 'user').map(m => m.text).join(' ');
+  const combined = userText + ' ' + aiText;
+
+  // ── Problem ──────────────────────────────────────────────────
+  const PROBLEMS = [
+    [/मंगल दोष/,          'मंगल दोष'],
+    [/कालसर्प/,            'कालसर्प दोष'],
+    [/पितृ दोष/,           'पितृ दोष'],
+    [/नाड़ी दोष/,           'नाड़ी दोष'],
+    [/करियर|नौकरी/,        'करियर की चिंता'],
+    [/विवाह|शादी/,         'विवाह विलंब'],
+    [/धन|पैसा|व्यापार/,    'आर्थिक समस्या'],
+    [/स्वास्थ्य|बीमारी/,   'स्वास्थ्य'],
+    [/संतान|बच्चा/,        'संतान सुख'],
+    [/प्रेम|रिश्ता/,        'प्रेम जीवन'],
+    [/वास्तु/,              'वास्तु दोष'],
+  ];
+  let problem = null;
+  for (const [re, label] of PROBLEMS) {
+    if (re.test(combined)) { problem = label; break; }
+  }
+  if (!problem && log.length > 0) {
+    // Fallback: first user message topic
+    const first = log.find(m => m.role === 'user');
+    if (first) problem = first.text.substring(0, 40).replace(/\?$/, '').trim();
+  }
+
+  // ── Remedy ───────────────────────────────────────────────────
+  let upay = null;
+  const upayMatch = aiText.match(/उपाय[:\s—–]*([^।\n]{10,80})/);
+  if (upayMatch) upay = upayMatch[1].trim();
+  if (!upay) {
+    const doMatch = aiText.match(/(?:करें|पूजा|व्रत|दान|पहनें|जाप)[^।\n]{5,60}/);
+    if (doMatch) upay = doMatch[0].trim();
+  }
+
+  // ── Mantra ───────────────────────────────────────────────────
+  let mantra = null;
+  const mantraM = aiText.match(/ॐ[^।\n]{3,50}(?:नमः|स्वाहा|नमस्तुभ्यं|फट्)/);
+  if (mantraM) mantra = mantraM[0].trim();
+  if (!mantra) {
+    const mantraKeyM = aiText.match(/मंत्र[:\s—–]*([^।\n]{5,60})/);
+    if (mantraKeyM) mantra = mantraKeyM[1].trim();
+  }
+
+  // ── Next step ────────────────────────────────────────────────
+  let nextStep = null;
+  const aiLines = aiText.split(/[।\n]+/).map(s => s.trim()).filter(Boolean);
+  for (let i = aiLines.length - 1; i >= 0; i--) {
+    if (/करें|दान|पहनें|जाप|पढ़ें|लगाएं|रखें|शुरू/.test(aiLines[i]) && aiLines[i].length > 10) {
+      nextStep = aiLines[i]; break;
+    }
+  }
+  if (!nextStep && aiLines.length > 0) nextStep = aiLines[aiLines.length - 1];
+
+  return { problem, upay, mantra, nextStep };
+}
+
+function renderSummaryCard(s) {
+  const rows = document.getElementById('summaryRows');
+  rows.innerHTML = '';
+  const items = [
+    { label: 'समस्या', value: s.problem },
+    { label: 'उपाय',   value: s.upay    },
+    { label: 'मंत्र',  value: s.mantra  },
+    { label: 'अगला',   value: s.nextStep },
+  ];
+  for (const { label, value } of items) {
+    if (!value) continue;
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.innerHTML = `<span class="summary-label">${label}</span><span class="summary-value">${value}</span>`;
+    rows.appendChild(row);
+  }
+}
+
+function buildWhatsAppText(s) {
+  const date = new Date().toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  let msg = `🪔 *संकटहरण — AI पंडित जी*\nआपकी आज की बातचीत का सारांश (${date}):\n\n`;
+  if (s.problem)  msg += `*समस्या:* ${s.problem}\n`;
+  if (s.upay)     msg += `*उपाय:* ${s.upay}\n`;
+  if (s.mantra)   msg += `*मंत्र:* ${s.mantra}\n`;
+  if (s.nextStep) msg += `*अगला कदम:* ${s.nextStep}\n`;
+  msg += `\n🙏 दोबारा मार्गदर्शन के लिए:\nwww.sankatharan.in`;
+  return msg;
+}
+
+window.sendToWhatsApp = function() {
+  if (!lastSummary) return;
+  const text = buildWhatsAppText(lastSummary);
+  const url  = 'https://wa.me/?text=' + encodeURIComponent(text);
+  window.open(url, '_blank');
+};
 
 // ─────────────────────────────────────────────────────────────────
 // ██  TEXT FALLBACK (uses existing OpenAI API)
