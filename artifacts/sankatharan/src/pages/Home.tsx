@@ -303,7 +303,7 @@ export default function Home() {
   });
   const [showPaywall, setShowPaywall]   = useState(false);
   const [rzpLoading,  setRzpLoading]   = useState(false);
-  const [paywallPlan, setPaywallPlan]   = useState<"day"|"month">("day");
+  const [paywallPlan, setPaywallPlan]   = useState<"micro"|"wallet"|"month">("micro");
   const [showSticky, setShowSticky] = useState(false);
   const [competitorBannerVis, setCompetitorBannerVis] = useState(true);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
@@ -435,26 +435,29 @@ export default function Home() {
     ]);
   };
 
+  const PLAN_META = {
+    micro:  { days: 1,  amount: 19,  product: "micro_pack",   label: "AI पंडित जी — ३ मिनट पैक"    },
+    wallet: { days: 7,  amount: 99,  product: "wallet_pack",  label: "AI पंडित जी — वॉलेट ₹99"     },
+    month:  { days: 30, amount: 49,  product: "month_pass",   label: "AI पंडित जी — ३० दिन Unlimited" },
+  } as const;
+
   const handleRazorpayPay = async () => {
-    const days    = paywallPlan === "day" ? 1 : 30;
-    const amount  = paywallPlan === "day" ? 29 : 199;
-    const product = paywallPlan === "day" ? "day_pass" : "month_pass";
+    const { days, amount, product, label } = PLAN_META[paywallPlan];
     setRzpLoading(true);
     try {
       await openRazorpay({
         amount,
         product,
-        description: paywallPlan === "day" ? "AI पंडित जी — 1 दिन Unlimited" : "AI पंडित जी — 30 दिन Unlimited",
+        description: label,
         onSuccess: async (response) => {
           try {
             const res = await verifyPayment({ ...response, product });
             if (res.success) handleUnlock(days);
-          } catch { handleUnlock(days); }   // grant on verify failure to avoid friction
+          } catch { handleUnlock(days); }
         },
         onDismiss: () => setRzpLoading(false),
       });
     } catch {
-      // Razorpay not configured — fall back to UPI deep-link
       window.location.href = `upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=${amount}&cu=INR&tn=AI+Acharya`;
     } finally {
       setRzpLoading(false);
@@ -2259,19 +2262,19 @@ export default function Home() {
               )}
               {(msg.type === "upsell" || msg.type === "paywall") ? (
                 <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 16, padding: "14px", width: "100%" }}>
-                  <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>🔒 ३ मुफ्त प्रश्न समाप्त!</p>
+                  <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>⏱️ आज के ५ मुफ्त मिनट समाप्त!</p>
                   <p className="hindi-body" style={{ color: "#374151", fontSize: 11.5, marginBottom: 10, lineHeight: 1.6 }}>
-                    ₹29 में आज पूरा दिन AI पंडित जी से बात करें — एक चाय से भी सस्ता ☕
+                    मात्र ₹19 में ३ मिनट और पाएं — एकदम आसान, कोई subscription नहीं ✨
                   </p>
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <button
-                      onClick={() => setShowPaywall(true)}
+                      onClick={() => { setPaywallPlan("micro"); setShowPaywall(true); }}
                       style={{ width: "100%", padding: "10px", borderRadius: 12, border: "none",
                         background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff",
                         fontSize: 13, fontWeight: 700, cursor: "pointer",
                         fontFamily: "'Noto Serif Devanagari',serif" }}
                     >
-                      🔓 ₹29 में Unlock करें — आज पूरा दिन
+                      🔓 ₹19 में ३ मिनट और पाएं
                     </button>
                     <button
                       onClick={() => { setChatOpen(false); navigate("/free-kundli"); }}
@@ -2328,7 +2331,7 @@ export default function Home() {
               {/* Header */}
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
                 <p className="hindi-title" style={{ fontSize:16, fontWeight:900, color:"#7f1d1d", margin:0 }}>
-                  🔒 ३ मुफ्त प्रश्न समाप्त!
+                  ⏱️ ५ मिनट मुफ्त समाप्त!
                 </p>
                 <button
                   onClick={() => setShowPaywall(false)}
@@ -2337,33 +2340,47 @@ export default function Home() {
                 >✕</button>
               </div>
               <p className="hindi-body" style={{ fontSize:11.5, color:"#6b7280", marginBottom:16, lineHeight:1.7 }}>
-                AI पंडित जी से असीमित प्रश्न पूछें — ज्योतिष, पूजा, उपाय, कुंडली — सब कुछ बिना रुकावट 🙏
+                AI पंडित जी से ज्योतिष, पूजा, उपाय, कुंडली — जो मन में आए बिना रुकावट 🙏
               </p>
 
-              {/* Plan cards */}
-              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
+              {/* Plan cards — 3 options */}
+              <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:16 }}>
                 {([
-                  { key:"day",   price:"₹29",  label:"१ दिन",  sub:"आज पूरा दिन",  badge:"सबसे लोकप्रिय" },
-                  { key:"month", price:"₹199", label:"३० दिन", sub:"महीने भर",       badge:""               },
+                  { key:"micro",  price:"₹19",  label:"३ मिनट पैक",     sub:"बस एक बार आज़माएं",   badge:"नया",            rate:""            },
+                  { key:"wallet", price:"₹99",  label:"वॉलेट क्रेडिट",  sub:"₹11/मिनट · ~९ मिनट", badge:"",               rate:"₹11/मिनट"    },
+                  { key:"month",  price:"₹49",  label:"महीने भर",        sub:"Unlimited · ३० दिन",  badge:"सबसे किफायती",   rate:"Unlimited"   },
                 ] as const).map(plan => (
                   <div
                     key={plan.key}
                     onClick={() => setPaywallPlan(plan.key)}
                     style={{ border:`2px solid ${paywallPlan===plan.key?"#b91c1c":"#e5e7eb"}`,
-                      borderRadius:14, padding:"14px 10px", cursor:"pointer", textAlign:"center",
-                      background:paywallPlan===plan.key?"#fff7ed":"#fff", position:"relative",
+                      borderRadius:14, padding:"12px 14px", cursor:"pointer",
+                      background:paywallPlan===plan.key?"#fff7ed":"#fff",
+                      display:"flex", alignItems:"center", gap:12, position:"relative",
                       transition:"all .15s" }}
                   >
                     {plan.badge && (
-                      <div style={{ position:"absolute", top:-10, left:"50%", transform:"translateX(-50%)",
-                        background:"#b91c1c", color:"#fff", fontSize:8.5, padding:"2px 10px",
+                      <div style={{ position:"absolute", top:-9, right:12,
+                        background: plan.key==="month" ? "#15803d" : "#b91c1c",
+                        color:"#fff", fontSize:8, padding:"2px 8px",
                         borderRadius:99, fontFamily:"Poppins,sans-serif", whiteSpace:"nowrap", letterSpacing:.3 }}>
                         {plan.badge}
                       </div>
                     )}
-                    <div className="hindi-title" style={{ fontSize:20, fontWeight:900, color:"#b91c1c" }}>{plan.price}</div>
-                    <div className="hindi-body" style={{ fontSize:12, fontWeight:700, color:"#111" }}>{plan.label}</div>
-                    <div className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginTop:2 }}>{plan.sub}</div>
+                    <div style={{ width:18, height:18, borderRadius:"50%",
+                      border:`2px solid ${paywallPlan===plan.key?"#b91c1c":"#d1d5db"}`,
+                      background:paywallPlan===plan.key?"#b91c1c":"transparent",
+                      flexShrink:0, transition:"all .15s" }} />
+                    <div style={{ flex:1 }}>
+                      <div style={{ display:"flex", alignItems:"baseline", gap:6 }}>
+                        <span className="hindi-title" style={{ fontSize:18, fontWeight:900, color:"#b91c1c" }}>{plan.price}</span>
+                        <span className="hindi-body" style={{ fontSize:11, fontWeight:700, color:"#111" }}>{plan.label}</span>
+                      </div>
+                      <div className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginTop:1 }}>{plan.sub}</div>
+                    </div>
+                    {plan.rate && (
+                      <div style={{ fontSize:9, color:"#9ca3af", fontFamily:"Poppins,sans-serif", textAlign:"right", flexShrink:0 }}>{plan.rate}</div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -2381,12 +2398,12 @@ export default function Home() {
               >
                 {rzpLoading
                   ? "⌛ लोड हो रहा है..."
-                  : `💳 Pay करें — ${paywallPlan==="day"?"₹29":"₹199"} (Card / UPI / NetBanking)`}
+                  : `💳 Pay करें — ₹${PLAN_META[paywallPlan].amount} (Card / UPI / NetBanking)`}
               </button>
 
               {/* UPI fallback link */}
               <a
-                href={`upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=${paywallPlan==="day"?29:199}&cu=INR&tn=AI+Acharya`}
+                href={`upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=${PLAN_META[paywallPlan].amount}&cu=INR&tn=AI+Acharya`}
                 style={{ display:"block", textDecoration:"none", marginBottom:10 }}
               >
                 <button style={{ width:"100%", background:"#fff", border:"1.5px solid #e5e7eb",
@@ -2398,21 +2415,8 @@ export default function Home() {
               </a>
 
               <p className="hindi-body" style={{ textAlign:"center", fontSize:9, color:"#9ca3af", marginTop:4 }}>
-                🔒 Secure Payment by Razorpay · No subscription
+                🔒 Secure Payment by Razorpay · Cancel anytime
               </p>
-              <div style={{ textAlign:"center", marginTop:14, paddingTop:14, borderTop:"1px solid #f3f4f6" }}>
-                <p className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginBottom:6 }}>
-                  Monthly subscription में और भी सुविधाएं —
-                </p>
-                <button
-                  onClick={() => { setShowPaywall(false); navigate("/plans"); }}
-                  style={{ background:"none", border:"none", color:"#b91c1c", fontSize:12,
-                    fontWeight:700, cursor:"pointer", textDecoration:"underline",
-                    fontFamily:"'Noto Serif Devanagari',serif" }}
-                >
-                  📋 सभी Plans देखें (₹99/month से) →
-                </button>
-              </div>
             </div>
           </div>
         )}
