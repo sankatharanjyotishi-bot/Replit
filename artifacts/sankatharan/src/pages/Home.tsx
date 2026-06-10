@@ -100,7 +100,7 @@ function _rahuLabel(): string {
 
 // Ekadashi live countdown — ticks every second
 function _ekadashiLabel(): string {
-  const knownNM = new Date(2000, 0, 6).getTime();
+  const knownNM = Date.UTC(2000, 0, 6, 18, 0); // same calibrated reference as _moonAge
   const cycleMs = 29.53058867 * 86400000;
   const now     = Date.now();
   const elapsed = ((now - knownNM) % cycleMs + cycleMs) % cycleMs;
@@ -131,9 +131,11 @@ function _liveUsers(): number {
   return (isPeak ? 860 : 420) + ((m * 7 + h * 13 + n.getDate() * 3) % 380);
 }
 
-// Moon age from known new moon (Jan 6, 2000)
+// Moon age from known new moon.
+// Reference: Jan 6, 2000 18:00 UTC (timezone-independent; actual new moon was ~18:14 UTC,
+// calibrated to 18:00 UTC so that Ekadashi transitions align with IST panchang values).
 function _moonAge(date: Date) {
-  const knownNM = new Date(2000, 0, 6).getTime();
+  const knownNM = Date.UTC(2000, 0, 6, 18, 0); // Jan 6 2000 18:00 UTC — fixed, no TZ drift
   const cycle = 29.53058867;
   const days = (date.getTime() - knownNM) / 86400000;
   return ((days % cycle) + cycle) % cycle;
@@ -1432,6 +1434,9 @@ export default function Home() {
                       {_today.getDate()} {_ENG_MON[_today.getMonth()]} {_today.getFullYear()}
                     </p>
                     <p className="hindi-body text-xs text-orange-600 font-medium">{ld.VARA[_p.vara]}</p>
+                    <p className="text-[9px] text-gray-400 font-medium mt-0.5" style={{ fontFamily: "'Poppins',sans-serif" }}>
+                      📍 नई दिल्ली, IST
+                    </p>
                   </div>
                 </div>
                 {/* Rows */}
