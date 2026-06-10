@@ -76,8 +76,9 @@ function toJD(y: number, m: number, d: number, h = 12) {
 }
 
 function lahiriAyanamsha(jd: number): number {
+  // T is in Julian centuries; rate is 50.2772"/yr = 1.3966°/century
   const T = (jd - 2451545.0) / 36525;
-  return 23.85472 + T * (0.013964 - 0.000087 * T);
+  return 23.85472 + T * (1.3966 - 0.000308 * T);
 }
 
 function eoc(M: number, e: number): number {
@@ -195,8 +196,9 @@ export function computeKundli(dob: string, tob: string, pob: string): KundliComp
     const RAMC = LST * R;
     const E    = eps * R;
     const lat  = birthLat * R;
-    const yx   = -Math.cos(RAMC);
-    const xx   = Math.sin(RAMC)*Math.cos(E) + Math.tan(lat)*Math.sin(E);
+    // Standard ascendant formula: atan2(cos RAMC, –sin RAMC·cos ε – tan φ·sin ε)
+    const yx   = Math.cos(RAMC);
+    const xx   = -(Math.sin(RAMC)*Math.cos(E) + Math.tan(lat)*Math.sin(E));
     const lagnaLon  = m360(Math.atan2(yx, xx) / R - ayanamsha);
     const lagnaSign = Math.floor(lagnaLon / 30);
 

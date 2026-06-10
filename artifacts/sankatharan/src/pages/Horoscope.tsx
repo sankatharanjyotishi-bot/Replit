@@ -135,8 +135,8 @@ const R = Math.PI / 180;
 // Dynamic Lahiri (Chitrapaksha) ayanamsha — accurate to ~0.01° vs fixed 23.85
 function lahiriAyanamsha(jd: number): number {
   const T = (jd - 2451545.0) / 36525;
-  // 23.8527° at J2000.0; precession ~50.27"/yr ≈ 0.013964°/yr
-  return 23.85472 + T * (0.013964 - 0.000087 * T);
+  // T in Julian centuries; rate 50.2772"/yr = 1.3966°/century
+  return 23.85472 + T * (1.3966 - 0.000308 * T);
 }
 
 // Equation of centre (degrees): turns mean longitude → true longitude
@@ -364,8 +364,9 @@ function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
   const RAMC  = LST * R;
   const E     = eps * R;
   const lat   = birthLat * R;
-  const yx    = -Math.cos(RAMC);
-  const xx    = Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E);
+  // Standard ascendant formula: atan2(cos RAMC, –sin RAMC·cos ε – tan φ·sin ε)
+  const yx    = Math.cos(RAMC);
+  const xx    = -(Math.sin(RAMC) * Math.cos(E) + Math.tan(lat) * Math.sin(E));
   const lagnaLon  = m360(Math.atan2(yx, xx) / R - ayanamsha);
   const lagnaSign = Math.floor(lagnaLon / 30);
 
