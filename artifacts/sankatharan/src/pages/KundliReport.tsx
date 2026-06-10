@@ -189,13 +189,25 @@ function NorthChart({ planets, lagnaSign }: { planets:PData[]; lagnaSign:number 
               if (cell === null) return null;
               const houseSign = (lagnaSign + cell.h - 1) % 12;
               const planetsHere = hp[cell.h - 1];
+              const isLagna = cell.h === 1;
               return (
-                <td key={col} style={cellStyle}>
-                  <div style={{fontWeight:700, color:"#7f1d1d", fontSize:8}}>भाव {cell.h}</div>
-                  <div style={{color:"#92400e", fontSize:7}}>{R[houseSign]}</div>
+                <td key={col} style={{...cellStyle, background: isLagna ? "#fff7ed" : undefined}}>
+                  {/* भाव संख्या — छोटी, ऊपरी दाईं ओर */}
+                  <div style={{fontSize:6, color:"#92400e", textAlign:"right", lineHeight:1}}>
+                    {cell.h}{isLagna ? " ▲" : ""}
+                  </div>
+                  {/* राशि — मुख्य लेबल */}
+                  <div style={{fontWeight:700, color:"#7f1d1d", fontSize:9, marginTop:1}}>
+                    {R[houseSign]}
+                  </div>
+                  {/* ग्रह */}
                   <div style={{color:"#b91c1c", fontWeight:700, fontSize:9, marginTop:2}}>
                     {planetsHere.join(" ")}
                   </div>
+                  {/* लग्न बैज */}
+                  {isLagna && (
+                    <div style={{fontSize:6, color:"#7f1d1d", marginTop:2, fontWeight:600}}>लग्न</div>
+                  )}
                 </td>
               );
             })}
