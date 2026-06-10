@@ -5,6 +5,7 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 import { SendOpenaiMessageBody, CreateOpenaiConversationBody } from "@workspace/api-zod";
 import { eq, and, desc } from "drizzle-orm";
 import { requireAuth, type JwtPayload } from "../../middleware/auth";
+import { computeKundli } from "../../kundli-engine";
 
 const router: IRouter = Router();
 
@@ -25,17 +26,38 @@ function buildSystemPrompt(
 - संक्षिप्त और व्यावहारिक रहें (3-5 वाक्य पर्याप्त हैं)
 - आध्यात्मिक और सकारात्मक भाव रखें
 - जहाँ उचित हो, मंत्र या उपाय बताएं
-- यदि उपयोगकर्ता की कुंडली उपलब्ध हो, तो उसके आधार पर व्यक्तिगत उत्तर दें`;
+- कुंडली डेटा उपलब्ध हो तो उसी के आधार पर उत्तर दें — कुछ भी अनुमान से न कहें`;
 
   if (kundli) {
+    // Compute actual planetary positions server-side
+    const computed = computeKundli(kundli.dob, kundli.birthTime, kundli.birthPlace);
+
     prompt += `
 
---- उपयोगकर्ता की कुंडली ---
+--- उपयोगकर्ता की जन्म कुंडली (वास्तविक गणना) ---
 नाम: ${kundli.name}
-जन्म-तिथि: ${kundli.dob}
-जन्म-समय: ${kundli.birthTime}
-जन्म-स्थान: ${kundli.birthPlace}
-(इस कुंडली के आधार पर व्यक्तिगत और सटीक ज्योतिषीय उत्तर दें।)`;
+जन्म-तिथि: ${kundli.dob} | जन्म-समय: ${kundli.birthTime || "अज्ञात"} | जन्म-स्थान: ${kundli.birthPlace || "अज्ञात"}`;
+
+    if (computed) {
+      prompt += `
+
+लग्न: ${computed.lagnaRashi} (${computed.lagnaSign + 1}वाँ राशि)
+जन्म-नक्षत्र: ${computed.moonNakshatra} पद ${computed.moonNakshatraPada}
+जन्म-तिथि: ${computed.birthPaksha} ${computed.birthTithi}
+
+ग्रह स्थिति (वास्तविक सिद्धांत-गणना):
+${computed.planets.map(p =>
+  `  ${p.name}: ${p.rashi} — ${p.house}वाँ भाव — ${p.deg.toFixed(1)}° — ${p.status}${p.retrograde ? " — वक्री" : ""}${p.combust ? " — अस्त" : ""}`
+).join("\n")}
+
+वर्तमान दशा: ${computed.currentDasha} | अगली दशा: ${computed.nextDasha}
+मंगल दोष: ${computed.mangalDosha ? "हाँ" : "नहीं"} | कालसर्प दोष: ${computed.kaalSarpDosha ? "हाँ" : "नहीं"}
+
+⚠️ महत्वपूर्ण: ऊपर दी गई ग्रह-स्थिति वास्तविक खगोलीय गणना पर आधारित है। इसी डेटा का प्रयोग करें, कुछ भी अनुमान से न बताएं।`;
+    } else {
+      prompt += `
+(कुंडली गणना में त्रुटि — केवल जन्म विवरण उपलब्ध है)`;
+    }
   }
 
   if (panchaangContext) {
