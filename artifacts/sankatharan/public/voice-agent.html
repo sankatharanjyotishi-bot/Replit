@@ -710,19 +710,13 @@ document.addEventListener('DOMContentLoaded', () => {
 const ASSISTANT_CONFIG = {
   name: ACTIVE_AGENT.label,
   firstMessage: ACTIVE_AGENT.firstMessage,
-  transcriber: {
-    provider: 'deepgram',
-    language: 'hi',
-    model: 'nova-2',
-    keywords: ['राशि','कुंडली','लग्न','नक्षत्र','तिथि','दोष','उपाय','मुहूर्त','पंचांग','मंत्र','पूजा','ज्योतिष','दशा'],
-  },
+  transcriber: { provider: 'deepgram', language: 'hi', model: 'nova-2' },
   model: {
     provider: 'openai',
     model: 'gpt-4o',
     messages: [{ role: 'system', content: ACTIVE_AGENT.system }],
-    temperature: 0.7,
   },
-  voice: { provider: ACTIVE_AGENT.voiceProvider, voiceId: ACTIVE_AGENT.voiceId },
+  voice: { provider: 'openai', voiceId: ACTIVE_AGENT.voiceId },
   silenceTimeoutSeconds: 30,
   maxDurationSeconds: 600,
   endCallFunctionEnabled: false,
