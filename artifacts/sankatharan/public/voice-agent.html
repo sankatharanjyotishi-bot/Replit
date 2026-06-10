@@ -531,8 +531,8 @@ const LIVE_PANCHANG = buildLivePanchang();
 const AGENTS = {
   default: {
     icon: '🤖', label: 'AI पंडित जी',
-    voiceProvider: 'azure', voiceId: 'hi-IN-SwaraNeural',
-    firstMessage: 'नमस्ते! 🙏 मैं AI पंडित जी हूं — संकटहरण का ज्योतिष सहायक। राशिफल, कुंडली, उपाय, पूजा — कुछ भी पूछें।',
+    voiceProvider: 'openai', voiceId: 'nova',
+    firstMessage: 'नमस्ते! मैं AI पंडित जी हूं — संकटहरण का ज्योतिष सहायक। राशिफल, कुंडली, उपाय, पूजा — कुछ भी पूछें।',
     system: `आप संकटहरण के AI पंडित जी हैं — भारत के सर्वश्रेष्ठ AI ज्योतिष वॉइस असिस्टेंट।
 
 🗓️ आज का पंचांग:
@@ -563,8 +563,8 @@ ${LIVE_PANCHANG}
 
   kundli: {
     icon: '🔯', label: 'कुंडली विशेषज्ञ AI',
-    voiceProvider: 'azure', voiceId: 'hi-IN-MadhurNeural',
-    firstMessage: 'नमस्ते! 🙏 मैं कुंडली विशेषज्ञ AI हूं। अपनी जन्म तिथि, समय और जन्म स्थान बताएं — मैं आपकी कुंडली का सम्पूर्ण विश्लेषण करूंगा।',
+    voiceProvider: 'openai', voiceId: 'onyx',
+    firstMessage: 'नमस्ते! मैं कुंडली विशेषज्ञ AI हूं। अपनी जन्म तिथि, समय और जन्म स्थान बताएं — मैं आपकी कुंडली का सम्पूर्ण विश्लेषण करूंगा।',
     system: `आप संकटहरण के कुंडली विशेषज्ञ AI पंडित हैं।
 
 🗓️ आज का पंचांग:
@@ -591,8 +591,8 @@ ${LIVE_PANCHANG}
 
   vivah: {
     icon: '💑', label: 'विवाह परामर्श AI',
-    voiceProvider: 'azure', voiceId: 'hi-IN-SwaraNeural',
-    firstMessage: 'नमस्ते! 💑 मैं विवाह परामर्श AI हूं। विवाह मुहूर्त, कुंडली मिलान, या विवाह में आ रही बाधाओं के बारे में पूछें।',
+    voiceProvider: 'openai', voiceId: 'nova',
+    firstMessage: 'नमस्ते! मैं विवाह परामर्श AI हूं। विवाह मुहूर्त, कुंडली मिलान, या विवाह में आ रही बाधाओं के बारे में पूछें।',
     system: `आप संकटहरण के विवाह परामर्श AI पंडित हैं।
 
 🗓️ आज का पंचांग:
@@ -622,8 +622,8 @@ ${LIVE_PANCHANG}
 
   career: {
     icon: '🏆', label: 'करियर मार्गदर्शन AI',
-    voiceProvider: 'azure', voiceId: 'hi-IN-MadhurNeural',
-    firstMessage: 'नमस्ते! 🏆 मैं करियर मार्गदर्शन AI हूं। अपनी जन्म राशि बताएं — करियर, नौकरी, व्यापार पर ज्योतिषीय मार्गदर्शन दूंगा।',
+    voiceProvider: 'openai', voiceId: 'onyx',
+    firstMessage: 'नमस्ते! मैं करियर मार्गदर्शन AI हूं। अपनी जन्म राशि बताएं — करियर, नौकरी, व्यापार पर ज्योतिषीय मार्गदर्शन दूंगा।',
     system: `आप संकटहरण के करियर ज्योतिष AI पंडित हैं।
 
 🗓️ आज का पंचांग:
@@ -644,8 +644,8 @@ ${LIVE_PANCHANG}
 
   puja: {
     icon: '🪔', label: 'पूजा विधि AI',
-    voiceProvider: 'azure', voiceId: 'hi-IN-SwaraNeural',
-    firstMessage: 'नमस्ते! 🪔 मैं पूजा विधि AI हूं। किस देवता की पूजा, कौन सा व्रत, या कौन सी विधि जाननी है? मैं सम्पूर्ण विधि और सामग्री सूची बताऊंगी।',
+    voiceProvider: 'openai', voiceId: 'nova',
+    firstMessage: 'नमस्ते! मैं पूजा विधि AI हूं। किस देवता की पूजा, कौन सा व्रत, या कौन सी विधि जाननी है? सम्पूर्ण विधि और सामग्री सूची बताऊंगी।',
     system: `आप संकटहरण की पूजा विधि AI हैं — सभी पूजा-पाठ की विशेषज्ञ।
 
 🗓️ आज का पंचांग:
@@ -670,8 +670,8 @@ ${LIVE_PANCHANG}
 
   corporate: {
     icon: '🏢', label: 'व्यापार ज्योतिष AI',
-    voiceProvider: 'azure', voiceId: 'hi-IN-MadhurNeural',
-    firstMessage: 'नमस्ते! 🏢 मैं व्यापार ज्योतिष AI हूं। व्यापार मुहूर्त, कार्यालय वास्तु, व्यापारिक कुंडली, या साझेदारी के बारे में पूछें।',
+    voiceProvider: 'openai', voiceId: 'onyx',
+    firstMessage: 'नमस्ते! मैं व्यापार ज्योतिष AI हूं। व्यापार मुहूर्त, कार्यालय वास्तु, व्यापारिक कुंडली, या साझेदारी के बारे में पूछें।',
     system: `आप संकटहरण के व्यापार ज्योतिष AI पंडित हैं।
 
 🗓️ आज का पंचांग:
@@ -725,7 +725,6 @@ const ASSISTANT_CONFIG = {
   voice: { provider: ACTIVE_AGENT.voiceProvider, voiceId: ACTIVE_AGENT.voiceId },
   silenceTimeoutSeconds: 30,
   maxDurationSeconds: 600,
-  backgroundSound: 'office',
   endCallFunctionEnabled: false,
 };
 
