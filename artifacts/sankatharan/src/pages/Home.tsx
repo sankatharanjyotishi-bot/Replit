@@ -98,6 +98,31 @@ function _rahuLabel(): string {
   return "आज राहुकाल समाप्त ✓";
 }
 
+// Ekadashi live countdown — ticks every second
+function _ekadashiLabel(): string {
+  const knownNM = new Date(2000, 0, 6).getTime();
+  const cycleMs = 29.53058867 * 86400000;
+  const now     = Date.now();
+  const elapsed = ((now - knownNM) % cycleMs + cycleMs) % cycleMs;
+  const ageDays = elapsed / 86400000;
+  // Shukla Ekadashi = tithiIdx 10 (moonAge 10–11), Krishna = tithiIdx 25 (moonAge 25–26)
+  if ((ageDays >= 10 && ageDays < 11) || (ageDays >= 25 && ageDays < 26))
+    return "🌟 एकादशी शुरू हो गई!";
+  const targets = [10 * 86400000, 25 * 86400000];
+  let best = Infinity;
+  for (const t of targets) {
+    let diff = t - elapsed;
+    if (diff <= 0) diff += cycleMs;
+    if (diff < best) best = diff;
+  }
+  const totalSecs = Math.floor(best / 1000);
+  const h = Math.floor(totalSecs / 3600);
+  const m = Math.floor((totalSecs % 3600) / 60);
+  const s = totalSecs % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `एकादशी शुरू होने में: ${pad(h)} घं : ${pad(m)} मि : ${pad(s)} से`;
+}
+
 // Live concurrent users — peaks 8-10 AM and 7-10 PM, varies by minute
 function _liveUsers(): number {
   const n = new Date();
@@ -295,8 +320,9 @@ export default function Home() {
   const [sessionMemory, setSessionMemory] = useState<SessionMemory>(loadMemory);
   const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
-  const [rahuLabel, setRahuLabel] = useState(() => _rahuLabel());
-  const [liveUsers, setLiveUsers] = useState(() => _liveUsers());
+  const [rahuLabel,     setRahuLabel]     = useState(() => _rahuLabel());
+  const [ekadashiLabel, setEkadashiLabel] = useState(() => _ekadashiLabel());
+  const [liveUsers,     setLiveUsers]     = useState(() => _liveUsers());
   const [chatQUsed, setChatQUsed] = useState(() => {
     try { const s = localStorage.getItem(`sk_acharya_q_${_todayDateStr}`); return s ? Math.min(parseInt(s, 10), FREE_LIMIT) : 0; }
     catch { return 0; }
@@ -371,7 +397,7 @@ export default function Home() {
 
   // Live tickers: rahukaal HH:MM:SS (1 s) + concurrent users (30 s)
   useEffect(() => {
-    const rahuId  = setInterval(() => setRahuLabel(_rahuLabel()), 1_000);
+    const rahuId  = setInterval(() => { setRahuLabel(_rahuLabel()); setEkadashiLabel(_ekadashiLabel()); }, 1_000);
     const usersId = setInterval(() => setLiveUsers(_liveUsers()), 30_000);
     return () => { clearInterval(rahuId); clearInterval(usersId); };
   }, []);
@@ -1421,6 +1447,47 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
+                {/* Ekadashi live countdown */}
+                <div style={{
+                  margin: "0 16px 12px",
+                  borderRadius: 14,
+                  overflow: "hidden",
+                  background: ekadashiLabel.startsWith("🌟")
+                    ? "linear-gradient(135deg,#fef3c7,#fde68a)"
+                    : "linear-gradient(135deg,#fff7ed,#fef3c7)",
+                  border: ekadashiLabel.startsWith("🌟")
+                    ? "1.5px solid rgba(185,130,0,0.35)"
+                    : "1.5px solid rgba(185,28,28,0.12)",
+                  padding: "10px 14px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 8,
+                }}>
+                  <span style={{ fontSize: 18 }}>🕉️</span>
+                  <span className="hindi-body" style={{
+                    flex: 1,
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: ekadashiLabel.startsWith("🌟") ? "#92400e" : "#7f1d1d",
+                    letterSpacing: "0.01em",
+                  }}>
+                    {ekadashiLabel}
+                  </span>
+                  {!ekadashiLabel.startsWith("🌟") && (
+                    <span style={{
+                      fontSize: 9,
+                      fontFamily: "'Poppins',sans-serif",
+                      fontWeight: 800,
+                      color: "#b45309",
+                      background: "rgba(180,83,9,0.1)",
+                      borderRadius: 6,
+                      padding: "2px 6px",
+                      whiteSpace: "nowrap",
+                    }}>LIVE</span>
+                  )}
+                </div>
+
                 {/* Shubh muhurta + Rahukaal */}
                 <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
                   <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
