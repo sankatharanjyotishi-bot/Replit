@@ -800,14 +800,14 @@ export default function Home() {
                   animation: "pulse 2s ease-in-out infinite", flexShrink: 0 }} />
                 <span className="hindi-body" style={{ color: "#fff", fontSize: 11, fontWeight: 700,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  AI पंडित जी live हैं — अभी पूछें 🤖
+                  {t("hero.live")}
                 </span>
               </div>
               {/* ① Live concurrent users — updates every 30 s */}
               <div style={{ background: "rgba(251,191,36,0.15)", border: "1px solid rgba(251,191,36,0.35)",
                 borderRadius: 99, padding: "4px 10px", flexShrink: 0 }}>
                 <span className="hindi-body" style={{ color: "#fbbf24", fontSize: 10, fontWeight: 700 }}>
-                  अभी {liveUsers.toLocaleString("en-IN")} बात कर रहे हैं
+                  {t("hero.users", { count: liveUsers.toLocaleString("en-IN") })}
                 </span>
               </div>
             </div>
@@ -815,16 +815,16 @@ export default function Home() {
             {/* ── R1: Hero headline — what you GET, not what it IS ── */}
             <h1 className="hindi-title" style={{ color: "#fff", fontSize: 26, fontWeight: 900,
               lineHeight: 1.2, marginBottom: 8 }}>
-              कुंडली · राशिफल · पूजा<br />
-              <span style={{ color: "#fbbf24" }}>— AI से, मुफ्त, हिंदी में</span>
+              {t("hero.headline")}<br />
+              <span style={{ color: "#fbbf24" }}>{t("hero.headline_gold")}</span>
             </h1>
 
             {/* ── R1: 3-bullet value prop (5-second scan) ── */}
             <div style={{ marginBottom: 14, display: "flex", flexDirection: "column", gap: 5 }}>
               {[
-                "5 मिनट में Vedic जन्म कुंडली",
-                "12 राशियों का आज का भविष्यफल",
-                "AI पंडित जी से सीधे पूछें — Free",
+                t("hero.bullet1"),
+                t("hero.bullet2"),
+                t("hero.bullet3"),
               ].map(b => (
                 <div key={b} className="hindi-body"
                   style={{ color: "rgba(255,255,255,0.88)", fontSize: 12,
@@ -849,7 +849,7 @@ export default function Home() {
                 fontFamily: "'Noto Serif Devanagari',serif", letterSpacing: ".01em" }}
             >
               <span style={{ fontSize: 20 }}>🔯</span>
-              <span>मुफ़्त कुंडली बनाएं</span>
+              <span>{t("hero.free_kundli")}</span>
               <span style={{ fontSize: 11, fontFamily: "'Poppins',sans-serif", fontWeight: 800, opacity: .85 }}>FREE →</span>
             </button>
 
@@ -876,7 +876,7 @@ export default function Home() {
                   backdropFilter: "blur(6px)" }}
               >
                 <span style={{ fontSize: 18 }}>🤖</span>
-                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>AI से बात करें</span>
+                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>{t("hero.talk_ai")}</span>
               </button>
               <button
                 onClick={() => window.open("https://play.google.com/store/apps/details?id=in.sankatharan.app", "_blank")}
@@ -888,7 +888,7 @@ export default function Home() {
                   backdropFilter: "blur(6px)" }}
               >
                 <span style={{ fontSize: 18 }}>📱</span>
-                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>ऐप डाउनलोड</span>
+                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>{t("hero.download")}</span>
               </button>
             </div>
 
@@ -2185,7 +2185,7 @@ export default function Home() {
               style={{ background: activeTab === "home" ? "rgba(185,28,28,0.07)" : "transparent" }}
               data-testid="nav-home">
               <HomeIcon className="w-5 h-5" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "home" ? 600 : 400 }}>होम</span>
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "home" ? 600 : 400 }}>{t("nav.home")}</span>
             </button>
 
             {/* कुंडली */}
@@ -2194,7 +2194,7 @@ export default function Home() {
               style={{ background: activeTab === "kundli" ? "rgba(185,28,28,0.07)" : "transparent" }}
               data-testid="nav-kundli">
               <Star className="w-5 h-5" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "kundli" ? 600 : 400 }}>कुंडली</span>
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "kundli" ? 600 : 400 }}>{t("nav.kundli")}</span>
             </button>
 
             {/* Spacer — floating button lives here visually */}
@@ -2206,7 +2206,7 @@ export default function Home() {
               style={{ background: activeTab === "rashifal" ? "rgba(185,28,28,0.07)" : "transparent" }}
               data-testid="nav-rashifal">
               <Sparkles className="w-5 h-5" style={{ color: activeTab === "rashifal" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "rashifal" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "rashifal" ? 600 : 400 }}>राशिफल</span>
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "rashifal" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "rashifal" ? 600 : 400 }}>{t("nav.rashifal")}</span>
             </button>
 
             {/* और▾ */}
@@ -2215,7 +2215,7 @@ export default function Home() {
               style={{ background: showMoreDrawer ? "rgba(185,28,28,0.07)" : "transparent" }}
               data-testid="nav-more">
               <MoreHorizontal className="w-5 h-5" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af", fontWeight: showMoreDrawer ? 600 : 400 }}>और▾</span>
+              <span className="hindi-body text-[10px]" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af", fontWeight: showMoreDrawer ? 600 : 400 }}>{t("nav.more_short")}</span>
             </button>
           </div>
         </nav>
