@@ -942,7 +942,7 @@ export default function Horoscope() {
                 <div>
                   <label htmlFor="kundli-dob" className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
                     marginBottom: 6, display: "block" }}>📅 जन्म तिथि</label>
-                  <input id="kundli-dob" type="date" max="2010-12-31"
+                  <input id="kundli-dob" type="date" max={new Date().toISOString().split("T")[0]}
                     value={form.dob} onChange={e => setForm(f => ({ ...f, dob: e.target.value }))}
                     data-testid="input-dob"
                     style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
