@@ -26,7 +26,7 @@
     {
       "source": "/sw.js",
       "headers": [
-        { "key": "Cache-Control",        "value": "public, no-cache, must-revalidate" },
+        { "key": "Cache-Control",         "value": "public, no-cache, must-revalidate" },
         { "key": "Service-Worker-Allowed","value": "/" }
       ]
     },
@@ -52,10 +52,13 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options",        "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy",        "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy",     "value": "camera=(), microphone=(self), geolocation=(self), notifications=(self)" }
+        { "key": "X-Content-Type-Options",    "value": "nosniff" },
+        { "key": "X-Frame-Options",           "value": "SAMEORIGIN" },
+        { "key": "X-XSS-Protection",          "value": "0" },
+        { "key": "Referrer-Policy",           "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains; preload" },
+        { "key": "Permissions-Policy",        "value": "camera=(), microphone=(self), geolocation=(self), notifications=(self), payment=(self)" },
+        { "key": "Content-Security-Policy",   "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://checkout.razorpay.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://www.sankatharan.in https://sankatharan.in https://api.vapi.ai https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://checkout.razorpay.com https://lapi.razorpay.com https://api.razorpay.com; media-src 'self' blob: https:; worker-src 'self' blob:; frame-src 'self' https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.razorpay.com;" }
       ]
     }
   ],
