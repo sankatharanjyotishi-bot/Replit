@@ -332,6 +332,8 @@ export default function Home() {
   const [showPaywall, setShowPaywall]   = useState(false);
   const [rzpLoading,  setRzpLoading]   = useState(false);
   const [paywallPlan, setPaywallPlan]   = useState<"micro"|"wallet"|"month">("micro");
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [showSticky, setShowSticky] = useState(false);
   const [competitorBannerVis, setCompetitorBannerVis] = useState(true);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
@@ -583,6 +585,7 @@ export default function Home() {
   ];
 
   return (
+    <>
     <div className="min-h-screen bg-background w-full flex justify-center pb-20">
       <div className="w-full max-w-lg bg-background shadow-xl relative">
 
@@ -615,16 +618,16 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-1" style={{ color: "#7f1d1d" }}>
             <button
-              aria-label="ज्योतिषी खोजें"
+              aria-label="खोजें"
               data-testid="icon-search"
-              onClick={() => { const el = document.getElementById("section-astrologers"); if (el) el.scrollIntoView({ behavior: "smooth" }); }}
+              onClick={() => { setShowSearch(true); setSearchQuery(""); }}
               style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
               <Search className="w-[18px] h-[18px]" />
             </button>
             <button
               aria-label="सूचनाएं"
               data-testid="icon-bell"
-              onClick={() => navigate(user ? "/profile" : "/login")}
+              onClick={() => navigate("/notifications")}
               style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
               <Bell className="w-[18px] h-[18px]" />
             </button>
@@ -2589,5 +2592,112 @@ export default function Home() {
         </div>
       </div>
     </div>
+
+      {/* ── Search Overlay ── */}
+      {showSearch && (
+        <div
+          style={{
+            position:"fixed",inset:0,zIndex:200,
+            background:"rgba(15,23,42,0.55)",
+            backdropFilter:"blur(6px)",
+            display:"flex",flexDirection:"column",
+            fontFamily:"'Noto Sans Devanagari',sans-serif",
+          }}
+          onClick={(e)=>{ if(e.target===e.currentTarget){ setShowSearch(false); } }}
+        >
+          <div
+            style={{
+              background:"#fff",
+              borderRadius:"0 0 24px 24px",
+              boxShadow:"0 12px 40px rgba(0,0,0,0.18)",
+              overflow:"hidden",
+              maxWidth:480,width:"100%",margin:"0 auto",
+            }}
+          >
+            {/* Search input bar */}
+            <div style={{ display:"flex",alignItems:"center",gap:10,padding:"14px 16px",borderBottom:"1px solid rgba(185,28,28,0.1)" }}>
+              <Search style={{ color:"#b91c1c",flexShrink:0 }} size={18}/>
+              <input
+                autoFocus
+                value={searchQuery}
+                onChange={e=>setSearchQuery(e.target.value)}
+                placeholder="राशि, पूजा, उपाय, ज्योतिषी..."
+                style={{
+                  flex:1,border:"none",outline:"none",
+                  fontFamily:"'Noto Sans Devanagari',sans-serif",
+                  fontSize:15,color:"#1e293b",background:"transparent",
+                }}
+              />
+              <button onClick={()=>setShowSearch(false)}
+                style={{ background:"none",border:"none",cursor:"pointer",color:"#64748b",padding:4,display:"flex" }}>
+                <X size={18}/>
+              </button>
+            </div>
+
+            {/* Results / quick links */}
+            <div style={{ maxHeight:"70vh",overflowY:"auto",padding:"12px 0 8px" }}>
+              {(() => {
+                const SEARCH_ITEMS = [
+                  { icon:"♈",label:"आज का राशिफल",sub:"सभी 12 राशियां",link:"/rashifal" },
+                  { icon:"🔯",label:"जन्म कुंडली",sub:"फ्री कुंडली बनाएं",link:"/free-kundli" },
+                  { icon:"📅",label:"पंचांग",sub:"तिथि, नक्षत्र, मुहूर्त",link:"/panchang" },
+                  { icon:"🎤",label:"AI पंडित जी",sub:"वॉइस कॉल — हिंदी में",link:"/voice-agent.html" },
+                  { icon:"💑",label:"कुंडली मिलान",sub:"विवाह सुगमता",link:"/matching" },
+                  { icon:"🪔",label:"पूजा विधि",sub:"पूजा, मंत्र, उपाय",link:"/puja-akashvani" },
+                  { icon:"💊",label:"उपाय",sub:"राशि अनुसार उपाय",link:"/upay" },
+                  { icon:"⚡",label:"वास्तु",sub:"घर और दुकान वास्तु",link:"/vastu" },
+                  { icon:"🌙",label:"नक्षत्र मंत्र",sub:"नवग्रह मंत्र",link:"/navagraha-mantra" },
+                  { icon:"💎",label:"रत्न",sub:"राशि रत्न सुझाव",link:"/gemstone" },
+                  { icon:"🎯",label:"अंक ज्योतिष",sub:"Lucky number निकालें",link:"/lucky-number" },
+                  { icon:"🔴",label:"मंगल दोष",sub:"दोष और उपाय",link:"/mangal-dosha" },
+                  { icon:"🐍",label:"कालसर्प दोष",sub:"उपाय और पूजा",link:"/kaal-sarp-dosh" },
+                  { icon:"📿",label:"शनि साढ़ेसाती",sub:"2026 शनि प्रभाव",link:"/sade-sati-2026" },
+                  { icon:"👶",label:"बेबी नाम",sub:"नक्षत्र अनुसार नाम",link:"/baby-names" },
+                  { icon:"🌟",label:"टैरो",sub:"टैरो रीडिंग",link:"/tarot" },
+                  { icon:"✋",label:"हस्तरेखा",sub:"हथेली ज्योतिष",link:"/palmistry" },
+                  { icon:"🏠",label:"कैरियर ज्योतिष",sub:"करियर मार्गदर्शन",link:"/career-astrology" },
+                ];
+                const q = searchQuery.trim().toLowerCase();
+                const filtered = q
+                  ? SEARCH_ITEMS.filter(it=>
+                      it.label.includes(q)||it.sub.toLowerCase().includes(q)||
+                      it.link.includes(q)
+                    )
+                  : SEARCH_ITEMS;
+                if(filtered.length===0){
+                  return (
+                    <div style={{ textAlign:"center",padding:"32px 20px",color:"#94a3b8" }}>
+                      <div style={{ fontSize:32,marginBottom:8 }}>🔍</div>
+                      <div style={{ fontSize:13 }}>"{searchQuery}" के लिए कोई परिणाम नहीं</div>
+                    </div>
+                  );
+                }
+                return filtered.map(item=>(
+                  <button
+                    key={item.link}
+                    onClick={()=>{ setShowSearch(false); navigate(item.link); }}
+                    style={{
+                      width:"100%",background:"none",border:"none",cursor:"pointer",
+                      display:"flex",alignItems:"center",gap:12,
+                      padding:"11px 16px",textAlign:"left",
+                      transition:"background .15s",
+                    }}
+                    onMouseEnter={e=>(e.currentTarget.style.background="#fff7ed")}
+                    onMouseLeave={e=>(e.currentTarget.style.background="none")}
+                  >
+                    <span style={{ fontSize:22,flexShrink:0,width:28,textAlign:"center" }}>{item.icon}</span>
+                    <span style={{ flex:1 }}>
+                      <span style={{ display:"block",fontFamily:"'Noto Serif Devanagari',serif",fontWeight:700,fontSize:13.5,color:"#7f1d1d" }}>{item.label}</span>
+                      <span style={{ display:"block",fontSize:11,color:"#94a3b8",marginTop:1 }}>{item.sub}</span>
+                    </span>
+                    <X size={14} style={{ color:"#e2e8f0",transform:"rotate(45deg)" }}/>
+                  </button>
+                ));
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
