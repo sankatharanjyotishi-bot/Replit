@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { useDarkMode } from "@/hooks/useDarkMode";
@@ -384,7 +384,7 @@ function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
   return { planets, lagnaSign, lagnaLon, ayanamsha };
 }
 
-// ─── Canvas ──────────────────────────────────────────────────────────────────
+// ─── Kundli Chakra ───────────────────────────────────────────────────────────
 // North Indian layout: row-col of each house (0-indexed)
 // Row 0: H12 H1 H2 H3 | Row 1: H11 [C][C] H4 | Row 2: H10 [C][C] H5 | Row 3: H9 H8 H7 H6
 const HOUSE_BOXES = [ // [x, y, w, h] for H1 … H12
@@ -394,102 +394,109 @@ const HOUSE_BOXES = [ // [x, y, w, h] for H1 … H12
   [0,   160, 80, 80], [0,   80,  80, 80], [0,   0,   80, 80],
 ];
 
-function drawKundli(canvas: HTMLCanvasElement, result: KundliResult) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+// ─── SVG Kundli Chakra (North Indian style) ───────────────────────────────────
+// Renders as crisp SVG — no canvas font-loading race conditions on mobile.
+function KundliChakraSVG({ result }: { result: KundliResult }) {
   const { planets, lagnaSign } = result;
-  const SZ = 320, C = 80;
+  const SZ = 320, CS = 80;
 
-  ctx.clearRect(0, 0, SZ, SZ);
+  // Group planets by house
+  const byHouse: Record<number, { pi: number; retrograde: boolean; combust: boolean }[]> = {};
+  for (let h = 1; h <= 12; h++) byHouse[h] = [];
+  planets.forEach((p, pi) => byHouse[p.house].push({ pi, retrograde: p.retrograde, combust: p.combust }));
 
-  // Background
-  ctx.fillStyle = "#fff7ed";
-  ctx.fillRect(0, 0, SZ, SZ);
+  return (
+    <svg viewBox={`0 0 ${SZ} ${SZ}`} width="100%" style={{ maxWidth: 320, display: "block", margin: "0 auto", borderRadius: 16, boxShadow: "0 8px 32px rgba(127,29,29,0.18)" }} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="kchBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff8f0" />
+          <stop offset="100%" stopColor="#fef3e2" />
+        </linearGradient>
+        <linearGradient id="kchCtr" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#fff1e6" />
+          <stop offset="100%" stopColor="#fde8cf" />
+        </linearGradient>
+        <linearGradient id="kchLagna" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="rgba(185,28,28,0.10)" />
+          <stop offset="100%" stopColor="rgba(234,88,12,0.07)" />
+        </linearGradient>
+      </defs>
 
-  // Centre box
-  ctx.fillStyle = "#fef3e2";
-  ctx.fillRect(C, C, 2 * C, 2 * C);
+      {/* Chart background */}
+      <rect width={SZ} height={SZ} fill="url(#kchBg)" />
 
-  // Center diagonals
-  ctx.strokeStyle = "rgba(185,28,28,0.2)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(C, C); ctx.lineTo(3 * C, 3 * C);
-  ctx.moveTo(3 * C, C); ctx.lineTo(C, 3 * C);
-  ctx.stroke();
-  ctx.strokeRect(C, C, 2 * C, 2 * C);
+      {/* Center area */}
+      <rect x={CS} y={CS} width={2*CS} height={2*CS} fill="url(#kchCtr)" />
+      <line x1={CS} y1={CS} x2={3*CS} y2={3*CS} stroke="rgba(185,28,28,0.18)" strokeWidth="1.5" />
+      <line x1={3*CS} y1={CS} x2={CS} y2={3*CS} stroke="rgba(185,28,28,0.18)" strokeWidth="1.5" />
+      <rect x={CS} y={CS} width={2*CS} height={2*CS} fill="none" stroke="rgba(185,28,28,0.22)" strokeWidth="1" />
 
-  // Centre OM
-  ctx.font = "bold 40px 'Noto Serif Devanagari', serif";
-  ctx.fillStyle = "rgba(185,28,28,0.18)";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("ॐ", SZ / 2, SZ / 2);
+      {/* Center OM */}
+      <text x={SZ/2} y={SZ/2 + 12} textAnchor="middle" fontSize="42" fill="rgba(185,28,28,0.13)"
+        fontFamily="'Noto Serif Devanagari', serif" fontWeight="bold">ॐ</text>
 
-  // Each house
-  HOUSE_BOXES.forEach(([x, y, w, h], idx) => {
-    const hNum = idx + 1;
-    const isLagna = idx === 0;
-    const hSign   = (lagnaSign + idx) % 12;
+      {/* 12 House boxes */}
+      {HOUSE_BOXES.map(([x, y, w, h], idx) => {
+        const hNum = idx + 1;
+        const isLagna = idx === 0;
+        const hSign = (lagnaSign + idx) % 12;
+        const planetsHere = byHouse[hNum] || [];
 
-    ctx.fillStyle = isLagna ? "rgba(185,28,28,0.09)" : "#fff";
-    ctx.fillRect(x, y, w, h);
+        return (
+          <g key={hNum}>
+            <rect x={x} y={y} width={w} height={h}
+              fill={isLagna ? "url(#kchLagna)" : "rgba(255,255,255,0.88)"}
+              stroke={isLagna ? "#b91c1c" : "rgba(185,28,28,0.28)"}
+              strokeWidth={isLagna ? 2 : 1} />
 
-    ctx.strokeStyle = isLagna ? "rgba(185,28,28,0.7)" : "rgba(185,28,28,0.3)";
-    ctx.lineWidth   = isLagna ? 2 : 1;
-    ctx.strokeRect(x, y, w, h);
+            {/* House number */}
+            <text x={x+4} y={y+11} fontSize="8" fill="rgba(185,28,28,0.38)"
+              fontFamily="Poppins, sans-serif" fontWeight="600">{hNum}</text>
 
-    // House number
-    ctx.fillStyle    = "rgba(185,28,28,0.35)";
-    ctx.font         = "8px Poppins, sans-serif";
-    ctx.textAlign    = "left";
-    ctx.textBaseline = "top";
-    ctx.fillText(String(hNum), x + 3, y + 2);
+            {/* Lagna label */}
+            {isLagna && (
+              <text x={x+w-4} y={y+11} textAnchor="end" fontSize="7.5" fill="#b91c1c"
+                fontFamily="Poppins, sans-serif" fontWeight="800">Lg</text>
+            )}
 
-    // Sign abbr
-    ctx.fillStyle    = isLagna ? "#7f1d1d" : "rgba(127,29,29,0.55)";
-    ctx.font         = `${isLagna ? "bold " : ""}9px 'Noto Serif Devanagari', serif`;
-    ctx.textAlign    = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(RASHIS_HI[hSign].slice(0, 2), x + w / 2, y + 3);
+            {/* Sign name (2-char Hindi abbreviation) */}
+            <text x={x+w/2} y={y+21} textAnchor="middle" fontSize="10.5"
+              fill={isLagna ? "#7f1d1d" : "rgba(127,29,29,0.58)"}
+              fontFamily="'Noto Serif Devanagari', serif"
+              fontWeight={isLagna ? "bold" : "normal"}>
+              {RASHIS_HI[hSign].slice(0, 2)}
+            </text>
 
-    // Planets in this house
-    const here = planets
-      .map((p, i) => ({ ...p, pi: i }))
-      .filter(p => p.house === hNum);
-    ctx.textBaseline = "middle";
-    here.forEach((p, pi) => {
-      const yp = y + h * 0.45 + pi * 13;
-      if (yp < y + h - 8) {
-        ctx.textAlign = "center";
-        // Planet abbreviation
-        ctx.font = `bold 10px 'Noto Serif Devanagari', serif`;
-        ctx.fillStyle = PLANETS[p.pi].color;
-        const abbr = PLANETS[p.pi].abbr;
-        const label = p.retrograde ? abbr : abbr;
-        ctx.fillText(label, x + w / 2, yp);
-        // Retrograde [R] superscript badge — bright blue, smaller
-        if (p.retrograde) {
-          ctx.font      = "bold 7px Poppins, sans-serif";
-          ctx.fillStyle = "#1d4ed8";
-          const abbrW = ctx.measureText(abbr).width;
-          ctx.fillText("R", x + w / 2 + abbrW * 0.5 + 2, yp - 3);
-        }
-        // Combust dot — orange dot below planet
-        if (p.combust) {
-          ctx.fillStyle = "#ea580c";
-          ctx.beginPath();
-          ctx.arc(x + w / 2 + 6, yp + 1, 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    });
-  });
+            {/* Planets in house */}
+            {planetsHere.map(({ pi, retrograde, combust }, i) => {
+              const py = y + 35 + i * 15;
+              if (py > y + h - 7) return null;
+              return (
+                <g key={pi}>
+                  <text x={x+w/2} y={py} textAnchor="middle" fontSize="11.5"
+                    fill={PLANETS[pi].color}
+                    fontFamily="'Noto Serif Devanagari', serif" fontWeight="bold">
+                    {PLANETS[pi].abbr}
+                  </text>
+                  {retrograde && (
+                    <text x={x+w/2+10} y={py-5} fontSize="7" fill="#1d4ed8"
+                      fontFamily="Poppins, sans-serif" fontWeight="900">R</text>
+                  )}
+                  {combust && (
+                    <circle cx={x+w/2-11} cy={py-4} r="2.8" fill="#f97316" opacity="0.75" />
+                  )}
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
 
-  // Outer border
-  ctx.strokeStyle = "rgba(185,28,28,0.5)";
-  ctx.lineWidth   = 2;
-  ctx.strokeRect(0, 0, SZ, SZ);
+      {/* Outer border */}
+      <rect x="1" y="1" width={SZ-2} height={SZ-2} fill="none"
+        stroke="rgba(185,28,28,0.40)" strokeWidth="2" />
+    </svg>
+  );
 }
 
 // ─── Dosha detection ─────────────────────────────────────────────────────────
@@ -655,14 +662,6 @@ export default function Horoscope() {
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [savePhone,     setSavePhone]     = useState("");
   const [saveDone,      setSaveDone]      = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  // Draw chart whenever result changes or chart tab becomes active
-  useEffect(() => {
-    if (result && canvasRef.current && activeTab === "chart") {
-      drawKundli(canvasRef.current, result);
-    }
-  }, [result, activeTab]);
 
   const { isDark, toggle: toggleDark } = useDarkMode();
 
@@ -1137,9 +1136,7 @@ export default function Horoscope() {
                       fontSize: 9, fontWeight: 700, padding: "1px 6px", borderRadius: 99 }}>Vedic</span>
                   </div>
                   <div style={{ display: "flex", justifyContent: "center" }}>
-                    <canvas ref={canvasRef} width={320} height={320}
-                      style={{ maxWidth: "100%", borderRadius: 16,
-                        boxShadow: "0 8px 32px rgba(127,29,29,0.18)" }} />
+                    <KundliChakraSVG result={result} />
                   </div>
                   {/* Lagna info */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 14 }}>
