@@ -1713,7 +1713,7 @@ export default function Home() {
               { initials: "अ", avatarBg: "linear-gradient(135deg,#86efac,#22c55e)", avatarColor: "#14532d",
                 name: "अमित सिंह", city: "वाराणसी", verified: true, stars: 5, date: "5 दिन पहले",
                 tag: "उपाय", tagBg: "#f0fdf4", tagColor: "#15803d",
-                review: "नौकरी में बाधा थी। पं. राजेश जी ने मंगल दोष उपाय दिया — 15 दिन में promotion मिल गया! सच में 🔥" },
+                review: "नौकरी में बाधा थी। AI पंडित जी ने मंगल दोष उपाय दिया — 15 दिन में promotion मिल गया! सच में 🔥" },
               { initials: "सु", avatarBg: "linear-gradient(135deg,#c4b5fd,#8b5cf6)", avatarColor: "#4c1d95",
                 name: "सुनीता देवी", city: "पटना", verified: false, stars: 5, date: "1 हफ्ते पहले",
                 tag: "राशिफल", tagBg: "#ede9fe", tagColor: "#6d28d9",

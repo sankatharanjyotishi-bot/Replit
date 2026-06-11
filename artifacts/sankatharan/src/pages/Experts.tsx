@@ -1,154 +1,94 @@
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
-import { ArrowLeft, Star, MessageCircle, Phone } from "lucide-react";
-import { useAuth } from "@/context/AuthContext";
+import { ArrowLeft, Sparkles, Clock, Zap, MessageCircle, ChevronRight } from "lucide-react";
 
 const WA = "919129224225";
 
-const EXPERTS = [
+const AI_SPECIALTIES = [
   {
-    emoji: "🧙",
-    name: "आचार्य राजेश शर्मा",
-    city: "वाराणसी",
-    exp: "22 वर्ष",
-    rating: 4.9,
-    reviews: 3840,
-    consultations: "12,400+",
-    specialties: ["कुंडली विश्लेषण", "विवाह मिलान", "व्यापार ज्योतिष"],
-    languages: "हिंदी, संस्कृत",
-    badge: "⭐ टॉप रेटेड",
-    badgeBg: "#fbbf24",
-    badgeColor: "#78350f",
-    bio: "काशी हिंदू विश्वविद्यालय से ज्योतिष में आचार्य। 22 वर्षों में 12,000 से अधिक कुंडली विश्लेषण। विवाह मिलान और करियर मार्गदर्शन के विशेषज्ञ।",
-    fee: "₹15/मिनट",
-    online: true,
+    icon: "🔯",
+    title: "कुंडली विश्लेषण",
+    titleEn: "Birth Chart",
+    desc: "9 ग्रह, 12 भाव, लग्न, राशि, नक्षत्र और महादशा — पूरी वैदिक कुंडली का विश्लेषण हिंदी में।",
+    tags: ["जन्म कुंडली", "दशा-अंतर्दशा", "ग्रह दोष"],
+    gradient: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+    accent: "#fbbf24",
+    question: "मेरी कुंडली में क्या विशेष है?",
   },
   {
-    emoji: "🌺",
-    name: "पंडित सुरेश मिश्र",
-    city: "प्रयागराज",
-    exp: "18 वर्ष",
-    rating: 4.8,
-    reviews: 2610,
-    consultations: "9,200+",
-    specialties: ["नवग्रह पूजा", "वास्तु", "शनि दोष"],
-    languages: "हिंदी, भोजपुरी",
-    badge: "🔥 सर्वाधिक माँगे",
-    badgeBg: "#fee2e2",
-    badgeColor: "#b91c1c",
-    bio: "प्रयागराज के वैदिक पंडित। नवग्रह शांति, वास्तु दोष निवारण और पितृ दोष उपाय के विशेषज्ञ। ऑनलाइन पूजा में 18 वर्षों का अनुभव।",
-    fee: "₹12/मिनट",
-    online: true,
+    icon: "💍",
+    title: "विवाह मिलान",
+    titleEn: "Kundli Milan",
+    desc: "गुण मिलान, मांगलिक दोष, नाड़ी दोष, और विवाह मुहूर्त — रिश्ते की शुभता जानें।",
+    tags: ["गुण मिलान", "मांगलिक दोष", "विवाह मुहूर्त"],
+    gradient: "linear-gradient(135deg,#831843,#be185d)",
+    accent: "#fce7f3",
+    question: "हमारा रिश्ता कैसा रहेगा?",
   },
   {
-    emoji: "🔮",
-    name: "डॉ. प्रिया वर्मा",
-    city: "दिल्ली",
-    exp: "14 वर्ष",
-    rating: 4.9,
-    reviews: 1980,
-    consultations: "7,600+",
-    specialties: ["प्रेम विवाह", "करियर", "अंकशास्त्र"],
-    languages: "हिंदी, English",
-    badge: "💎 प्रीमियम",
-    badgeBg: "#ede9fe",
-    badgeColor: "#6d28d9",
-    bio: "दिल्ली विश्वविद्यालय से ज्योतिष में PhD। प्रेम विवाह, करियर परामर्श और अंकशास्त्र (Numerology) की विशेषज्ञ। महिलाओं के लिए विशेष परामर्श।",
-    fee: "₹18/मिनट",
-    online: false,
+    icon: "💼",
+    title: "करियर मार्गदर्शन",
+    titleEn: "Career Guidance",
+    desc: "नौकरी, व्यापार, शिक्षा और विदेश योग — दशम भाव और ग्रह स्थिति से करियर का मार्ग।",
+    tags: ["नौकरी", "व्यापार योग", "विदेश यात्रा"],
+    gradient: "linear-gradient(135deg,#1e3a8a,#1d4ed8)",
+    accent: "#bfdbfe",
+    question: "मेरे करियर में तरक्की कब होगी?",
   },
   {
-    emoji: "🌙",
-    name: "आचार्य विनोद तिवारी",
-    city: "उज्जैन",
-    exp: "27 वर्ष",
-    rating: 4.8,
-    reviews: 5120,
-    consultations: "18,000+",
-    specialties: ["कुंडली", "मांगलिक दोष", "काल सर्प दोष"],
-    languages: "हिंदी, मराठी",
-    badge: "👑 वरिष्ठ",
-    badgeBg: "#fff7ed",
-    badgeColor: "#ea580c",
-    bio: "उज्जैन महाकाल मंदिर से जुड़े वरिष्ठ ज्योतिषाचार्य। 27 वर्षों में 18,000 से अधिक परामर्श। मांगलिक दोष और काल सर्प दोष निवारण में महारत।",
-    fee: "₹20/मिनट",
-    online: true,
+    icon: "🌿",
+    title: "उपाय व मंत्र",
+    titleEn: "Remedies & Mantras",
+    desc: "शनि, राहु, केतु, मंगल दोष के सटीक उपाय — मंत्र, रत्न, दान और व्रत से जीवन सुधारें।",
+    tags: ["दोष निवारण", "मंत्र जाप", "रत्न परामर्श"],
+    gradient: "linear-gradient(135deg,#14532d,#15803d)",
+    accent: "#bbf7d0",
+    question: "मेरे दोष का क्या उपाय है?",
   },
   {
-    emoji: "🪷",
-    name: "पंडित रामकृष्ण दास",
-    city: "मथुरा",
-    exp: "16 वर्ष",
-    rating: 4.7,
-    reviews: 2240,
-    consultations: "8,100+",
-    specialties: ["भक्ति ज्योतिष", "पूजा विधि", "संतान सुख"],
-    languages: "हिंदी, ब्रज भाषा",
-    badge: "🙏 भक्ति विशेषज्ञ",
-    badgeBg: "#f0fdf4",
-    badgeColor: "#15803d",
-    bio: "मथुरा-वृंदावन के वैष्णव पंडित। भक्ति ज्योतिष, संतान सुख, और धार्मिक अनुष्ठानों के विशेषज्ञ। सरल और सस्ते उपायों के लिए प्रसिद्ध।",
-    fee: "₹10/मिनट",
-    online: true,
+    icon: "🏠",
+    title: "वास्तु शास्त्र",
+    titleEn: "Vastu Advice",
+    desc: "घर, दुकान, ऑफिस का वास्तु विश्लेषण — दिशा, द्वार, रसोई और सोने की सही जगह।",
+    tags: ["घर का वास्तु", "दिशा दोष", "उपाय"],
+    gradient: "linear-gradient(135deg,#7c3aed,#6d28d9)",
+    accent: "#e9d5ff",
+    question: "घर में वास्तु दोष क्यों है?",
   },
   {
-    emoji: "⚡",
-    name: "आचार्य अजय कुमार",
-    city: "जयपुर",
-    exp: "12 वर्ष",
-    rating: 4.6,
-    reviews: 1450,
-    consultations: "5,300+",
-    specialties: ["लाल किताब", "हस्तरेखा", "टैरो"],
-    languages: "हिंदी, Rajasthani",
-    badge: "🌟 नए विशेषज्ञ",
-    badgeBg: "#eff6ff",
-    badgeColor: "#1e40af",
-    bio: "लाल किताब और हस्तरेखा विज्ञान के विशेषज्ञ। टैरो रीडिंग में 12 वर्षों का अनुभव। सटीक और व्यावहारिक उपायों के लिए जाने जाते हैं।",
-    fee: "₹8/मिनट",
-    online: true,
+    icon: "🪔",
+    title: "पूजा विधि",
+    titleEn: "Puja Guidance",
+    desc: "गणेश, शिव, लक्ष्मी, दुर्गा पूजा की सम्पूर्ण विधि — सामग्री, मंत्र और नियम हिंदी में।",
+    tags: ["पूजा विधि", "व्रत कथा", "त्योहार"],
+    gradient: "linear-gradient(135deg,#92400e,#b45309)",
+    accent: "#fef3c7",
+    question: "आज कौन सी पूजा करनी चाहिए?",
   },
 ];
 
-function StarRow({ rating }: { rating: number }) {
-  return (
-    <div style={{ display: "flex", gap: 2 }}>
-      {[1,2,3,4,5].map(i => (
-        <Star key={i} className="w-3 h-3"
-          style={{ fill: i <= Math.round(rating) ? "#f59e0b" : "none",
-            stroke: i <= Math.round(rating) ? "#f59e0b" : "#d1d5db" }} />
-      ))}
-    </div>
-  );
-}
+const HOW_IT_WORKS = [
+  { step: "1", icon: "💬", title: "सवाल पूछें", desc: "हिंदी में अपनी समस्या या प्रश्न लिखें" },
+  { step: "2", icon: "🤖", title: "AI विश्लेषण", desc: "AI पंडित जी वैदिक ज्ञान से उत्तर तैयार करते हैं" },
+  { step: "3", icon: "✨", title: "तुरंत उत्तर", desc: "सेकंडों में सटीक मार्गदर्शन — बिल्कुल मुफ्त" },
+];
 
 export default function Experts() {
   useMeta(
-    "ज्योतिष विशेषज्ञ | Expert Astrologers — संकटहरण",
-    "भारत के अनुभवी ज्योतिषाचार्यों से परामर्श — कुंडली, विवाह, करियर, वास्तु, उपाय — संकटहरण पर सभी प्रमाणित पंडित।"
+    "AI पंडित जी — 24/7 ज्योतिष सलाहकार | संकटहरण",
+    "AI पंडित जी से कुंडली, राशिफल, उपाय, वास्तु और पूजा — 24/7 हिंदी में, बिल्कुल मुफ्त। संकटहरण पर तुरंत परामर्श लें।"
   );
   const [, navigate] = useLocation();
-  const { user } = useAuth();
 
-  const NAV = [
-    { id: "home",     label: "होम",      icon: "🏠", action: () => navigate("/") },
-    { id: "chat",     label: "AI",        icon: "🤖", action: () => navigate("/?chat=1") },
-    { id: "kundli",   label: "कुंडली",   icon: "⭐", action: () => navigate("/horoscope") },
-    { id: "panchang", label: "पंचांग",   icon: "📅", action: () => navigate("/panchang") },
-    { id: "upay",     label: "उपाय",     icon: "🌿", action: () => navigate("/upay") },
-    { id: "profile",  label: "प्रोफाइल", icon: "👤", action: () => navigate(user ? "/profile" : "/login") },
-  ];
-
-  function consultWA(name: string) {
-    const text = `नमस्ते! मैं ${name} जी से ज्योतिष परामर्श लेना चाहता/चाहती हूँ। क्या आप उपलब्ध हैं?`;
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(text)}`, "_blank");
+  function startChat(question: string) {
+    navigate(`/?chat=1&q=${encodeURIComponent(question)}`);
   }
 
   return (
-    <div className="min-h-screen" style={{ background: "#fff7ed", paddingBottom: 90 }}>
+    <div className="min-h-screen" style={{ background: "#fff7ed", paddingBottom: 32 }}>
       <div className="w-full max-w-lg mx-auto">
 
-        {/* Header */}
+        {/* ── Header ── */}
         <header style={{ position: "sticky", top: 0, zIndex: 100, background: "#fff",
           borderBottom: "1px solid rgba(185,28,28,0.1)",
           boxShadow: "0 2px 8px rgba(180,60,0,0.06)" }}>
@@ -159,185 +99,213 @@ export default function Experts() {
             </button>
             <div>
               <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>
-                हमारे विशेषज्ञ
+                AI पंडित जी
               </div>
-              <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", fontWeight: 600 }}>
-                Verified Astrologers
+              <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", fontWeight: 600, letterSpacing: "0.05em" }}>
+                24/7 Vedic Astrology AI · Free
               </div>
+            </div>
+            <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4,
+              background: "#f0fdf4", border: "1px solid #86efac", borderRadius: 99,
+              padding: "4px 10px" }}>
+              <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#22c55e",
+                boxShadow: "0 0 0 2px rgba(34,197,94,0.25)" }} />
+              <span style={{ fontSize: 10, color: "#15803d", fontWeight: 700 }}>अभी ऑनलाइन</span>
             </div>
           </div>
         </header>
 
         <div style={{ padding: 16 }}>
 
-          {/* Trust strip */}
-          <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
-            borderRadius: 16, padding: "12px 16px", marginBottom: 16,
-            display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ fontSize: 32 }}>🛡️</div>
-            <div>
-              <div className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 700, marginBottom: 2 }}>
-                100% सत्यापित पंडित एवं ज्योतिषाचार्य
+          {/* ── Hero ── */}
+          <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+            borderRadius: 24, padding: "22px 18px", marginBottom: 16, position: "relative", overflow: "hidden" }}>
+            <div style={{ position: "absolute", right: -10, top: -10, fontSize: 100, opacity: 0.08 }}>🤖</div>
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                <div style={{ width: 56, height: 56, borderRadius: 18,
+                  background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)",
+                  border: "2px solid rgba(255,255,255,0.3)",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28 }}>
+                  🤖
+                </div>
+                <div>
+                  <div className="hindi-title" style={{ color: "#fff", fontSize: 16, fontWeight: 900 }}>AI पंडित जी</div>
+                  <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 10, fontFamily: "Poppins,sans-serif" }}>
+                    Vedic Astrology · Powered by AI
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 3 }}>
+                    <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ade80" }} />
+                    <span style={{ color: "#4ade80", fontSize: 10, fontWeight: 700 }}>Live • 0 sec wait</span>
+                  </div>
+                </div>
               </div>
-              <div className="hindi-body" style={{ color: "rgba(255,255,255,0.8)", fontSize: 11 }}>
-                सभी विशेषज्ञ 5+ वर्षों के अनुभव के साथ हमारे द्वारा जाँचे-परखे हैं
-              </div>
+              <p className="hindi-body" style={{ color: "rgba(255,255,255,0.88)", fontSize: 12, lineHeight: 1.75, marginBottom: 14 }}>
+                वैदिक ज्योतिष के हज़ारों वर्षों के ज्ञान पर आधारित — AI पंडित जी कुंडली, राशिफल, उपाय और पूजा
+                हर विषय में <strong style={{ color: "#fbbf24" }}>24/7 हिंदी में</strong> मार्गदर्शन करते हैं।
+                कोई इंतज़ार नहीं, कोई शुल्क नहीं।
+              </p>
+              <button
+                onClick={() => navigate("/?chat=1")}
+                style={{ width: "100%", background: "#fbbf24", color: "#78350f",
+                  border: "none", borderRadius: 14, padding: "13px 20px",
+                  fontSize: 14, fontWeight: 900, cursor: "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+                className="hindi-title">
+                <MessageCircle size={16} />
+                AI पंडित जी से अभी पूछें — मुफ्त
+                <ChevronRight size={16} />
+              </button>
             </div>
           </div>
 
-          {/* Stats row */}
-          <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+          {/* ── Stats ── */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8, marginBottom: 16 }}>
             {[
-              { num: "50+", label: "विशेषज्ञ" },
-              { num: "4.8★", label: "औसत रेटिंग" },
-              { num: "1L+", label: "परामर्श" },
+              { val: "0 sec", label: "प्रतीक्षा" },
+              { val: "24/7", label: "उपलब्ध" },
+              { val: "Free", label: "बिल्कुल" },
+              { val: "10K+", label: "परिवार" },
             ].map(s => (
-              <div key={s.label} style={{ flex: 1, background: "#fff", borderRadius: 12, padding: "10px 8px",
-                textAlign: "center", border: "1px solid rgba(185,28,28,0.1)",
-                boxShadow: "0 2px 8px rgba(180,60,0,0.06)" }}>
-                <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 16, fontWeight: 700 }}>{s.num}</div>
-                <div className="hindi-body" style={{ color: "#6b7280", fontSize: 10 }}>{s.label}</div>
+              <div key={s.label} style={{ background: "#fff", borderRadius: 12, padding: "10px 6px",
+                textAlign: "center", border: "1px solid rgba(185,28,28,0.08)",
+                boxShadow: "0 2px 8px rgba(180,60,0,0.05)" }}>
+                <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800 }}>{s.val}</div>
+                <div className="hindi-body" style={{ color: "#9ca3af", fontSize: 9, marginTop: 1 }}>{s.label}</div>
               </div>
             ))}
           </div>
 
-          {/* Expert cards */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {EXPERTS.map((e, i) => (
-              <div key={i} style={{ background: "#fff", borderRadius: 20,
-                border: "1px solid rgba(185,28,28,0.08)",
-                boxShadow: "0 2px 16px rgba(180,60,0,0.08)", overflow: "hidden" }}>
+          {/* ── Section heading ── */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+            <div style={{ width: 4, height: 20, background: "linear-gradient(#7f1d1d,#ea580c)", borderRadius: 2 }} />
+            <h2 className="hindi-title" style={{ color: "#1f2937", fontSize: 14, fontWeight: 800 }}>
+              विशेषता चुनें — तुरंत परामर्श पाएं
+            </h2>
+          </div>
 
-                {/* Card top */}
-                <div style={{ padding: "14px 14px 0" }}>
-                  <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+          {/* ── Specialty cards ── */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
+            {AI_SPECIALTIES.map((sp) => (
+              <div key={sp.title}
+                style={{ background: "#fff", borderRadius: 20, overflow: "hidden",
+                  border: "1px solid rgba(185,28,28,0.07)",
+                  boxShadow: "0 2px 14px rgba(180,60,0,0.07)" }}>
 
-                    {/* Avatar */}
-                    <div style={{ width: 64, height: 64, borderRadius: 16, flexShrink: 0,
-                      background: "linear-gradient(135deg,#fff7ed,#fde68a)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 30, border: "2px solid rgba(185,28,28,0.12)", position: "relative" }}>
-                      {e.emoji}
-                      {e.online && (
-                        <div style={{ position: "absolute", bottom: 2, right: 2,
-                          width: 10, height: 10, borderRadius: "50%",
-                          background: "#22c55e", border: "2px solid #fff" }} />
-                      )}
-                    </div>
-
-                    {/* Info */}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
-                        <span className="hindi-title" style={{ color: "#1f2937", fontSize: 14, fontWeight: 700 }}>
-                          {e.name}
-                        </span>
-                        <span style={{ background: e.badgeBg, color: e.badgeColor,
-                          fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 99 }}>
-                          {e.badge}
-                        </span>
-                      </div>
-                      <div className="hindi-body" style={{ color: "#6b7280", fontSize: 11, marginBottom: 4 }}>
-                        📍 {e.city} · {e.exp} अनुभव · {e.consultations} परामर्श
-                      </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <StarRow rating={e.rating} />
-                        <span className="hindi-body" style={{ fontSize: 11, color: "#f59e0b", fontWeight: 700 }}>{e.rating}</span>
-                        <span className="hindi-body" style={{ fontSize: 10, color: "#9ca3af" }}>({e.reviews.toLocaleString()} समीक्षाएं)</span>
-                      </div>
-                    </div>
+                {/* Card header strip */}
+                <div style={{ background: sp.gradient, padding: "14px 16px",
+                  display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ width: 48, height: 48, borderRadius: 14, flexShrink: 0,
+                    background: "rgba(255,255,255,0.15)", backdropFilter: "blur(4px)",
+                    border: "1.5px solid rgba(255,255,255,0.25)",
+                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>
+                    {sp.icon}
                   </div>
+                  <div style={{ flex: 1 }}>
+                    <div className="hindi-title" style={{ color: "#fff", fontSize: 14, fontWeight: 800 }}>{sp.title}</div>
+                    <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 9, fontFamily: "Poppins,sans-serif", marginTop: 1 }}>{sp.titleEn}</div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 4,
+                    background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 10px" }}>
+                    <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ade80" }} />
+                    <span style={{ fontSize: 9, color: "#fff", fontWeight: 700 }}>Free</span>
+                  </div>
+                </div>
 
-                  {/* Bio */}
-                  <p className="hindi-body" style={{ fontSize: 11, color: "#4b5563", lineHeight: 1.6,
-                    margin: "10px 0 10px", padding: "10px 0",
-                    borderTop: "1px solid rgba(185,28,28,0.06)" }}>
-                    {e.bio}
+                {/* Card body */}
+                <div style={{ padding: "12px 16px" }}>
+                  <p className="hindi-body" style={{ fontSize: 12, color: "#4b5563", lineHeight: 1.7, marginBottom: 10 }}>
+                    {sp.desc}
                   </p>
-
-                  {/* Specialties */}
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
-                    {e.specialties.map(s => (
-                      <span key={s} className="hindi-body" style={{ fontSize: 10, fontWeight: 600,
-                        padding: "4px 10px", borderRadius: 99,
-                        background: "rgba(127,29,29,0.07)", color: "#7f1d1d" }}>
-                        {s}
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 12 }}>
+                    {sp.tags.map(t => (
+                      <span key={t} className="hindi-body"
+                        style={{ fontSize: 10, padding: "3px 10px", borderRadius: 99,
+                          background: "rgba(127,29,29,0.06)", color: "#7f1d1d",
+                          border: "1px solid rgba(127,29,29,0.10)", fontWeight: 600 }}>
+                        {t}
                       </span>
                     ))}
                   </div>
 
-                  {/* Languages */}
-                  <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginBottom: 12 }}>
-                    🗣️ भाषाएँ: {e.languages}
-                  </div>
-                </div>
-
-                {/* Card footer */}
-                <div style={{ background: "rgba(127,29,29,0.03)",
-                  borderTop: "1px solid rgba(185,28,28,0.08)",
-                  padding: "10px 14px",
-                  display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <div>
-                    <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af" }}>शुल्क</div>
-                    <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700 }}>{e.fee}</div>
-                  </div>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button onClick={() => consultWA(e.name)}
-                      style={{ display: "flex", alignItems: "center", gap: 5,
-                        padding: "8px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                        background: "#25d366", color: "#fff", fontSize: 12, fontWeight: 700 }}
-                      className="hindi-body">
-                      <MessageCircle className="w-4 h-4" /> चैट
-                    </button>
-                    <button onClick={() => consultWA(e.name)}
-                      style={{ display: "flex", alignItems: "center", gap: 5,
-                        padding: "8px 14px", borderRadius: 10, border: "none", cursor: "pointer",
-                        background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff",
-                        fontSize: 12, fontWeight: 700 }}
-                      className="hindi-body">
-                      <Phone className="w-4 h-4" /> कॉल
-                    </button>
-                  </div>
+                  {/* Sample question → chat CTA */}
+                  <button
+                    onClick={() => startChat(sp.question)}
+                    style={{ width: "100%", background: "rgba(127,29,29,0.05)",
+                      border: "1.5px solid rgba(127,29,29,0.12)",
+                      borderRadius: 12, padding: "10px 14px", cursor: "pointer",
+                      display: "flex", alignItems: "center", gap: 8, textAlign: "left" }}>
+                    <Sparkles size={13} color="#b91c1c" style={{ flexShrink: 0 }} />
+                    <span className="hindi-body" style={{ fontSize: 12, color: "#7f1d1d", flex: 1, fontWeight: 600 }}>
+                      "{sp.question}"
+                    </span>
+                    <ChevronRight size={14} color="#ea580c" style={{ flexShrink: 0 }} />
+                  </button>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Bottom CTA */}
-          <div style={{ marginTop: 16, background: "linear-gradient(135deg,#fff7ed,#fef3c7)",
-            borderRadius: 16, padding: 16, border: "1px solid rgba(185,28,28,0.12)",
-            textAlign: "center" }}>
-            <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
-              🤖 या AI आचार्य से तुरंत बात करें — मुफ्त!
+          {/* ── How it works ── */}
+          <div style={{ background: "#fff", borderRadius: 20, padding: "16px",
+            border: "1px solid rgba(185,28,28,0.08)",
+            boxShadow: "0 2px 12px rgba(180,60,0,0.06)", marginBottom: 14 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+              <Zap size={14} color="#ea580c" />
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800 }}>
+                कैसे काम करता है?
+              </div>
             </div>
-            <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginBottom: 12 }}>
-              24/7 उपलब्ध · हिंदी में · बिल्कुल मुफ्त
+            <div style={{ display: "flex", gap: 8 }}>
+              {HOW_IT_WORKS.map((step, i) => (
+                <div key={i} style={{ flex: 1, textAlign: "center" }}>
+                  <div style={{ width: 44, height: 44, borderRadius: "50%", margin: "0 auto 8px",
+                    background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
+                    {step.icon}
+                  </div>
+                  <div className="hindi-title" style={{ fontSize: 11, fontWeight: 700, color: "#1f2937", marginBottom: 3 }}>
+                    {step.title}
+                  </div>
+                  <div className="hindi-body" style={{ fontSize: 10, color: "#6b7280", lineHeight: 1.5 }}>
+                    {step.desc}
+                  </div>
+                </div>
+              ))}
             </div>
-            <button onClick={() => navigate("/?chat=1")}
-              style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff",
-                border: "none", cursor: "pointer", borderRadius: 10,
-                padding: "12px 24px", fontSize: 13, fontWeight: 700, width: "100%" }}
-              className="hindi-title">
-              🤖 AI आचार्य से अभी पूछें →
-            </button>
           </div>
-        </div>
 
-        {/* Bottom Nav */}
-        <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#fff",
-          borderTop: "1px solid rgba(185,28,28,0.1)", zIndex: 100,
-          boxShadow: "0 -4px 20px rgba(180,60,0,0.1)", maxWidth: 500, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", padding: "6px 4px" }}>
-            {NAV.map(({ id, label, icon, action }) => (
-              <button key={id} onClick={action}
-                style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
-                  padding: "6px 10px", borderRadius: 12, border: "none", cursor: "pointer",
-                  background: "transparent" }}>
-                <span style={{ fontSize: 18 }}>{icon}</span>
-                <span className="hindi-body" style={{ fontSize: 10, color: "#9ca3af" }}>{label}</span>
-              </button>
-            ))}
+          {/* ── Trust note ── */}
+          <div style={{ background: "#fefce8", borderRadius: 14, padding: "12px 14px",
+            border: "1px solid rgba(250,204,21,0.4)", marginBottom: 14 }}>
+            <div className="hindi-body" style={{ fontSize: 11, color: "#713f12", lineHeight: 1.8 }}>
+              <strong>⚠️ याद रखें:</strong> AI पंडित जी का मार्गदर्शन वैदिक ज्योतिष की परंपरा पर आधारित है और आध्यात्मिक/सांस्कृतिक उद्देश्यों के लिए है।
+              चिकित्सा, कानूनी या वित्तीय निर्णयों के लिए योग्य पेशेवर से परामर्श लें।
+            </div>
           </div>
-        </nav>
+
+          {/* ── WhatsApp fallback ── */}
+          <button
+            onClick={() => window.open(`https://wa.me/${WA}?text=${encodeURIComponent("नमस्ते! मुझे AI पंडित जी से ज्योतिष परामर्श चाहिए।")}`, "_blank")}
+            style={{ width: "100%", background: "#25d366", color: "#fff",
+              border: "none", borderRadius: 14, padding: "13px 20px",
+              fontSize: 13, fontWeight: 700, cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
+            className="hindi-body">
+            <MessageCircle size={16} />
+            WhatsApp पर भी पूछें
+          </button>
+
+          <div style={{ textAlign: "center", marginTop: 12 }}>
+            <div className="hindi-body" style={{ fontSize: 11, color: "#9ca3af" }}>
+              ⏱ औसत प्रतिक्रिया समय: &lt;2 सेकंड
+            </div>
+            <div className="hindi-body" style={{ fontSize: 10, color: "#d1d5db", marginTop: 3 }}>
+              Powered by OpenAI · Vedic Jyotish Knowledge Base
+            </div>
+          </div>
+
+        </div>
       </div>
     </div>
   );

@@ -2,47 +2,14 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
 
-// ─── Team data ─────────────────────────────────────────────────────────────
-const TEAM = [
-  {
-    emoji: "🧙‍♂️",
-    bg: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
-    name: "पं. राजेश शर्मा",
-    title: "Head Astrologer",
-    exp: "18 वर्ष",
-    location: "वाराणसी, UP",
-    credential: "काशी हिंदू विश्वविद्यालय — ज्योतिषाचार्य",
-    consultations: "2,300+",
-    rating: 4.9,
-    specialties: ["वैदिक कुंडली", "विवाह मुहूर्त", "करियर"],
-    quote: "ज्योतिष भय के लिए नहीं, मार्गदर्शन के लिए है।",
-  },
-  {
-    emoji: "🧘‍♀️",
-    bg: "linear-gradient(135deg,#831843,#be185d)",
-    name: "आचार्या मीरा जोशी",
-    title: "Numerology & Vastu Expert",
-    exp: "12 वर्ष",
-    location: "पुणे, Maharashtra",
-    credential: "जयपुर ज्योतिष संस्थान — अंकशास्त्री",
-    consultations: "1,800+",
-    rating: 4.8,
-    specialties: ["अंक ज्योतिष", "वास्तु", "रत्न शास्त्र"],
-    quote: "हर अंक में एक कहानी छुपी है, हम उसे पढ़ते हैं।",
-  },
-  {
-    emoji: "👳‍♂️",
-    bg: "linear-gradient(135deg,#14532d,#15803d)",
-    name: "पं. विनोद त्रिपाठी",
-    title: "Tantric & Puja Specialist",
-    exp: "25 वर्ष",
-    location: "प्रयागराज, UP",
-    credential: "इलाहाबाद विश्वविद्यालय — संस्कृत & तंत्र",
-    consultations: "3,100+",
-    rating: 4.7,
-    specialties: ["उपाय-मंत्र", "गृह पूजा", "दोष निवारण"],
-    quote: "सही मंत्र से कोई भी कठिनाई पार होती है।",
-  },
+// ─── AI Pandit Ji capabilities ──────────────────────────────────────────────
+const AI_CAPABILITIES = [
+  { icon: "🔯", title: "कुंडली विश्लेषण", desc: "9 ग्रह, 12 भाव, दशा-अंतर्दशा" },
+  { icon: "💍", title: "विवाह मिलान", desc: "गुण मिलान, दोष, मुहूर्त" },
+  { icon: "💼", title: "करियर मार्गदर्शन", desc: "नौकरी, व्यापार, विदेश योग" },
+  { icon: "🌿", title: "उपाय व मंत्र", desc: "दोष निवारण, रत्न, व्रत" },
+  { icon: "🏠", title: "वास्तु शास्त्र", desc: "दिशा, दोष, उपाय" },
+  { icon: "🪔", title: "पूजा विधि", desc: "विधि, मंत्र, सामग्री" },
 ];
 
 const MILESTONES = [
@@ -292,95 +259,71 @@ export default function About() {
             </div>
           </div>
 
-          {/* ── Expert Team ───────────────────────────────────────────────── */}
+          {/* ── AI Pandit Ji Showcase ─────────────────────────────────────── */}
           <div style={{ marginBottom: 20 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
               <div style={{ width: 4, height: 22, background: "linear-gradient(#7f1d1d,#ea580c)", borderRadius: 2 }} />
               <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 16, fontWeight: 800 }}>
-                हमारे विशेषज्ञ ज्योतिषाचार्य
+                AI पंडित जी — हमारा अनोखा प्रयास
               </h2>
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              {TEAM.map((expert) => (
-                <div key={expert.name} style={{ background: "#fff", borderRadius: 22, overflow: "hidden",
+
+            {/* AI Pandit Ji hero card */}
+            <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
+              borderRadius: 22, padding: "20px 18px", marginBottom: 12,
+              position: "relative", overflow: "hidden" }}>
+              <div style={{ position: "absolute", right: -8, top: -8, fontSize: 90, opacity: 0.08 }}>🤖</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
+                <div style={{ width: 60, height: 60, borderRadius: "50%",
+                  background: "rgba(255,255,255,0.15)", backdropFilter: "blur(8px)",
+                  border: "2.5px solid rgba(255,255,255,0.4)",
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, position: "relative" }}>
+                  🤖
+                  <div style={{ position: "absolute", bottom: -2, right: -2,
+                    width: 18, height: 18, borderRadius: "50%", background: "#22c55e",
+                    border: "2px solid #fff", display: "flex", alignItems: "center",
+                    justifyContent: "center", fontSize: 8, color: "#fff", fontWeight: 900 }}>✓</div>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div className="hindi-title" style={{ color: "#fff", fontSize: 15, fontWeight: 900 }}>AI पंडित जी</div>
+                  <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, fontFamily: "Poppins,sans-serif", marginTop: 2 }}>
+                    Vedic Astrology AI · Powered by OpenAI
+                  </div>
+                  <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+                    <span style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99,
+                      padding: "2px 8px", fontSize: 9, color: "#fff" }}>24/7 उपलब्ध</span>
+                    <span style={{ background: "rgba(251,191,36,0.3)", borderRadius: 99,
+                      padding: "2px 8px", fontSize: 9, color: "#fbbf24", fontWeight: 700 }}>★ 4.9 रेटिंग</span>
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div className="hindi-body" style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", marginBottom: 2 }}>परामर्श</div>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 14, fontWeight: 900, color: "#fbbf24" }}>10K+</div>
+                </div>
+              </div>
+              <div className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, lineHeight: 1.7, marginBottom: 12 }}>
+                हज़ारों वर्षों के वैदिक ज्ञान को AI की शक्ति से जोड़कर संकटहरण ने बनाया है — <strong style={{ color: "#fbbf24" }}>AI पंडित जी</strong>।
+                कोई प्रतीक्षा नहीं, कोई शुल्क नहीं — 24 घंटे हिंदी में।
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {["0 sec प्रतीक्षा", "100% मुफ्त", "हिंदी में", "10K+ परिवार"].map(t => (
+                  <span key={t} style={{ background: "rgba(255,255,255,0.12)", borderRadius: 99,
+                    padding: "4px 10px", fontSize: 10, color: "#fff", border: "1px solid rgba(255,255,255,0.2)" }}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Capabilities grid */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              {AI_CAPABILITIES.map((cap) => (
+                <div key={cap.title} style={{ background: "#fff", borderRadius: 14, padding: "12px",
                   border: "1px solid rgba(185,28,28,0.08)",
-                  boxShadow: "0 4px 20px rgba(127,29,29,0.09)" }}>
-                  {/* Card header */}
-                  <div style={{ background: expert.bg, padding: "16px 18px",
-                    display: "flex", alignItems: "center", gap: 14 }}>
-                    <div style={{ position: "relative", flexShrink: 0 }}>
-                      <div style={{ width: 60, height: 60, borderRadius: "50%",
-                        background: "rgba(255,255,255,0.2)", backdropFilter: "blur(8px)",
-                        border: "2.5px solid rgba(255,255,255,0.5)",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: 28 }}>
-                        {expert.emoji}
-                      </div>
-                      <div style={{ position: "absolute", bottom: -2, right: -2,
-                        width: 20, height: 20, borderRadius: "50%", background: "#15803d",
-                        border: "2px solid #fff", display: "flex", alignItems: "center",
-                        justifyContent: "center", fontSize: 9, color: "#fff", fontWeight: 900 }}>✓</div>
-                    </div>
-                    <div style={{ flex: 1 }}>
-                      <div className="hindi-title" style={{ color: "#fff", fontSize: 14, fontWeight: 900 }}>
-                        {expert.name}
-                      </div>
-                      <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 10,
-                        fontFamily: "Poppins,sans-serif", marginTop: 2 }}>
-                        {expert.title}
-                      </div>
-                      <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
-                        <span style={{ background: "rgba(255,255,255,0.2)", borderRadius: 99,
-                          padding: "2px 8px", fontSize: 9, color: "#fff", fontFamily: "Poppins,sans-serif" }}>
-                          {expert.exp} अनुभव
-                        </span>
-                        <span style={{ background: "rgba(251,191,36,0.3)", borderRadius: 99,
-                          padding: "2px 8px", fontSize: 9, color: "#fbbf24", fontFamily: "Poppins,sans-serif", fontWeight: 700 }}>
-                          ★ {expert.rating}
-                        </span>
-                      </div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div className="hindi-body" style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", marginBottom: 2 }}>
-                        संवाद
-                      </div>
-                      <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 14, fontWeight: 900, color: "#fbbf24" }}>
-                        {expert.consultations}
-                      </div>
-                    </div>
-                  </div>
-                  {/* Card body */}
-                  <div style={{ padding: "14px 18px" }}>
-                    <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280",
-                      marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontSize: 14 }}>🎓</span> {expert.credential}
-                    </div>
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
-                      {expert.specialties.map((s) => (
-                        <span key={s} className="hindi-body"
-                          style={{ background: "#fff7ed", borderRadius: 99, padding: "3px 10px",
-                            fontSize: 10, color: "#7f1d1d", border: "1px solid rgba(185,28,28,0.12)" }}>
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                    <div style={{ background: "#fffbeb", borderRadius: 12, padding: "10px 12px",
-                      border: "1px solid #fde68a", display: "flex", gap: 8 }}>
-                      <span style={{ fontSize: 16, flexShrink: 0 }}>💬</span>
-                      <p className="hindi-body" style={{ fontSize: 11, color: "#4b5563",
-                        fontStyle: "italic", lineHeight: 1.6, margin: 0 }}>
-                        "{expert.quote}"
-                      </p>
-                    </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 10 }}>
-                      <span style={{ width: 7, height: 7, borderRadius: "50%",
-                        background: "#4ade80", boxShadow: "0 0 0 3px rgba(74,222,128,0.2)",
-                        display: "inline-block" }} />
-                      <span className="hindi-body" style={{ fontSize: 10, color: "#374151" }}>
-                        {expert.location} • अभी उपलब्ध
-                      </span>
-                    </div>
-                  </div>
+                  boxShadow: "0 2px 10px rgba(180,60,0,0.06)" }}>
+                  <div style={{ fontSize: 22, marginBottom: 6 }}>{cap.icon}</div>
+                  <div className="hindi-title" style={{ fontSize: 12, fontWeight: 700, color: "#1f2937", marginBottom: 3 }}>{cap.title}</div>
+                  <div className="hindi-body" style={{ fontSize: 10, color: "#6b7280", lineHeight: 1.5 }}>{cap.desc}</div>
                 </div>
               ))}
             </div>
