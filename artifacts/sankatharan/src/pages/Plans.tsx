@@ -446,7 +446,7 @@ export default function Plans() {
           {/* Social proof */}
           <div style={{ textAlign: "center", marginBottom: 24 }}>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af" }}>
-              🔒 Secure UPI Payment · तुरंत Activate · 10,000+ Happy Users
+              🔒 Secure UPI Payment · तुरंत Activate · 3,000+ Happy Users
             </p>
           </div>
 

@@ -17,11 +17,11 @@ interface Stats {
 function loadStats(): Stats {
   const ref = JSON.parse(localStorage.getItem("sk_referral") || "{}");
   return {
-    totalUsers: 50234,
-    aiChats: 124567,
+    totalUsers: 15070,
+    aiChats: 37400,
     referrals: ref.referrals || 0,
-    dailyActive: 3840,
-    rating: 4.9,
+    dailyActive: 1150,
+    rating: 4.7,
     aiMinutes: ref.earned || 0,
   };
 }

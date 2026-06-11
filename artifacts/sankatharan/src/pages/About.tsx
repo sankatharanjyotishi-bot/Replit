@@ -16,7 +16,7 @@ const MILESTONES = [
   { year: "2026", icon: "🚀", label: "संकटहरण की शुरुआत",   desc: "IIT BHU Varanasi के छात्र विनायक त्रिपाठी ने AI + Jyotish को जोड़कर शुरुआत की" },
   { year: "2026", icon: "👥", label: "1,000 उपयोगकर्ता",    desc: "पहले ही महीनों में 1 हज़ार भरोसेमंद उपयोगकर्ता जुड़े" },
   { year: "2026", icon: "🤖", label: "AI पंडित जी Launch",     desc: "हिंदी में पहला conversational Vedic Jyotish AI — 24/7 निःशुल्क" },
-  { year: "2026", icon: "⭐", label: "10,000+ परिवार",       desc: "भारत के 10 हज़ार से अधिक परिवारों का विश्वास अर्जित किया" },
+  { year: "2026", icon: "⭐", label: "3,000+ परिवार",        desc: "भारत के 3 हज़ार से अधिक परिवारों का विश्वास अर्जित किया" },
   { year: "2026", icon: "🏆", label: "Premium Subscription", desc: "Human astrologer calls + monthly reports + Kundli PDF" },
 ];
 
@@ -94,9 +94,9 @@ export default function About() {
           {/* ── Stats row ────────────────────────────────────────────────── */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 20 }}>
             {[
-              { val: "10K+",  lbl: "परिवार",        emoji: "👥" },
-              { val: "1K+",   lbl: "AI चैट",        emoji: "🤖" },
-              { val: "4.9★",  lbl: "रेटिंग",         emoji: "⭐" },
+              { val: "3K+",   lbl: "परिवार",        emoji: "👥" },
+              { val: "300+",  lbl: "AI चैट",        emoji: "🤖" },
+              { val: "4.7★",  lbl: "रेटिंग",         emoji: "⭐" },
               { val: "3+",    lbl: "विशेषज्ञ",       emoji: "🧙" },
             ].map(({ val, lbl, emoji }) => (
               <div key={lbl} style={{ background: "#fff", borderRadius: 16, padding: "12px 8px",
@@ -293,12 +293,12 @@ export default function About() {
                     <span style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99,
                       padding: "2px 8px", fontSize: 9, color: "#fff" }}>24/7 उपलब्ध</span>
                     <span style={{ background: "rgba(251,191,36,0.3)", borderRadius: 99,
-                      padding: "2px 8px", fontSize: 9, color: "#fbbf24", fontWeight: 700 }}>★ 4.9 रेटिंग</span>
+                      padding: "2px 8px", fontSize: 9, color: "#fbbf24", fontWeight: 700 }}>★ 4.7 रेटिंग</span>
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <div className="hindi-body" style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", marginBottom: 2 }}>परामर्श</div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 14, fontWeight: 900, color: "#fbbf24" }}>10K+</div>
+                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 14, fontWeight: 900, color: "#fbbf24" }}>3K+</div>
                 </div>
               </div>
               <div className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, lineHeight: 1.7, marginBottom: 12 }}>
@@ -306,7 +306,7 @@ export default function About() {
                 कोई प्रतीक्षा नहीं, कोई शुल्क नहीं — 24 घंटे हिंदी में।
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                {["0 sec प्रतीक्षा", "100% मुफ्त", "हिंदी में", "10K+ परिवार"].map(t => (
+                {["0 sec प्रतीक्षा", "100% मुफ्त", "हिंदी में", "3K+ परिवार"].map(t => (
                   <span key={t} style={{ background: "rgba(255,255,255,0.12)", borderRadius: 99,
                     padding: "4px 10px", fontSize: 10, color: "#fff", border: "1px solid rgba(255,255,255,0.2)" }}>
                     {t}
@@ -438,7 +438,7 @@ export default function About() {
               <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 800 }}>असली अनुभव</h2>
               <span style={{ marginLeft: "auto", background: "#f0fdf4", border: "1px solid #86efac",
                 borderRadius: 99, padding: "3px 10px", fontSize: 10, color: "#15803d", fontWeight: 700 }}>
-                4.9 ★ • 50K+ reviews
+                4.7 ★ • 15K+ reviews
               </span>
             </div>
             {[
@@ -476,7 +476,7 @@ export default function About() {
               <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 800 }}>अक्सर पूछे जाने वाले सवाल</h2>
             </div>
             {[
-              { q: "AI पंडित जी कितना सटीक बताते हैं?", a: "10,000+ परिवारों ने 4.9/5 रेटिंग दी है। वैदिक ज्योतिष के प्राचीन ज्ञान पर आधारित — हमारे पंडित जी हर उत्तर जाँचते हैं। मार्गदर्शन के लिए उत्तम, अंतिम निर्णय सदा आपका। 🙏" },
+              { q: "AI पंडित जी कितना सटीक बताते हैं?", a: "3,000+ परिवारों ने 4.7/5 रेटिंग दी है। वैदिक ज्योतिष के प्राचीन ज्ञान पर आधारित — हमारे पंडित जी हर उत्तर जाँचते हैं। मार्गदर्शन के लिए उत्तम, अंतिम निर्णय सदा आपका। 🙏" },
               { q: "क्या मेरा डेटा सुरक्षित है?", a: "हाँ! आपकी जन्म जानकारी और चैट AES-256 एन्क्रिप्शन से सुरक्षित है। हम कभी भी आपका डेटा किसी तीसरे पक्ष को नहीं देते।" },
               { q: "Refund Policy क्या है?", a: "अगर सेवा से संतुष्ट नहीं हैं तो 3 दिन के अंदर WhatsApp करें — 100% refund, कोई सवाल नहीं।" },
             ].map((faq, i) => (

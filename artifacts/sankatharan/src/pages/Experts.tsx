@@ -165,7 +165,7 @@ export default function Experts() {
               { val: "0 sec", label: "प्रतीक्षा" },
               { val: "24/7", label: "उपलब्ध" },
               { val: "Free", label: "बिल्कुल" },
-              { val: "10K+", label: "परिवार" },
+              { val: "3K+", label: "परिवार" },
             ].map(s => (
               <div key={s.label} style={{ background: "#fff", borderRadius: 12, padding: "10px 6px",
                 textAlign: "center", border: "1px solid rgba(185,28,28,0.08)",

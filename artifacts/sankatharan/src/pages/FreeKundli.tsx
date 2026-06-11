@@ -31,7 +31,7 @@ export default function FreeKundli() {
   ]);
   useEffect(() => {
     const title = "Free Kundli Online — Kundli in Hindi Free | Lagna Calculator | Sankatharan";
-    const desc  = "Free Kundli online (Kundli in Hindi) बनाएं — lagna kundli calculator, vimshottari dasha calculator, 9 ग्रह और AI विश्लेषण। 50,000+ कुंडलियां — बिल्कुल मुफ्त।";
+    const desc  = "Free Kundli online (Kundli in Hindi) बनाएं — lagna kundli calculator, vimshottari dasha calculator, 9 ग्रह और AI विश्लेषण। 15,000+ कुंडलियां — बिल्कुल मुफ्त।";
     document.title = title;
     const setMeta = (sel: string, val: string, attr = "content") => {
       const el = document.querySelector<HTMLMetaElement>(sel);

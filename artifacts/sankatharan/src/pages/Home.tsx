@@ -128,7 +128,7 @@ function _liveUsers(): number {
   const n = new Date();
   const h = n.getHours(), m = n.getMinutes();
   const isPeak = (h >= 8 && h <= 10) || (h >= 19 && h <= 22);
-  return (isPeak ? 860 : 420) + ((m * 7 + h * 13 + n.getDate() * 3) % 380);
+  return (isPeak ? 260 : 125) + ((m * 7 + h * 13 + n.getDate() * 3) % 120);
 }
 
 // Moon age from known new moon.
@@ -905,10 +905,10 @@ export default function Home() {
                 <span style={{ color: "#fbbf24", fontSize: 12, letterSpacing: -1, lineHeight: 1 }}>★★★★★</span>
                 <div>
                   <div style={{ color: "#fbbf24", fontWeight: 900, fontSize: 13,
-                    fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>4.9</div>
+                    fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>4.7</div>
                   <div className="hindi-body"
                     style={{ color: "rgba(255,255,255,0.45)", fontSize: 9, lineHeight: 1.3 }}>
-                    2,847 समीक्षाएं
+                    854 समीक्षाएं
                   </div>
                 </div>
               </div>
@@ -930,7 +930,7 @@ export default function Home() {
                 <span style={{ fontSize: 14, lineHeight: 1 }}>👥</span>
                 <div>
                   <div style={{ color: "#fbbf24", fontWeight: 900, fontSize: 13,
-                    fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>50K+</div>
+                    fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>15K+</div>
                   <div className="hindi-body"
                     style={{ color: "rgba(255,255,255,0.45)", fontSize: 9, lineHeight: 1.3 }}>
                     उपयोगकर्ता
@@ -1702,7 +1702,7 @@ export default function Home() {
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
           <div className="flex items-center justify-between mb-3">
             <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>⭐ उपयोगकर्ताओं के अनुभव</h3>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #86efac" }}>4.9 ★ रेटिंग</span>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #86efac" }}>4.7 ★ रेटिंग</span>
           </div>
           <div className="flex flex-col gap-3">
             {[
@@ -1764,9 +1764,9 @@ export default function Home() {
           {/* Aggregate rating bar */}
           <div className="mt-3 rounded-2xl p-3 flex items-center gap-4" style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", border: "1px solid #fde68a" }}>
             <div className="text-center flex-shrink-0">
-              <div className="hindi-title text-3xl font-black" style={{ color: "#7f1d1d" }}>4.9</div>
+              <div className="hindi-title text-3xl font-black" style={{ color: "#7f1d1d" }}>4.7</div>
               <div style={{ color: "#f59e0b", fontSize: 14 }}>★★★★★</div>
-              <div className="hindi-body text-[10px] text-gray-500 mt-0.5">10K+ रिव्यू</div>
+              <div className="hindi-body text-[10px] text-gray-500 mt-0.5">3K+ रिव्यू</div>
             </div>
             <div className="flex-1">
               {([["5★", 88], ["4★", 9], ["3★", 2], ["2★", 1], ["1★", 0]] as [string, number][]).map(([lbl, pct], j) => (
@@ -1817,7 +1817,7 @@ export default function Home() {
           <div className="flex flex-col gap-2">
             {[
               { q: "क्या मेरा डेटा सुरक्षित है?", a: "हाँ, आपकी जन्म जानकारी और चैट पूरी तरह एन्क्रिप्टेड और गोपनीय है। हम कभी भी आपका डेटा किसी तीसरे पक्ष को नहीं देते।" },
-              { q: "AI पंडित जी कितना सटीक बताते हैं?", a: "10,000+ परिवारों ने 4.9/5 रेटिंग दी है। वैदिक ज्योतिष के प्राचीन ज्ञान पर आधारित — मार्गदर्शन के लिए उत्तम। अंतिम निर्णय सदा आपका होगा। 🙏" },
+              { q: "AI पंडित जी कितना सटीक बताते हैं?", a: "3,000+ परिवारों ने 4.7/5 रेटिंग दी है। वैदिक ज्योतिष के प्राचीन ज्ञान पर आधारित — मार्गदर्शन के लिए उत्तम। अंतिम निर्णय सदा आपका होगा। 🙏" },
               { q: "क्या पहली बात सच में मुफ्त है?", a: "बिल्कुल! AI पंडित जी से पहली बात 100% मुफ्त है। कोई card नहीं, कोई छुपा पैसा नहीं। बस नमस्ते करें और पूछें। 🙏" },
               { q: "कुंडली बनाने में कितना वक्त लगता है?", a: "जन्म तिथि, समय और जगह बताएं — 30 सेकंड से कम में पूरी वैदिक कुंडली तैयार। 9 ग्रह, 12 भाव, सब हिंदी में। तुरंत! 🙏" },
               { q: "क्या रात को भी बात हो सकती है?", a: "हाँ जी! AI पंडित जी 24 घंटे, 7 दिन आपके साथ हैं — चाहे रात के 3 बजे हों। हमारे पंडित जी सुबह 7 से रात 11 बजे तक आपकी सेवा में हैं। 🙏" },
@@ -2015,12 +2015,12 @@ export default function Home() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[
-              { icon: "💕", label: "प्रेम कैलकुलेटर", sub: "Love Compatibility", path: "/love-calculator", bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ec4899)", badge: "450K/माह" },
-              { icon: "⏰", label: "शुभ मुहूर्त",       sub: "Muhurat Finder 2026", path: "/muhurat",          bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", badge: "200K/माह" },
-              { icon: "🃏", label: "टैरो रीडिंग",       sub: "Tarot Card Reading", path: "/tarot",             bg: "linear-gradient(135deg,#1a0a2e,#4f46e5,#7c3aed)", badge: "200K/माह" },
-              { icon: "🏠", label: "वास्तु सुझाव",      sub: "Vastu Calculator",   path: "/vastu",             bg: "linear-gradient(135deg,#0c4a2e,#059669,#10b981)", badge: "150K/माह" },
-              { icon: "🪔", label: "त्योहार कैलेंडर",   sub: "Festival Calendar",  path: "/festival-calendar", bg: "linear-gradient(135deg,#78350f,#d97706,#f59e0b)", badge: "100K/माह" },
-              { icon: "💎", label: "रत्न परामर्श",       sub: "Gemstone Guide",    path: "/gemstone",          bg: "linear-gradient(135deg,#1e1b4b,#4f46e5,#818cf8)", badge: "80K/माह" },
+              { icon: "💕", label: "प्रेम कैलकुलेटर", sub: "Love Compatibility", path: "/love-calculator", bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ec4899)", badge: "135K/माह" },
+              { icon: "⏰", label: "शुभ मुहूर्त",       sub: "Muhurat Finder 2026", path: "/muhurat",          bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", badge: "60K/माह" },
+              { icon: "🃏", label: "टैरो रीडिंग",       sub: "Tarot Card Reading", path: "/tarot",             bg: "linear-gradient(135deg,#1a0a2e,#4f46e5,#7c3aed)", badge: "60K/माह" },
+              { icon: "🏠", label: "वास्तु सुझाव",      sub: "Vastu Calculator",   path: "/vastu",             bg: "linear-gradient(135deg,#0c4a2e,#059669,#10b981)", badge: "45K/माह" },
+              { icon: "🪔", label: "त्योहार कैलेंडर",   sub: "Festival Calendar",  path: "/festival-calendar", bg: "linear-gradient(135deg,#78350f,#d97706,#f59e0b)", badge: "30K/माह" },
+              { icon: "💎", label: "रत्न परामर्श",       sub: "Gemstone Guide",    path: "/gemstone",          bg: "linear-gradient(135deg,#1e1b4b,#4f46e5,#818cf8)", badge: "24K/माह" },
             ].map(t => (
               <button key={t.path} onClick={() => navigate(t.path)}
                 style={{ background: t.bg, borderRadius: 18, padding: "16px 14px",
