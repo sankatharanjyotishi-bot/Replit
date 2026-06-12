@@ -26,12 +26,15 @@
     <meta property="og:image" content="https://www.sankatharan.in/opengraph.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="संकटहरण — AI पंडित जी से हिंदी में ज्योतिष परामर्श" />
     <meta property="og:site_name" content="संकटहरण" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@sankatharan_in" />
     <meta name="twitter:title" content="मुफ्त कुंडली • राशिफल • AI पंडित जी — Sankatharan | Hindi Jyotish" />
     <meta name="twitter:description" content="Free जन्म कुंडली बनाएं • आज का राशिफल देखें • AI पंडित जी से हिंदी में बात करें। 15,000+ users। 24/7 free।" />
     <meta name="twitter:image" content="https://www.sankatharan.in/opengraph.jpg" />
+    <meta name="twitter:image:alt" content="संकटहरण — AI पंडित जी से हिंदी में ज्योतिष परामर्श" />
 
     <!-- Inline critical CSS — prevents white/unstyled flash before CSS bundle loads -->
     <style>
@@ -45,9 +48,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://api.anthropic.com" />
 
-    <!-- LCP asset preload — logo and AI avatar are above fold on first paint -->
+    <!-- LCP asset preload — logo is above fold on every page -->
     <link rel="preload" href="/logo.png" as="image" fetchpriority="high" />
-    <link rel="preload" href="/ai-acharya.jpg" as="image" fetchpriority="high" />
+    <!-- ai-acharya.jpg is only above-fold on the home page; loaded on demand elsewhere -->
+    <link rel="preload" href="/ai-acharya.jpg" as="image" fetchpriority="low" />
 
     <!-- Critical fonts: Devanagari + Poppins only — non-blocking, smallest possible URL -->
     <!-- preload hint tells browser to fetch early without blocking render -->
@@ -71,6 +75,12 @@
     </script>
 
     <link rel="canonical" href="https://www.sankatharan.in/" />
+
+    <!-- hreflang: primary language is Hindi (hi / hi-IN); x-default serves Hindi -->
+    <link rel="alternate" hreflang="hi"      href="https://www.sankatharan.in/" />
+    <link rel="alternate" hreflang="hi-IN"   href="https://www.sankatharan.in/" />
+    <link rel="alternate" hreflang="x-default" href="https://www.sankatharan.in/" />
+
     <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
 

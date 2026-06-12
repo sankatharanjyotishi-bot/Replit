@@ -105,11 +105,21 @@ const aiLimiter = rateLimit({
   message: { error: "AI request limit reached, please try again in a few minutes." },
 });
 
+// Horoscope AI reading: unauthenticated OpenAI cost endpoint — 5 per hour per IP
+const horoscopeReadingLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Horoscope reading limit reached. Please try again in an hour." },
+});
+
 app.use("/api", globalLimiter);
 app.use("/api/auth/send-otp", sendOtpLimiter);
 app.use("/api/auth/verify-otp", verifyOtpLimiter);
 app.use("/api/openai", aiLimiter);
 app.use("/api/horoscope", aiLimiter);
+app.use("/api/horoscope/reading", horoscopeReadingLimiter);
 
 app.use("/api", router);
 

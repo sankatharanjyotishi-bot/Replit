@@ -1,12 +1,14 @@
 import { Router } from "express";
+import { randomInt } from "crypto";
 import { db, users, otpSessions } from "@workspace/db";
 import { eq, and, gt, sql } from "drizzle-orm";
 import { signToken } from "../../middleware/auth.js";
 
 const router = Router();
 
+// Use crypto.randomInt — cryptographically secure, unlike Math.random()
 function genOtp(): string {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return String(randomInt(100000, 1000000));
 }
 
 // POST /api/auth/send-otp
@@ -27,8 +29,12 @@ router.post("/send-otp", async (req, res) => {
   req.log.info({ phone }, "OTP generated");
 
   // TODO: integrate MSG91 / Twilio for real SMS delivery
-  // Temporarily returning OTP in response so users can log in
-  res.json({ success: true, devOtp: otp });
+  // devOtp is only returned in non-production environments for testing
+  const isProduction = process.env.NODE_ENV === "production";
+  res.json({
+    success: true,
+    ...(isProduction ? {} : { devOtp: otp }),
+  });
 });
 
 const MAX_OTP_ATTEMPTS = 5;
