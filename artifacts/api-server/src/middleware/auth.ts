@@ -12,7 +12,7 @@ export interface JwtPayload {
 }
 
 export function signToken(payload: JwtPayload): string {
-  return jwt.sign(payload, SECRET, { expiresIn: "30d" });
+  return jwt.sign(payload, SECRET, { expiresIn: "7d" });
 }
 
 export function verifyToken(token: string): JwtPayload {

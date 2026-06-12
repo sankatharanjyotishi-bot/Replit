@@ -53,7 +53,6 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
     target: "esnext",
-    cssCodeSplit: false,
     rollupOptions: {
       output: {
         manualChunks: {

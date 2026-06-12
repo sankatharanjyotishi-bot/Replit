@@ -69,9 +69,36 @@ export default function FestivalCalendar() {
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "2026 में होली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में होली 4 मार्च (बुधवार) को है। होलिका दहन 3 मार्च को होगा।" } },
-        { "@type": "Question", "name": "2026 में दिवाली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में दिवाली 20 अक्टूबर (मंगलवार) को है।" } },
+        { "@type": "Question", "name": "2026 में दिवाली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में दिवाली 31 अक्टूबर (शनिवार) को है।" } },
         { "@type": "Question", "name": "2026 में महाशिवरात्रि कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में महाशिवरात्रि 11 फरवरी (बुधवार) को है।" } }
       ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Hindu Festival Calendar 2026 — प्रमुख हिंदू त्योहार",
+      "description": "2026 के प्रमुख हिंदू त्योहारों की सूची — तिथि और महत्व सहित",
+      "itemListElement": FESTIVALS_2026
+        .filter(f => f.type === "major")
+        .map((f, i) => ({
+          "@type": "ListItem",
+          "position": i + 1,
+          "item": {
+            "@type": "Event",
+            "name": f.name,
+            "alternateName": f.eng,
+            "startDate": f.date,
+            "description": f.desc,
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": { "@type": "Country", "name": "India" },
+            "organizer": {
+              "@type": "Organization",
+              "name": "Sankatharan",
+              "url": "https://www.sankatharan.in"
+            }
+          }
+        }))
     }
   ]);
 

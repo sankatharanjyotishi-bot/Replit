@@ -86,6 +86,18 @@ export default function Ekadashi2026() {
         "@type": "Question", "name": f.q,
         "acceptedAnswer": { "@type": "Answer", "text": f.a }
       }))
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "एकादशी व्रत विधि — Ekadashi Vrat Kaise Karein",
+      "description": "एकादशी व्रत की सम्पूर्ण विधि — संकल्प, उपवास, विष्णु पूजा, रात्रि जागरण और द्वादशी पारण।",
+      "inLanguage": "hi",
+      "step": VIDHI.map(s => ({
+        "@type": "HowToStep",
+        "name": s.title,
+        "text": s.desc
+      }))
     }
   ]);
 

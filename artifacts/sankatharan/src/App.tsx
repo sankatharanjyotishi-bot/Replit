@@ -96,6 +96,68 @@ function PageFallback() {
 
 const queryClient = new QueryClient();
 
+// Breadcrumb label map — matches every route registered in Router below
+const BREADCRUMB_LABELS: Record<string, string> = {
+  "/free-kundli": "Free कुंडली",
+  "/rashifal": "राशिफल",
+  "/aaj-ka-rashifal": "आज का राशिफल",
+  "/panchang": "पंचांग",
+  "/horoscope": "राशिफल",
+  "/matching": "गुण मिलान",
+  "/kundali-milaan": "कुंडली मिलान",
+  "/love-calculator": "Love Calculator",
+  "/numerology": "अंकज्योतिष",
+  "/tarot": "टैरो रीडिंग",
+  "/palmistry": "हस्तरेखा",
+  "/vastu": "वास्तु शास्त्र",
+  "/gemstone": "रत्न परामर्श",
+  "/gemstone-guide": "Gemstone Guide",
+  "/upay": "ज्योतिष उपाय",
+  "/muhurat": "शुभ मुहूर्त",
+  "/festival-calendar": "त्योहार Calendar",
+  "/puja-akashvani": "पूजा आकाशवाणी",
+  "/ai-acharya-voice": "AI पंडित जी",
+  "/gyan": "ज्योतिष ज्ञान",
+  "/personalized": "Personalized कुंडली",
+  "/consult": "Live परामर्श",
+  "/experts": "विशेषज्ञ",
+  "/mangal-dosha": "मंगल दोष",
+  "/kaal-sarp-dosh": "काल सर्प दोष",
+  "/pitra-dosha": "पितृ दोष",
+  "/sade-sati-2026": "शनि साढ़े साती 2026",
+  "/rashifal-2026": "2026 वार्षिक राशिफल",
+  "/mesh-rashi-2026": "मेष राशि 2026",
+  "/mesh-rashi-today": "मेष राशि आज",
+  "/vrishabh-rashi-today": "वृषभ राशि आज",
+  "/grah-dasha-calculator": "ग्रह दशा Calculator",
+  "/kundli-report": "Kundli Report",
+  "/ganesh-puja-vidhi": "गणेश पूजा विधि",
+  "/shiv-puja-vidhi": "शिव पूजा विधि",
+  "/lakshmi-puja-vidhi": "लक्ष्मी पूजा विधि",
+  "/ekadashi-2026": "एकादशी 2026",
+  "/sankashti-chaturthi-2026": "संकष्टी चतुर्थी 2026",
+  "/pradosh-vrat-2026": "प्रदोष व्रत 2026",
+  "/navagraha-mantra": "नवग्रह मंत्र",
+  "/marriage-muhurat-2026": "विवाह मुहूर्त 2026",
+  "/lucky-number": "Lucky Number",
+  "/celebrity-kundli": "Celebrity Kundli",
+  "/birth-personality": "Birth Personality",
+  "/prediction-2026": "2026 Prediction",
+  "/challenge": "#SankaTaranChallenge",
+  "/career-astrology": "Career Astrology",
+  "/student-success": "Student Success",
+  "/baby-names": "Baby Names",
+  "/plans": "Plans",
+  "/about": "हमारे बारे में",
+  "/refer": "Refer करें",
+  "/privacy": "Privacy Policy",
+  "/terms": "Terms",
+  "/login": "Login",
+  "/profile": "Profile",
+  "/wallet": "Wallet",
+  "/notifications": "सूचनाएं",
+};
+
 function Router() {
   const [location] = useLocation();
 
@@ -124,6 +186,32 @@ function Router() {
     // Canonical — update existing tag from index.html
     const canonEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonEl) canonEl.href = getCanonical(location);
+  }, [location]);
+
+  // Automatic BreadcrumbList schema — injected on every inner-page route change.
+  // Gives Google rich breadcrumb trails for all 50+ pages without per-page boilerplate.
+  useEffect(() => {
+    const BASE_URL = "https://www.sankatharan.in";
+    const clean = location.split("?")[0].split("#")[0];
+    // Remove existing auto-breadcrumb script
+    document.querySelectorAll('script[data-auto-breadcrumb]').forEach(el => el.remove());
+    // Only inject for inner pages (not home, login, profile, wallet, not-found)
+    const label = BREADCRUMB_LABELS[clean];
+    if (!label) return;
+    const schema = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "संकटहरण", "item": `${BASE_URL}/` },
+        { "@type": "ListItem", "position": 2, "name": label,     "item": `${BASE_URL}${clean}` },
+      ],
+    };
+    const el = document.createElement("script");
+    el.type = "application/ld+json";
+    el.setAttribute("data-auto-breadcrumb", "1");
+    el.text = JSON.stringify(schema);
+    document.head.appendChild(el);
+    return () => { el.remove(); };
   }, [location]);
 
   return (

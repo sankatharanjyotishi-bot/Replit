@@ -1,147 +1,232 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
   <!-- ── Core pages — highest priority ──────────────────────────────────── -->
 
   <url>
     <loc>https://www.sankatharan.in/</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>संकटहरण — AI पंडित जी से हिंदी में ज्योतिष परामर्श</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/logo.png</image:loc>
+      <image:title>संकटहरण Logo</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/kundli-report</loc>
-    <lastmod>2026-06-03</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>Kundli Report — विस्तृत जन्म कुंडली | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/free-kundli</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.98</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>Free जन्म कुंडली बनाएं — Vedic Kundli Online | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/rashifal</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>आज का राशिफल — 12 राशियाँ हिंदी में | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/panchang</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.93</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>आज का पंचांग — शुभ मुहूर्त, तिथि, नक्षत्र | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/love-calculator</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.92</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>Love Calculator — प्रेम अनुकूलता | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/muhurat</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.90</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>शुभ मुहूर्त कैलकुलेटर | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/horoscope</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.88</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>Horoscope — राशिफल हिंदी में | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/matching</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.87</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>गुण मिलान — विवाह अनुकूलता | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/festival-calendar</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.86</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>2026 हिंदू त्योहार Calendar | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/upay</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>ज्योतिष उपाय — धन, प्रेम, स्वास्थ्य, करियर | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/numerology</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.83</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>अंकज्योतिष — मूलांक और भाग्यांक | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/tarot</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>टैरो रीडिंग हिंदी में | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/palmistry</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>हस्तरेखा विज्ञान | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/vastu</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>वास्तु शास्त्र — घर और ऑफिस | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/gemstone</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>रत्न परामर्श — Gemstone Recommender | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/puja-akashvani</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.78</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>AI पूजा आकाशवाणी — पूजा विधि हिंदी में | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/gyan</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>ज्योतिष ज्ञान — Vedic Astrology Hindi | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/ai-acharya-voice</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.72</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/ai-acharya.jpg</image:loc>
+      <image:title>AI पंडित जी — Voice Consultation | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
     <loc>https://www.sankatharan.in/personalized</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-06-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.70</priority>
+    <image:image>
+      <image:loc>https://www.sankatharan.in/opengraph.jpg</image:loc>
+      <image:title>Personalized Kundli — व्यक्तिगत ज्योतिष | संकटहरण</image:title>
+    </image:image>
   </url>
 
   <url>
