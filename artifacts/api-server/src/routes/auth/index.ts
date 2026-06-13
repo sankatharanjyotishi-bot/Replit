@@ -35,6 +35,27 @@ function msg91Headers(): Record<string, string> {
   };
 }
 
+// Exchange an MSG91 access-token for the confirmed mobile number.
+// Uses POST with JSON body as per MSG91 widget API.
+// Returns the 10-digit Indian phone (country code stripped) or throws.
+async function verifyMsg91AccessToken(accessToken: string): Promise<string> {
+  const tr = await fetch("https://api.msg91.com/api/v5/widget/verifyAccessToken", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ "access-token": accessToken }),
+  });
+  const tdata = await tr.json() as { type?: string; mobile?: string };
+  if (tdata.type !== "success" || !tdata.mobile) {
+    throw Object.assign(new Error("access-token verify failed"), { tdata });
+  }
+  const raw   = String(tdata.mobile);
+  const phone = raw.startsWith("91") && raw.length === 12 ? raw.slice(2) : raw;
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    throw Object.assign(new Error("unexpected phone format"), { phone });
+  }
+  return phone;
+}
+
 // ── POST /api/auth/send-otp-msg91 ─────────────────────────────────────────────
 // Calls MSG91 widget/sendOtp and returns the reqId to the client.
 // The client sends the reqId back with the OTP for verification.
@@ -111,30 +132,17 @@ router.post("/verify-otp-msg91", async (req, res) => {
       return;
     }
 
-    // Step 2: the verify response carries an access-token in message;
-    //         exchange it for the confirmed mobile number.
+    // Step 2: exchange the access-token for the confirmed mobile number.
     const accessToken = vdata.message ?? "";
-    const tr = await fetch(
-      `https://api.msg91.com/api/v5/widget/verifyAccessToken?access-token=${encodeURIComponent(accessToken)}`,
-      { headers: { authkey: authKey } },
-    );
-    const tdata = await tr.json() as { type?: string; message?: { mobile?: string } };
-    req.log.info({ type: tdata.type }, "MSG91 verifyAccessToken");
-
-    if (tdata.type !== "success" || !tdata.message?.mobile) {
-      req.log.warn({ tdata }, "Access-token verify failed");
+    let phone: string;
+    try {
+      phone = await verifyMsg91AccessToken(accessToken);
+    } catch (e: unknown) {
+      req.log.warn({ err: e }, "Access-token verify failed");
       res.status(401).json({ error: "OTP सत्यापन विफल, दोबारा प्रयास करें" });
       return;
     }
-
-    // Strip country code prefix "91" → 10-digit phone
-    const raw   = String(tdata.message.mobile);
-    const phone = raw.startsWith("91") && raw.length === 12 ? raw.slice(2) : raw;
-    if (!/^[6-9]\d{9}$/.test(phone)) {
-      req.log.warn({ phone }, "Unexpected phone format from MSG91");
-      res.status(400).json({ error: "Invalid phone from provider" });
-      return;
-    }
+    req.log.info({ phone }, "MSG91 access-token verified");
 
     const user  = await upsertUser(phone, referredBy);
     const token = signToken({ userId: user.id, phone: user.phone });
@@ -155,19 +163,14 @@ router.post("/verify-msg91-token", async (req, res) => {
   if (!authKey) { res.status(500).json({ error: "Server misconfiguration" }); return; }
 
   try {
-    const tr = await fetch(
-      `https://api.msg91.com/api/v5/widget/verifyAccessToken?access-token=${encodeURIComponent(accessToken)}`,
-      { headers: { authkey: authKey } },
-    );
-    const tdata = await tr.json() as { type?: string; message?: { mobile?: string } };
-    if (tdata.type !== "success" || !tdata.message?.mobile) {
+    let phone: string;
+    try {
+      phone = await verifyMsg91AccessToken(accessToken);
+    } catch (e: unknown) {
+      req.log.warn({ err: e }, "verify-msg91-token: access-token rejected");
       res.status(401).json({ error: "OTP verification failed" });
       return;
     }
-    const raw   = String(tdata.message.mobile);
-    const phone = raw.startsWith("91") && raw.length === 12 ? raw.slice(2) : raw;
-    if (!/^[6-9]\d{9}$/.test(phone)) { res.status(400).json({ error: "Invalid phone" }); return; }
-
     const user  = await upsertUser(phone, referredBy);
     const token = signToken({ userId: user.id, phone: user.phone });
     res.json({ success: true, token, user: { id: user.id, phone: user.phone, name: user.name } });
