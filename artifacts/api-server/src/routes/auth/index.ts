@@ -31,7 +31,7 @@ function msg91Headers(): Record<string, string> {
   return {
     "Content-Type": "application/json",
     Accept:         "application/json",
-    tokenAuth:      process.env.MSG91_AUTH_KEY ?? "",
+    tokenAuth:      process.env.MSG91_TOKEN_AUTH ?? "",
   };
 }
 
@@ -66,7 +66,7 @@ router.post("/send-otp-msg91", async (req, res) => {
     return;
   }
 
-  const authKey  = process.env.MSG91_AUTH_KEY;
+  const authKey  = process.env.MSG91_TOKEN_AUTH;
   const widgetId = process.env.MSG91_WIDGET_ID;
   if (!authKey || !widgetId) {
     req.log.error("MSG91 env vars not configured");
@@ -109,7 +109,7 @@ router.post("/verify-otp-msg91", async (req, res) => {
     return;
   }
 
-  const authKey  = process.env.MSG91_AUTH_KEY;
+  const authKey  = process.env.MSG91_TOKEN_AUTH;
   const widgetId = process.env.MSG91_WIDGET_ID;
   if (!authKey || !widgetId) {
     req.log.error("MSG91 env vars not configured");
@@ -159,7 +159,7 @@ router.post("/verify-msg91-token", async (req, res) => {
   const { accessToken, referredBy } = req.body as { accessToken?: string; referredBy?: string };
   if (!accessToken) { res.status(400).json({ error: "accessToken required" }); return; }
 
-  const authKey = process.env.MSG91_AUTH_KEY;
+  const authKey = process.env.MSG91_TOKEN_AUTH;
   if (!authKey) { res.status(500).json({ error: "Server misconfiguration" }); return; }
 
   try {
