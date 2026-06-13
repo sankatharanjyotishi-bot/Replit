@@ -1,47 +1,31 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Phone, Shield, ChevronRight, RefreshCw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
-const BASE       = import.meta.env.BASE_URL.replace(/\/$/, "");
-const WIDGET_ID  = import.meta.env.VITE_MSG91_WIDGET_ID  as string;
-const TOKEN_AUTH = import.meta.env.VITE_MSG91_TOKEN_AUTH as string;
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-interface Msg91Config {
-  widgetId:      string;
-  tokenAuth:     string;
-  identifier:    string;
-  exposeMethods: string;
-  success:       (data: { message: string }) => void;
-  failure:       (error: unknown) => void;
-}
-
-declare global {
-  interface Window {
-    initSendOTP?: (cfg: Msg91Config) => void;
-    sendOtp?:    () => void;
-    retryOtp?:   (type?: "text" | "voice") => void;
-    verifyOtp?:  (otp: string) => void;
-  }
+async function apiPost(path: string, body: object) {
+  const res = await fetch(`${BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return res.json();
 }
 
 export default function Login() {
-  const [, navigate]  = useLocation();
-  const { login }     = useAuth();
+  const [, navigate] = useLocation();
+  const { login }    = useAuth();
 
   const [step, setStep]           = useState<"phone" | "otp">("phone");
   const [phone, setPhone]         = useState("");
   const [otp, setOtp]             = useState(["", "", "", "", "", ""]);
+  const [reqId, setReqId]         = useState("");
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState("");
   const [resendTimer, setResendTimer] = useState(0);
-  const [scriptLoaded, setScriptLoaded] = useState(false);
-  const otpRefs    = useRef<(HTMLInputElement | null)[]>([]);
-  const pollRef    = useRef<ReturnType<typeof setInterval> | null>(null);
-  const loginRef   = useRef(login);
-  const navigateRef = useRef(navigate);
-  loginRef.current   = login;
-  navigateRef.current = navigate;
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // ── countdown ──────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -50,151 +34,67 @@ export default function Login() {
     return () => clearInterval(t);
   }, [resendTimer]);
 
-  // ── load MSG91 script once — it defines window.initSendOTP ─────────────────
-  useEffect(() => {
-    if (document.getElementById("msg91-widget-script")) {
-      if (typeof window.initSendOTP === "function") setScriptLoaded(true);
-      return;
-    }
-    const script    = document.createElement("script");
-    script.id       = "msg91-widget-script";
-    script.type     = "text/javascript";
-    script.src      = "https://control.msg91.com/app/assets/otp-provider/otp-provider.js";
-    script.async    = true;
-    script.onload   = () => setScriptLoaded(true);
-    script.onerror  = () => setError("OTP सेवा लोड नहीं हुई, पेज रिफ्रेश करें");
-    document.body.appendChild(script);
-
-    return () => {
-      script.remove();
-      document.querySelector("msg91-otp-provider")?.remove();
-      if (pollRef.current) clearInterval(pollRef.current);
-    };
-  }, []);
-
-  // ── MSG91 callbacks (stable via refs) ──────────────────────────────────────
-  const handleSuccess = useCallback(async (data: { message: string }) => {
-    setLoading(true);
-    try {
-      const res  = await fetch(`${BASE}/api/auth/verify-msg91-token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          accessToken: data.message,
-          referredBy:  localStorage.getItem("sk_ref_code") ?? undefined,
-        }),
-      });
-      const json = await res.json();
-      if (json.token) {
-        localStorage.removeItem("sk_ref_code");
-        loginRef.current(json.token, json.user);
-        navigateRef.current("/profile");
-      } else {
-        setError(json.error ?? "सत्यापन विफल, दोबारा प्रयास करें");
-        setLoading(false);
-      }
-    } catch {
-      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
-      setLoading(false);
-    }
-  }, []);
-
-  const handleFailure = useCallback((err: unknown) => {
-    console.error("MSG91 failure", err);
-    setError("OTP सत्यापन विफल, दोबारा प्रयास करें");
-    setLoading(false);
-  }, []);
-
-  // ── helper: init widget + poll until window.sendOtp is ready, then call it ─
-  function initAndSend(phoneWithCC: string, onReady: () => void) {
-    if (typeof window.initSendOTP !== "function") {
-      setError("OTP सेवा तैयार नहीं है, पेज रिफ्रेश करें");
-      setLoading(false);
-      return;
-    }
-
-    // Remove any previous widget instance and exposed methods
-    document.querySelector("msg91-otp-provider")?.remove();
-    delete window.sendOtp;
-    delete window.retryOtp;
-    delete window.verifyOtp;
-
-    window.initSendOTP({
-      widgetId:      WIDGET_ID,
-      tokenAuth:     TOKEN_AUTH,
-      identifier:    phoneWithCC,
-      exposeMethods: "true",
-      success:       handleSuccess,
-      failure:       handleFailure,
-    });
-
-    // Angular bootstraps the custom element asynchronously;
-    // poll until window.sendOtp is defined (≤ 10 s)
-    if (pollRef.current) clearInterval(pollRef.current);
-    let attempts = 0;
-    pollRef.current = setInterval(() => {
-      if (typeof window.sendOtp === "function") {
-        clearInterval(pollRef.current!);
-        pollRef.current = null;
-        onReady();
-      } else if (++attempts > 50) {
-        clearInterval(pollRef.current!);
-        pollRef.current = null;
-        setLoading(false);
-        setError("OTP सेवा प्रारम्भ नहीं हुई, दोबारा प्रयास करें");
-      }
-    }, 200);
-  }
-
-  // ── send OTP ───────────────────────────────────────────────────────────────
-  function handleSend() {
+  // ── send OTP via backend → MSG91 widget API ────────────────────────────────
+  async function handleSend() {
     if (!/^[6-9]\d{9}$/.test(phone)) {
       setError("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें");
       return;
     }
-    if (!scriptLoaded) {
-      setError("OTP सेवा लोड हो रही है, एक क्षण प्रतीक्षा करें");
-      return;
-    }
     setLoading(true);
     setError("");
-
-    initAndSend("91" + phone, () => {
-      window.sendOtp!();
-      setLoading(false);
+    try {
+      const data = await apiPost("/api/auth/send-otp-msg91", { phone });
+      if (!data.success) { setError(data.error ?? "OTP भेजने में त्रुटि"); return; }
+      setReqId(data.reqId);
       setStep("otp");
       setResendTimer(30);
       setTimeout(() => otpRefs.current[0]?.focus(), 200);
-    });
+    } catch {
+      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  // ── verify OTP ─────────────────────────────────────────────────────────────
-  function handleVerify() {
+  // ── verify OTP via backend → MSG91 widget API ──────────────────────────────
+  async function handleVerify() {
     const code = otp.join("");
     if (code.length !== 6) { setError("6 अंकों का OTP दर्ज करें"); return; }
-    if (typeof window.verifyOtp !== "function") { setError("OTP सेवा तैयार नहीं है, पेज रिफ्रेश करें"); return; }
     setLoading(true);
     setError("");
-    window.verifyOtp(code);
-    // result arrives asynchronously via success / failure callbacks
+    try {
+      const data = await apiPost("/api/auth/verify-otp-msg91", {
+        otp:       code,
+        reqId,
+        referredBy: localStorage.getItem("sk_ref_code") ?? undefined,
+      });
+      if (!data.success) { setError(data.error ?? "OTP गलत है, दोबारा जाँचें"); return; }
+      localStorage.removeItem("sk_ref_code");
+      login(data.token, data.user);
+      navigate("/profile");
+    } catch {
+      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
+    } finally {
+      setLoading(false);
+    }
   }
 
   // ── resend OTP ─────────────────────────────────────────────────────────────
-  function handleResend() {
+  async function handleResend() {
     setLoading(true);
     setError("");
     setOtp(["", "", "", "", "", ""]);
-
-    initAndSend("91" + phone, () => {
-      if (typeof window.retryOtp === "function") {
-        window.retryOtp("text");
-      } else {
-        window.sendOtp!();
-      }
-      setLoading(false);
+    try {
+      const data = await apiPost("/api/auth/send-otp-msg91", { phone });
+      if (!data.success) { setError(data.error ?? "OTP भेजने में त्रुटि"); return; }
+      setReqId(data.reqId);
       setResendTimer(30);
       otpRefs.current[0]?.focus();
-    });
+    } catch {
+      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
+    } finally {
+      setLoading(false);
+    }
   }
 
   // ── OTP box helpers ────────────────────────────────────────────────────────
@@ -208,7 +108,6 @@ export default function Login() {
       setTimeout(handleVerify, 100);
     }
   }
-
   function handleOtpKeyDown(index: number, e: React.KeyboardEvent) {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
@@ -292,12 +191,6 @@ export default function Login() {
                 ? <RefreshCw className="w-5 h-5 animate-spin" />
                 : <><span>OTP भेजें</span><ChevronRight className="w-5 h-5" /></>}
             </button>
-
-            {!scriptLoaded && (
-              <p className="hindi-body text-xs text-center mt-3" style={{ color: "#9ca3af" }}>
-                OTP सेवा लोड हो रही है…
-              </p>
-            )}
           </>
         ) : (
           <>
