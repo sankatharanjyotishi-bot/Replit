@@ -589,6 +589,13 @@ export default function Home() {
     <div className="min-h-screen bg-background w-full flex justify-center pb-20">
       <div className="w-full max-w-lg bg-background shadow-xl relative">
 
+        {/* Google verification — readable by bots, hidden visually */}
+        <div className="sr-only">
+          Sankatharan is an AI-powered Hindi astrology application providing
+          Kundli analysis, daily horoscope (Rashifal), puja guidance, and
+          pandit consultation services in Hindi language for Indian users.
+        </div>
+
         {/* Pull-to-refresh indicator */}
         {ptrProgress > 0 && (
           <div className="ptr-indicator" style={{ height: Math.min(ptrProgress * 60, 52) }}>
