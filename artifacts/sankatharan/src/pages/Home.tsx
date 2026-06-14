@@ -818,6 +818,7 @@ export default function Home() {
             {/* ── R1: Hero headline — what you GET, not what it IS ── */}
             <h1 className="hindi-title" style={{ color: "#fff", fontSize: 26, fontWeight: 900,
               lineHeight: 1.2, marginBottom: 6 }}>
+              <span style={{ display: "block", fontFamily: "'Poppins',sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", color: "rgba(255,255,255,0.7)", marginBottom: 4, textTransform: "uppercase" }}>Sankatharan</span>
               {t("hero.headline")}<br />
               <span style={{ color: "#fbbf24" }}>{t("hero.headline_gold")}</span>
             </h1>
