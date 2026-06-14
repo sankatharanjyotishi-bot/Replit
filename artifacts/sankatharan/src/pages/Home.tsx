@@ -2061,6 +2061,22 @@ export default function Home() {
 
         {/* Footer */}
         <footer style={{ background: "#fff", borderTop: "1px solid rgba(185,28,28,0.1)", padding: "20px 16px 80px", textAlign: "center" }}>
+
+          {/* English purpose statement — required for Google OAuth consent review */}
+          <div style={{ background: "#fff7ed", borderRadius: 12, padding: "14px 16px", marginBottom: 16, textAlign: "left", border: "1px solid rgba(185,28,28,0.08)" }}>
+            <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 11, fontWeight: 700, color: "#7f1d1d", margin: "0 0 6px" }}>
+              About Sankatharan
+            </p>
+            <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 10, color: "#6b7280", margin: 0, lineHeight: 1.6 }}>
+              Sankatharan is India's Hindi astrology and spiritual guidance platform. We provide free Vedic birth chart (Kundli) generation, daily horoscope (Rashifal) for all 12 zodiac signs, Panchang (almanac) with auspicious timings, AI-powered Pandit Ji for Pooja guidance, and remedies (Upay) for life challenges — all in Hindi, accessible to every Indian household.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+              {["Free Kundli", "Daily Rashifal", "Panchang", "AI Pandit Ji", "Pooja Guide", "Remedies (Upay)", "Kundli Matching"].map(tag => (
+                <span key={tag} style={{ fontFamily: "'Poppins',sans-serif", fontSize: 9, background: "rgba(127,29,29,0.07)", color: "#7f1d1d", borderRadius: 20, padding: "2px 8px", fontWeight: 600 }}>{tag}</span>
+              ))}
+            </div>
+          </div>
+
           <div style={{ fontSize: 24, marginBottom: 6 }}>🙏</div>
           <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 2 }}>संकटहरण</div>
           <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginBottom: 14 }}>वैदिक ज्योतिष · AI पंडित जी · आध्यात्मिक मार्गदर्शन</div>
