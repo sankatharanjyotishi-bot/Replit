@@ -1,12 +1,12 @@
 import { useLocation } from "wouter";
 import { ArrowLeft, Scale, ShieldCheck, AlertTriangle, Phone, Mail, MapPin, BookOpen, CreditCard, Lock, UserCheck, Gavel, HelpCircle } from "lucide-react";
 
-const EFFECTIVE_DATE = "11 जून 2025";
+const EFFECTIVE_DATE = "June 2026";
 const COMPANY_NAME = "Sankatharan Digital Services";
 const COMPANY_ADDRESS = "भारत";
-const GRIEVANCE_EMAIL = "grievance@sankatharan.in";
-const LEGAL_EMAIL = "legal@sankatharan.in";
-const SUPPORT_EMAIL = "help@sankatharan.in";
+const GRIEVANCE_EMAIL = "sankatharan.jyotishi@gmail.com";
+const LEGAL_EMAIL = "sankatharan.jyotishi@gmail.com";
+const SUPPORT_EMAIL = "sankatharan.jyotishi@gmail.com";
 const GRIEVANCE_OFFICER = "संकटहरण शिकायत अधिकारी";
 const RESPONSE_TIME_DAYS = 15;
 
@@ -129,6 +129,7 @@ const SECTIONS: Section[] = [
     titleEn: "Payment, Wallet & Refund Policy",
     content: [
       { hi: "मुफ्त सेवाएं: पहली AI चैट, जन्म कुंडली, दैनिक राशिफल और पंचांग निःशुल्क हैं।" },
+      { hi: "💳 Subscription: ₹49/month — सभी premium सुविधाओं तक असीमित पहुँच। सभी भुगतान Razorpay द्वारा सुरक्षित रूप से संसाधित किए जाते हैं।", isBold: true },
       { hi: "प्रीमियम सेवाओं के लिए वॉलेट रीचार्ज आवश्यक है। सभी लेनदेन INR (भारतीय रुपए) में होंगे और RBI-अनुमोदित payment gateways के माध्यम से प्रोसेस होंगे।" },
       { hi: "विशेषज्ञ परामर्श शुल्क प्रति मिनट के आधार पर काटा जाता है। कॉल कनेक्ट होने के बाद शुल्क प्रारंभ होता है।" },
       {
@@ -138,7 +139,7 @@ const SECTIONS: Section[] = [
       { hi: "• वॉलेट में जोड़ा गया अप्रयुक्त बैलेंस: 7 दिनों के भीतर अनुरोध पर वापस।" },
       { hi: "• तकनीकी खराबी के कारण काटा गया शुल्क: पूर्ण वापसी, 48 घंटे में।" },
       { hi: "• पूर्ण हुई AI/विशेषज्ञ सत्र: सामान्यतः वापसी नहीं होती (digital service की प्रकृति के कारण)।" },
-      { hi: "• गलत लेनदेन या तकनीकी त्रुटि: 72 घंटे के भीतर help@sankatharan.in पर शिकायत करें।" },
+      { hi: "• गलत लेनदेन या तकनीकी त्रुटि: 72 घंटे के भीतर sankatharan.jyotishi@gmail.com पर शिकायत करें।" },
       { hi: "GST (Goods and Services Tax) सभी शुल्कों पर लागू होगा और invoice में दर्शाया जाएगा।" },
       { hi: "उपभोक्ता विवादों के लिए आप Consumer Protection Act, 2019 के अंतर्गत जिला उपभोक्ता फोरम से संपर्क कर सकते हैं।" },
     ],
@@ -407,7 +408,7 @@ export default function Terms() {
           </div>
 
           <div className="hindi-body" style={{ textAlign: "center", fontSize: 11, color: "#9ca3af", marginTop: 8, lineHeight: 1.7 }}>
-            © 2025 {COMPANY_NAME}. सर्वाधिकार सुरक्षित।<br />
+            © 2026 {COMPANY_NAME}. सर्वाधिकार सुरक्षित।<br />
             संचालित: भारत | शासी कानून: भारतीय कानून
           </div>
 
