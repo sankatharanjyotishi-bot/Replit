@@ -27,7 +27,7 @@ const SECTIONS = [
     content: [
       "🤖 Anthropic Claude AI — आपकी chat queries process करता है",
       "🌐 Swiss Ephemeris — ग्रह गणना के लिए (कोई व्यक्तिगत डेटा साझा नहीं)",
-      "📱 SMS OTP service — फोन वेरिफिकेशन के लिए",
+      "📱 Firebase Phone Authentication (Google) — OTP सत्यापन के लिए। Phone number is used only for login and governed by Google's Privacy Policy.",
       "AI को भेजी गई जानकारी Anthropic की Privacy Policy के अनुसार संसाधित होती है",
     ],
   },
@@ -45,7 +45,7 @@ const SECTIONS = [
     content: [
       "👁️ अपना डेटा देखें — profile section में",
       "✏️ अपना प्रोफाइल अपडेट करें",
-      "🗑️ अकाउंट डिलीट करने के लिए help@sankatharan.in पर संपर्क करें",
+      "🗑️ अकाउंट डिलीट करने के लिए sankatharan.jyotishi@gmail.com पर संपर्क करें",
       "📤 अपना डेटा export करने का अनुरोध कर सकते हैं",
       "भारतीय IT अधिनियम और DPDP अधिनियम 2023 के तहत आपके अधिकार सुरक्षित हैं",
     ],
@@ -111,7 +111,7 @@ export default function Privacy() {
             </p>
             <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
               <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fbbf24", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
-                📅 प्रभावी: जनवरी 2024
+                📅 Last updated: June 2026
               </span>
               <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fff", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
                 🇮🇳 भारतीय कानून अनुसार
@@ -140,13 +140,16 @@ export default function Privacy() {
             <div style={{ fontSize: 28, marginBottom: 8 }}>📧</div>
             <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 4 }}>प्रश्न या शिकायत?</div>
             <div className="hindi-body" style={{ fontSize: 12, color: "#6b7280", marginBottom: 12 }}>हमसे संपर्क करें</div>
-            <a href="mailto:privacy@sankatharan.in" style={{ display: "inline-block", background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff", borderRadius: 12, padding: "10px 20px", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
-              privacy@sankatharan.in
+            <a href="mailto:sankatharan.jyotishi@gmail.com" style={{ display: "inline-block", background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff", borderRadius: 12, padding: "10px 20px", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+              sankatharan.jyotishi@gmail.com
             </a>
+            <div style={{ marginTop: 8, fontSize: 11, color: "#9ca3af" }}>
+              🌐 <a href="https://www.sankatharan.in" style={{ color: "#ea580c" }}>www.sankatharan.in</a>
+            </div>
           </div>
 
           <div className="hindi-body" style={{ textAlign: "center", fontSize: 11, color: "#9ca3af", marginTop: 8 }}>
-            © 2024 Sankatharan. सर्वाधिकार सुरक्षित।
+            © 2026 Sankatharan. सर्वाधिकार सुरक्षित।
           </div>
         </div>
       </div>
