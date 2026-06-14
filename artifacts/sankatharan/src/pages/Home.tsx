@@ -817,10 +817,16 @@ export default function Home() {
 
             {/* ── R1: Hero headline — what you GET, not what it IS ── */}
             <h1 className="hindi-title" style={{ color: "#fff", fontSize: 26, fontWeight: 900,
-              lineHeight: 1.2, marginBottom: 8 }}>
+              lineHeight: 1.2, marginBottom: 6 }}>
               {t("hero.headline")}<br />
               <span style={{ color: "#fbbf24" }}>{t("hero.headline_gold")}</span>
             </h1>
+
+            {/* ── SEO subtitle (English) ── */}
+            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "'Poppins',sans-serif",
+              fontWeight: 400, marginBottom: 10, lineHeight: 1.5, letterSpacing: "0.01em" }}>
+              AI-powered Hindi astrology · Kundli analysis · Daily horoscope · Pandit consultation
+            </p>
 
             {/* ── R1: 3-bullet value prop (5-second scan) ── */}
             <div style={{ marginBottom: 14, display: "flex", flexDirection: "column", gap: 5 }}>
