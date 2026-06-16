@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Phone, Shield, ChevronRight, RefreshCw } from "lucide-react";
+import { signInWithPhoneNumber, RecaptchaVerifier, type ConfirmationResult } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -21,11 +23,13 @@ export default function Login() {
   const [step, setStep]           = useState<"phone" | "otp">("phone");
   const [phone, setPhone]         = useState("");
   const [otp, setOtp]             = useState(["", "", "", "", "", ""]);
-  const [reqId, setReqId]         = useState("");
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState("");
   const [resendTimer, setResendTimer] = useState(0);
-  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const otpRefs       = useRef<(HTMLInputElement | null)[]>([]);
+  const confirmRef    = useRef<ConfirmationResult | null>(null);
+  const recaptchaRef  = useRef<RecaptchaVerifier | null>(null);
 
   // ── countdown ──────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -34,7 +38,22 @@ export default function Login() {
     return () => clearInterval(t);
   }, [resendTimer]);
 
-  // ── send OTP via backend → MSG91 widget API ────────────────────────────────
+  // ── cleanup reCAPTCHA on unmount ───────────────────────────────────────────
+  useEffect(() => {
+    return () => { recaptchaRef.current?.clear(); };
+  }, []);
+
+  // ── initialise invisible reCAPTCHA ─────────────────────────────────────────
+  function getRecaptcha() {
+    if (!recaptchaRef.current) {
+      recaptchaRef.current = new RecaptchaVerifier(auth, "recaptcha-container", {
+        size: "invisible",
+      });
+    }
+    return recaptchaRef.current;
+  }
+
+  // ── send OTP via Firebase ──────────────────────────────────────────────────
   async function handleSend() {
     if (!/^[6-9]\d{9}$/.test(phone)) {
       setError("कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें");
@@ -43,37 +62,54 @@ export default function Login() {
     setLoading(true);
     setError("");
     try {
-      const data = await apiPost("/api/auth/send-otp-msg91", { phone });
-      if (!data.success) { setError(data.error ?? "OTP भेजने में त्रुटि"); return; }
-      setReqId(data.reqId);
+      const verifier = getRecaptcha();
+      confirmRef.current = await signInWithPhoneNumber(auth, "+91" + phone, verifier);
       setStep("otp");
       setResendTimer(30);
       setTimeout(() => otpRefs.current[0]?.focus(), 200);
-    } catch {
-      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "";
+      if (msg.includes("invalid-phone-number")) {
+        setError("अमान्य फोन नंबर");
+      } else if (msg.includes("too-many-requests")) {
+        setError("बहुत अधिक प्रयास, कुछ देर बाद कोशिश करें");
+      } else {
+        setError("OTP भेजने में त्रुटि, दोबारा प्रयास करें");
+      }
+      recaptchaRef.current?.clear();
+      recaptchaRef.current = null;
     } finally {
       setLoading(false);
     }
   }
 
-  // ── verify OTP via backend → MSG91 widget API ──────────────────────────────
+  // ── verify OTP via Firebase → backend ─────────────────────────────────────
   async function handleVerify() {
     const code = otp.join("");
     if (code.length !== 6) { setError("6 अंकों का OTP दर्ज करें"); return; }
+    if (!confirmRef.current) { setError("दोबारा OTP भेजें"); return; }
     setLoading(true);
     setError("");
     try {
-      const data = await apiPost("/api/auth/verify-otp-msg91", {
-        otp:       code,
-        reqId,
+      const result   = await confirmRef.current.confirm(code);
+      const idToken  = await result.user.getIdToken();
+      const data     = await apiPost("/api/auth/firebase-verify", {
+        idToken,
         referredBy: localStorage.getItem("sk_ref_code") ?? undefined,
       });
-      if (!data.success) { setError(data.error ?? "OTP गलत है, दोबारा जाँचें"); return; }
+      if (!data.success) { setError(data.error ?? "सत्यापन विफल, दोबारा प्रयास करें"); return; }
       localStorage.removeItem("sk_ref_code");
       login(data.token, data.user);
       navigate("/profile");
-    } catch {
-      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "";
+      if (msg.includes("invalid-verification-code")) {
+        setError("OTP गलत है, दोबारा जाँचें");
+      } else if (msg.includes("code-expired")) {
+        setError("OTP की समय-सीमा समाप्त, दोबारा भेजें");
+      } else {
+        setError("सत्यापन विफल, दोबारा प्रयास करें");
+      }
     } finally {
       setLoading(false);
     }
@@ -81,20 +117,13 @@ export default function Login() {
 
   // ── resend OTP ─────────────────────────────────────────────────────────────
   async function handleResend() {
-    setLoading(true);
-    setError("");
     setOtp(["", "", "", "", "", ""]);
-    try {
-      const data = await apiPost("/api/auth/send-otp-msg91", { phone });
-      if (!data.success) { setError(data.error ?? "OTP भेजने में त्रुटि"); return; }
-      setReqId(data.reqId);
-      setResendTimer(30);
-      otpRefs.current[0]?.focus();
-    } catch {
-      setError("नेटवर्क त्रुटि, दोबारा प्रयास करें");
-    } finally {
-      setLoading(false);
-    }
+    setError("");
+    recaptchaRef.current?.clear();
+    recaptchaRef.current = null;
+    confirmRef.current   = null;
+    await handleSend();
+    setResendTimer(30);
   }
 
   // ── OTP box helpers ────────────────────────────────────────────────────────
@@ -120,6 +149,9 @@ export default function Login() {
       className="min-h-screen flex flex-col"
       style={{ background: "linear-gradient(160deg,#fff7ed 0%,#fef3c7 50%,#fff 100%)" }}
     >
+      {/* invisible reCAPTCHA mount point */}
+      <div id="recaptcha-container" />
+
       <header className="flex items-center gap-3 px-4 py-4 max-w-lg mx-auto w-full">
         <button
           onClick={() => step === "otp" ? setStep("phone") : navigate("/")}
@@ -191,6 +223,10 @@ export default function Login() {
                 ? <RefreshCw className="w-5 h-5 animate-spin" />
                 : <><span>OTP भेजें</span><ChevronRight className="w-5 h-5" /></>}
             </button>
+
+            <p className="hindi-body text-xs text-center mt-4" style={{ color: "#d1d5db" }}>
+              Secured by Google Firebase
+            </p>
           </>
         ) : (
           <>

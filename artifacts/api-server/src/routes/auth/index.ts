@@ -3,6 +3,15 @@ import { randomInt } from "crypto";
 import { db, users, otpSessions } from "@workspace/db";
 import { eq, and, gt, sql } from "drizzle-orm";
 import { signToken } from "../../middleware/auth.js";
+import { initializeApp, getApps } from "firebase-admin/app";
+import { getAuth as getAdminAuth } from "firebase-admin/auth";
+
+// ── Firebase Admin init (project-id only — uses Google public keys for verification) ──
+if (!getApps().length) {
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  if (!projectId) throw new Error("FIREBASE_PROJECT_ID env var is required");
+  initializeApp({ projectId });
+}
 
 const router = Router();
 
@@ -177,6 +186,37 @@ router.post("/verify-msg91-token", async (req, res) => {
   } catch (err) {
     req.log.error({ err }, "verify-msg91-token error");
     res.status(502).json({ error: "Could not verify OTP, please try again" });
+  }
+});
+
+// ── POST /api/auth/firebase-verify ────────────────────────────────────────────
+// Client sends a Firebase ID token; we verify it, upsert the user, return our JWT.
+router.post("/firebase-verify", async (req, res) => {
+  const { idToken, referredBy } = req.body as { idToken?: string; referredBy?: string };
+  if (!idToken) {
+    res.status(400).json({ error: "idToken required" });
+    return;
+  }
+  try {
+    const decoded = await getAdminAuth().verifyIdToken(idToken);
+    const rawPhone = decoded.phone_number;
+    if (!rawPhone) {
+      res.status(401).json({ error: "No phone number in Firebase token" });
+      return;
+    }
+    // Strip country code prefix (+91) → 10-digit
+    const phone = rawPhone.startsWith("+91") ? rawPhone.slice(3) : rawPhone.replace(/^\+/, "");
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+      res.status(401).json({ error: "Unrecognised phone format from Firebase" });
+      return;
+    }
+    const user  = await upsertUser(phone, referredBy);
+    const token = signToken({ userId: user.id, phone: user.phone });
+    req.log.info({ userId: user.id }, "Firebase login success");
+    res.json({ success: true, token, user: { id: user.id, phone: user.phone, name: user.name } });
+  } catch (err) {
+    req.log.error({ err }, "firebase-verify error");
+    res.status(401).json({ error: "Firebase token verification failed" });
   }
 });
 
