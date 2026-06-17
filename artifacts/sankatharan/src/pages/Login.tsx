@@ -68,13 +68,19 @@ export default function Login() {
       setResendTimer(30);
       setTimeout(() => otpRefs.current[0]?.focus(), 200);
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "";
-      if (msg.includes("invalid-phone-number")) {
+      const code = (e as { code?: string }).code ?? "";
+      if (code === "auth/invalid-phone-number") {
         setError("अमान्य फोन नंबर");
-      } else if (msg.includes("too-many-requests")) {
+      } else if (code === "auth/too-many-requests") {
         setError("बहुत अधिक प्रयास, कुछ देर बाद कोशिश करें");
+      } else if (code === "auth/operation-not-allowed") {
+        setError("Phone login अभी सक्रिय नहीं — Firebase Console में Phone provider enable करें");
+      } else if (code === "auth/unauthorized-domain") {
+        setError("इस domain को Firebase में authorize नहीं किया गया है");
+      } else if (code === "auth/captcha-check-failed" || code === "auth/missing-client-identifier") {
+        setError("reCAPTCHA सत्यापन विफल, दोबारा प्रयास करें");
       } else {
-        setError("OTP भेजने में त्रुटि, दोबारा प्रयास करें");
+        setError(`OTP भेजने में त्रुटि (${code || "unknown"}), दोबारा प्रयास करें`);
       }
       recaptchaRef.current?.clear();
       recaptchaRef.current = null;
