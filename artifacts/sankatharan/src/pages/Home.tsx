@@ -766,8 +766,9 @@ export default function Home() {
           <div className="relative z-10">
 
             {/* ── ①③ Hero top strip: live online + concurrent users ── */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
-              marginBottom: 10, gap: 8 }}>
+            <a href="https://whatsapp.com/channel/0029VbDBsg6CXC3SFDv8Do3X" target="_blank" rel="noopener noreferrer"
+              style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+              marginBottom: 10, gap: 8, textDecoration: "none" }}>
               {/* ③ Online badge */}
               <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0,
                 background: "rgba(13,148,136,0.22)", borderRadius: 99, padding: "5px 12px",
@@ -787,7 +788,7 @@ export default function Home() {
                   {t("hero.users", { count: liveUsers.toLocaleString("en-IN") })}
                 </span>
               </div>
-            </div>
+            </a>
 
             {/* ── R1: Hero headline — what you GET, not what it IS ── */}
             <h1 className="hindi-title" style={{ color: "#fff", fontSize: 26, fontWeight: 900,
