@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
-import { initializeAuth, browserLocalPersistence } from "firebase/auth";
+import { initializeAuth, getAuth, browserLocalPersistence } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey:            import.meta.env.VITE_FIREBASE_API_KEY,
@@ -12,8 +12,15 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApps()[0]! : initializeApp(firebaseConfig);
 
-// Use initializeAuth (not getAuth) to explicitly control persistence and avoid
-// reCAPTCHA Enterprise auto-detection that getAuth triggers in Firebase v10+.
-export const auth = initializeAuth(app, {
-  persistence: browserLocalPersistence,
-});
+// initializeAuth can only be called once per app instance.
+// On Vite HMR re-runs the module re-executes but the Firebase app persists,
+// so a second initializeAuth call throws. Fall back to getAuth in that case.
+function getOrInitAuth() {
+  try {
+    return initializeAuth(app, { persistence: browserLocalPersistence });
+  } catch {
+    return getAuth(app);
+  }
+}
+
+export const auth = getOrInitAuth();
