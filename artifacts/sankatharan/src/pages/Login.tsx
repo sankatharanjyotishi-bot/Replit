@@ -43,12 +43,28 @@ export default function Login() {
     return () => { recaptchaRef.current?.clear(); };
   }, []);
 
-  // ── initialise invisible reCAPTCHA ─────────────────────────────────────────
+  // ── pre-render reCAPTCHA checkbox as soon as phone step mounts ─────────────
+  useEffect(() => {
+    if (step !== "phone") return;
+    // Small delay so the container div is in the DOM
+    const t = setTimeout(() => getRecaptcha(), 300);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
+
+  // ── initialise reCAPTCHA v2 (normal/checkbox) ─────────────────────────────
+  // size:"normal" forces standard reCAPTCHA v2 checkbox flow and avoids the
+  // Enterprise path that Firebase v10+ auto-selects when reCAPTCHA Enterprise
+  // API is enabled in the GCP project.
   function getRecaptcha() {
     if (!recaptchaRef.current) {
       recaptchaRef.current = new RecaptchaVerifier(auth, "recaptcha-container", {
-        size: "invisible",
+        size: "normal",
+        callback: () => {
+          // reCAPTCHA solved — OTP send will proceed automatically via handleSend
+        },
       });
+      recaptchaRef.current.render();
     }
     return recaptchaRef.current;
   }
@@ -155,8 +171,6 @@ export default function Login() {
       className="min-h-screen flex flex-col"
       style={{ background: "linear-gradient(160deg,#fff7ed 0%,#fef3c7 50%,#fff 100%)" }}
     >
-      {/* invisible reCAPTCHA mount point */}
-      <div id="recaptcha-container" />
 
       <header className="flex items-center gap-3 px-4 py-4 max-w-lg mx-auto w-full">
         <button
@@ -218,6 +232,9 @@ export default function Login() {
             </div>
 
             {error && <p className="hindi-body text-xs text-red-600 text-center mb-3">{error}</p>}
+
+            {/* reCAPTCHA v2 checkbox — renders here, forces standard v2 over Enterprise */}
+            <div id="recaptcha-container" className="flex justify-center mb-4" />
 
             <button
               onClick={handleSend}
