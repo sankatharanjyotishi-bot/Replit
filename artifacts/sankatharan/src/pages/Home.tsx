@@ -646,11 +646,11 @@ export default function Home() {
               <img src="/wallet-icon.png" alt="वॉलेट" style={{ width:24, height:24, borderRadius:6, objectFit:"cover" }} />
             </button>
             <button
-              aria-label="लेनदेन इतिहास"
+              aria-label="लॉगिन / प्रोफाइल"
               data-testid="icon-receipt"
               onClick={() => navigate(user ? "/profile" : "/login")}
-              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
-              <Receipt className="w-[18px] h-[18px]" />
+              style={{ background:"none", border:"none", cursor:"pointer", padding:2, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <img src="/login-icon.png" alt="लॉगिन" style={{ width:24, height:24, borderRadius:6, objectFit:"cover" }} />
             </button>
             <button className="dark-toggle" onClick={toggleDark} aria-label={isDark ? "Light mode पर जाएं" : "Dark mode पर जाएं"}>
               {isDark ? "☀️" : "🌙"}
