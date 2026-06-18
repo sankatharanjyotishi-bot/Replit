@@ -335,7 +335,6 @@ export default function Home() {
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSticky, setShowSticky] = useState(false);
-  const [competitorBannerVis, setCompetitorBannerVis] = useState(true);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
   const [heroScrollY, setHeroScrollY] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
@@ -691,38 +690,6 @@ export default function Home() {
           );
         })()}
 
-        {/* ── Competitor comparison banner ─────────────────────────────── */}
-        {competitorBannerVis && (
-          <div style={{
-            background: "linear-gradient(90deg,#f0fdf4,#dcfce7)",
-            borderBottom: "1.5px solid #16a34a",
-            borderTop: "1.5px solid #16a34a",
-            padding: "9px 16px",
-            display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
-          }}>
-            <div style={{ display: "flex", alignItems: "flex-start", gap: 9, flex: 1, minWidth: 0 }}>
-              <span style={{ fontSize: 18, flexShrink: 0, marginTop: 1 }}>🛡️</span>
-              <div style={{ minWidth: 0 }}>
-                <div className="hindi-body" style={{ fontSize: 11, color: "#374151", lineHeight: 1.5 }}>
-                  <span style={{ color: "#dc2626", fontWeight: 700 }}>"Astro Apps ने ₹3,000 charge किए एक सवाल के लिए"</span>
-                </div>
-                <div className="hindi-title" style={{ fontSize: 13, fontWeight: 800, color: "#14532d", lineHeight: 1.4 }}>
-                  संकटहरण: AI आचार्य से पूछिए — <span style={{ color: "#16a34a" }}>बिल्कुल FREE</span>
-                </div>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
-              <button
-                onClick={() => { const el = document.getElementById("section-ai"); if (el) el.scrollIntoView({ behavior: "smooth" }); }}
-                className="hindi-body"
-                style={{ background: "#16a34a", color: "#fff", border: "none", borderRadius: 20, padding: "6px 13px", fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}
-              >
-                अभी पूछें →
-              </button>
-              <button onClick={() => setCompetitorBannerVis(false)} style={{ background: "none", border: "none", cursor: "pointer", color: "#6b7280", fontSize: 16, padding: 2, lineHeight: 1 }} aria-label="बंद करें">×</button>
-            </div>
-          </div>
-        )}
 
         {/* ── Personalised greeting (shown after onboarding only) ───────── */}
         {onboarding && (() => {
