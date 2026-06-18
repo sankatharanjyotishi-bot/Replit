@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sankatharan — Channel Post Generator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #1a0a0a;
+    color: #f5e6d3;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 20px;
+    color: #fbbf24;
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 20px;
+  }
+
+  /* ── Category tabs ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    justify-content: center;
+  }
+  .tab {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(251,191,36,0.3);
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active, .tab:hover {
+    background: #fbbf24;
+    color: #1a0a0a;
+    border-color: #fbbf24;
+    font-weight: 600;
+  }
+
+  /* ── Template grid ── */
+  .templates {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .tpl-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #f5e6d3;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .tpl-btn:hover {
+    border-color: #fbbf24;
+    background: rgba(251,191,36,0.08);
+  }
+  .tpl-btn .tpl-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+  .tpl-btn .tpl-name { font-weight: 600; font-size: 13px; }
+  .tpl-btn .tpl-desc { color: rgba(255,255,255,0.45); font-size: 11px; margin-top: 2px; }
+
+  /* ── Editor ── */
+  .editor-wrap {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .editor-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 220px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: #f5e6d3;
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 12px;
+    resize: vertical;
+    outline: none;
+    font-family: inherit;
+  }
+  textarea:focus { border-color: rgba(251,191,36,0.5); }
+
+  /* ── Dynamic fields ── */
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 4px;
+  }
+  .field-group input, .field-group select {
+    width: 100%;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: #f5e6d3;
+    font-size: 13px;
+    padding: 7px 10px;
+    outline: none;
+    font-family: inherit;
+  }
+  .field-group input:focus, .field-group select:focus {
+    border-color: rgba(251,191,36,0.5);
+  }
+  .field-group select option { background: #2a0a0a; }
+
+  /* ── Action buttons ── */
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-copy {
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.4);
+    color: #fbbf24;
+  }
+  .btn-copy:hover { background: rgba(251,191,36,0.25); }
+  .btn-wa {
+    background: #25d366;
+    color: #fff;
+  }
+  .btn-wa:hover { background: #1ebe59; }
+  .btn-clear {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.5);
+    flex: 0 0 auto;
+    min-width: auto;
+    padding: 12px 14px;
+  }
+  .btn-clear:hover { background: rgba(255,255,255,0.1); }
+
+  /* ── Preview panel ── */
+  .preview-wrap {
+    background: #0b1a0e;
+    border: 1px solid rgba(37,211,102,0.2);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .preview-label {
+    font-size: 11px;
+    color: rgba(37,211,102,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+  .preview-text {
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #e8f5e9;
+  }
+
+  /* ── Char count ── */
+  .char-count {
+    text-align: right;
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 4px;
+  }
+  .char-count.warn { color: #f87171; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: #25d366;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  hr { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 20px 0; }
+  .section-title {
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🪔 Sankatharan</h1>
+<p class="subtitle">WhatsApp Channel Post Generator — Admin Tool</p>
+
+<!-- Category tabs -->
+<div class="tabs" id="tabs">
+  <button class="tab active" data-cat="all">सभी</button>
+  <button class="tab" data-cat="panchang">पंचांग</button>
+  <button class="tab" data-cat="rashifal">राशिफल</button>
+  <button class="tab" data-cat="upay">उपाय</button>
+  <button class="tab" data-cat="puja">पूजा</button>
+  <button class="tab" data-cat="motivational">प्रेरणा</button>
+  <button class="tab" data-cat="promo">प्रमोशन</button>
+</div>
+
+<!-- Template picker -->
+<p class="section-title">टेम्प्लेट चुनें</p>
+<div class="templates" id="templates"></div>
+
+<!-- Dynamic fields -->
+<p class="section-title">विवरण भरें</p>
+<div class="fields" id="fields"></div>
+
+<!-- Editor -->
+<div class="editor-wrap">
+  <div class="editor-label">पोस्ट एडिट करें</div>
+  <textarea id="editor" placeholder="टेम्प्लेट चुनें या यहाँ सीधे लिखें…"></textarea>
+  <div class="char-count" id="charCount">0 characters</div>
+</div>
+
+<!-- Actions -->
+<div class="actions">
+  <button class="btn btn-copy" onclick="copyText()">📋 Copy</button>
+  <button class="btn btn-wa" onclick="sendWA()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.552 4.116 1.522 5.845L.057 23.084a.5.5 0 0 0 .633.61l5.046-1.423A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.93 0-3.742-.518-5.3-1.424l-.38-.227-3.904 1.1 1.078-3.804-.247-.388A9.96 9.96 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+    WhatsApp पर भेजें
+  </button>
+  <button class="btn btn-clear" onclick="clearEditor()" title="Clear">✕</button>
+</div>
+
+<!-- Preview -->
+<div class="preview-wrap" id="previewWrap" style="display:none">
+  <div class="preview-label">👁 Preview</div>
+  <div class="preview-text" id="previewText"></div>
+</div>
+
+<div id="toast">✓ Copied!</div>
+
+<script>
+const WA_NUMBER = "919129224225";
+
+// ── Templates data ──
+const TEMPLATES = [
+  {
+    id: "daily_panchang",
+    cat: "panchang",
+    icon: "📅",
+    name: "दैनिक पंचांग",
+    desc: "तिथि, नक्षत्र, शुभ मुहूर्त",
+    fields: [
+      { key: "date",      label: "तारीख",         default: todayHindi() },
+      { key: "tithi",     label: "तिथि",           default: "त्रयोदशी" },
+      { key: "nakshatra", label: "नक्षत्र",        default: "रोहिणी" },
+      { key: "yoga",      label: "योग",            default: "शोभन" },
+      { key: "shubh",     label: "शुभ मुहूर्त",   default: "सुबह 6:15 – 7:30" },
+      { key: "rahukaal",  label: "राहुकाल",        default: "दोपहर 3:00 – 4:30" },
+    ],
+    template: `🙏 *आज का पंचांग* — {date}
+━━━━━━━━━━━━━━━━━━
+📆 तिथि : *{tithi}*
+⭐ नक्षत्र : *{nakshatra}*
+🔱 योग : *{yoga}*
+
+✅ *शुभ मुहूर्त* : {shubh}
+⚠️ *राहुकाल* : {rahukaal}
+
+🪔 आज के दिन को शुभ बनाएं —
+पंडित जी से FREE परामर्श लें 👇
+👉 *www.sankatharan.in*
+
+_ॐ नमः शिवाय_ 🙏`
+  },
+  {
+    id: "rashifal_sign",
+    cat: "rashifal",
+    icon: "♈",
+    name: "राशिफल",
+    desc: "एक राशि का दैनिक फल",
+    fields: [
+      { key: "date",    label: "तारीख",        default: todayHindi() },
+      { key: "rashi",   label: "राशि",         default: "मेष", type: "rashi" },
+      { key: "fal",     label: "भविष्यफल",     default: "आज कार्यक्षेत्र में सफलता मिलेगी। धन लाभ के योग हैं।" },
+      { key: "lucky",   label: "लकी नंबर",     default: "3, 7" },
+      { key: "color",   label: "शुभ रंग",      default: "लाल" },
+    ],
+    template: `{rashiEmoji} *{rashi} राशि — आज का राशिफल*
+📅 {date}
+━━━━━━━━━━━━━━━━━━
+{fal}
+
+🔢 *शुभांक* : {lucky}
+🎨 *शुभ रंग* : {color}
+
+अपनी पूरी जन्म कुंडली मुफ्त पाएं 👇
+👉 *www.sankatharan.in*
+
+🙏 _संकटहरण — हर संकट का समाधान_`
+  },
+  {
+    id: "rashifal_weekly",
+    cat: "rashifal",
+    icon: "🗓",
+    name: "साप्ताहिक राशिफल",
+    desc: "सभी 12 राशियों की झलक",
+    fields: [
+      { key: "week", label: "सप्ताह", default: thisWeek() },
+    ],
+    template: `🔭 *साप्ताहिक राशिफल* — {week}
+━━━━━━━━━━━━━━━━━━
+♈ *मेष* — कार्य में सफलता, धन लाभ
+♉ *वृषभ* — पारिवारिक सुख, स्वास्थ्य ध्यान दें
+♊ *मिथुन* — नए अवसर मिलेंगे
+♋ *कर्क* — भावनात्मक स्थिरता रहेगी
+♌ *सिंह* — मान-प्रतिष्ठा बढ़ेगी
+♍ *कन्या* — विवाद से बचें
+♎ *तुला* — प्रेम जीवन में मिठास
+♏ *वृश्चिक* — आर्थिक लाभ के योग
+♐ *धनु* — यात्रा संभव, शुभ रहेगी
+♑ *मकर* — मेहनत रंग लाएगी
+♒ *कुंभ* — मित्रों से सहयोग मिलेगा
+♓ *मीन* — आध्यात्मिक रुझान बढ़ेगा
+
+विस्तृत राशिफल के लिए 👇
+👉 *www.sankatharan.in*
+🙏 _संकटहरण_`
+  },
+  {
+    id: "upay_general",
+    cat: "upay",
+    icon: "🔮",
+    name: "उपाय (सामान्य)",
+    desc: "धन / प्रेम / स्वास्थ्य उपाय",
+    fields: [
+      { key: "topic",  label: "विषय",  default: "धन प्राप्ति", type: "upay_topic" },
+      { key: "upay1",  label: "उपाय 1", default: "हर शुक्रवार माँ लक्ष्मी को कमल के फूल चढ़ाएं।" },
+      { key: "upay2",  label: "उपाय 2", default: "तिजोरी में 11 कौड़ी और हल्दी की गाँठ रखें।" },
+      { key: "upay3",  label: "उपाय 3", default: "रोज सुबह 'ॐ श्री महालक्ष्म्यै नमः' का 108 बार जाप करें।" },
+    ],
+    template: `💰 *{topic} के अचूक उपाय* 🔮
+━━━━━━━━━━━━━━━━━━
+✅ *उपाय 1* : {upay1}
+
+✅ *उपाय 2* : {upay2}
+
+✅ *उपाय 3* : {upay3}
+
+🤖 अपनी समस्या का व्यक्तिगत उपाय जानें —
+AI पंडित जी से *मुफ्त* पूछें 👇
+👉 *www.sankatharan.in*
+
+🙏 _हर संकट का समाधान — संकटहरण_`
+  },
+  {
+    id: "upay_planet",
+    cat: "upay",
+    icon: "🪐",
+    name: "ग्रह शांति उपाय",
+    desc: "किसी ग्रह के उपाय",
+    fields: [
+      { key: "planet", label: "ग्रह", default: "शनि", type: "planet" },
+      { key: "day",    label: "दिन",  default: "शनिवार" },
+      { key: "upay1",  label: "उपाय 1", default: "काले तिल और सरसों के तेल का दीपक जलाएं।" },
+      { key: "upay2",  label: "उपाय 2", default: "शनि चालीसा का पाठ करें।" },
+    ],
+    template: `🪐 *{planet} शांति के उपाय*
+━━━━━━━━━━━━━━━━━━
+हर *{day}* को करें ये उपाय —
+
+🔱 {upay1}
+🔱 {upay2}
+
+_नोट: उपाय करने से पहले जन्म कुंडली से पुष्टि करें।_
+
+📊 अपनी कुंडली में {planet} की स्थिति जानें:
+👉 *www.sankatharan.in* (100% मुफ्त)
+
+🙏 _संकटहरण_`
+  },
+  {
+    id: "puja_vidhi",
+    cat: "puja",
+    icon: "🪔",
+    name: "पूजा विधि",
+    desc: "किसी पूजा की विधि",
+    fields: [
+      { key: "puja_name", label: "पूजा का नाम",  default: "गणेश पूजा" },
+      { key: "day",       label: "दिन/अवसर",      default: "प्रत्येक बुधवार" },
+      { key: "step1",     label: "चरण 1",          default: "स्नान कर स्वच्छ वस्त्र पहनें।" },
+      { key: "step2",     label: "चरण 2",          default: "गणपति प्रतिमा के सामने लाल फूल, दूर्वा और मोदक रखें।" },
+      { key: "step3",     label: "चरण 3",          default: "'ॐ गं गणपतये नमः' का 108 बार जाप करें।" },
+      { key: "mantra",    label: "मुख्य मंत्र",   default: "ॐ गं गणपतये नमः" },
+    ],
+    template: `🪔 *{puja_name} विधि*
+📅 {day}
+━━━━━━━━━━━━━━━━━━
+*चरण 1 :* {step1}
+*चरण 2 :* {step2}
+*चरण 3 :* {step3}
+
+🕉️ *मंत्र :*
+_{mantra}_
+
+🤖 AI पंडित जी से पूरी पूजा विधि हिंदी में पाएं —
+👉 *www.sankatharan.in* (FREE)
+
+🙏 _संकटहरण — हर पूजा का मार्गदर्शन_`
+  },
+  {
+    id: "ekadashi",
+    cat: "puja",
+    icon: "🌕",
+    name: "एकादशी व्रत",
+    desc: "एकादशी की जानकारी",
+    fields: [
+      { key: "name",    label: "एकादशी नाम",    default: "निर्जला एकादशी" },
+      { key: "date",    label: "तारीख",          default: todayHindi() },
+      { key: "paran",   label: "पारण समय",       default: "अगले दिन सुबह 5:32 – 8:15" },
+      { key: "mahatva", label: "महत्व (1 पंक्ति)", default: "इस व्रत से 24 एकादशियों का फल मिलता है।" },
+    ],
+    template: `🌕 *{name}*
+📅 {date}
+━━━━━━━━━━━━━━━━━━
+🙏 आज एकादशी का पवित्र व्रत है।
+
+📖 *महत्व :* {mahatva}
+
+⏰ *पारण :* {paran}
+
+📿 आज *विष्णु सहस्रनाम* का पाठ अवश्य करें।
+
+एकादशी 2026 की पूरी लिस्ट 👇
+👉 *www.sankatharan.in/ekadashi-2026*
+
+🙏 _हरि ॐ — संकटहरण_`
+  },
+  {
+    id: "motivational",
+    cat: "motivational",
+    icon: "✨",
+    name: "प्रेरक संदेश",
+    desc: "आध्यात्मिक प्रेरणा",
+    fields: [
+      { key: "quote",  label: "श्लोक / संदेश", default: "कर्म करो, फल की चिंता मत करो।" },
+      { key: "source", label: "स्रोत",          default: "भगवद्गीता" },
+    ],
+    template: `✨ *आज का संदेश*
+━━━━━━━━━━━━━━━━━━
+_"{quote}"_
+
+📖 — *{source}*
+
+🙏 इस संदेश को अपने प्रियजनों के साथ शेयर करें।
+
+👉 *www.sankatharan.in*
+_हर संकट का समाधान — संकटहरण_ 🪔`
+  },
+  {
+    id: "promo_free",
+    cat: "promo",
+    icon: "🎁",
+    name: "Free ऑफर प्रमोशन",
+    desc: "FREE सेवा का प्रचार",
+    fields: [
+      { key: "service", label: "सेवा",    default: "जन्म कुंडली", type: "service" },
+      { key: "benefit", label: "फायदा",   default: "जानें ग्रह-दशा, करियर, विवाह योग और भाग्य" },
+    ],
+    template: `🎁 *{service} — 100% मुफ्त!*
+━━━━━━━━━━━━━━━━━━
+🔯 {benefit}
+
+✅ AI पंडित जी से हिंदी में पूछें
+✅ कोई charge नहीं — पहली बात FREE
+✅ 24×7 उपलब्ध
+
+अभी पाएं — *www.sankatharan.in* 👇
+(1 मिनट में तैयार!)
+
+🙏 _संकटहरण — हर संकट का समाधान_`
+  },
+  {
+    id: "promo_app",
+    cat: "promo",
+    icon: "📱",
+    name: "ऐप प्रमोशन",
+    desc: "वेबसाइट/ऐप का प्रचार",
+    fields: [],
+    template: `📱 *संकटहरण — ज्योतिष & पूजा*
+━━━━━━━━━━━━━━━━━━
+भारत का नया AI ज्योतिष मंच 🇮🇳
+
+🔯 *Free जन्म कुंडली* — Vedic, 12 भाव
+🌟 *दैनिक राशिफल* — 12 राशियाँ
+🪔 *पूजा मार्गदर्शन* — AI पंडित जी
+📅 *आज का पंचांग* — शुभ मुहूर्त
+💊 *उपाय* — धन, प्रेम, स्वास्थ्य, करियर
+
+🤖 AI पंडित जी से *सीधे हिंदी में* पूछें — *मुफ्त!*
+
+👉 अभी जुड़ें : *www.sankatharan.in*
+
+🙏 _हर संकट का समाधान — संकटहरण_`
+  },
+];
+
+// ── Rashi data ──
+const RASHIS = [
+  { name:"मेष",    emoji:"♈" },
+  { name:"वृषभ",   emoji:"♉" },
+  { name:"मिथुन",  emoji:"♊" },
+  { name:"कर्क",   emoji:"♋" },
+  { name:"सिंह",   emoji:"♌" },
+  { name:"कन्या",  emoji:"♍" },
+  { name:"तुला",   emoji:"♎" },
+  { name:"वृश्चिक",emoji:"♏" },
+  { name:"धनु",   emoji:"♐" },
+  { name:"मकर",   emoji:"♑" },
+  { name:"कुंभ",   emoji:"♒" },
+  { name:"मीन",   emoji:"♓" },
+];
+const PLANETS = ["सूर्य","चंद्र","मंगल","बुध","बृहस्पति","शुक्र","शनि","राहु","केतु"];
+const UPAY_TOPICS = ["धन प्राप्ति","विवाह में बाधा","संतान प्राप्ति","नौकरी/करियर","स्वास्थ्य","शत्रु बाधा","गृह क्लेश","कोर्ट-केस","विदेश यात्रा"];
+const SERVICES = ["जन्म कुंडली","दैनिक राशिफल","AI पंडित जी परामर्श","पंचांग","उपाय परामर्श","पूजा मार्गदर्शन"];
+
+let currentTemplate = null;
+let currentCat = "all";
+
+// ── Helpers ──
+function todayHindi() {
+  const d = new Date();
+  return d.toLocaleDateString("hi-IN", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+}
+function thisWeek() {
+  const d = new Date();
+  const end = new Date(d); end.setDate(d.getDate() + 6);
+  const fmt = dt => dt.toLocaleDateString("hi-IN", { day:"numeric", month:"short" });
+  return `${fmt(d)} – ${fmt(end)}`;
+}
+
+function renderTabs() {
+  document.querySelectorAll(".tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.cat === currentCat);
+  });
+}
+
+function renderTemplates() {
+  const wrap = document.getElementById("templates");
+  const list = currentCat === "all" ? TEMPLATES : TEMPLATES.filter(t => t.cat === currentCat);
+  wrap.innerHTML = list.map(t => `
+    <button class="tpl-btn" onclick="selectTemplate('${t.id}')">
+      <span class="tpl-icon">${t.icon}</span>
+      <span class="tpl-name">${t.name}</span>
+      <span class="tpl-desc">${t.desc}</span>
+    </button>
+  `).join("");
+}
+
+function renderFields(tpl) {
+  const wrap = document.getElementById("fields");
+  if (!tpl || tpl.fields.length === 0) { wrap.innerHTML = ""; return; }
+  wrap.innerHTML = tpl.fields.map(f => {
+    if (f.type === "rashi") {
+      return `<div class="field-group"><label>${f.label}</label>
+        <select onchange="rebuildPost()" id="field_${f.key}">
+          ${RASHIS.map(r => `<option value="${r.name}" ${r.name===f.default?"selected":""}>${r.emoji} ${r.name}</option>`).join("")}
+        </select></div>`;
+    }
+    if (f.type === "planet") {
+      return `<div class="field-group"><label>${f.label}</label>
+        <select onchange="rebuildPost()" id="field_${f.key}">
+          ${PLANETS.map(p => `<option value="${p}" ${p===f.default?"selected":""}>${p}</option>`).join("")}
+        </select></div>`;
+    }
+    if (f.type === "upay_topic") {
+      return `<div class="field-group"><label>${f.label}</label>
+        <select onchange="rebuildPost()" id="field_${f.key}">
+          ${UPAY_TOPICS.map(u => `<option value="${u}" ${u===f.default?"selected":""}>${u}</option>`).join("")}
+        </select></div>`;
+    }
+    if (f.type === "service") {
+      return `<div class="field-group"><label>${f.label}</label>
+        <select onchange="rebuildPost()" id="field_${f.key}">
+          ${SERVICES.map(s => `<option value="${s}" ${s===f.default?"selected":""}>${s}</option>`).join("")}
+        </select></div>`;
+    }
+    return `<div class="field-group"><label>${f.label}</label>
+      <input type="text" id="field_${f.key}" value="${f.default}" oninput="rebuildPost()" /></div>`;
+  }).join("");
+}
+
+function selectTemplate(id) {
+  currentTemplate = TEMPLATES.find(t => t.id === id);
+  renderFields(currentTemplate);
+  rebuildPost();
+  document.getElementById("editor").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function rebuildPost() {
+  if (!currentTemplate) return;
+  let text = currentTemplate.template;
+  currentTemplate.fields.forEach(f => {
+    const el = document.getElementById("field_" + f.key);
+    if (!el) return;
+    const val = el.value || f.default;
+    text = text.replaceAll("{" + f.key + "}", val);
+    // Special: rashiEmoji
+    if (f.key === "rashi") {
+      const found = RASHIS.find(r => r.name === val);
+      text = text.replaceAll("{rashiEmoji}", found ? found.emoji : "");
+    }
+  });
+  document.getElementById("editor").value = text;
+  updateCharCount();
+  updatePreview();
+}
+
+function updateCharCount() {
+  const txt = document.getElementById("editor").value;
+  const cc = document.getElementById("charCount");
+  cc.textContent = `${txt.length} characters`;
+  cc.className = "char-count" + (txt.length > 1000 ? " warn" : "");
+}
+
+function updatePreview() {
+  const txt = document.getElementById("editor").value.trim();
+  const wrap = document.getElementById("previewWrap");
+  const pre = document.getElementById("previewText");
+  if (!txt) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  pre.textContent = txt;
+}
+
+function copyText() {
+  const txt = document.getElementById("editor").value.trim();
+  if (!txt) return;
+  navigator.clipboard.writeText(txt).then(() => showToast("✓ Copied!"));
+}
+
+function sendWA() {
+  const txt = document.getElementById("editor").value.trim();
+  if (!txt) { showToast("⚠ पहले पोस्ट लिखें"); return; }
+  window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(txt)}`, "_blank");
+}
+
+function clearEditor() {
+  document.getElementById("editor").value = "";
+  document.getElementById("fields").innerHTML = "";
+  currentTemplate = null;
+  updateCharCount();
+  updatePreview();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+// ── Event listeners ──
+document.getElementById("tabs").addEventListener("click", e => {
+  const tab = e.target.closest(".tab");
+  if (!tab) return;
+  currentCat = tab.dataset.cat;
+  renderTabs();
+  renderTemplates();
+});
+
+document.getElementById("editor").addEventListener("input", () => {
+  updateCharCount();
+  updatePreview();
+});
+
+// ── Init ──
+renderTemplates();
+</script>
+</body>
+</html>
