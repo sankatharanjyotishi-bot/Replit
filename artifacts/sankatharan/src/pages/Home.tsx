@@ -797,10 +797,10 @@ export default function Home() {
               <span style={{ color: "#fbbf24" }}>{t("hero.headline_gold")}</span>
             </h1>
 
-            {/* ── SEO subtitle (English) ── */}
-            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 11, fontFamily: "'Poppins',sans-serif",
-              fontWeight: 400, marginBottom: 10, lineHeight: 1.5, letterSpacing: "0.01em" }}>
-              AI-powered Hindi astrology · Kundli analysis · Daily horoscope · Pandit consultation
+            {/* ── Hero sub-heading ── */}
+            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13,
+              fontWeight: 500, marginBottom: 10, lineHeight: 1.6 }}>
+              AI पंडित जी से पाएं कुंडली, राशिफल और पूजा मार्गदर्शन — मुफ्त।
             </p>
 
             {/* ── R1: 3-bullet value prop (5-second scan) ── */}
