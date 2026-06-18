@@ -1,5 +1,16 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "7vxU7H4W71bT5WtnCFLUa"
+uri = "file://artifacts/sankatharan/public/search-icon.png"
+type = "image"
+title = "search icon divine"
+
+[[generated]]
+id = "IU0oDQEcnoW6eDhNFH2to"
+uri = "file://artifacts/sankatharan/public/bell-icon.png"
+type = "image"
+title = "notification bell divine"
 
 [[outputs]]
 id = "fkCN0Gho_sC2qX5CKwiG1"

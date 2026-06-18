@@ -628,15 +628,15 @@ export default function Home() {
               aria-label="खोजें"
               data-testid="icon-search"
               onClick={() => { setShowSearch(true); setSearchQuery(""); }}
-              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
-              <Search className="w-[18px] h-[18px]" />
+              style={{ background:"none", border:"none", cursor:"pointer", padding:2, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <img src="/search-icon.png" alt="खोजें" style={{ width:24, height:24, borderRadius:6, objectFit:"cover" }} />
             </button>
             <button
               aria-label="सूचनाएं"
               data-testid="icon-bell"
               onClick={() => navigate("/notifications")}
-              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
-              <Bell className="w-[18px] h-[18px]" />
+              style={{ background:"none", border:"none", cursor:"pointer", padding:2, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <img src="/bell-icon.png" alt="सूचनाएं" style={{ width:24, height:24, borderRadius:6, objectFit:"cover" }} />
             </button>
             <button
               aria-label="वॉलेट"
