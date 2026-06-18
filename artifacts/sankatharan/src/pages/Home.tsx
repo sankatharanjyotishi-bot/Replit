@@ -642,8 +642,8 @@ export default function Home() {
               aria-label="वॉलेट"
               data-testid="icon-wallet"
               onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior: "smooth" }); }}
-              style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:6, display:"flex", alignItems:"center", borderRadius:8 }}>
-              <Wallet className="w-[18px] h-[18px]" />
+              style={{ background:"none", border:"none", cursor:"pointer", padding:2, display:"flex", alignItems:"center", borderRadius:8 }}>
+              <img src="/wallet-icon.png" alt="वॉलेट" style={{ width:24, height:24, borderRadius:6, objectFit:"cover" }} />
             </button>
             <button
               aria-label="लेनदेन इतिहास"
