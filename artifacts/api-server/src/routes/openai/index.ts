@@ -280,4 +280,32 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
   res.end();
 });
 
+// ─── TTS — AI Acharya "onyx" male voice ──────────────────────────────────────
+
+router.post("/tts", requireAuth, async (req, res) => {
+  const text: unknown = req.body?.text;
+  if (typeof text !== "string" || text.trim().length === 0 || text.length > 2000) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  try {
+    const mp3 = await openai.audio.speech.create({
+      model: "tts-1",
+      voice: "onyx",        // deep, authoritative male baritone
+      input: text,
+      response_format: "mp3",
+      speed: 0.9,           // deliberate, measured pace
+    });
+
+    const buffer = Buffer.from(await mp3.arrayBuffer());
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", buffer.length);
+    res.setHeader("Cache-Control", "no-store");
+    res.end(buffer);
+  } catch {
+    res.status(502).json({ error: "TTS service unavailable" });
+  }
+});
+
 export default router;

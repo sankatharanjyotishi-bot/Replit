@@ -170,23 +170,33 @@ const PUJAS: PujaItem[] = [
   },
 ];
 
-// ─── TTS — AI Acharya voice persona ──────────────────────────────────────────
-// Target: deep, authoritative baritone — calm confidence, spiritual gravitas
-function ttsSpeak(text: string, onEnd?: () => void) {
+// ─── TTS — AI Acharya "onyx" male voice ──────────────────────────────────────
+// Primary: OpenAI TTS (onyx — deep baritone, authoritative male)
+// Fallback: Web Speech API with lowered pitch if the API is unavailable
+
+let _currentAudio: HTMLAudioElement | null = null;
+
+function ttsCancelCurrent() {
+  if (_currentAudio) {
+    _currentAudio.pause();
+    _currentAudio.src = "";
+    _currentAudio = null;
+  }
+  window.speechSynthesis?.cancel();
+}
+
+function ttsFallback(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang  = "hi-IN";
-  utt.rate  = 0.75;   // deliberate pace — thoughtful, measured delivery
-  utt.pitch = 0.85;   // lower pitch for deep baritone authority
+  utt.rate  = 0.75;
+  utt.pitch = 0.85;
   utt.volume = 1.0;
   const applyVoice = () => {
     const voices = synth.getVoices();
-    // Prefer a male Hindi voice for the deep baritone persona
     const hiMale = voices.find(v => v.lang.startsWith("hi") && /male|man|deepak|hemant|rajan/i.test(v.name));
-    const hi     = hiMale
-      ?? voices.find(v => v.lang.startsWith("hi"))
-      ?? voices.find(v => v.lang.startsWith("en-IN"));
+    const hi     = hiMale ?? voices.find(v => v.lang.startsWith("hi")) ?? voices.find(v => v.lang.startsWith("en-IN"));
     if (hi) utt.voice = hi;
   };
   applyVoice();
@@ -194,6 +204,35 @@ function ttsSpeak(text: string, onEnd?: () => void) {
   utt.onend   = onEnd ?? null;
   utt.onerror = (e: SpeechSynthesisErrorEvent) => { if (e.error !== "interrupted" && onEnd) onEnd(); };
   synth.speak(utt);
+}
+
+async function acharyaSpeak(text: string, token: string, onEnd?: () => void) {
+  ttsCancelCurrent();
+  try {
+    const resp = await fetch(`${BASE}/api/openai/tts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ text }),
+    });
+    if (!resp.ok) throw new Error("tts_api_fail");
+    const blob = await resp.blob();
+    const url  = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    _currentAudio = audio;
+    audio.onended = () => {
+      URL.revokeObjectURL(url);
+      _currentAudio = null;
+      onEnd?.();
+    };
+    audio.onerror = () => {
+      URL.revokeObjectURL(url);
+      _currentAudio = null;
+      ttsFallback(text, onEnd);
+    };
+    await audio.play();
+  } catch {
+    ttsFallback(text, onEnd);
+  }
 }
 
 // ─── Main Component ────────────────────────────────────────────────────────────
@@ -249,7 +288,7 @@ export default function AiAcharyaVoice() {
   const speakStep = useCallback((pi: PujaItem, idx: number) => {
     const step = pi.steps[idx];
     setIsPlaying(true);
-    ttsSpeak(`${step.title}। ${step.instruction} ${step.mantra}`, () => {
+    acharyaSpeak(`${step.title}। ${step.instruction} ${step.mantra}`, token ?? "", () => {
       setIsPlaying(false);
       if (autoAdvRef.current) {
         if (idx < pi.steps.length - 1) {
@@ -262,10 +301,10 @@ export default function AiAcharyaVoice() {
         }
       }
     });
-  }, []);
+  }, [token]);
 
   const startPuja = useCallback((p: PujaItem) => {
-    window.speechSynthesis.cancel();
+    ttsCancelCurrent();
     pujaRef.current   = p;
     stepIdxRef.current = 0;
     setIsDone(false);
@@ -306,7 +345,7 @@ export default function AiAcharyaVoice() {
   };
 
   const exitPuja = () => {
-    window.speechSynthesis.cancel();
+    ttsCancelCurrent();
     setIsPlaying(false);
     setMode("home");
     setPuja(null);
@@ -371,7 +410,7 @@ export default function AiAcharyaVoice() {
       const reply = full || "उत्तर नहीं मिला।";
       setChatMsgs(prev => [...prev, { role: "assistant", text: reply }]);
       setCS("speaking");
-      ttsSpeak(reply, () => setCS("idle"));
+      acharyaSpeak(reply, token ?? "", () => setCS("idle"));
     } catch {
       setChatMsgs(prev => [...prev, { role: "assistant", text: "सेवा उपलब्ध नहीं। पुनः प्रयास करें।" }]);
       setCS("idle");
