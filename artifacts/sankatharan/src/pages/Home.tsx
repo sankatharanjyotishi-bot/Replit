@@ -860,7 +860,7 @@ export default function Home() {
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
                   backdropFilter: "blur(6px)" }}
               >
-                <span style={{ fontSize: 18 }}>🤖</span>
+                <img src="/ganesha-ai.png" alt="Ganesha" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
                 <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>{t("hero.talk_ai")}</span>
               </button>
               <button
