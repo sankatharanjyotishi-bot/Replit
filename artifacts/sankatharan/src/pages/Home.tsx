@@ -929,13 +929,15 @@ export default function Home() {
                 { icon: "📅", label: "पंचांग",  action: () => navigate("/panchang") },
                 { icon: "🪔", label: "पूजा",    action: () => navigate("/puja-akashvani") },
                 { icon: "🌿", label: "उपाय",   action: () => navigate("/upay") },
-                { icon: "🤖", label: "AI चैट", action: openChat },
+                { icon: "__pandit__", label: "AI चैट", action: openChat },
               ].map((f, i) => (
                 <button key={i} onClick={f.action}
                   style={{ background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: "8px 4px",
                     border: "1px solid rgba(255,255,255,0.18)", cursor: "pointer",
                     display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-                  <span style={{ fontSize: 18, lineHeight: 1 }}>{f.icon}</span>
+                  {f.icon === "__pandit__"
+                    ? <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: 22, height: 22, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
+                    : <span style={{ fontSize: 18, lineHeight: 1 }}>{f.icon}</span>}
                   <span className="hindi-body" style={{ fontSize: 9, color: "#fff", fontWeight: 600, lineHeight: 1 }}>{f.label}</span>
                 </button>
               ))}
@@ -960,10 +962,10 @@ export default function Home() {
           >
             <div className="p-4 flex items-center gap-4">
               <div
-                className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0"
-                style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)", boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+                className="w-16 h-16 rounded-2xl flex-shrink-0"
+                style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)", boxShadow: "0 2px 16px rgba(180,60,0,0.10)", overflow: "hidden" }}
               >
-                🤖
+                <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
@@ -1127,7 +1129,7 @@ export default function Home() {
           <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>संकटहरण क्यों?</h3>
           <div className="grid grid-cols-2 gap-2.5">
             {[
-              { emoji: "🤖", title: "AI पंडित जी", desc: "Chatbot नहीं — हिंदी में सोचने-समझने वाले असली पंडित जी 🙏" },
+              { emoji: "__pandit__", title: "AI पंडित जी", desc: "Chatbot नहीं — हिंदी में सोचने-समझने वाले असली पंडित जी 🙏" },
               { emoji: "🎙️", title: "Voice पूजा गाइड", desc: "चरण-दर-चरण audio विधि — पंडित जी हर कदम साथ हैं" },
               { emoji: "📱", title: "WhatsApp पर भेजें", desc: "हर उत्तर तुरंत WhatsApp पर — परिवार के साथ बाँटें 🙏" },
               { emoji: "📖", title: "शुद्ध मंत्र", desc: "प्राचीन ग्रंथों से verified — कोई गलत मंत्र नहीं" },
@@ -1136,7 +1138,9 @@ export default function Home() {
             ].map((f, i) => (
               <div key={i} className="bg-white rounded-2xl p-3 border border-orange-50"
                 style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.07)" }}>
-                <div className="text-xl mb-1.5">{f.emoji}</div>
+                {f.emoji === "__pandit__"
+                  ? <img src="/pandit-avatar.jpg" alt="AI पंडित जी" className="mb-1.5" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
+                  : <div className="text-xl mb-1.5">{f.emoji}</div>}
                 <p className="hindi-body text-[11px] font-bold mb-0.5" style={{ color: "#7f1d1d" }}>{f.title}</p>
                 <p className="hindi-body text-[10px] text-gray-500 leading-snug">{f.desc}</p>
               </div>
@@ -1191,8 +1195,10 @@ export default function Home() {
               <span className="text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full"
                 style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>FREE AI</span>
             </div>
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
-              style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)" }}>🤖</div>
+            <div className="w-11 h-11 rounded-xl flex-shrink-0"
+              style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)", overflow: "hidden" }}>
+              <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
+            </div>
             <div>
               <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI पंडित जी — Free Chat</p>
               <p className="hindi-body text-[10px] leading-tight mt-0.5" style={{ color: "#9ca3af" }}>ज्योतिष · पूजा · राशिफल · उपाय</p>
@@ -2141,7 +2147,7 @@ export default function Home() {
                 fontFamily: "'Noto Sans Devanagari',sans-serif",
               }}
             >
-              🤖 <span>AI से पूछें</span>
+              <img src="/pandit-avatar.jpg" alt="" style={{ width: 18, height: 18, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} /> <span>AI से पूछें</span>
             </button>
           </div>
         )}
@@ -2339,10 +2345,10 @@ export default function Home() {
         {/* Chat Header */}
         <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", flexShrink: 0 }} className="px-4 py-3 flex items-center gap-3">
           <div
-            className="w-10 h-10 rounded-full flex items-center justify-center text-2xl border-2 flex-shrink-0"
-            style={{ background: "rgba(255,255,255,0.2)", borderColor: "rgba(255,255,255,0.4)" }}
+            className="w-10 h-10 rounded-full border-2 flex-shrink-0"
+            style={{ borderColor: "rgba(255,255,255,0.4)", overflow: "hidden" }}
           >
-            🤖
+            <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
           </div>
           <div className="flex-1 min-w-0">
             <h4 className="hindi-title text-white text-sm font-bold leading-tight">AI पंडित जी</h4>
@@ -2397,7 +2403,9 @@ export default function Home() {
           {chatMessages.map((msg) => (
             <div key={msg.id} className={`flex gap-2 items-end ${(msg.type === "upsell" || msg.type === "paywall") ? "self-stretch" : msg.role === "user" ? "flex-row-reverse self-end max-w-[88%]" : "self-start max-w-[88%]"}`}>
               {msg.role === "assistant" && msg.type !== "upsell" && msg.type !== "paywall" && (
-                <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🤖</div>
+                <div className="w-7 h-7 rounded-full flex-shrink-0" style={{ overflow: "hidden" }}>
+                  <img src="/pandit-avatar.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
+                </div>
               )}
               {(msg.type === "upsell" || msg.type === "paywall") ? (
                 <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 16, padding: "14px", width: "100%" }}>
@@ -2442,7 +2450,9 @@ export default function Home() {
 
           {isTyping && (
             <div className="flex gap-2 items-end self-start">
-              <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm flex-shrink-0" style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)" }}>🤖</div>
+              <div className="w-7 h-7 rounded-full flex-shrink-0" style={{ overflow: "hidden" }}>
+                <img src="/pandit-avatar.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
+              </div>
               <div className="px-3 py-2.5 rounded-2xl flex items-center gap-1" style={{ background: "#fff7ed", border: "1px solid rgba(185,28,28,0.1)", borderBottomLeftRadius: 4 }}>
                 {[0, 1, 2].map((i) => (
                   <span
