@@ -1078,52 +1078,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Founder's Note strip ── */}
-        <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
-          <div
-            onClick={() => navigate("/about")}
-            style={{ background: "linear-gradient(135deg,#fff7ed,#fffbeb)", borderRadius: 20,
-              padding: "16px", border: "1.5px solid rgba(251,191,36,0.3)",
-              boxShadow: "0 4px 24px rgba(127,29,29,0.09)", cursor: "pointer" }}
-          >
-            <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-              <img
-                src="/founder.jpg"
-                alt="Vinayak Tripathi — Founder, Sankatharan"
-                style={{ width: 58, height: 68, borderRadius: 14, objectFit: "cover",
-                  objectPosition: "center top", flexShrink: 0,
-                  border: "2.5px solid #fbbf24",
-                  boxShadow: "0 4px 16px rgba(127,29,29,0.2)" }}
-              />
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="hindi-body" style={{ fontSize: 10, color: "#92400e", marginBottom: 5,
-                  fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em",
-                  fontFamily: "Poppins,sans-serif" }}>
-                  🙏 Founder's Message
-                </div>
-                <p className="hindi-body" style={{ fontSize: 12, color: "#3b1a08", lineHeight: 1.7,
-                  fontStyle: "italic", marginBottom: 9 }}>
-                  "Sankatharan की स्थापना एक सरल उद्देश्य के साथ की गई है — भारत की प्राचीन वैदिक ज्योतिष विद्या को समाज के हर वर्ग तक पहुँचाना।"
-                </p>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                  <div>
-                    <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#7f1d1d" }}>
-                      विनायक त्रिपाठी
-                    </div>
-                    <div style={{ fontSize: 9, color: "#9ca3af", fontFamily: "Poppins,sans-serif", marginTop: 1 }}>
-                      Founder · Pursuing B.Tech, IIT (BHU), Varanasi
-                    </div>
-                  </div>
-                  <span style={{ fontSize: 11, color: "#ea580c", fontWeight: 700,
-                    fontFamily: "Poppins,sans-serif", flexShrink: 0 }}>
-                    पूरा पढ़ें →
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* 4b. Why Sankatharan — USP strip */}
         <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>संकटहरण क्यों?</h3>
@@ -2151,6 +2105,52 @@ export default function Home() {
             </button>
           </div>
         )}
+
+        {/* ── Founder's Note strip ── */}
+        <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
+          <div
+            onClick={() => navigate("/about")}
+            style={{ background: "linear-gradient(135deg,#fff7ed,#fffbeb)", borderRadius: 20,
+              padding: "16px", border: "1.5px solid rgba(251,191,36,0.3)",
+              boxShadow: "0 4px 24px rgba(127,29,29,0.09)", cursor: "pointer" }}
+          >
+            <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
+              <img
+                src="/founder.jpg"
+                alt="Vinayak Tripathi — Founder, Sankatharan"
+                style={{ width: 58, height: 68, borderRadius: 14, objectFit: "cover",
+                  objectPosition: "center top", flexShrink: 0,
+                  border: "2.5px solid #fbbf24",
+                  boxShadow: "0 4px 16px rgba(127,29,29,0.2)" }}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="hindi-body" style={{ fontSize: 10, color: "#92400e", marginBottom: 5,
+                  fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em",
+                  fontFamily: "Poppins,sans-serif" }}>
+                  🙏 Founder's Message
+                </div>
+                <p className="hindi-body" style={{ fontSize: 12, color: "#3b1a08", lineHeight: 1.7,
+                  fontStyle: "italic", marginBottom: 9 }}>
+                  "Sankatharan की स्थापना एक सरल उद्देश्य के साथ की गई है — भारत की प्राचीन वैदिक ज्योतिष विद्या को समाज के हर वर्ग तक पहुँचाना।"
+                </p>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <div>
+                    <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#7f1d1d" }}>
+                      विनायक त्रिपाठी
+                    </div>
+                    <div style={{ fontSize: 9, color: "#9ca3af", fontFamily: "Poppins,sans-serif", marginTop: 1 }}>
+                      Founder · Pursuing B.Tech, IIT (BHU), Varanasi
+                    </div>
+                  </div>
+                  <span style={{ fontSize: 11, color: "#ea580c", fontWeight: 700,
+                    fontFamily: "Poppins,sans-serif", flexShrink: 0 }}>
+                    पूरा पढ़ें →
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Push notification opt-in banner — floats above bottom nav */}
         <PushOptIn />
