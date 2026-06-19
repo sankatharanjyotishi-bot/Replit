@@ -132,7 +132,7 @@ export default function WelcomeOverlay() {
       aria-label="ऑनबोर्डिंग"
       style={{
         position:  "fixed", inset: 0, zIndex: 3000,
-        background:"linear-gradient(160deg,#7f1d1d 0%,#4c0519 52%,#1e0a3c 100%)",
+        background:"linear-gradient(160deg,#EA580C 0%,#F97316 55%,#FB923C 100%)",
         display:   "flex", flexDirection: "column",
         opacity:    fading ? 0 : 1,
         transition:"opacity 0.37s ease",
@@ -290,8 +290,8 @@ export default function WelcomeOverlay() {
                 className="hindi-title"
                 style={{
                   width:"100%", padding:"15px 0", border:"none", borderRadius:16,
-                  background:"linear-gradient(135deg,#fbbf24,#f59e0b)",
-                  color:"#7f1d1d", fontWeight:900, fontSize:16, cursor:"pointer",
+                  background:"#ffffff",
+                  color:"#EA580C", fontWeight:900, fontSize:16, cursor:"pointer",
                   boxShadow:"0 6px 24px rgba(251,191,36,0.4)", marginBottom:14,
                 }}
               >

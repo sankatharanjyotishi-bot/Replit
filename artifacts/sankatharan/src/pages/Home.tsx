@@ -598,7 +598,7 @@ export default function Home() {
         {ptrProgress > 0 && (
           <div className="ptr-indicator" style={{ height: Math.min(ptrProgress * 60, 52) }}>
             <span style={{
-              fontSize: 20, color: "#b91c1c",
+              fontSize: 20, color: "#F97316",
               transform: `rotate(${ptrProgress >= 1 ? 360 : ptrProgress * 270}deg)`,
               display: "inline-block",
               transition: ptrProgress >= 1 ? "transform 0.3s" : "none",
@@ -615,13 +615,13 @@ export default function Home() {
               src="/logo.png"
               alt="संकटहरण"
               className="w-8 h-8 rounded-xl object-contain"
-              style={{ background: "#fff8f0", border: "1.5px solid rgba(185,28,28,0.15)" }}
+              style={{ background: "#fff8f0", border: "1.5px solid rgba(249,115,22,0.15)" }}
             />
-            <p className="hindi-title text-[15px] font-bold leading-none" style={{ color: "#7f1d1d", margin: 0 }}>
+            <p className="hindi-title text-[15px] font-bold leading-none" style={{ color: "#C2410C", margin: 0 }}>
               संकटहरण
             </p>
           </div>
-          <div className="flex items-center gap-1" style={{ color: "#7f1d1d" }}>
+          <div className="flex items-center gap-1" style={{ color: "#C2410C" }}>
             <button
               aria-label="खोजें"
               data-testid="icon-search"
@@ -658,7 +658,7 @@ export default function Home() {
 
         <LanguageSwitcher />
 
-        {/* 2. Trust Ticker — 32px, carries AI status + user count + rahukaal */}
+        {/* 2. Trust Ticker */}
         {(() => {
           const _rk = _RAHU_IST[new Date().getDay()];
           const _rkStr = `${_rk.s} – ${_rk.e}`;
@@ -671,17 +671,14 @@ export default function Home() {
             "💫 वैदिक ज्योतिष · पंचांग · उपाय",
             "📿 12 राशियों का आज का राशिफल",
             "🎤 AI पंडित जी — हिंदी में, मुफ्त, 24/7",
-            "🛡️ दूसरे apps ₹3,000 लेते हैं एक सवाल के लिए — संकटहरण: बिल्कुल FREE",
+            "🛡️ दूसरे apps ₹3,000 लेते हैं — संकटहरण: बिल्कुल FREE",
           ];
           return (
-            <div
-              className="animate-shimmer-bg py-1.5 overflow-hidden"
-              style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c,#ea580c,#f59e0b,#ea580c,#b91c1c,#7f1d1d)", backgroundSize: "300% 100%" }}
-            >
+            <div className="py-2 overflow-hidden" style={{ background: "#F97316" }}>
               <div className="marquee-wrap overflow-hidden">
-                <div className="animate-marquee flex gap-0 whitespace-nowrap w-max text-white text-[11px] font-medium hindi-body">
+                <div className="animate-marquee flex gap-0 whitespace-nowrap w-max text-white font-semibold hindi-body" style={{ fontSize: 12 }}>
                   {[...items, ...items].map((text, i) => (
-                    <span key={i} className="px-6">{text}</span>
+                    <span key={i} className="px-8">{text}</span>
                   ))}
                 </div>
               </div>
@@ -710,8 +707,8 @@ export default function Home() {
           return (
             <div
               style={{
-                background:"linear-gradient(90deg,rgba(127,29,29,0.96),rgba(76,5,25,0.96))",
-                borderBottom:"1px solid rgba(255,255,255,0.08)",
+                background:"linear-gradient(90deg,#EA580C,#F97316)",
+                borderBottom:"1px solid rgba(255,255,255,0.1)",
                 padding:"10px 16px",
                 display:"flex", alignItems:"center", justifyContent:"space-between", gap:10,
               }}
@@ -751,176 +748,150 @@ export default function Home() {
           );
         })()}
 
-        {/* 3. Hero Section — all 7 elements above fold on 360px */}
+        {/* 3. Hero Section */}
         <section
           ref={heroRef}
-          style={{ padding: "14px 20px 16px", background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#dc2626 60%,#ea580c 80%,#f97316 100%)", position: "relative" }}
+          style={{ padding: "20px 20px 24px", background: "linear-gradient(160deg,#EA580C 0%,#F97316 55%,#FB923C 100%)", position: "relative" }}
         >
-          {/* OM watermark — parallax decorative */}
+          {/* OM watermark */}
           <div className="absolute top-2 right-3 hindi-title pointer-events-none select-none"
-            style={{ fontSize: 72, color: "rgba(255,255,255,0.07)", lineHeight: 1,
-              transform: `translateY(${heroScrollY * 0.28}px) scale(${1 + heroScrollY * 0.0003})`,
+            style={{ fontSize: 90, color: "rgba(255,255,255,0.06)", lineHeight: 1,
+              transform: `translateY(${heroScrollY * 0.28}px)`,
               willChange: "transform", transition: "transform 0.05s linear" }}>ॐ</div>
 
           <div className="relative z-10">
 
-            {/* ── ①③ Hero top strip: live online + concurrent users ── */}
+            {/* Live badge row */}
             <a href="https://whatsapp.com/channel/0029VbDBsg6CXC3SFDv8Do3X" target="_blank" rel="noopener noreferrer"
               style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
-              marginBottom: 10, gap: 8, textDecoration: "none" }}>
-              {/* ③ Online badge */}
-              <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0,
-                background: "rgba(13,148,136,0.22)", borderRadius: 99, padding: "5px 12px",
-                border: "1px solid rgba(94,234,212,0.35)" }}>
-                <span style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%",
-                  background: "#34d399", boxShadow: "0 0 0 3px rgba(52,211,153,0.3)",
+              marginBottom: 16, gap: 8, textDecoration: "none" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 7, flex: 1, minWidth: 0,
+                background: "rgba(22,163,74,0.25)", borderRadius: 99, padding: "6px 14px",
+                border: "1px solid rgba(74,222,128,0.4)" }}>
+                <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%",
+                  background: "#4ade80", boxShadow: "0 0 0 3px rgba(74,222,128,0.35)",
                   animation: "pulse 2s ease-in-out infinite", flexShrink: 0 }} />
-                <span className="hindi-body" style={{ color: "#fff", fontSize: 11, fontWeight: 700,
+                <span className="hindi-body" style={{ color: "#fff", fontSize: 13, fontWeight: 700,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {t("hero.live")}
                 </span>
               </div>
-              {/* ① Live concurrent users — updates every 30 s */}
-              <div style={{ background: "rgba(251,191,36,0.15)", border: "1px solid rgba(251,191,36,0.35)",
-                borderRadius: 99, padding: "4px 10px", flexShrink: 0 }}>
-                <span className="hindi-body" style={{ color: "#fbbf24", fontSize: 10, fontWeight: 700 }}>
+              <div style={{ background: "rgba(255,255,255,0.2)", border: "1px solid rgba(255,255,255,0.4)",
+                borderRadius: 99, padding: "6px 12px", flexShrink: 0 }}>
+                <span className="hindi-body" style={{ color: "#fff", fontSize: 12, fontWeight: 700 }}>
                   {t("hero.users", { count: liveUsers.toLocaleString("en-IN") })}
                 </span>
               </div>
             </a>
 
-            {/* ── R1: Hero headline — what you GET, not what it IS ── */}
-            <h1 className="hindi-title" style={{ color: "#fff", fontSize: 26, fontWeight: 900,
-              lineHeight: 1.2, marginBottom: 6 }}>
-              <span style={{ display: "block", fontFamily: "'Poppins',sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em", color: "rgba(255,255,255,0.7)", marginBottom: 4, textTransform: "uppercase" }}>Sankatharan</span>
+            {/* Headline */}
+            <h1 className="hindi-title" style={{ color: "#fff", fontSize: 32, fontWeight: 900,
+              lineHeight: 1.2, marginBottom: 10 }}>
+              <span style={{ display: "block", fontFamily: "'Poppins',sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(255,255,255,0.65)", marginBottom: 6, textTransform: "uppercase" }}>Sankatharan</span>
               {t("hero.headline")}<br />
-              <span style={{ color: "#fbbf24" }}>{t("hero.headline_gold")}</span>
+              <span style={{ color: "#fff", textShadow: "0 0 32px rgba(255,255,255,0.4)" }}>{t("hero.headline_gold")}</span>
             </h1>
 
-            {/* ── Hero sub-heading ── */}
-            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13,
-              fontWeight: 500, marginBottom: 10, lineHeight: 1.6 }}>
+            {/* Sub-heading */}
+            <p className="hindi-body" style={{ color: "rgba(255,255,255,0.9)", fontSize: 15,
+              fontWeight: 500, marginBottom: 14, lineHeight: 1.7 }}>
               AI पंडित जी से पाएं कुंडली, राशिफल और पूजा मार्गदर्शन — मुफ्त।
             </p>
 
-            {/* ── R1: 3-bullet value prop (5-second scan) ── */}
-            <div style={{ marginBottom: 14, display: "flex", flexDirection: "column", gap: 5 }}>
-              {[
-                t("hero.bullet1"),
-                t("hero.bullet2"),
-                t("hero.bullet3"),
-              ].map(b => (
+            {/* Value bullets */}
+            <div style={{ marginBottom: 20, display: "flex", flexDirection: "column", gap: 8 }}>
+              {[t("hero.bullet1"), t("hero.bullet2"), t("hero.bullet3")].map(b => (
                 <div key={b} className="hindi-body"
-                  style={{ color: "rgba(255,255,255,0.88)", fontSize: 12,
-                    display: "flex", gap: 8, alignItems: "center" }}>
-                  <span style={{ color: "#4ade80", fontWeight: 900, flexShrink: 0 }}>✓</span>
+                  style={{ color: "rgba(255,255,255,0.92)", fontSize: 14,
+                    display: "flex", gap: 10, alignItems: "center" }}>
+                  <span style={{ color: "#4ade80", fontWeight: 900, fontSize: 16, flexShrink: 0 }}>✓</span>
                   <span>{b}</span>
                 </div>
               ))}
             </div>
 
-            {/* ── Primary CTA — full-width gold, 52px ── */}
+            {/* Primary CTA — white pill */}
             <button
               onClick={() => navigate("/free-kundli")}
               data-testid="button-free-kundli"
               className="animate-cta-pulse"
-              style={{ width: "100%", height: 52, border: "none", borderRadius: 14,
-                background: "linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#fbbf24 100%)",
-                backgroundSize: "200% 100%",
-                color: "#7f1d1d", fontWeight: 900, fontSize: 16, cursor: "pointer",
-                marginBottom: 6,
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-                fontFamily: "'Noto Serif Devanagari',serif", letterSpacing: ".01em" }}
+              style={{ width: "100%", height: 60, border: "none", borderRadius: 16,
+                background: "#ffffff",
+                color: "#EA580C", fontWeight: 900, fontSize: 18, cursor: "pointer",
+                marginBottom: 10,
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+                fontFamily: "'Noto Serif Devanagari',serif",
+                boxShadow: "0 4px 24px rgba(0,0,0,0.15)" }}
             >
-              <span style={{ fontSize: 20 }}>🔯</span>
+              <span style={{ fontSize: 22 }}>🔯</span>
               <span>{t("hero.free_kundli")}</span>
-              <span style={{ fontSize: 11, fontFamily: "'Poppins',sans-serif", fontWeight: 800, opacity: .85 }}>FREE →</span>
+              <span style={{ fontSize: 12, fontFamily: "'Poppins',sans-serif", fontWeight: 800, color: "#C2410C" }}>FREE →</span>
             </button>
 
-            {/* ── ② Rahukaal live countdown — HH:MM:SS, ticks every second ── */}
-            <div style={{ textAlign: "center", marginBottom: 10 }}>
-              <span className="hindi-body" style={{ color: "rgba(255,255,255,0.7)", fontSize: 11 }}>
+            {/* Rahukaal */}
+            <div style={{ textAlign: "center", marginBottom: 12 }}>
+              <span className="hindi-body" style={{ color: "rgba(255,255,255,0.75)", fontSize: 12 }}>
                 ⏰{" "}
                 <span style={{ fontFamily: "'Poppins',monospace", fontWeight: 800,
-                  fontSize: 12, letterSpacing: "0.06em", color: "#fbbf24" }}>
+                  fontSize: 13, letterSpacing: "0.06em", color: "#fff" }}>
                   {rahuLabel}
                 </span>
               </span>
             </div>
 
-            {/* ── Secondary CTAs — 2-col ghost ── */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 12 }}>
+            {/* Secondary CTAs */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 20 }}>
               <button
                 onClick={() => navigate("/consult")}
                 data-testid="button-talk-astrologer"
-                style={{ padding: "10px 8px", border: "1.5px solid rgba(255,255,255,0.6)",
-                  color: "#fff", fontWeight: 800, fontSize: 12, borderRadius: 12,
-                  background: "rgba(255,255,255,0.1)", cursor: "pointer",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                  backdropFilter: "blur(6px)" }}
+                style={{ padding: "14px 8px", border: "2px solid rgba(255,255,255,0.7)",
+                  color: "#fff", fontWeight: 800, fontSize: 13, borderRadius: 14,
+                  background: "rgba(255,255,255,0.12)", cursor: "pointer",
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
+                  backdropFilter: "blur(8px)" }}
               >
-                <img src="/ganesha-ai.png" alt="Ganesha" style={{ width: 28, height: 28, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
-                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>{t("hero.talk_ai")}</span>
+                <img src="/ganesha-ai.png" alt="Ganesha" style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
+                <span className="hindi-body" style={{ fontSize: 12, color: "#fff", fontWeight: 800 }}>{t("hero.talk_ai")}</span>
               </button>
               <button
                 onClick={() => window.open("https://play.google.com/store/apps/details?id=in.sankatharan.app", "_blank")}
                 data-testid="button-download-app"
-                style={{ padding: "10px 8px", border: "1.5px solid rgba(255,255,255,0.6)",
-                  color: "#fff", fontWeight: 800, fontSize: 12, borderRadius: 12,
-                  background: "rgba(255,255,255,0.1)", cursor: "pointer",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                  backdropFilter: "blur(6px)" }}
+                style={{ padding: "14px 8px", border: "2px solid rgba(255,255,255,0.7)",
+                  color: "#fff", fontWeight: 800, fontSize: 13, borderRadius: 14,
+                  background: "rgba(255,255,255,0.12)", cursor: "pointer",
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 5,
+                  backdropFilter: "blur(8px)" }}
               >
-                <span style={{ fontSize: 18 }}>📱</span>
-                <span className="hindi-body" style={{ fontSize: 11, color: "#fff", fontWeight: 800 }}>{t("hero.download")}</span>
+                <span style={{ fontSize: 22 }}>📱</span>
+                <span className="hindi-body" style={{ fontSize: 12, color: "#fff", fontWeight: 800 }}>{t("hero.download")}</span>
               </button>
             </div>
 
-            {/* ── R4: Trust strip — verified badge + ratings + user count ── */}
-            <div style={{ background: "rgba(0,0,0,0.22)", borderRadius: 12,
-              padding: "10px 4px", marginBottom: 14,
-              display: "flex", alignItems: "center", justifyContent: "center" }}>
-              {/* Stars + rating */}
-              <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 12px",
-                borderRight: "1px solid rgba(255,255,255,0.14)" }}>
-                <span style={{ color: "#fbbf24", fontSize: 12, letterSpacing: -1, lineHeight: 1 }}>★★★★★</span>
-                <div>
-                  <div style={{ color: "#fbbf24", fontWeight: 900, fontSize: 13,
-                    fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>4.7</div>
-                  <div className="hindi-body"
-                    style={{ color: "rgba(255,255,255,0.45)", fontSize: 9, lineHeight: 1.3 }}>
-                    854 समीक्षाएं
-                  </div>
-                </div>
+            {/* Trust counters */}
+            <div style={{ background: "rgba(255,255,255,0.15)", borderRadius: 16,
+              padding: "14px 8px", marginBottom: 20, backdropFilter: "blur(8px)",
+              display: "flex", alignItems: "center", justifyContent: "space-around",
+              border: "1px solid rgba(255,255,255,0.25)" }}>
+              <div style={{ textAlign: "center" }}>
+                <div style={{ color: "#fff", fontWeight: 900, fontSize: 20,
+                  fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>★ 4.7</div>
+                <div className="hindi-body" style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 3 }}>854 समीक्षाएं</div>
               </div>
-              {/* Verified badge */}
-              <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "0 12px",
-                borderRight: "1px solid rgba(255,255,255,0.14)" }}>
-                <span style={{ fontSize: 14, lineHeight: 1 }}>✅</span>
-                <div>
-                  <div className="hindi-body"
-                    style={{ color: "#fff", fontWeight: 700, fontSize: 11, lineHeight: 1 }}>Verified</div>
-                  <div className="hindi-body"
-                    style={{ color: "rgba(255,255,255,0.45)", fontSize: 9, lineHeight: 1.3 }}>
-                    Jyotish Platform
-                  </div>
-                </div>
+              <div style={{ width: 1, height: 36, background: "rgba(255,255,255,0.25)" }} />
+              <div style={{ textAlign: "center" }}>
+                <div style={{ color: "#4ade80", fontWeight: 900, fontSize: 20,
+                  fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>✅ Verified</div>
+                <div className="hindi-body" style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 3 }}>Jyotish Platform</div>
               </div>
-              {/* User count */}
-              <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "0 12px" }}>
-                <span style={{ fontSize: 14, lineHeight: 1 }}>👥</span>
-                <div>
-                  <div style={{ color: "#fbbf24", fontWeight: 900, fontSize: 13,
-                    fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>15K+</div>
-                  <div className="hindi-body"
-                    style={{ color: "rgba(255,255,255,0.45)", fontSize: 9, lineHeight: 1.3 }}>
-                    उपयोगकर्ता
-                  </div>
-                </div>
+              <div style={{ width: 1, height: 36, background: "rgba(255,255,255,0.25)" }} />
+              <div style={{ textAlign: "center" }}>
+                <div style={{ color: "#fff", fontWeight: 900, fontSize: 20,
+                  fontFamily: "'Poppins',sans-serif", lineHeight: 1 }}>15K+</div>
+                <div className="hindi-body" style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 3 }}>उपयोगकर्ता</div>
               </div>
             </div>
 
-            {/* ── Quick-nav 6 tiles ── */}
+            {/* Quick-nav 6 tiles */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 8 }}>
               {[
                 { icon: "🔮", label: "कुंडली",  action: () => navigate("/horoscope") },
@@ -931,13 +902,13 @@ export default function Home() {
                 { icon: "__pandit__", label: "AI चैट", action: openChat },
               ].map((f, i) => (
                 <button key={i} onClick={f.action}
-                  style={{ background: "rgba(255,255,255,0.12)", borderRadius: 12, padding: "8px 4px",
-                    border: "1px solid rgba(255,255,255,0.18)", cursor: "pointer",
-                    display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+                  style={{ background: "rgba(255,255,255,0.15)", borderRadius: 14, padding: "10px 4px",
+                    border: "1px solid rgba(255,255,255,0.25)", cursor: "pointer",
+                    display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
                   {f.icon === "__pandit__"
-                    ? <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: 22, height: 22, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
-                    : <span style={{ fontSize: 18, lineHeight: 1 }}>{f.icon}</span>}
-                  <span className="hindi-body" style={{ fontSize: 9, color: "#fff", fontWeight: 600, lineHeight: 1 }}>{f.label}</span>
+                    ? <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: 24, height: 24, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
+                    : <span style={{ fontSize: 20, lineHeight: 1 }}>{f.icon}</span>}
+                  <span className="hindi-body" style={{ fontSize: 10, color: "#fff", fontWeight: 700, lineHeight: 1 }}>{f.label}</span>
                 </button>
               ))}
             </div>
@@ -957,7 +928,7 @@ export default function Home() {
         {/* ── Viral & Shareable Features ── */}
         <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color:"#7f1d1d" }}>🔥 Viral — Share करें, Fame पाएं</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color:"#C2410C" }}>🔥 Viral — Share करें, Fame पाएं</h3>
             <span className="hindi-body" style={{ fontSize:10, color:"#ea580c", fontWeight:700, background:"rgba(234,88,12,0.1)", padding:"3px 8px", borderRadius:20 }}>TRENDING</span>
           </div>
           <div className="grid grid-cols-1 gap-2.5">
@@ -970,12 +941,12 @@ export default function Home() {
                 <div className="hindi-body" style={{ fontSize:10, color:"rgba(251,191,36,0.6)", lineHeight:1.5 }}>WhatsApp Status पर Share करें</div>
                 <div style={{ marginTop:8, fontSize:10, color:"#ea580c", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>10M+ Daily Shares →</div>
               </div>
-              <div onClick={() => navigate("/celebrity-kundli")} style={{ background:"linear-gradient(135deg,#2e1065,#4c1d95)", borderRadius:18, padding:14, cursor:"pointer", border:"1px solid rgba(167,139,250,0.3)", position:"relative", overflow:"hidden" }}>
+              <div onClick={() => navigate("/celebrity-kundli")} style={{ background:"linear-gradient(135deg,#EA580C,#F97316)", borderRadius:18, padding:14, cursor:"pointer", border:"1px solid rgba(249,115,22,0.3)", position:"relative", overflow:"hidden" }}>
                 <div style={{ position:"absolute", top:-12, right:-12, fontSize:60, opacity:0.12 }}>⭐</div>
                 <div style={{ fontSize:28, marginBottom:6 }}>🌟</div>
-                <div className="hindi-title" style={{ fontSize:13, color:"#c4b5fd", fontWeight:800, marginBottom:3 }}>Celebrity Kundli Match</div>
-                <div className="hindi-body" style={{ fontSize:10, color:"rgba(196,181,253,0.65)", lineHeight:1.5 }}>Virat जैसी राशि है आपकी?</div>
-                <div style={{ marginTop:8, fontSize:10, color:"#a78bfa", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>Ultra Viral →</div>
+                <div className="hindi-title" style={{ fontSize:13, color:"#fff", fontWeight:800, marginBottom:3 }}>Celebrity Kundli Match</div>
+                <div className="hindi-body" style={{ fontSize:10, color:"rgba(255,255,255,0.75)", lineHeight:1.5 }}>Virat जैसी राशि है आपकी?</div>
+                <div style={{ marginTop:8, fontSize:10, color:"#fff", fontWeight:700, fontFamily:"Poppins,sans-serif" }}>Ultra Viral →</div>
               </div>
             </div>
             {/* Row 2 — Personality + 2026 Prediction */}
@@ -996,7 +967,7 @@ export default function Home() {
               </div>
             </div>
             {/* Row 3 — Challenge (full width) */}
-            <div onClick={() => navigate("/challenge")} style={{ background:"linear-gradient(135deg,#450a0a,#7f1d1d,#b45309)", borderRadius:18, padding:"14px 16px", cursor:"pointer", border:"1px solid rgba(251,191,36,0.35)", position:"relative", overflow:"hidden", display:"flex", alignItems:"center", gap:14 }}>
+            <div onClick={() => navigate("/challenge")} style={{ background:"linear-gradient(135deg,#EA580C,#F97316)", borderRadius:18, padding:"14px 16px", cursor:"pointer", border:"1px solid rgba(251,191,36,0.35)", position:"relative", overflow:"hidden", display:"flex", alignItems:"center", gap:14 }}>
               <div style={{ position:"absolute", right:-10, top:"50%", transform:"translateY(-50%)", fontSize:80, opacity:0.1 }}>🔥</div>
               <div style={{ fontSize:36 }}>🔥</div>
               <div style={{ flex:1 }}>
@@ -1010,7 +981,7 @@ export default function Home() {
 
         {/* 4b. Why Sankatharan — USP strip */}
         <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
-          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>संकटहरण क्यों?</h3>
+          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#C2410C" }}>संकटहरण क्यों?</h3>
           <div className="grid grid-cols-2 gap-2.5">
             {[
               { emoji: "__pandit__", title: "AI पंडित जी", desc: "Chatbot नहीं — हिंदी में सोचने-समझने वाले असली पंडित जी 🙏" },
@@ -1021,11 +992,11 @@ export default function Home() {
               { emoji: "🆓", title: "100% मुफ्त", desc: "पहली बात बिल्कुल मुफ्त — कोई छुपा पैसा नहीं 🙏" },
             ].map((f, i) => (
               <div key={i} className="bg-white rounded-2xl p-3 border border-orange-50"
-                style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.07)" }}>
+                style={{ boxShadow: "0 2px 10px rgba(249,115,22,0.07)" }}>
                 {f.emoji === "__pandit__"
                   ? <img src="/pandit-avatar.jpg" alt="AI पंडित जी" className="mb-1.5" style={{ width: 26, height: 26, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} />
                   : <div className="text-xl mb-1.5">{f.emoji}</div>}
-                <p className="hindi-body text-[11px] font-bold mb-0.5" style={{ color: "#7f1d1d" }}>{f.title}</p>
+                <p className="hindi-body text-[11px] font-bold mb-0.5" style={{ color: "#C2410C" }}>{f.title}</p>
                 <p className="hindi-body text-[10px] text-gray-500 leading-snug">{f.desc}</p>
               </div>
             ))}
@@ -1035,11 +1006,11 @@ export default function Home() {
         {/* 5. Services Grid */}
         <section ref={addToRefs} className="px-4 pt-5 pb-2 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>{t("services.title")}</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>{t("services.title")}</h3>
             <span
               onClick={() => setShowAllServices(v => !v)}
               className="text-xs font-semibold cursor-pointer px-2 py-1 rounded-lg border"
-              style={{ color: "#ea580c", background: "#fff7ed", borderColor: "rgba(185,28,28,0.15)" }}
+              style={{ color: "#ea580c", background: "#fff7ed", borderColor: "rgba(249,115,22,0.15)" }}
             >
               {showAllServices ? t("services.show_less") : t("services.show_all")}
             </span>
@@ -1057,13 +1028,13 @@ export default function Home() {
                 key={i}
                 onClick={s.action}
                 className="flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
-                style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
+                style={{ boxShadow: "0 2px 12px rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.06)" }}
                 data-testid={`service-${i}`}
               >
                 <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl" style={{ background: s.bg }}>
                   {s.icon}
                 </div>
-                <span className="hindi-body text-[11px] font-bold text-center" style={{ color: "#7f1d1d" }}>{s.name}</span>
+                <span className="hindi-body text-[11px] font-bold text-center" style={{ color: "#C2410C" }}>{s.name}</span>
               </div>
             ))}
           </div>
@@ -1071,20 +1042,20 @@ export default function Home() {
           {/* AI पंडित जी — full width */}
           <div
             className="flex flex-row items-center gap-3 bg-white rounded-2xl p-3 cursor-pointer relative transition-all hover:-translate-y-1 mt-3"
-            style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
+            style={{ boxShadow: "0 2px 12px rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.06)" }}
             onClick={openChat}
             data-testid="service-ai-acharya"
           >
             <div className="absolute top-1.5 right-2">
               <span className="text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full"
-                style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>FREE AI</span>
+                style={{ background: "#F97316" }}>FREE AI</span>
             </div>
             <div className="w-11 h-11 rounded-xl flex-shrink-0"
               style={{ background: "linear-gradient(135deg,#fff7ed,#fed7aa)", overflow: "hidden" }}>
               <img src="/pandit-avatar.jpg" alt="AI पंडित जी" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
             </div>
             <div>
-              <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>AI पंडित जी — Free Chat</p>
+              <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#C2410C" }}>AI पंडित जी — Free Chat</p>
               <p className="hindi-body text-[10px] leading-tight mt-0.5" style={{ color: "#9ca3af" }}>ज्योतिष · पूजा · राशिफल · उपाय</p>
               <p className="text-[10px] text-orange-500 mt-0.5">अभी पूछें →</p>
             </div>
@@ -1092,36 +1063,36 @@ export default function Home() {
 
           {/* ══ AI Specialist Voice Agents — Premium dark panel ══ */}
           <div className="mt-4 -mx-4 px-4 pt-5 pb-4 relative overflow-hidden" style={{
-            background: "linear-gradient(160deg,#0e0614 0%,#1a0a24 45%,#3b0f1f 100%)",
+            background: "#FFF7ED",
           }}>
             {/* Ambient glow orbs */}
             <div style={{ position:"absolute",top:-50,right:-50,width:160,height:160,borderRadius:"50%",background:"radial-gradient(circle,rgba(234,88,12,0.2),transparent)",pointerEvents:"none" }}/>
-            <div style={{ position:"absolute",bottom:-30,left:-30,width:130,height:130,borderRadius:"50%",background:"radial-gradient(circle,rgba(127,29,29,0.3),transparent)",pointerEvents:"none" }}/>
+            <div style={{ position:"absolute",bottom:-30,left:-30,width:130,height:130,borderRadius:"50%",background:"radial-gradient(circle,rgba(249,115,22,0.12),transparent)",pointerEvents:"none" }}/>
             {/* OM watermark */}
-            <div className="hindi-title" style={{ position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:130,color:"rgba(251,191,36,0.035)",pointerEvents:"none",lineHeight:1,userSelect:"none" }}>ॐ</div>
+            <div className="hindi-title" style={{ position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:130,color:"rgba(249,115,22,0.06)",pointerEvents:"none",lineHeight:1,userSelect:"none" }}>ॐ</div>
 
             {/* Section header */}
             <div className="flex items-center justify-between mb-4 relative z-10">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span style={{ fontSize:20 }}>🎙️</span>
-                  <span className="hindi-title font-black" style={{ fontSize:18,color:"#fde68a",textShadow:"0 0 24px rgba(251,191,36,0.4)" }}>
+                  <span className="hindi-title font-black" style={{ fontSize:18,color:"#C2410C" }}>
                     AI विशेषज्ञ
                   </span>
                   {/* Live badge */}
                   <span className="flex items-center gap-1 px-2 py-0.5 rounded-full"
-                    style={{ background:"rgba(34,197,94,0.15)",border:"1px solid rgba(34,197,94,0.35)",fontSize:8,fontWeight:800,color:"#4ade80",letterSpacing:.4 }}>
-                    <span style={{ width:5,height:5,borderRadius:"50%",background:"#22c55e",display:"inline-block",animation:"pulseDot 2s ease-in-out infinite" }}/>
+                    style={{ background:"rgba(22,163,74,0.12)",border:"1px solid rgba(22,163,74,0.35)",fontSize:8,fontWeight:800,color:"#16A34A",letterSpacing:.4 }}>
+                    <span style={{ width:5,height:5,borderRadius:"50%",background:"#16A34A",display:"inline-block",animation:"pulseDot 2s ease-in-out infinite" }}/>
                     LIVE
                   </span>
                 </div>
-                <p className="hindi-body" style={{ fontSize:10,color:"rgba(251,191,36,0.5)" }}>
+                <p className="hindi-body" style={{ fontSize:11,color:"#EA580C" }}>
                   5 AI विशेषज्ञ · Voice Call · २४/७ उपलब्ध
                 </p>
               </div>
               <button
                 onClick={() => window.location.href = "/voice-agent.html"}
-                style={{ background:"linear-gradient(135deg,#7f1d1d,#ea580c)",color:"#fff",border:"none",borderRadius:99,padding:"7px 14px",fontSize:10,fontWeight:800,cursor:"pointer",boxShadow:"0 3px 14px rgba(234,88,12,0.45)",letterSpacing:.3,fontFamily:"Poppins,sans-serif",flexShrink:0 }}
+                style={{ background:"linear-gradient(135deg,#EA580C,#F97316)",color:"#fff",border:"none",borderRadius:99,padding:"7px 14px",fontSize:10,fontWeight:800,cursor:"pointer",boxShadow:"0 3px 14px rgba(234,88,12,0.45)",letterSpacing:.3,fontFamily:"Poppins,sans-serif",flexShrink:0 }}
               >
                 🎤 VOICE AI
               </button>
@@ -1141,10 +1112,10 @@ export default function Home() {
                   onClick={() => window.location.href = `/voice-agent.html?agent=${a.agent}`}
                   className={i === 4 ? "col-span-2" : ""}
                   style={{
-                    background:"rgba(255,255,255,0.06)",
-                    border:"1px solid rgba(255,255,255,0.1)",
+                    background:"#fff",
+                    border:"1.5px solid rgba(249,115,22,0.15)",
                     borderRadius:18,
-                    padding: i === 4 ? "12px 16px" : "14px 12px",
+                    padding: i === 4 ? "14px 16px" : "16px 12px",
                     cursor:"pointer",
                     backdropFilter:"blur(6px)",
                     transition:"all .2s",
@@ -1169,16 +1140,16 @@ export default function Home() {
                   </div>
 
                   <div style={{ flex: i===4?1:undefined }}>
-                    <p className="hindi-body font-bold" style={{ color:"#fde68a",fontSize: i===4?12:11.5,lineHeight:1.3,marginBottom:3 }}>{a.name}</p>
-                    <p style={{ color:"rgba(255,255,255,0.38)",fontSize:9,fontFamily:"Poppins,sans-serif" }}>{a.sub}</p>
+                    <p className="hindi-body font-bold" style={{ color:"#C2410C",fontSize: i===4?13:12,lineHeight:1.3,marginBottom:3 }}>{a.name}</p>
+                    <p style={{ color:"#9CA3AF",fontSize:10,fontFamily:"Poppins,sans-serif" }}>{a.sub}</p>
                     <div style={{ display:"flex",alignItems:"center",gap:6,marginTop:8 }}>
-                      <span style={{ width:6,height:6,borderRadius:"50%",background:"#22c55e",display:"inline-block",flexShrink:0,boxShadow:"0 0 6px #22c55e" }}/>
-                      <span style={{ color:"rgba(255,255,255,0.5)",fontSize:9,fontFamily:"Poppins,sans-serif" }}>Voice Call →</span>
+                      <span style={{ width:6,height:6,borderRadius:"50%",background:"#16A34A",display:"inline-block",flexShrink:0,boxShadow:"0 0 6px #22c55e" }}/>
+                      <span style={{ color:"#16A34A",fontSize:10,fontFamily:"Poppins,sans-serif",fontWeight:600 }}>Voice Call →</span>
                     </div>
                   </div>
 
                   {/* AI pill */}
-                  <span style={{ position:"absolute",top:8,right:8,background:"linear-gradient(90deg,#7f1d1d,#ea580c)",color:"#fff",fontSize:7,fontWeight:800,padding:"2px 7px",borderRadius:99,letterSpacing:.3,fontFamily:"Poppins,sans-serif" }}>AI</span>
+                  <span style={{ position:"absolute",top:8,right:8,background:"#F97316",color:"#fff",fontSize:7,fontWeight:800,padding:"2px 7px",borderRadius:99,letterSpacing:.3,fontFamily:"Poppins,sans-serif" }}>AI</span>
                 </div>
               ))}
             </div>
@@ -1187,7 +1158,7 @@ export default function Home() {
             <button
               onClick={() => window.location.href = "/voice-agent.html"}
               className="w-full mt-3 relative z-10 hindi-title"
-              style={{ background:"linear-gradient(135deg,rgba(127,29,29,0.75),rgba(234,88,12,0.75))",color:"#fde68a",border:"1px solid rgba(251,191,36,0.2)",borderRadius:16,padding:"13px 16px",fontSize:13,fontWeight:800,cursor:"pointer",backdropFilter:"blur(6px)",letterSpacing:.3,boxShadow:"0 4px 20px rgba(234,88,12,0.25)" }}
+              style={{ background:"#F97316",color:"#fff",border:"none",borderRadius:16,padding:"15px 16px",fontSize:15,fontWeight:800,cursor:"pointer",letterSpacing:.3,boxShadow:"0 4px 20px rgba(249,115,22,0.4)" }}
             >
               🎙️ अभी Voice Call करें — पहले ५ मिनट मुफ्त
             </button>
@@ -1215,13 +1186,13 @@ export default function Home() {
                   key={i}
                   onClick={s.action}
                   className="flex flex-col items-center gap-1.5 bg-white rounded-2xl p-3 cursor-pointer transition-all hover:-translate-y-1"
-                  style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.06)" }}
+                  style={{ boxShadow: "0 2px 12px rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.06)" }}
                   data-testid={`service-extra-${i}`}
                 >
                   <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl" style={{ background: s.bg }}>
                     {s.icon}
                   </div>
-                  <span className="hindi-body text-[11px] font-bold text-center" style={{ color: "#7f1d1d" }}>{s.name}</span>
+                  <span className="hindi-body text-[11px] font-bold text-center" style={{ color: "#C2410C" }}>{s.name}</span>
                 </div>
               ))}
             </div>
@@ -1235,7 +1206,7 @@ export default function Home() {
         <section id="section-recharge" ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-200">
           <div
             className="rounded-2xl overflow-hidden relative p-5"
-            style={{ background: "linear-gradient(135deg,#7f1d1d 0%,#b91c1c 40%,#ea580c 100%)", boxShadow: "0 8px 32px rgba(127,29,29,0.15)" }}
+            style={{ background: "linear-gradient(135deg,#F97316 0%,#EA580C 100%)", boxShadow: "0 8px 32px rgba(249,115,22,0.25)" }}
             data-testid="cashback-banner"
           >
             <div className="absolute right-0 top-0 bottom-0 flex items-center pr-2 opacity-10 pointer-events-none">
@@ -1257,8 +1228,8 @@ export default function Home() {
               </div>
             </div>
             <button
-              className="mt-4 w-full bg-white font-bold text-sm py-2.5 rounded-xl hindi-body"
-              style={{ color: "#7f1d1d" }}
+              className="mt-4 w-full bg-white font-bold text-sm py-3 rounded-xl hindi-body"
+              style={{ color: "#EA580C", fontSize: 15 }}
               data-testid="button-recharge"
             >
               अभी रिचार्ज करें →
@@ -1292,15 +1263,15 @@ export default function Home() {
           return (
             <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📅 {t("panchang.title")}</h3>
+                <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>📅 {t("panchang.title")}</h3>
                 <button onClick={() => navigate("/panchang")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">{t("panchang.detail")}</button>
               </div>
-              <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }} data-testid="panchang-card">
+              <div className="bg-white rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(249,115,22,0.10)" }} data-testid="panchang-card">
                 {/* Date header */}
                 <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(90deg,#fff7ed,#fef3e2)" }}>
                   <div>
                     <p className="text-xs text-orange-500 font-medium uppercase tracking-wide">{t("panchang.today")}</p>
-                    <p className="hindi-title font-bold text-sm" style={{ color: "#7f1d1d" }}>
+                    <p className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>
                       {ld.LUNAR_MONTHS[_p.lunarMonthIdx]} {ld.PAKSHA[_p.isShukla ? 0 : 1]} {ld.TITHI[_p.tithiIdx]}, वि.सं. {_p.vikramSamvat}
                     </p>
                   </div>
@@ -1318,12 +1289,12 @@ export default function Home() {
                 <div className="px-4 py-1">
                   {_rows.map((row, i) => (
                     <div key={i} className="flex items-center justify-between py-2.5"
-                      style={{ borderBottom: i < _rows.length-1 ? "1px solid rgba(185,28,28,0.08)" : "none" }}>
+                      style={{ borderBottom: i < _rows.length-1 ? "1px solid rgba(249,115,22,0.08)" : "none" }}>
                       <div className="flex items-center gap-2">
                         <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
                         <span className="hindi-body text-sm text-gray-600">{row.label}</span>
                       </div>
-                      <span className="hindi-body text-sm font-semibold" style={{ color: "#7f1d1d" }}>{row.value}</span>
+                      <span className="hindi-body text-sm font-semibold" style={{ color: "#C2410C" }}>{row.value}</span>
                     </div>
                   ))}
                 </div>
@@ -1337,7 +1308,7 @@ export default function Home() {
                     : "linear-gradient(135deg,#fff7ed,#fef3c7)",
                   border: ekadashiLabel.startsWith("🌟")
                     ? "1.5px solid rgba(185,130,0,0.35)"
-                    : "1.5px solid rgba(185,28,28,0.12)",
+                    : "1.5px solid rgba(249,115,22,0.12)",
                   padding: "10px 14px",
                   display: "flex",
                   alignItems: "center",
@@ -1349,7 +1320,7 @@ export default function Home() {
                     flex: 1,
                     fontSize: 12,
                     fontWeight: 700,
-                    color: ekadashiLabel.startsWith("🌟") ? "#92400e" : "#7f1d1d",
+                    color: ekadashiLabel.startsWith("🌟") ? "#92400e" : "#C2410C",
                     letterSpacing: "0.01em",
                   }}>
                     {ekadashiLabel}
@@ -1383,7 +1354,7 @@ export default function Home() {
                   </div>
                 </div>
                 {/* WhatsApp share button */}
-                <div style={{ padding: "12px 16px", borderTop: "1px solid rgba(185,28,28,0.08)" }}>
+                <div style={{ padding: "12px 16px", borderTop: "1px solid rgba(249,115,22,0.08)" }}>
                   <button
                     onClick={() => {
                       const d = _today;
@@ -1456,9 +1427,9 @@ export default function Home() {
           };
           return (
             <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
-              <div className="rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}>
+              <div className="rounded-2xl overflow-hidden border border-orange-100" style={{ boxShadow: "0 2px 16px rgba(249,115,22,0.10)" }}>
                 {/* Header bar */}
-                <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div style={{ background: "linear-gradient(135deg,#EA580C,#F97316)", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div className="flex items-center gap-2">
                     <span style={{ fontSize: 20 }}>{tip.emoji}</span>
                     <div>
@@ -1478,18 +1449,18 @@ export default function Home() {
                 {/* Content */}
                 <div className="bg-white" style={{ padding: "14px 16px" }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
-                    <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px", border: "1px solid rgba(185,28,28,0.1)" }}>
+                    <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px", border: "1px solid rgba(249,115,22,0.1)" }}>
                       <div style={{ fontSize: 9, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>देवता</div>
-                      <div className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#7f1d1d" }}>🙏 {tip.devta}</div>
+                      <div className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#C2410C" }}>🙏 {tip.devta}</div>
                     </div>
-                    <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px", border: "1px solid rgba(185,28,28,0.1)" }}>
+                    <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px", border: "1px solid rgba(249,115,22,0.1)" }}>
                       <div style={{ fontSize: 9, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>शुभ राशि</div>
-                      <div className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#7f1d1d" }}>♈ {tip.rashi}</div>
+                      <div className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#C2410C" }}>♈ {tip.rashi}</div>
                     </div>
                   </div>
                   <div style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)", borderRadius: 12, padding: "10px 14px", marginBottom: 10, border: "1px solid #fde047" }}>
                     <div style={{ fontSize: 9, color: "#92400e", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>📿 आज का मंत्र</div>
-                    <div className="hindi-title" style={{ fontSize: 15, fontWeight: 900, color: "#7f1d1d", letterSpacing: "0.02em" }}>{tip.mantra}</div>
+                    <div className="hindi-title" style={{ fontSize: 15, fontWeight: 900, color: "#C2410C", letterSpacing: "0.02em" }}>{tip.mantra}</div>
                   </div>
                   <div style={{ background: "#f0fdf4", borderRadius: 12, padding: "10px 14px", border: "1px solid #86efac" }}>
                     <div style={{ fontSize: 9, color: "#15803d", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>🌿 आज का उपाय</div>
@@ -1504,7 +1475,7 @@ export default function Home() {
         {/* 9. Zodiac Scroll */}
         <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
           <div className="flex items-center justify-between px-4 mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>♈ राशिफल</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>♈ राशिफल</h3>
             <button onClick={() => navigate("/horoscope")} className="text-xs text-orange-500 font-medium cursor-pointer border-none bg-transparent p-0">
               जन्म कुंडली →
             </button>
@@ -1528,13 +1499,13 @@ export default function Home() {
                 <div
                   className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-xl"
                   style={{
-                    boxShadow: "0 2px 16px rgba(180,60,0,0.10)",
-                    border: z.selected ? "2px solid #b91c1c" : "1px solid #f5d9c0",
+                    boxShadow: "0 2px 16px rgba(249,115,22,0.10)",
+                    border: z.selected ? "2px solid #F97316" : "1px solid #fed7aa",
                   }}
                 >
                   {z.icon}
                 </div>
-                <span className="hindi-body text-[10px] font-semibold" style={{ color: z.selected ? "#7f1d1d" : "#6b7280" }}>
+                <span className="hindi-body text-[10px] font-semibold" style={{ color: z.selected ? "#C2410C" : "#6b7280" }}>
                   {z.name}
                 </span>
               </button>
@@ -1551,7 +1522,7 @@ export default function Home() {
               <div className="flex items-center gap-3 px-4 py-3">
                 <span className="text-3xl">🔮</span>
                 <div className="flex-1">
-                  <p className="hindi-title font-bold text-sm leading-tight" style={{ color: "#7f1d1d" }}>
+                  <p className="hindi-title font-bold text-sm leading-tight" style={{ color: "#C2410C" }}>
                     जन्म कुंडली राशिफल
                   </p>
                   <p className="hindi-body text-xs text-orange-500 mt-0.5">
@@ -1560,7 +1531,7 @@ export default function Home() {
                 </div>
                 <span
                   className="text-white text-[10px] font-bold px-2 py-1 rounded-full flex-shrink-0"
-                  style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}
+                  style={{ background: "#F97316" }}
                 >
                   FREE
                 </span>
@@ -1573,12 +1544,12 @@ export default function Home() {
         {/* ── Testimonials ── */}
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>⭐ उपयोगकर्ताओं के अनुभव</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>⭐ उपयोगकर्ताओं के अनुभव</h3>
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#f0fdf4", color: "#15803d", border: "1px solid #86efac" }}>4.7 ★ रेटिंग</span>
           </div>
           <div className="flex flex-col gap-3">
             {[
-              { initials: "प्र", avatarBg: "linear-gradient(135deg,#fbbf24,#f59e0b)", avatarColor: "#7f1d1d",
+              { initials: "प्र", avatarBg: "linear-gradient(135deg,#fbbf24,#f59e0b)", avatarColor: "#C2410C",
                 name: "प्रिया वर्मा", city: "लखनऊ", verified: true, stars: 5, date: "2 दिन पहले",
                 tag: "कुंडली", tagBg: "#fef3c7", tagColor: "#92400e",
                 review: "AI पंडित जी ने पूरी कुंडली समझाई — शनि दोष का उपाय बिल्कुल सटीक निकला। अब life में शांति है 🙏" },
@@ -1586,16 +1557,16 @@ export default function Home() {
                 name: "अमित सिंह", city: "वाराणसी", verified: true, stars: 5, date: "5 दिन पहले",
                 tag: "उपाय", tagBg: "#f0fdf4", tagColor: "#15803d",
                 review: "नौकरी में बाधा थी। AI पंडित जी ने मंगल दोष उपाय दिया — 15 दिन में promotion मिल गया! सच में 🔥" },
-              { initials: "सु", avatarBg: "linear-gradient(135deg,#c4b5fd,#8b5cf6)", avatarColor: "#4c1d95",
+              { initials: "सु", avatarBg: "linear-gradient(135deg,#bbf7d0,#4ade80)", avatarColor: "#16A34A",
                 name: "सुनीता देवी", city: "पटना", verified: false, stars: 5, date: "1 हफ्ते पहले",
-                tag: "राशिफल", tagBg: "#ede9fe", tagColor: "#6d28d9",
+                tag: "राशिफल", tagBg: "#fff7ed", tagColor: "#C2410C",
                 review: "रोज़ सुबह राशिफल पढ़ती हूँ — बिल्कुल सच होता है। बेटे की शादी का मुहूर्त भी यहीं से निकाला ❤️" },
-              { initials: "रा", avatarBg: "linear-gradient(135deg,#fdba74,#ea580c)", avatarColor: "#7f1d1d",
+              { initials: "रा", avatarBg: "linear-gradient(135deg,#fdba74,#ea580c)", avatarColor: "#C2410C",
                 name: "राहुल गुप्ता", city: "दिल्ली", verified: true, stars: 5, date: "2 हफ्ते पहले",
                 tag: "पूजा", tagBg: "#fff7ed", tagColor: "#c2410c",
                 review: "Ganesh puja की पूरी विधि AI पंडित जी ने step-by-step बताई। हिंदी में — परिवार को बहुत पसंद आया 🙌" },
             ].map((t, i) => (
-              <div key={i} className="bg-white rounded-2xl p-4 border border-orange-50" style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.08)" }}>
+              <div key={i} className="bg-white rounded-2xl p-4 border border-orange-50" style={{ boxShadow: "0 2px 16px rgba(249,115,22,0.08)" }}>
                 <div className="flex items-start gap-3">
                   {/* Photo-style avatar with initials */}
                   <div style={{ position: "relative", flexShrink: 0 }}>
@@ -1616,7 +1587,7 @@ export default function Home() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <span className="hindi-title text-sm font-bold" style={{ color: "#7f1d1d" }}>{t.name}</span>
+                        <span className="hindi-title text-sm font-bold" style={{ color: "#C2410C" }}>{t.name}</span>
                         <span className="hindi-body text-xs text-gray-400 ml-1.5">{t.city}</span>
                       </div>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: t.tagBg, color: t.tagColor }}>{t.tag}</span>
@@ -1636,7 +1607,7 @@ export default function Home() {
           {/* Aggregate rating bar */}
           <div className="mt-3 rounded-2xl p-3 flex items-center gap-4" style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", border: "1px solid #fde68a" }}>
             <div className="text-center flex-shrink-0">
-              <div className="hindi-title text-3xl font-black" style={{ color: "#7f1d1d" }}>4.7</div>
+              <div className="hindi-title text-3xl font-black" style={{ color: "#C2410C" }}>4.7</div>
               <div style={{ color: "#f59e0b", fontSize: 14 }}>★★★★★</div>
               <div className="hindi-body text-[10px] text-gray-500 mt-0.5">3K+ रिव्यू</div>
             </div>
@@ -1656,7 +1627,7 @@ export default function Home() {
 
         {/* ── Trust Badges — 2-col premium grid ── */}
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
-          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>🛡️ हम पर भरोसा करें</h3>
+          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#C2410C" }}>🛡️ हम पर भरोसा करें</h3>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[
               { icon: "🔒", title: "100% गोपनीय", sub: "AES-256 एन्क्रिप्शन", bg: "linear-gradient(135deg,#f0f9ff,#e0f2fe)", border: "#93c5fd", iconBg: "#dbeafe", color: "#1e40af" },
@@ -1685,7 +1656,7 @@ export default function Home() {
 
         {/* ── FAQ Section ── */}
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-400">
-          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#7f1d1d" }}>❓ अक्सर पूछे जाने वाले सवाल</h3>
+          <h3 className="hindi-title font-bold text-base mb-3" style={{ color: "#C2410C" }}>❓ अक्सर पूछे जाने वाले सवाल</h3>
           <div className="flex flex-col gap-2">
             {[
               { q: "क्या मेरा डेटा सुरक्षित है?", a: "हाँ, आपकी जन्म जानकारी और चैट पूरी तरह एन्क्रिप्टेड और गोपनीय है। हम कभी भी आपका डेटा किसी तीसरे पक्ष को नहीं देते।" },
@@ -1694,14 +1665,14 @@ export default function Home() {
               { q: "कुंडली बनाने में कितना वक्त लगता है?", a: "जन्म तिथि, समय और जगह बताएं — 30 सेकंड से कम में पूरी वैदिक कुंडली तैयार। 9 ग्रह, 12 भाव, सब हिंदी में। तुरंत! 🙏" },
               { q: "क्या रात को भी बात हो सकती है?", a: "हाँ जी! AI पंडित जी 24 घंटे, 7 दिन आपके साथ हैं — चाहे रात के 3 बजे हों। हमारे पंडित जी सुबह 7 से रात 11 बजे तक आपकी सेवा में हैं। 🙏" },
             ].map((faq, i) => (
-              <div key={i} className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.08)", border: "1px solid rgba(185,28,28,0.07)" }}>
+              <div key={i} className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: "0 2px 10px rgba(249,115,22,0.08)", border: "1px solid rgba(249,115,22,0.07)" }}>
                 <button
                   onClick={() => setFaqOpen(faqOpen === i ? null : i)}
                   className="w-full flex items-center justify-between p-4 text-left"
                   style={{ background: "none", border: "none", cursor: "pointer" }}
                 >
                   <span className="hindi-body text-sm font-semibold" style={{ color: "#3b1a08", flex: 1, paddingRight: 12 }}>{faq.q}</span>
-                  <span style={{ color: "#b91c1c", fontSize: 18, flexShrink: 0, transform: faqOpen === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
+                  <span style={{ color: "#F97316", fontSize: 18, flexShrink: 0, transform: faqOpen === i ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
                 </button>
                 {faqOpen === i && (
                   <div className="px-4 pb-4">
@@ -1716,7 +1687,7 @@ export default function Home() {
         {/* 10. Remedies Scroll */}
         <section id="section-upay" ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between px-4 mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🌿 आज के उपाय</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>🌿 आज के उपाय</h3>
             <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/upay")}>और देखें →</span>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2" data-testid="remedies-scroll">
@@ -1730,11 +1701,11 @@ export default function Home() {
                 key={i}
                 onClick={() => handleSend(r.msg)}
                 className="w-44 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform"
-                style={{ boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+                style={{ boxShadow: "0 2px 16px rgba(249,115,22,0.10)" }}
                 data-testid={`remedy-${i}`}
               >
                 <div className="text-2xl mb-2">{r.icon}</div>
-                <p className="hindi-body text-xs font-bold" style={{ color: "#7f1d1d" }}>{r.title}</p>
+                <p className="hindi-body text-xs font-bold" style={{ color: "#C2410C" }}>{r.title}</p>
                 <p className="hindi-body text-[11px] text-gray-400 mt-0.5">{r.sub}</p>
                 <span className={`inline-block mt-2 text-[10px] px-2 py-0.5 rounded-full border ${r.badgeCls} hindi-body`}>{r.badge}</span>
               </div>
@@ -1745,17 +1716,17 @@ export default function Home() {
         {/* 11. Gyan Kendra strip */}
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>📚 ज्ञान केंद्र</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>📚 ज्ञान केंद्र</h3>
             <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/experts")}>सभी विशेषज्ञ →</span>
           </div>
           <div
             onClick={() => navigate("/gyan")}
             className="rounded-2xl cursor-pointer overflow-hidden"
-            style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", boxShadow: "0 4px 20px rgba(127,29,29,0.25)", position: "relative" }}
+            style={{ background: "linear-gradient(135deg,#F97316,#EA580C)", boxShadow: "0 4px 20px rgba(249,115,22,0.25)", position: "relative" }}
           >
             <div style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", fontSize: 56, opacity: 0.15 }}>🔯</div>
             <div className="p-4" style={{ position: "relative", zIndex: 1 }}>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mb-2" style={{ background: "#fbbf24", color: "#78350f" }}>16 लेख</span>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full inline-block mb-2" style={{ background: "#F97316", color: "#fff" }}>16 लेख</span>
               <p className="hindi-title font-bold text-sm text-white leading-snug mb-1">राहुकाल · मंगल दोष · साढ़ेसाती · वास्तु</p>
               <p className="hindi-body text-xs mb-3" style={{ color: "rgba(255,255,255,0.75)" }}>विशेषज्ञों द्वारा लिखे ज्योतिष गाइड — सरल हिंदी में</p>
               <div className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl" style={{ background: "rgba(255,255,255,0.15)", color: "#fde68a" }}>
@@ -1768,7 +1739,7 @@ export default function Home() {
         {/* 11b. Puja & Vrat section */}
         <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between px-4 mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🪔 पूजा विधि & व्रत 2026</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>🪔 पूजा विधि & व्रत 2026</h3>
             <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/panchang")}>पंचांग देखें →</span>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2">
@@ -1786,10 +1757,10 @@ export default function Home() {
                 key={item.path}
                 onClick={() => navigate(item.path)}
                 className="w-28 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform text-center"
-                style={{ boxShadow: "0 2px 12px rgba(180,60,0,0.08)" }}
+                style={{ boxShadow: "0 2px 12px rgba(249,115,22,0.08)" }}
               >
                 <div className="text-2xl mb-2">{item.emoji}</div>
-                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#7f1d1d" }}>{item.label}</p>
+                <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#C2410C" }}>{item.label}</p>
               </div>
             ))}
           </div>
@@ -1799,20 +1770,20 @@ export default function Home() {
         <section ref={addToRefs} className="px-4 mb-6 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div
             className="rounded-2xl overflow-hidden border border-orange-200 relative"
-            style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", boxShadow: "0 2px 16px rgba(180,60,0,0.10)" }}
+            style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", boxShadow: "0 2px 16px rgba(249,115,22,0.10)" }}
           >
             <div className="absolute right-3 top-3 text-4xl opacity-20 pointer-events-none">🪔</div>
             <div className="p-4 relative z-10">
-              <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "linear-gradient(90deg,#7f1d1d,#b91c1c)" }}>
+              <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "#F97316" }}>
                 AI Powered
               </span>
-              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#7f1d1d" }}>AI पंडित जी से पूजा की तैयारी 🙏</h4>
+              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>AI पंडित जी से पूजा की तैयारी 🙏</h4>
               <p className="hindi-body text-xs text-gray-600 mb-3">कोई भी पूजा, कहीं भी — AI पंडित जी हर कदम पर आपके साथ हैं</p>
               <div className="flex gap-2 flex-wrap">
                 <button
                   onClick={openChat}
                   className="hindi-body text-xs py-2 px-4 rounded-xl font-bold text-white"
-                  style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
+                  style={{ background: "linear-gradient(135deg,#EA580C,#F97316)" }}
                   data-testid="button-pooja-start"
                 >
                   🪔 पूजा शुरू करें
@@ -1832,7 +1803,7 @@ export default function Home() {
         {/* ── Success Stories ──────────────────────────────────────────────────── */}
         <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🌟 सफलता की कहानियाँ</h3>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>🌟 सफलता की कहानियाँ</h3>
             <span className="text-xs font-semibold" style={{ color: "#ea580c" }}>1,200+ समीक्षाएं</span>
           </div>
           <div style={{ display: "flex", gap: 10, overflowX: "auto", scrollbarWidth: "none", paddingBottom: 4 }}>
@@ -1851,8 +1822,8 @@ export default function Home() {
                 text: "घर में क्लेश और बीमारियाँ थीं। गृह शांति पूजा के बाद सब ठीक हो गया।" },
             ].map((s, i) => (
               <div key={i} style={{ flexShrink: 0, width: 220, background: "#fff", borderRadius: 16,
-                padding: 14, border: "1px solid rgba(185,28,28,0.08)",
-                boxShadow: "0 2px 12px rgba(180,60,0,0.07)" }}>
+                padding: 14, border: "1px solid rgba(249,115,22,0.08)",
+                boxShadow: "0 2px 12px rgba(249,115,22,0.07)" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                   <div style={{ width: 36, height: 36, borderRadius: 10,
                     background: "linear-gradient(135deg,#fff7ed,#fde68a)",
@@ -1878,21 +1849,21 @@ export default function Home() {
         {/* ── Free Tools Section ───────────────────────────────────────────────── */}
         <section style={{ padding: "24px 16px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
-            <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius: 2 }} />
-            <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 16, fontWeight: 800 }}>
+            <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#EA580C,#F97316)", borderRadius: 2 }} />
+            <h2 className="hindi-title" style={{ color: "#C2410C", fontSize: 16, fontWeight: 800 }}>
               मुफ़्त उपकरण
             </h2>
-            <span style={{ marginLeft: 4, fontSize: 10, color: "#fff", background: "#b91c1c",
+            <span style={{ marginLeft: 4, fontSize: 10, color: "#fff", background: "#F97316",
               padding: "1px 8px", borderRadius: 99, fontWeight: 700 }}>NEW</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[
-              { icon: "💕", label: "प्रेम कैलकुलेटर", sub: "Love Compatibility", path: "/love-calculator", bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ec4899)", badge: "135K/माह" },
-              { icon: "⏰", label: "शुभ मुहूर्त",       sub: "Muhurat Finder 2026", path: "/muhurat",          bg: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", badge: "60K/माह" },
-              { icon: "🃏", label: "टैरो रीडिंग",       sub: "Tarot Card Reading", path: "/tarot",             bg: "linear-gradient(135deg,#1a0a2e,#4f46e5,#7c3aed)", badge: "60K/माह" },
+              { icon: "💕", label: "प्रेम कैलकुलेटर", sub: "Love Compatibility", path: "/love-calculator", bg: "linear-gradient(135deg,#F97316,#FB923C)", badge: "135K/माह" },
+              { icon: "⏰", label: "शुभ मुहूर्त",       sub: "Muhurat Finder 2026", path: "/muhurat",          bg: "linear-gradient(135deg,#EA580C,#F97316)", badge: "60K/माह" },
+              { icon: "🃏", label: "टैरो रीडिंग",       sub: "Tarot Card Reading", path: "/tarot",             bg: "linear-gradient(135deg,#EA580C,#F97316)", badge: "60K/माह" },
               { icon: "🏠", label: "वास्तु सुझाव",      sub: "Vastu Calculator",   path: "/vastu",             bg: "linear-gradient(135deg,#0c4a2e,#059669,#10b981)", badge: "45K/माह" },
               { icon: "🪔", label: "त्योहार कैलेंडर",   sub: "Festival Calendar",  path: "/festival-calendar", bg: "linear-gradient(135deg,#78350f,#d97706,#f59e0b)", badge: "30K/माह" },
-              { icon: "💎", label: "रत्न परामर्श",       sub: "Gemstone Guide",    path: "/gemstone",          bg: "linear-gradient(135deg,#1e1b4b,#4f46e5,#818cf8)", badge: "24K/माह" },
+              { icon: "💎", label: "रत्न परामर्श",       sub: "Gemstone Guide",    path: "/gemstone",          bg: "linear-gradient(135deg,#16A34A,#22C55E)", badge: "24K/माह" },
             ].map(t => (
               <button key={t.path} onClick={() => navigate(t.path)}
                 style={{ background: t.bg, borderRadius: 18, padding: "16px 14px",
@@ -1921,22 +1892,22 @@ export default function Home() {
             ].map(t => (
               <button key={t.path} onClick={() => navigate(t.path)}
                 style={{ flex: 1, background: "#fff", borderRadius: 14, padding: "10px 4px",
-                  border: "1px solid rgba(185,28,28,0.12)", cursor: "pointer",
+                  border: "1px solid rgba(249,115,22,0.12)", cursor: "pointer",
                   display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
-                  boxShadow: "0 1px 6px rgba(185,28,28,0.06)" }}>
+                  boxShadow: "0 1px 6px rgba(249,115,22,0.06)" }}>
                 <span style={{ fontSize: 18 }}>{t.icon}</span>
-                <span className="hindi-body" style={{ fontSize: 10, color: "#7f1d1d", fontWeight: 600 }}>{t.label}</span>
+                <span className="hindi-body" style={{ fontSize: 10, color: "#C2410C", fontWeight: 600 }}>{t.label}</span>
               </button>
             ))}
           </div>
         </section>
 
         {/* Footer */}
-        <footer style={{ background: "#fff", borderTop: "1px solid rgba(185,28,28,0.1)", padding: "20px 16px 80px", textAlign: "center" }}>
+        <footer style={{ background: "#fff", borderTop: "1px solid rgba(249,115,22,0.1)", padding: "20px 16px 80px", textAlign: "center" }}>
 
           {/* English purpose statement — required for Google OAuth consent review */}
-          <div style={{ background: "#fff7ed", borderRadius: 12, padding: "14px 16px", marginBottom: 16, textAlign: "left", border: "1px solid rgba(185,28,28,0.08)" }}>
-            <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 11, fontWeight: 700, color: "#7f1d1d", margin: "0 0 6px" }}>
+          <div style={{ background: "#fff7ed", borderRadius: 12, padding: "14px 16px", marginBottom: 16, textAlign: "left", border: "1px solid rgba(249,115,22,0.08)" }}>
+            <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 11, fontWeight: 700, color: "#C2410C", margin: "0 0 6px" }}>
               About Sankatharan
             </p>
             <p style={{ fontFamily: "'Poppins',sans-serif", fontSize: 10, color: "#6b7280", margin: 0, lineHeight: 1.6 }}>
@@ -1944,13 +1915,13 @@ export default function Home() {
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
               {["Free Kundli", "Daily Rashifal", "Panchang", "AI Pandit Ji", "Pooja Guide", "Remedies (Upay)", "Kundli Matching"].map(tag => (
-                <span key={tag} style={{ fontFamily: "'Poppins',sans-serif", fontSize: 9, background: "rgba(127,29,29,0.07)", color: "#7f1d1d", borderRadius: 20, padding: "2px 8px", fontWeight: 600 }}>{tag}</span>
+                <span key={tag} style={{ fontFamily: "'Poppins',sans-serif", fontSize: 9, background: "rgba(249,115,22,0.08)", color: "#C2410C", borderRadius: 20, padding: "2px 8px", fontWeight: 600 }}>{tag}</span>
               ))}
             </div>
           </div>
 
           <div style={{ fontSize: 24, marginBottom: 6 }}>🙏</div>
-          <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 2 }}>संकटहरण</div>
+          <div className="hindi-title" style={{ color: "#C2410C", fontSize: 14, fontWeight: 700, marginBottom: 2 }}>संकटहरण</div>
           <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginBottom: 14 }}>वैदिक ज्योतिष · AI पंडित जी · आध्यात्मिक मार्गदर्शन</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 0", justifyContent: "center", marginBottom: 14 }}>
             {[
@@ -1987,7 +1958,7 @@ export default function Home() {
               WebkitBackdropFilter: "blur(14px)",
               borderTop: "1.5px solid rgba(251,191,36,0.35)",
               display: "flex", gap: 10,
-              boxShadow: "0 -6px 24px rgba(127,29,29,0.13)",
+              boxShadow: "0 -6px 24px rgba(249,115,22,0.12)",
             }}
           >
             <button
@@ -1995,7 +1966,7 @@ export default function Home() {
               style={{
                 flex: 1, height: 46, border: "none", borderRadius: 12,
                 background: "linear-gradient(135deg,#fbbf24,#f59e0b)",
-                color: "#7f1d1d", fontWeight: 900, fontSize: 14, cursor: "pointer",
+                color: "#C2410C", fontWeight: 900, fontSize: 14, cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
                 fontFamily: "'Noto Sans Devanagari',sans-serif",
                 boxShadow: "0 4px 16px rgba(251,191,36,0.45)",
@@ -2006,8 +1977,8 @@ export default function Home() {
             <button
               onClick={openChat}
               style={{
-                flex: 1, height: 46, border: "2px solid #7f1d1d", borderRadius: 12,
-                background: "transparent", color: "#7f1d1d", fontWeight: 900, fontSize: 14,
+                flex: 1, height: 46, border: "2px solid #F97316", borderRadius: 12,
+                background: "transparent", color: "#C2410C", fontWeight: 900, fontSize: 14,
                 cursor: "pointer", display: "flex", alignItems: "center",
                 justifyContent: "center", gap: 6,
                 fontFamily: "'Noto Sans Devanagari',sans-serif",
@@ -2024,7 +1995,7 @@ export default function Home() {
             onClick={() => navigate("/about")}
             style={{ background: "linear-gradient(135deg,#fff7ed,#fffbeb)", borderRadius: 20,
               padding: "16px", border: "1.5px solid rgba(251,191,36,0.3)",
-              boxShadow: "0 4px 24px rgba(127,29,29,0.09)", cursor: "pointer" }}
+              boxShadow: "0 4px 24px rgba(249,115,22,0.09)", cursor: "pointer" }}
           >
             <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
               <img
@@ -2033,7 +2004,7 @@ export default function Home() {
                 style={{ width: 58, height: 68, borderRadius: 14, objectFit: "cover",
                   objectPosition: "center top", flexShrink: 0,
                   border: "2.5px solid #fbbf24",
-                  boxShadow: "0 4px 16px rgba(127,29,29,0.2)" }}
+                  boxShadow: "0 4px 16px rgba(249,115,22,0.2)" }}
               />
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div className="hindi-body" style={{ fontSize: 10, color: "#92400e", marginBottom: 5,
@@ -2047,7 +2018,7 @@ export default function Home() {
                 </p>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                   <div>
-                    <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#7f1d1d" }}>
+                    <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#C2410C" }}>
                       विनायक त्रिपाठी
                     </div>
                     <div style={{ fontSize: 9, color: "#9ca3af", fontFamily: "Poppins,sans-serif", marginTop: 1 }}>
@@ -2068,7 +2039,7 @@ export default function Home() {
         {/* 12. Bottom Navigation — 5 items with floating AI center (56px, rises 16px) */}
         <nav
           className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 bottom-nav-ios"
-          style={{ boxShadow: "0 -4px 20px rgba(180,60,0,0.1)", position: "relative" }}
+          style={{ boxShadow: "0 -4px 20px rgba(249,115,22,0.1)", position: "relative" }}
         >
           {/* Floating AI center button — 56px, rises 16px above nav */}
           <button
@@ -2099,19 +2070,19 @@ export default function Home() {
             {/* होम */}
             <button onClick={() => setActiveTab("home")}
               className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
-              style={{ background: activeTab === "home" ? "rgba(185,28,28,0.07)" : "transparent" }}
+              style={{ background: activeTab === "home" ? "rgba(249,115,22,0.07)" : "transparent" }}
               data-testid="nav-home">
-              <HomeIcon className="w-5 h-5" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "home" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "home" ? 600 : 400 }}>{t("nav.home")}</span>
+              <HomeIcon className="w-5 h-5" style={{ color: activeTab === "home" ? "#F97316" : "#9ca3af" }} />
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "home" ? "#F97316" : "#9ca3af", fontWeight: activeTab === "home" ? 700 : 400 }}>{t("nav.home")}</span>
             </button>
 
             {/* कुंडली */}
             <button onClick={() => { setActiveTab("kundli"); navigate("/free-kundli"); }}
               className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
-              style={{ background: activeTab === "kundli" ? "rgba(185,28,28,0.07)" : "transparent" }}
+              style={{ background: activeTab === "kundli" ? "rgba(249,115,22,0.07)" : "transparent" }}
               data-testid="nav-kundli">
-              <Star className="w-5 h-5" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "kundli" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "kundli" ? 600 : 400 }}>{t("nav.kundli")}</span>
+              <Star className="w-5 h-5" style={{ color: activeTab === "kundli" ? "#F97316" : "#9ca3af" }} />
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "kundli" ? "#F97316" : "#9ca3af", fontWeight: activeTab === "kundli" ? 700 : 400 }}>{t("nav.kundli")}</span>
             </button>
 
             {/* Spacer — floating button lives here visually */}
@@ -2120,19 +2091,19 @@ export default function Home() {
             {/* राशिफल */}
             <button onClick={() => { setActiveTab("rashifal"); navigate("/rashifal"); }}
               className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
-              style={{ background: activeTab === "rashifal" ? "rgba(185,28,28,0.07)" : "transparent" }}
+              style={{ background: activeTab === "rashifal" ? "rgba(249,115,22,0.07)" : "transparent" }}
               data-testid="nav-rashifal">
-              <Sparkles className="w-5 h-5" style={{ color: activeTab === "rashifal" ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: activeTab === "rashifal" ? "#b91c1c" : "#9ca3af", fontWeight: activeTab === "rashifal" ? 600 : 400 }}>{t("nav.rashifal")}</span>
+              <Sparkles className="w-5 h-5" style={{ color: activeTab === "rashifal" ? "#F97316" : "#9ca3af" }} />
+              <span className="hindi-body text-[10px]" style={{ color: activeTab === "rashifal" ? "#F97316" : "#9ca3af", fontWeight: activeTab === "rashifal" ? 700 : 400 }}>{t("nav.rashifal")}</span>
             </button>
 
             {/* और▾ */}
             <button onClick={() => setShowMoreDrawer(true)}
               className="flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors"
-              style={{ background: showMoreDrawer ? "rgba(185,28,28,0.07)" : "transparent" }}
+              style={{ background: showMoreDrawer ? "rgba(249,115,22,0.07)" : "transparent" }}
               data-testid="nav-more">
-              <MoreHorizontal className="w-5 h-5" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af" }} />
-              <span className="hindi-body text-[10px]" style={{ color: showMoreDrawer ? "#b91c1c" : "#9ca3af", fontWeight: showMoreDrawer ? 600 : 400 }}>{t("nav.more_short")}</span>
+              <MoreHorizontal className="w-5 h-5" style={{ color: showMoreDrawer ? "#F97316" : "#9ca3af" }} />
+              <span className="hindi-body text-[10px]" style={{ color: showMoreDrawer ? "#F97316" : "#9ca3af", fontWeight: showMoreDrawer ? 700 : 400 }}>{t("nav.more_short")}</span>
             </button>
           </div>
         </nav>
@@ -2148,7 +2119,7 @@ export default function Home() {
             <div style={{
               position: "fixed", bottom: 0, left: 0, right: 0, maxWidth: 512, margin: "0 auto",
               background: "#fff", borderRadius: "24px 24px 0 0", zIndex: 50,
-              boxShadow: "0 -8px 40px rgba(127,29,29,0.15)",
+              boxShadow: "0 -8px 40px rgba(249,115,22,0.12)",
               animation: "slideUp .25s cubic-bezier(.32,1.1,.56,1) both",
             }}>
               {/* Handle */}
@@ -2158,9 +2129,9 @@ export default function Home() {
 
               {/* Title */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 20px 14px" }}>
-                <span className="hindi-title" style={{ color: "#7f1d1d", fontSize: 16, fontWeight: 800 }}>सभी सेवाएं</span>
+                <span className="hindi-title" style={{ color: "#C2410C", fontSize: 16, fontWeight: 800 }}>सभी सेवाएं</span>
                 <button onClick={() => setShowMoreDrawer(false)}
-                  style={{ background: "rgba(185,28,28,0.07)", border: "none", borderRadius: 99, width: 28, height: 28, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: "#9ca3af" }}>
+                  style={{ background: "rgba(249,115,22,0.07)", border: "none", borderRadius: 99, width: 28, height: 28, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: "#9ca3af" }}>
                   ✕
                 </button>
               </div>
@@ -2174,7 +2145,7 @@ export default function Home() {
                   { icon: "🌿", label: "उपाय",         sub: "धन · प्रेम · करियर", action: () => { setShowMoreDrawer(false); navigate("/upay"); } },
                 ].map((item, i) => (
                   <button key={i} onClick={item.action}
-                    style={{ background: "#fff7ed", border: "1px solid rgba(185,28,28,0.08)", borderRadius: 16,
+                    style={{ background: "#fff7ed", border: "1px solid rgba(249,115,22,0.08)", borderRadius: 16,
                       padding: "14px 12px", cursor: "pointer",
                       display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
                     <span style={{ fontSize: 26, lineHeight: 1 }}>{item.icon}</span>
@@ -2187,12 +2158,12 @@ export default function Home() {
               </div>
 
               {/* Tier 3 entry — Profile */}
-              <div style={{ margin: "0 16px 8px", borderTop: "1px solid rgba(185,28,28,0.08)", paddingTop: 10 }}>
+              <div style={{ margin: "0 16px 8px", borderTop: "1px solid rgba(249,115,22,0.08)", paddingTop: 10 }}>
                 <button onClick={() => { setShowMoreDrawer(false); navigate(user ? "/profile" : "/login"); }}
                   style={{ width: "100%", background: "transparent", border: "none", borderRadius: 14, padding: "10px 8px",
                     cursor: "pointer", display: "flex", alignItems: "center", gap: 12 }}>
                   <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-                    background: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+                    background: "linear-gradient(135deg,#EA580C,#F97316)",
                     display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>
                     👤
                   </div>
@@ -2200,7 +2171,7 @@ export default function Home() {
                     <div className="hindi-body" style={{ fontSize: 14, color: "#1f2937", fontWeight: 700 }}>प्रोफाइल & सेटिंग्स</div>
                     <div style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Poppins',sans-serif" }}>Settings · Privacy · About</div>
                   </div>
-                  <div style={{ marginLeft: "auto", color: "#b91c1c", fontSize: 18 }}>›</div>
+                  <div style={{ marginLeft: "auto", color: "#F97316", fontSize: 18 }}>›</div>
                 </button>
               </div>
 
@@ -2220,13 +2191,13 @@ export default function Home() {
           right: "12px",
           width: "min(380px, calc(100vw - 24px))",
           height: "min(540px, calc(100vh - 200px))",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.2), 0 0 0 1px rgba(127,29,29,0.08)",
+          boxShadow: "0 20px 60px rgba(0,0,0,0.15), 0 0 0 1px rgba(249,115,22,0.1)",
           transformOrigin: "bottom right",
         }}
         data-testid="chat-window"
       >
         {/* Chat Header */}
-        <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)", flexShrink: 0 }} className="px-4 py-3 flex items-center gap-3">
+        <div style={{ background: "linear-gradient(135deg,#EA580C,#F97316)", flexShrink: 0 }} className="px-4 py-3 flex items-center gap-3">
           <div
             className="w-10 h-10 rounded-full border-2 flex-shrink-0"
             style={{ borderColor: "rgba(255,255,255,0.4)", overflow: "hidden" }}
@@ -2273,7 +2244,7 @@ export default function Home() {
               key={i}
               onClick={() => handleSend(s)}
               className="hindi-body text-[11px] px-3 py-1.5 rounded-full border flex-shrink-0 cursor-pointer transition-colors hover:bg-orange-50"
-              style={{ background: "#fff7ed", borderColor: "rgba(185,28,28,0.2)", color: "#7f1d1d" }}
+              style={{ background: "#fff7ed", borderColor: "rgba(249,115,22,0.2)", color: "#C2410C" }}
               data-testid={`chat-suggestion-${i}`}
             >
               {s}
@@ -2291,8 +2262,8 @@ export default function Home() {
                 </div>
               )}
               {(msg.type === "upsell" || msg.type === "paywall") ? (
-                <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 16, padding: "14px", width: "100%" }}>
-                  <p className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>⏱️ आज के ५ मुफ्त मिनट समाप्त!</p>
+                <div style={{ background: "linear-gradient(135deg,#fffbeb,#fff7ed)", border: "1.5px solid rgba(249,115,22,0.2)", borderRadius: 16, padding: "14px", width: "100%" }}>
+                  <p className="hindi-title" style={{ color: "#C2410C", fontSize: 13, fontWeight: 800, marginBottom: 4 }}>⏱️ आज के ५ मुफ्त मिनट समाप्त!</p>
                   <p className="hindi-body" style={{ color: "#374151", fontSize: 11.5, marginBottom: 10, lineHeight: 1.6 }}>
                     मात्र ₹19 में ३ मिनट और पाएं — एकदम आसान, कोई subscription नहीं ✨
                   </p>
@@ -2300,7 +2271,7 @@ export default function Home() {
                     <button
                       onClick={() => { setPaywallPlan("micro"); setShowPaywall(true); }}
                       style={{ width: "100%", padding: "10px", borderRadius: 12, border: "none",
-                        background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff",
+                        background: "linear-gradient(135deg,#EA580C,#F97316)", color: "#fff",
                         fontSize: 13, fontWeight: 700, cursor: "pointer",
                         fontFamily: "'Noto Serif Devanagari',serif" }}
                     >
@@ -2308,8 +2279,8 @@ export default function Home() {
                     </button>
                     <button
                       onClick={() => { setChatOpen(false); navigate("/free-kundli"); }}
-                      style={{ width: "100%", padding: "8px", borderRadius: 10, border: "1.5px solid #b91c1c",
-                        background: "#fff", color: "#b91c1c", fontSize: 11, fontWeight: 700, cursor: "pointer",
+                      style={{ width: "100%", padding: "8px", borderRadius: 10, border: "1.5px solid #F97316",
+                        background: "#fff", color: "#F97316", fontSize: 11, fontWeight: 700, cursor: "pointer",
                         fontFamily: "'Noto Serif Devanagari',serif" }}
                     >
                       🔯 मुफ्त Full Kundli बनाएं →
@@ -2321,8 +2292,8 @@ export default function Home() {
                   className="px-3 py-2 rounded-2xl text-[13px] leading-relaxed hindi-body"
                   style={
                     msg.role === "user"
-                      ? { background: "linear-gradient(135deg,#7f1d1d,#b91c1c)", color: "#fff", borderBottomRightRadius: 4 }
-                      : { background: "#fff7ed", color: "#3b1a08", borderBottomLeftRadius: 4, border: "1px solid rgba(185,28,28,0.1)" }
+                      ? { background: "linear-gradient(135deg,#EA580C,#F97316)", color: "#fff", borderBottomRightRadius: 4 }
+                      : { background: "#fff7ed", color: "#3b1a08", borderBottomLeftRadius: 4, border: "1px solid rgba(249,115,22,0.1)" }
                   }
                 >
                   {msg.content || (msg.role === "assistant" && <span className="opacity-40">...</span>)}
@@ -2336,11 +2307,11 @@ export default function Home() {
               <div className="w-7 h-7 rounded-full flex-shrink-0" style={{ overflow: "hidden" }}>
                 <img src="/pandit-avatar.jpg" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
               </div>
-              <div className="px-3 py-2.5 rounded-2xl flex items-center gap-1" style={{ background: "#fff7ed", border: "1px solid rgba(185,28,28,0.1)", borderBottomLeftRadius: 4 }}>
+              <div className="px-3 py-2.5 rounded-2xl flex items-center gap-1" style={{ background: "#fff7ed", border: "1px solid rgba(249,115,22,0.1)", borderBottomLeftRadius: 4 }}>
                 {[0, 1, 2].map((i) => (
                   <span
                     key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-[#b91c1c] opacity-50 inline-block"
+                    className="w-1.5 h-1.5 rounded-full bg-orange-400 opacity-50 inline-block"
                     style={{ animation: `typingBounce 1.2s ease-in-out infinite ${i * 0.2}s` }}
                   />
                 ))}
@@ -2362,7 +2333,7 @@ export default function Home() {
 
               {/* Header */}
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-                <p className="hindi-title" style={{ fontSize:16, fontWeight:900, color:"#7f1d1d", margin:0 }}>
+                <p className="hindi-title" style={{ fontSize:16, fontWeight:900, color:"#C2410C", margin:0 }}>
                   ⏱️ ५ मिनट मुफ्त समाप्त!
                 </p>
                 <button
@@ -2385,7 +2356,7 @@ export default function Home() {
                   <div
                     key={plan.key}
                     onClick={() => setPaywallPlan(plan.key)}
-                    style={{ border:`2px solid ${paywallPlan===plan.key?"#b91c1c":"#e5e7eb"}`,
+                    style={{ border:`2px solid ${paywallPlan===plan.key?"#F97316":"#e5e7eb"}`,
                       borderRadius:14, padding:"12px 14px", cursor:"pointer",
                       background:paywallPlan===plan.key?"#fff7ed":"#fff",
                       display:"flex", alignItems:"center", gap:12, position:"relative",
@@ -2393,19 +2364,19 @@ export default function Home() {
                   >
                     {plan.badge && (
                       <div style={{ position:"absolute", top:-9, right:12,
-                        background: plan.key==="month" ? "#15803d" : "#b91c1c",
+                        background: plan.key==="month" ? "#16A34A" : "#F97316",
                         color:"#fff", fontSize:8, padding:"2px 8px",
                         borderRadius:99, fontFamily:"Poppins,sans-serif", whiteSpace:"nowrap", letterSpacing:.3 }}>
                         {plan.badge}
                       </div>
                     )}
                     <div style={{ width:18, height:18, borderRadius:"50%",
-                      border:`2px solid ${paywallPlan===plan.key?"#b91c1c":"#d1d5db"}`,
-                      background:paywallPlan===plan.key?"#b91c1c":"transparent",
+                      border:`2px solid ${paywallPlan===plan.key?"#F97316":"#d1d5db"}`,
+                      background:paywallPlan===plan.key?"#F97316":"transparent",
                       flexShrink:0, transition:"all .15s" }} />
                     <div style={{ flex:1 }}>
                       <div style={{ display:"flex", alignItems:"baseline", gap:6 }}>
-                        <span className="hindi-title" style={{ fontSize:18, fontWeight:900, color:"#b91c1c" }}>{plan.price}</span>
+                        <span className="hindi-title" style={{ fontSize:18, fontWeight:900, color:"#F97316" }}>{plan.price}</span>
                         <span className="hindi-body" style={{ fontSize:11, fontWeight:700, color:"#111" }}>{plan.label}</span>
                       </div>
                       <div className="hindi-body" style={{ fontSize:10, color:"#6b7280", marginTop:1 }}>{plan.sub}</div>
@@ -2421,11 +2392,11 @@ export default function Home() {
               <button
                 onClick={handleRazorpayPay}
                 disabled={rzpLoading}
-                style={{ width:"100%", background: rzpLoading ? "#9ca3af" : "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+                style={{ width:"100%", background: rzpLoading ? "#9ca3af" : "linear-gradient(135deg,#EA580C,#F97316)",
                   color:"#fff", border:"none", borderRadius:14, padding:"14px",
                   fontSize:15, fontWeight:700, cursor: rzpLoading ? "not-allowed" : "pointer",
                   fontFamily:"'Noto Serif Devanagari',serif", marginBottom:10,
-                  boxShadow: rzpLoading ? "none" : "0 4px 16px rgba(127,29,29,0.35)",
+                  boxShadow: rzpLoading ? "none" : "0 4px 16px rgba(249,115,22,0.35)",
                   transition:"all .2s" }}
               >
                 {rzpLoading
@@ -2463,19 +2434,19 @@ export default function Home() {
             placeholder="कुछ भी पूछें..."
             className="flex-1 rounded-3xl px-4 py-2 text-[13px] outline-none hindi-body transition-colors"
             style={{
-              border: "1.5px solid rgba(185,28,28,0.2)",
+              border: "1.5px solid rgba(249,115,22,0.2)",
               background: "#fff7ed",
               color: "#3b1a08",
             }}
-            onFocus={(e) => (e.target.style.borderColor = "#b91c1c")}
-            onBlur={(e) => (e.target.style.borderColor = "rgba(185,28,28,0.2)")}
+            onFocus={(e) => (e.target.style.borderColor = "#F97316")}
+            onBlur={(e) => (e.target.style.borderColor = "rgba(249,115,22,0.2)")}
             data-testid="chat-input"
           />
           <button
             onClick={() => handleSend()}
             disabled={!inputText.trim() || isTyping}
             className="w-9 h-9 rounded-full flex items-center justify-center border-none cursor-pointer flex-shrink-0 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-110"
-            style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff" }}
+            style={{ background: "linear-gradient(135deg,#EA580C,#F97316)", color: "#fff" }}
             data-testid="chat-send"
           >
             <Send className="w-4 h-4" />
@@ -2506,8 +2477,8 @@ export default function Home() {
             }}
           >
             {/* Search input bar */}
-            <div style={{ display:"flex",alignItems:"center",gap:10,padding:"14px 16px",borderBottom:"1px solid rgba(185,28,28,0.1)" }}>
-              <Search style={{ color:"#b91c1c",flexShrink:0 }} size={18}/>
+            <div style={{ display:"flex",alignItems:"center",gap:10,padding:"14px 16px",borderBottom:"1px solid rgba(249,115,22,0.1)" }}>
+              <Search style={{ color:"#F97316",flexShrink:0 }} size={18}/>
               <input
                 autoFocus
                 value={searchQuery}
@@ -2578,7 +2549,7 @@ export default function Home() {
                   >
                     <span style={{ fontSize:22,flexShrink:0,width:28,textAlign:"center" }}>{item.icon}</span>
                     <span style={{ flex:1 }}>
-                      <span style={{ display:"block",fontFamily:"'Noto Serif Devanagari',serif",fontWeight:700,fontSize:13.5,color:"#7f1d1d" }}>{item.label}</span>
+                      <span style={{ display:"block",fontFamily:"'Noto Serif Devanagari',serif",fontWeight:700,fontSize:13.5,color:"#C2410C" }}>{item.label}</span>
                       <span style={{ display:"block",fontSize:11,color:"#94a3b8",marginTop:1 }}>{item.sub}</span>
                     </span>
                     <X size={14} style={{ color:"#e2e8f0",transform:"rotate(45deg)" }}/>
