@@ -7,14 +7,9 @@ export default function WhatsAppChannelCard() {
     () => localStorage.getItem("sk_wa_channel") === "1"
   );
 
-  function joinChannel() {
+  function markJoined() {
     localStorage.setItem("sk_wa_channel", "1");
     setJoined(true);
-    window.open(WA_CHANNEL, "_blank", "noopener,noreferrer");
-  }
-
-  function askDirectly() {
-    window.open(waChatUrl(WA_MESSAGES.default), "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -77,11 +72,17 @@ export default function WhatsAppChannelCard() {
 
       {/* CTAs */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-        <button
-          onClick={joinChannel}
+        {/* Use <a> not window.open — browsers block popups on mobile */}
+        <a
+          href={WA_CHANNEL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={markJoined}
           className="hindi-title"
           style={{
+            display: "flex", alignItems: "center", justifyContent: "center",
             padding: "12px 8px", borderRadius: 12, cursor: "pointer",
+            textDecoration: "none",
             background: joined
               ? "rgba(37,211,102,0.15)"
               : "linear-gradient(135deg,#25d366,#128c7e)",
@@ -91,19 +92,22 @@ export default function WhatsAppChannelCard() {
           }}
         >
           {joined ? "✓ Joined" : "Channel Join करें"}
-        </button>
-        <button
-          onClick={askDirectly}
+        </a>
+        <a
+          href={waChatUrl(WA_MESSAGES.default)}
+          target="_blank"
+          rel="noopener noreferrer"
           className="hindi-body"
           style={{
+            display: "flex", alignItems: "center", justifyContent: "center",
             padding: "12px 8px", border: "1px solid rgba(255,255,255,0.22)",
-            borderRadius: 12, cursor: "pointer",
+            borderRadius: 12, cursor: "pointer", textDecoration: "none",
             background: "rgba(255,255,255,0.08)", color: "#fff",
             fontWeight: 600, fontSize: 12,
           }}
         >
           💬 सीधे पूछें →
-        </button>
+        </a>
       </div>
 
       {/* Subscriber count */}
