@@ -170,17 +170,23 @@ const PUJAS: PujaItem[] = [
   },
 ];
 
-// ─── TTS ─────────────────────────────────────────────────────────────────────
+// ─── TTS — AI Acharya voice persona ──────────────────────────────────────────
+// Target: deep, authoritative baritone — calm confidence, spiritual gravitas
 function ttsSpeak(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang  = "hi-IN";
-  utt.rate  = 0.8;
-  utt.pitch = 1.0;
+  utt.rate  = 0.75;   // deliberate pace — thoughtful, measured delivery
+  utt.pitch = 0.85;   // lower pitch for deep baritone authority
+  utt.volume = 1.0;
   const applyVoice = () => {
     const voices = synth.getVoices();
-    const hi = voices.find(v => v.lang.startsWith("hi")) ?? voices.find(v => v.lang.startsWith("en-IN"));
+    // Prefer a male Hindi voice for the deep baritone persona
+    const hiMale = voices.find(v => v.lang.startsWith("hi") && /male|man|deepak|hemant|rajan/i.test(v.name));
+    const hi     = hiMale
+      ?? voices.find(v => v.lang.startsWith("hi"))
+      ?? voices.find(v => v.lang.startsWith("en-IN"));
     if (hi) utt.voice = hi;
   };
   applyVoice();
