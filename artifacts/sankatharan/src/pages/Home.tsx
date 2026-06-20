@@ -1168,6 +1168,7 @@ export default function Home() {
           {showAllServices && (
             <div className="grid grid-cols-4 gap-3 mt-3">
               {[
+                { name: "राम शलाका", icon: "🔱", bg: "linear-gradient(135deg,#fff7ed,#fed7aa)", action: () => navigate("/ram-shalaka") },
                 { name: "पंचांग",    icon: "📅", bg: "linear-gradient(135deg,#fff7ed,#fde68a)", action: () => navigate("/panchang") },
                 { name: "उपाय",     icon: "🌿", bg: "linear-gradient(135deg,#f0fdf4,#bbf7d0)", action: () => navigate("/upay") },
                 { name: "अंकज्योतिष",icon:"🔢", bg: "linear-gradient(135deg,#ede9fe,#c4b5fd)", action: () => navigate("/numerology") },

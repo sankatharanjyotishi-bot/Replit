@@ -82,6 +82,7 @@ const Plans                = lazy(() => import("@/pages/Plans"));
 const JoinPage             = lazy(() => import("@/pages/JoinPage"));
 const LuckyNumber          = lazy(() => import("@/pages/LuckyNumber"));
 const CelebrityKundli      = lazy(() => import("@/pages/CelebrityKundli"));
+const RamShalaka           = lazy(() => import("@/pages/RamShalaka"));
 const BirthPersonality     = lazy(() => import("@/pages/BirthPersonality"));
 const Prediction2026       = lazy(() => import("@/pages/Prediction2026"));
 const SankaTaranChallenge  = lazy(() => import("@/pages/SankaTaranChallenge"));
@@ -284,6 +285,7 @@ function Router() {
         <Route path="/prediction-2026" component={Prediction2026} />
         <Route path="/challenge" component={SankaTaranChallenge} />
         <Route path="/notifications" component={Notifications} />
+        <Route path="/ram-shalaka" component={RamShalaka} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />
         <Route path="/marriage-muhurat-2026" component={MarriageMuhurat2026} />
