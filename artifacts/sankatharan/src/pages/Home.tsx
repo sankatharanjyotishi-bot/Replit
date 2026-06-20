@@ -1898,7 +1898,7 @@ export default function Home() {
         {/* 12. Bottom Navigation — 5 items with floating AI center (56px, rises 16px) */}
         <nav
           className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 bottom-nav-ios"
-          style={{ boxShadow: "0 -4px 20px rgba(249,115,22,0.1)", position: "relative" }}
+          style={{ boxShadow: "0 -4px 20px rgba(249,115,22,0.1)" }}
         >
           {/* Floating AI center button — 56px, rises 16px above nav */}
           <button
@@ -1939,7 +1939,7 @@ export default function Home() {
               style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"6px 12px", borderRadius:12, border:"none", background:activeTab==="consult"?"rgba(249,115,22,0.07)":"transparent", cursor:"pointer", minWidth:48 }}
               data-testid="nav-consult">
               <MessageCircle size={20} style={{ color: activeTab==="consult"?"#F97316":"#9ca3af" }} />
-              <span style={{ fontSize:10, color:activeTab==="consult"?"#F97316":"#9ca3af", fontWeight:activeTab==="consult"?700:400, fontFamily:"Poppins,sans-serif" }}>Consult</span>
+              <span style={{ fontSize:10, color:activeTab==="consult"?"#F97316":"#9ca3af", fontWeight:activeTab==="consult"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>परामर्श</span>
             </button>
 
             {/* Spacer — floating button lives here */}
