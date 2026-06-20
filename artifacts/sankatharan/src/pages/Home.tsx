@@ -285,7 +285,9 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
     return { dec, eotH };
   }
 
-  const jd0   = _toJD(new Date(yr, mo - 1, da, 12, 0, 0)) - 5.5 / 24;
+  // jd0 = JD for IST solar noon (06:30 UTC on the IST date).
+  // Date.UTC avoids local-timezone ambiguity: this equals IST noon regardless of runtime TZ.
+  const jd0   = _toJD(new Date(Date.UTC(yr, mo - 1, da, 6, 30, 0)));
   const s0    = sunAt(jd0);
   const noon0 = 12.0 + (82.5 - lon) / 15 - s0.eotH;
   const latR  = lat * D2R;
@@ -294,8 +296,8 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
   const HA0 = Math.acos(Math.max(-1, Math.min(1, cosHA0))) / D2R / 15;
 
   function refine(istH: number) {
-    const utcH = istH - 5.5;
-    const jdR  = _toJD(new Date(yr, mo - 1, da, Math.floor(utcH), Math.round((utcH % 1) * 60), 0));
+    // Convert IST hours to a UTC epoch milliseconds — handles day-rollover automatically
+    const jdR = _toJD(new Date(Date.UTC(yr, mo - 1, da) + (istH - 5.5) * 3600000));
     const s    = sunAt(jdR);
     const noon = 12.0 + (82.5 - lon) / 15 - s.eotH;
     const cosHA = (cosD(90.8333) - Math.sin(latR) * Math.sin(s.dec))
@@ -306,8 +308,7 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
 
   const rise = refine(noon0 - HA0);
   const set  = refine(noon0 + HA0);
-  // riseJD: JD of sunrise — derived from jd0 (IST noon) + IST offset, no Date object needed
-  // This is the correct astronomical epoch for sunrise, bypassing UTC timezone ambiguity
+  // riseJD: JD of sunrise — jd0 (IST noon JD) offset by IST hours delta, no Date object needed
   const riseJD = jd0 + (rise - 12) / 24;
   return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60), riseJD };
 }
