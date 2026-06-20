@@ -206,30 +206,25 @@ function isVishaghati(moonV: number) {
   return ghati === VISHA_GHATI[nkIdx];
 }
 
-function calcPanchang(date: Date) {
-  const JD  = toJD(date);
-  const T   = (JD - 2451545.0) / 36525;
+function _panchangFromT(T: number, vara: number) {
   const ay  = _ayanamsa(T);
-
-  const sunV  = _norm(_sunTropical(T)  - ay);   // sidereal Sun longitude
-  const moonV = _norm(_moonTropical(T) - ay);   // sidereal Moon longitude
+  const sunV  = _norm(_sunTropical(T)  - ay);
+  const moonV = _norm(_moonTropical(T) - ay);
   const elongation = _norm(moonV - sunV);
   const yogaAngle  = _norm(sunV + moonV);
 
-  const tithiIdx = Math.floor(elongation   / 12);        // 0–29
-  const nkIdx    = Math.floor(moonV        / (360/27));  // 0–26
-  const yogaIdx  = Math.floor(yogaAngle    / (360/27));  // 0–26
+  const tithiIdx = Math.floor(elongation   / 12);
+  const nkIdx    = Math.floor(moonV        / (360/27));
+  const yogaIdx  = Math.floor(yogaAngle    / (360/27));
 
   const tithiPct = Number(((elongation    % 12)       / 12       * 100).toFixed(1));
   const nkPct    = Number(((moonV         % (360/27)) / (360/27) * 100).toFixed(1));
 
-  // End-time estimates using mean angular rates (elongation ≈12.19°/day, moon ≈13.18°/day)
   const tithiEndH = _hoursToNext(elongation, 12,       12.19);
   const nkEndH    = _hoursToNext(moonV,      360/27,   13.18);
   const yogaEndH  = _hoursToNext(yogaAngle,  360/27,   14.17);
 
   const karana    = _karanaName(elongation);
-  const vara      = date.getDay();
   const sunRashi  = Math.floor(sunV  / 30);
   const moonRashi = Math.floor(moonV / 30);
 
@@ -245,6 +240,23 @@ function calcPanchang(date: Date) {
   else                     moonIcon = "🌘";
 
   return { tithiIdx, tithiPct, tithiEndH, nkIdx, nkPct, nkEndH, yogaIdx, yogaEndH, karana, vara, sunV, moonV, sunRashi, moonRashi, moonIcon, elongation, yogaAngle };
+}
+
+function calcPanchang(date: Date) {
+  const JD  = toJD(date);
+  const T   = (JD - 2451545.0) / 36525;
+  return _panchangFromT(T, date.getDay());
+}
+
+// calcPanchangAtSunrise — Udayadi Tithi rule: panchang values determined at sunrise.
+// Uses Date.UTC-based JD (TZ-agnostic) with rise hours from getSunriseSunset.
+function calcPanchangAtSunrise(date: Date, rise: number): ReturnType<typeof calcPanchang> {
+  // IST noon JD: 06:30 UTC = 12:00 IST on the given date
+  const yr = date.getFullYear(), mo = date.getMonth() + 1, da = date.getDate();
+  const jdNoon = new Date(Date.UTC(yr, mo - 1, da, 6, 30, 0)).getTime() / 86400000 + 2440587.5;
+  const riseJD = jdNoon + (rise - 12) / 24;
+  const T = (riseJD - 2451545.0) / 36525;
+  return _panchangFromT(T, date.getDay());
 }
 
 // Meeus Ch 15 iterative sunrise/sunset — accurate to ±1 min
@@ -427,8 +439,9 @@ export default function Panchang() {
     );
   }, []);
 
-  const p = calcPanchang(now);
   const { rise, set } = getSunriseSunset(now, loc.lat, loc.lon);
+  // Udayadi Tithi rule: header chip values (tithi/nakshatra/yoga) reflect sunrise epoch
+  const p = calcPanchangAtSunrise(now, rise);
   const slot = (set - rise) / 8;
   const rahukaal = getRahukaal(p.vara, rise, set);
   const yamaghanta = getYamaghanta(p.vara, rise, set);

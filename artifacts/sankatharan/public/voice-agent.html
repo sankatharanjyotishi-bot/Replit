@@ -739,27 +739,34 @@ function buildLivePanchang() {
   const abStart    = solarNoon - muhurtaLen / 2;
   const abEnd      = solarNoon + muhurtaLen / 2;
 
+  // ── Lunar month, paksha (short), Vikram Samvat ───────────────────────────
+  const LUNAR_MONTHS_VA = ['चैत्र','वैशाख','ज्येष्ठ','आषाढ़','श्रावण','भाद्रपद',
+    'आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन'];
+  const lunarMonthName = LUNAR_MONTHS_VA[Math.floor(sunV / 30) % 12];
+  const pakshShort = tithiIdx < 15 ? 'शुक्ल' : 'कृष्ण';
+  const HINDI_NUMS = ['०','१','२','३','४','५','६','७','८','९'];
+  const toHindiNum = n => String(n).split('').map(d => HINDI_NUMS[+d]).join('');
+  const vikramSamvat = yr + ((mo < 3 || (mo === 3 && da < 20)) ? 56 : 57);
+
   // ── Format & output ───────────────────────────────────────────────────────
-  const varaNames   = ['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
-  const varaDeities = ['सूर्य','चंद्र','मंगल','बुध','बृहस्पति','शुक्र','शनि'];
+  const varaNames = ['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
   const fmt = h => {
     const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
     const ampm = hh >= 12 ? 'PM' : 'AM';
     const h12 = hh % 12 || 12;
     return `${String(h12).padStart(2,'0')}:${String(mm < 60 ? mm : 0).padStart(2,'0')} ${ampm}`;
   };
-  const dateStr = istNow.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const abNote  = vara === 3 ? ' (बुधवार — वर्जित)' : '';
+  const ENG_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dateEng = `${da} ${ENG_MON[mo-1]} ${yr}`;
 
   return [
-    `📅 आज: ${dateStr} (${varaNames[vara]}) — देवता: ${varaDeities[vara]}`,
-    `🌙 तिथि: ${paksha} ${tithiName}`,
-    `🌅 सूर्योदय: ${fmt(rise)} | सूर्यास्त: ${fmt(set)}`,
+    `📅 ${dateEng} | ${varaNames[vara]}`,
+    `🔱 ${lunarMonthName} ${pakshShort} ${tithiName}, वि.सं. ${toHindiNum(vikramSamvat)}`,
+    `🌅 सूर्योदय: ${fmt(rise)} | 🌆 सूर्यास्त: ${fmt(set)}`,
     `🌙 नक्षत्र: ${nakshatra} (${fmt(rise + nkEndH)} तक), तत्पश्चात ${nextNaksh}`,
     `🛸 योग: ${yogaName} (${fmt(rise + yogaEndH)} तक), तत्पश्चात ${nextYoga}`,
     `🔵 करण: ${karana} (${fmt(rise + karanEndH)} तक), तत्पश्चात ${nextKarana}`,
-    `⛔ राहुकाल: ${fmt(rahuStart)}–${fmt(rahuStart + slot)} (इस समय शुभ कार्य न करें)`,
-    `✨ अभिजित मुहूर्त: ${fmt(abStart)}–${fmt(abEnd)}${abNote} (सर्वश्रेष्ठ शुभ समय)`,
+    `⚠️ राहुकाल: ${fmt(rahuStart)} – ${fmt(rahuStart + slot)}`,
   ].join('\n');
 }
 
