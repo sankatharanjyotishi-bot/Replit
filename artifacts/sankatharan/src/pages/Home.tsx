@@ -522,8 +522,12 @@ export default function Home() {
   const panchangData = useMemo(() => {
     void todayKey; // dependency — re-runs at midnight
     const today  = new Date();
-    const p      = _calcPanchang(today);
+    // Compute sunrise first — Udayadi Tithi: panchang elements at sunrise, not now
     const sun    = _sunTimes(today);
+    const riseHH = Math.floor(sun.rise);
+    const riseMM = Math.min(59, Math.round((sun.rise - riseHH) * 60));
+    const sunriseDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), riseHH, riseMM, 0, 0);
+    const p      = _calcPanchang(sunriseDate);
     const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin);
     // Dynamic rahukaal from actual sunrise/sunset (Drik Panchang slot order: Sun–Sat)
     const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];

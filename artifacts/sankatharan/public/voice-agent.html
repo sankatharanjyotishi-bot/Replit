@@ -581,81 +581,8 @@ function buildLivePanchang() {
       - Math.floor(Y / 100) + Math.floor(Y / 400) - 32045 + (h - 12) / 24;
   }
 
-  // ── Positions ─────────────────────────────────────────────────────────────
+  // ── Sunrise first — Udayadi Tithi uses sunrise epoch, not current time ──────
   const now  = new Date();
-  const JD   = toJD(now);
-  const T    = (JD - 2451545.0) / 36525;
-
-  // Lahiri ayanamsa (Chitrapaksha) — 23°51'11" at J2000, 50.2388"/yr = 1.39552°/century
-  const ay = 23.8531 + T * 1.39552;
-
-  // Sun tropical (Meeus Ch 25)
-  const L0 = norm(280.46646 + 36000.76983*T + 0.0003032*T*T);
-  const M  = norm(357.52911 + 35999.05029*T - 0.0001537*T*T);
-  const C  = (1.914602 - 0.004817*T - 0.000014*T*T)*sinD(M)
-           + (0.019993 - 0.000101*T)*sinD(2*M) + 0.000289*sinD(3*M);
-  const omega = norm(125.04 - 1934.136*T);
-  const sunV  = norm(norm(L0 + C - 0.00569 - 0.00478*sinD(omega)) - ay);
-
-  // Moon tropical (Meeus Ch 22, 27-term series)
-  const Lm = norm(218.3164477 + 481267.88123421*T - 0.0015786*T*T);
-  const Dm = norm(297.8501921 + 445267.1114034 *T - 0.0018819*T*T);
-  const Ms = norm(357.5291092 + 35999.0502909  *T - 0.0001536*T*T);
-  const Mm = norm(134.9633964 + 477198.8675055 *T + 0.0087414*T*T);
-  const F  = norm( 93.2720950 + 483202.0175233 *T - 0.0036539*T*T);
-  const moonV = norm(norm(Lm
-    + 6.288774*sinD(Mm)         + 1.274027*sinD(2*Dm - Mm)
-    + 0.658314*sinD(2*Dm)       + 0.213618*sinD(2*Mm)
-    - 0.185116*sinD(Ms)         - 0.114332*sinD(2*F)
-    + 0.058793*sinD(2*Dm - 2*Mm) + 0.057066*sinD(2*Dm - Ms - Mm)
-    + 0.053322*sinD(2*Dm + Mm)  + 0.045758*sinD(2*Dm - Ms)
-    - 0.040923*sinD(Ms - Mm)    - 0.034720*sinD(Dm)
-    - 0.030383*sinD(Ms + Mm)    + 0.015327*sinD(2*Dm - 2*F)
-    - 0.012528*sinD(Mm + 2*F)   + 0.010980*sinD(Mm - 2*F)
-    + 0.010675*sinD(4*Dm - Mm)  + 0.010034*sinD(3*Mm)
-    + 0.008548*sinD(4*Dm - 2*Mm) - 0.007888*sinD(2*Dm + Ms - Mm)
-    - 0.006766*sinD(2*Dm + Ms)  - 0.005163*sinD(Dm - Mm)
-    + 0.004987*sinD(Dm + Ms)    + 0.004036*sinD(2*Dm - Ms + Mm)
-    + 0.003994*sinD(2*Dm + 2*Mm) + 0.003861*sinD(4*Dm)
-    + 0.003665*sinD(2*Dm - 3*Mm)) - ay);
-
-  // ── Panchang elements ─────────────────────────────────────────────────────
-  // Tithi (0–29) from Moon–Sun elongation: every 12° = 1 tithi
-  const elong    = norm(moonV - sunV);
-  const tithiIdx = Math.floor(elong / 12);
-  const paksha   = tithiIdx < 15 ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष';
-  const TITHI30  = [
-    'प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी',
-    'नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा',
-    'प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी',
-    'नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','अमावस्या',
-  ];
-  const tithiName = TITHI30[tithiIdx] || 'प्रतिपदा';
-
-  // Nakshatra (0–26) — Moon sidereal ÷ 13.333°
-  const NAKSHATRAS = ['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु',
-    'पुष्य','आश्लेषा','मघा','पूर्वाफाल्गुनी','उत्तराफाल्गुनी','हस्त','चित्रा','स्वाति',
-    'विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा',
-    'शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
-  const nakshatra = NAKSHATRAS[Math.floor(moonV / (360 / 27)) % 27];
-
-  // Yoga (0–26) — (Sun+Moon) sidereal ÷ 13.333°
-  const YOGAS = ['विष्कुम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा',
-    'धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि',
-    'व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','इन्द्र','वैधृति'];
-  const yogaName = YOGAS[Math.floor(norm(sunV + moonV) / (360 / 27)) % 27];
-
-  // Karana — proper 60-karana Vedic sequence
-  const KARAN_MOV = ['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि'];
-  const k = Math.floor(elong / 6);
-  let karana;
-  if (k === 0) karana = 'किंस्तुघ्न';
-  else if (k === 57) karana = 'शकुनि';
-  else if (k === 58) karana = 'चतुष्पाद';
-  else if (k >= 59)  karana = 'नाग';
-  else karana = KARAN_MOV[(k - 1) % 7];
-
-  // ── Sunrise / Sunset — NOAA iterative (±1 min) ───────────────────────────
   const vara = now.getDay();
   const lat  = 28.6139, lon = 77.209; // Delhi default
   const yr   = now.getFullYear(), mo = now.getMonth() + 1, da = now.getDate();
@@ -698,6 +625,80 @@ function buildLivePanchang() {
 
   const rise = refine(noon0 - HA0);
   const set  = refine(noon0 + HA0);
+
+  // Udayadi Tithi: compute Moon/Sun positions at sunrise, not at current time
+  const riseHH = Math.floor(rise), riseMM = Math.min(59, Math.round((rise - riseHH) * 60));
+  const sunriseDate = new Date(yr, mo-1, da, riseHH, riseMM, 0, 0);
+  const T    = (toJD(sunriseDate) - 2451545.0) / 36525;
+
+  // Lahiri ayanamsa (Chitrapaksha) — 23°51'11" at J2000, 50.2388"/yr = 1.39552°/century
+  const ay = 23.8531 + T * 1.39552;
+
+  // Sun tropical (Meeus Ch 25)
+  const L0 = norm(280.46646 + 36000.76983*T + 0.0003032*T*T);
+  const M  = norm(357.52911 + 35999.05029*T - 0.0001537*T*T);
+  const C  = (1.914602 - 0.004817*T - 0.000014*T*T)*sinD(M)
+           + (0.019993 - 0.000101*T)*sinD(2*M) + 0.000289*sinD(3*M);
+  const omega = norm(125.04 - 1934.136*T);
+  const sunV  = norm(norm(L0 + C - 0.00569 - 0.00478*sinD(omega)) - ay);
+
+  // Moon tropical (Meeus Ch 22, 27-term series)
+  const Lm = norm(218.3164477 + 481267.88123421*T - 0.0015786*T*T);
+  const Dm = norm(297.8501921 + 445267.1114034 *T - 0.0018819*T*T);
+  const Ms = norm(357.5291092 + 35999.0502909  *T - 0.0001536*T*T);
+  const Mm = norm(134.9633964 + 477198.8675055 *T + 0.0087414*T*T);
+  const F  = norm( 93.2720950 + 483202.0175233 *T - 0.0036539*T*T);
+  const moonV = norm(norm(Lm
+    + 6.288774*sinD(Mm)         + 1.274027*sinD(2*Dm - Mm)
+    + 0.658314*sinD(2*Dm)       + 0.213618*sinD(2*Mm)
+    - 0.185116*sinD(Ms)         - 0.114332*sinD(2*F)
+    + 0.058793*sinD(2*Dm - 2*Mm) + 0.057066*sinD(2*Dm - Ms - Mm)
+    + 0.053322*sinD(2*Dm + Mm)  + 0.045758*sinD(2*Dm - Ms)
+    - 0.040923*sinD(Ms - Mm)    - 0.034720*sinD(Dm)
+    - 0.030383*sinD(Ms + Mm)    + 0.015327*sinD(2*Dm - 2*F)
+    - 0.012528*sinD(Mm + 2*F)   + 0.010980*sinD(Mm - 2*F)
+    + 0.010675*sinD(4*Dm - Mm)  + 0.010034*sinD(3*Mm)
+    + 0.008548*sinD(4*Dm - 2*Mm) - 0.007888*sinD(2*Dm + Ms - Mm)
+    - 0.006766*sinD(2*Dm + Ms)  - 0.005163*sinD(Dm - Mm)
+    + 0.004987*sinD(Dm + Ms)    + 0.004036*sinD(2*Dm - Ms + Mm)
+    + 0.003994*sinD(2*Dm + 2*Mm) + 0.003861*sinD(4*Dm)
+    + 0.003665*sinD(2*Dm - 3*Mm)) - ay);
+
+  // ── Panchang elements ─────────────────────────────────────────────────────
+  // Tithi (0–29) from Moon–Sun elongation at sunrise: every 12° = 1 tithi
+  const elong    = norm(moonV - sunV);
+  const tithiIdx = Math.floor(elong / 12);
+  const paksha   = tithiIdx < 15 ? 'शुक्ल पक्ष' : 'कृष्ण पक्ष';
+  const TITHI30  = [
+    'प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी',
+    'नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','पूर्णिमा',
+    'प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी',
+    'नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी','अमावस्या',
+  ];
+  const tithiName = TITHI30[tithiIdx] || 'प्रतिपदा';
+
+  // Nakshatra (0–26) — Moon sidereal ÷ 13.333°
+  const NAKSHATRAS = ['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु',
+    'पुष्य','आश्लेषा','मघा','पूर्वाफाल्गुनी','उत्तराफाल्गुनी','हस्त','चित्रा','स्वाति',
+    'विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा',
+    'शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
+  const nakshatra = NAKSHATRAS[Math.floor(moonV / (360 / 27)) % 27];
+
+  // Yoga (0–26) — (Sun+Moon) sidereal ÷ 13.333°
+  const YOGAS = ['विष्कुम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा',
+    'धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि',
+    'व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','इन्द्र','वैधृति'];
+  const yogaName = YOGAS[Math.floor(norm(sunV + moonV) / (360 / 27)) % 27];
+
+  // Karana — proper 60-karana Vedic sequence
+  const KARAN_MOV = ['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि'];
+  const k = Math.floor(elong / 6);
+  let karana;
+  if (k === 0) karana = 'किंस्तुघ्न';
+  else if (k === 57) karana = 'शकुनि';
+  else if (k === 58) karana = 'चतुष्पाद';
+  else if (k >= 59)  karana = 'नाग';
+  else karana = KARAN_MOV[(k - 1) % 7];
 
   // ── Rahukaal — Drik Panchang slot order (Sun–Sat) ────────────────────────
   const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
