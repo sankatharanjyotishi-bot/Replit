@@ -66,6 +66,24 @@ app.use(
 app.use(express.json({ limit: "64kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
+// ─── Canonical redirects (SEO) ────────────────────────────────────────────────
+app.use((req, res, next) => {
+  const host = req.hostname;
+  const isProd = host === "sankatharan.in" || host === "www.sankatharan.in";
+
+  // 1. Non-www → www (production only, avoids breaking local/Replit dev)
+  if (isProd && host === "sankatharan.in") {
+    return res.redirect(301, `https://www.sankatharan.in${req.originalUrl}`);
+  }
+
+  // 2. /index.html → / (duplicate URL fix — prevents Google indexing both)
+  if (req.path === "/index.html") {
+    return res.redirect(301, "/");
+  }
+
+  next();
+});
+
 // ─── Rate limiters ────────────────────────────────────────────────────────────
 
 // Global: 300 requests per 15 minutes per IP
