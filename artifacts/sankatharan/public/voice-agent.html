@@ -583,9 +583,11 @@ function buildLivePanchang() {
 
   // ── Sunrise first — Udayadi Tithi uses sunrise epoch, not current time ──────
   const now  = new Date();
-  const vara = now.getDay();
   const lat  = 28.6139, lon = 77.209; // Delhi default
-  const yr   = now.getFullYear(), mo = now.getMonth() + 1, da = now.getDate();
+  // Use IST date: UTC+5:30 offset applied to avoid UTC midnight vs IST midnight mismatch
+  const istMs  = now.getTime() + 5.5 * 3600000;
+  const istNow = new Date(istMs);
+  const yr   = istNow.getUTCFullYear(), mo = istNow.getUTCMonth() + 1, da = istNow.getUTCDate();
 
   function sunAt(jd) {
     const T2 = (jd - 2451545.0) / 36525;
@@ -626,10 +628,10 @@ function buildLivePanchang() {
   const rise = refine(noon0 - HA0);
   const set  = refine(noon0 + HA0);
 
-  // Udayadi Tithi: compute Moon/Sun positions at sunrise, not at current time
-  const riseHH = Math.floor(rise), riseMM = Math.min(59, Math.round((rise - riseHH) * 60));
-  const sunriseDate = new Date(yr, mo-1, da, riseHH, riseMM, 0, 0);
-  const T    = (toJD(sunriseDate) - 2451545.0) / 36525;
+  // Udayadi Tithi: compute Moon/Sun positions at sunrise JD, not at current time.
+  // riseJD = jd0 (IST noon JD) + IST offset from noon — no Date object, bypasses UTC ambiguity.
+  const riseJD = jd0 + (rise - 12) / 24;
+  const T    = (riseJD - 2451545.0) / 36525;
 
   // Lahiri ayanamsa (Chitrapaksha) — 23°51'11" at J2000, 50.2388"/yr = 1.39552°/century
   const ay = 23.8531 + T * 1.39552;
@@ -700,6 +702,32 @@ function buildLivePanchang() {
   else if (k >= 59)  karana = 'नाग';
   else karana = KARAN_MOV[(k - 1) % 7];
 
+  // Next karana (wraps through 60-karana cycle)
+  const kNext = k + 1;
+  let nextKarana;
+  if (kNext === 0 || kNext > 60) nextKarana = 'किंस्तुघ्न';
+  else if (kNext === 57) nextKarana = 'शकुनि';
+  else if (kNext === 58) nextKarana = 'चतुष्पाद';
+  else if (kNext >= 59)  nextKarana = 'नाग';
+  else nextKarana = KARAN_MOV[(kNext - 1) % 7];
+
+  // Vara from IST calendar date — istNow has time-shifted to represent IST as UTC
+  const vara = istNow.getUTCDay();
+
+  // ── End-time helpers (mean angular rates) ────────────────────────────────
+  const hoursToNext = (angle, step, rate) => (step - (angle % step)) / rate * 24;
+  const yogaAngle = norm(sunV + moonV);
+  const nkEndH    = hoursToNext(moonV,     360 / 27, 13.18);
+  const yogaEndH  = hoursToNext(yogaAngle, 360 / 27, 14.17);
+  const karanEndH = hoursToNext(elong,     6,        12.19);
+
+  const NAKS2 = NAKSHATRAS;
+  const YOGS2 = YOGAS;
+  const nakshIdx = Math.floor(moonV / (360 / 27)) % 27;
+  const yogaIdx  = Math.floor(yogaAngle / (360 / 27)) % 27;
+  const nextNaksh = NAKS2[(nakshIdx + 1) % 27];
+  const nextYoga  = YOGS2[(yogaIdx  + 1) % 27];
+
   // ── Rahukaal — Drik Panchang slot order (Sun–Sat) ────────────────────────
   const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
   const slot      = (set - rise) / 8;
@@ -715,17 +743,21 @@ function buildLivePanchang() {
   const varaNames   = ['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
   const varaDeities = ['सूर्य','चंद्र','मंगल','बुध','बृहस्पति','शुक्र','शनि'];
   const fmt = h => {
-    const hrs  = Math.floor(h), mins = Math.round((h - hrs) * 60);
-    return `${String(hrs).padStart(2,'0')}:${String(mins < 60 ? mins : 0).padStart(2,'0')}`;
+    const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+    const ampm = hh >= 12 ? 'PM' : 'AM';
+    const h12 = hh % 12 || 12;
+    return `${String(h12).padStart(2,'0')}:${String(mm < 60 ? mm : 0).padStart(2,'0')} ${ampm}`;
   };
-  const dateStr = now.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  const dateStr = istNow.toLocaleDateString('hi-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const abNote  = vara === 3 ? ' (बुधवार — वर्जित)' : '';
 
   return [
     `📅 आज: ${dateStr} (${varaNames[vara]}) — देवता: ${varaDeities[vara]}`,
-    `🌙 तिथि: ${paksha} ${tithiName} | नक्षत्र: ${nakshatra}`,
-    `🔯 योग: ${yogaName} | करण: ${karana}`,
+    `🌙 तिथि: ${paksha} ${tithiName}`,
     `🌅 सूर्योदय: ${fmt(rise)} | सूर्यास्त: ${fmt(set)}`,
+    `🌙 नक्षत्र: ${nakshatra} (${fmt(rise + nkEndH)} तक), तत्पश्चात ${nextNaksh}`,
+    `🛸 योग: ${yogaName} (${fmt(rise + yogaEndH)} तक), तत्पश्चात ${nextYoga}`,
+    `🔵 करण: ${karana} (${fmt(rise + karanEndH)} तक), तत्पश्चात ${nextKarana}`,
     `⛔ राहुकाल: ${fmt(rahuStart)}–${fmt(rahuStart + slot)} (इस समय शुभ कार्य न करें)`,
     `✨ अभिजित मुहूर्त: ${fmt(abStart)}–${fmt(abEnd)}${abNote} (सर्वश्रेष्ठ शुभ समय)`,
   ].join('\n');

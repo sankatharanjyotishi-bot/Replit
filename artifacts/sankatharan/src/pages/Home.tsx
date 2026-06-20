@@ -141,16 +141,21 @@ function _moonAge(date: Date) {
 }
 
 function _toJD(d: Date) {
-  const y = d.getFullYear(), m = d.getMonth()+1, day = d.getDate();
-  const h = d.getHours() + d.getMinutes()/60;
-  const a = Math.floor((14-m)/12), Y = y+4800-a, M = m+12*a-3;
-  return day + Math.floor((153*M+2)/5) + 365*Y + Math.floor(Y/4) - Math.floor(Y/100) + Math.floor(Y/400) - 32045 + (h-12)/24;
+  // Always UT-based — avoids local-timezone offset corrupting Julian Date
+  return d.getTime() / 86400000 + 2440587.5;
 }
-function _calcPanchang(date: Date) {
+// Hours until the next boundary of a cyclic angle (used for end-time estimates)
+function _hoursToNext(angle: number, step: number, ratePerDay: number): number {
+  const rem = angle % step;
+  return (step - rem) / ratePerDay * 24;
+}
+// jd = JD of the epoch for astronomical elements (sunrise JD, IST-aware)
+// calDate = IST calendar date (today) — used for Vikram Samvat only
+function _calcPanchang(jd: number, calDate: Date) {
   const D2R = Math.PI / 180;
   const sinD = (d: number) => Math.sin(d * D2R);
   const norm = (x: number) => ((x % 360) + 360) % 360;
-  const T = (_toJD(date) - 2451545.0) / 36525;
+  const T = (jd - 2451545.0) / 36525;
 
   // Lahiri ayanamsa (Chitrapaksha) — 23°51'11" at J2000, 50.2388"/yr = 1.39552°/century
   const ay = 23.8531 + T * 1.39552;
@@ -193,9 +198,16 @@ function _calcPanchang(date: Date) {
 
   // Nakshatra (0–26) — Moon sidereal ÷ 13.333°
   const nakshatraIdx = Math.floor(moonV / (360 / 27));
-
+  const yogaAngle = norm(sunV + moonV);
   // Yoga (0–26) — (Sun+Moon) sidereal ÷ 13.333°
-  const yogaIdx = Math.floor(norm(sunV + moonV) / (360 / 27));
+  const yogaIdx = Math.floor(yogaAngle / (360 / 27));
+
+  // End-times from sunrise (mean rates: nk=13.18°/day, yoga=14.17°/day, karana=12.19°/day)
+  const nkEndH    = _hoursToNext(moonV,      360 / 27, 13.18);
+  const yogaEndH  = _hoursToNext(yogaAngle,  360 / 27, 14.17);
+  const karanEndH = _hoursToNext(elong,      6,        12.19);
+  const nextNakshIdx = (nakshatraIdx + 1) % 27;
+  const nextYogaIdx  = (yogaIdx + 1) % 27;
 
   // Karana — proper 60-karana Vedic sequence (7 movable × 8 + 4 fixed)
   const _MOV = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि"];
@@ -207,12 +219,25 @@ function _calcPanchang(date: Date) {
   else if (k >= 59)  { karanName = "नाग";          karanIdx = 9;  }
   else               { karanIdx = (k - 1) % 7; karanName = _MOV[karanIdx]; }
 
+  // Next karana name (wraps through 60-karana sequence)
+  const kNext = k + 1;
+  let nextKaranName: string;
+  if (kNext === 0 || kNext > 60)   nextKaranName = "किंस्तुघ्न";
+  else if (kNext === 57) nextKaranName = "शकुनि";
+  else if (kNext === 58) nextKaranName = "चतुष्पद";
+  else if (kNext >= 59)  nextKaranName = "नाग";
+  else                   nextKaranName = _MOV[(kNext - 1) % 7];
+
   // Lunar month from Sun's sidereal rashi (Amanta system)
   const lunarMonthIdx = Math.floor(sunV / 30) % 12;
 
   // Vikram Samvat — +57 after Chaitra Shukla Pratipada (~Mar 20), +56 before
-  const mo = date.getMonth() + 1, da = date.getDate();
-  const vikramYear = date.getFullYear() + ((mo < 3 || (mo === 3 && da < 20)) ? 56 : 57);
+  // Uses IST calendar date passed by caller (not derived from jd) to avoid UTC date shift
+  const mo = calDate.getMonth() + 1, da = calDate.getDate();
+  const vikramYear = calDate.getFullYear() + ((mo < 3 || (mo === 3 && da < 20)) ? 56 : 57);
+
+  // Vara from IST calendar date (browser always runs in user's local TZ = IST for India)
+  const vara = calDate.getDay();
 
   return {
     tithi: _TITHI_LIST[tithiIdx],
@@ -222,7 +247,11 @@ function _calcPanchang(date: Date) {
     nakshatra: _NAKSH[nakshatraIdx],
     yoga: _YOGA[yogaIdx],
     karan: karanName,
-    vara: date.getDay(),
+    vara,
+    nkEndH, yogaEndH, karanEndH,
+    nextNaksh: _NAKSH[nextNakshIdx],
+    nextYoga:  _YOGA[nextYogaIdx],
+    nextKaran: nextKaranName,
     tithiIdx, nakshatraIdx, yogaIdx, karanIdx, lunarMonthIdx, isShukla,
   };
 }
@@ -277,7 +306,10 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
 
   const rise = refine(noon0 - HA0);
   const set  = refine(noon0 + HA0);
-  return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60) };
+  // riseJD: JD of sunrise — derived from jd0 (IST noon) + IST offset, no Date object needed
+  // This is the correct astronomical epoch for sunrise, bypassing UTC timezone ambiguity
+  const riseJD = jd0 + (rise - 12) / 24;
+  return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60), riseJD };
 }
 function _shubhMuhurat(vara: number, riseMin: number, setMin: number) {
   const noonBase = Math.floor((riseMin + setMin) / 2);
@@ -524,10 +556,8 @@ export default function Home() {
     const today  = new Date();
     // Compute sunrise first — Udayadi Tithi: panchang elements at sunrise, not now
     const sun    = _sunTimes(today);
-    const riseHH = Math.floor(sun.rise);
-    const riseMM = Math.min(59, Math.round((sun.rise - riseHH) * 60));
-    const sunriseDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), riseHH, riseMM, 0, 0);
-    const p      = _calcPanchang(sunriseDate);
+    // Use riseJD directly — bypasses UTC/IST timezone ambiguity completely
+    const p      = _calcPanchang(sun.riseJD, today);
     const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin);
     // Dynamic rahukaal from actual sunrise/sunset (Drik Panchang slot order: Sun–Sat)
     const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
@@ -1207,12 +1237,28 @@ export default function Home() {
         {/* 7. Panchang Section — memoized, refreshes at midnight via todayKey */}
         {(() => {
           const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive } = panchangData;
-          const _rows = [
+          // End-times in IST = sunrise + hours-until-boundary
+          const _nkEnd    = _sun.rise + _p.nkEndH;
+          const _yogaEnd  = _sun.rise + _p.yogaEndH;
+          const _karanEnd = _sun.rise + _p.karanEndH;
+          const _rows: Array<{ icon: string; label: string; value: string; sub?: string }> = [
             { icon: "🌅", label: t("panchang.sunrise"),   value: _fmtAMPM(_sun.rise) },
             { icon: "🌇", label: t("panchang.sunset"),    value: _fmtAMPM(_sun.set)  },
-            { icon: "🌙", label: t("panchang.nakshatra"), value: ld.NAKSH[_p.nakshatraIdx] },
-            { icon: "🪐", label: t("panchang.yoga"),      value: ld.YOGA[_p.yogaIdx]       },
-            { icon: "🌀", label: t("panchang.karan"),     value: ld.KARAN[_p.karanIdx]     },
+            {
+              icon: "🌙", label: t("panchang.nakshatra"),
+              value: `${ld.NAKSH[_p.nakshatraIdx]} (${_fmtAMPM(_nkEnd)} तक)`,
+              sub:   `तत्पश्चात ${_p.nextNaksh}`,
+            },
+            {
+              icon: "🪐", label: t("panchang.yoga"),
+              value: `${ld.YOGA[_p.yogaIdx]} (${_fmtAMPM(_yogaEnd)} तक)`,
+              sub:   `तत्पश्चात ${_p.nextYoga}`,
+            },
+            {
+              icon: "🌀", label: t("panchang.karan"),
+              value: `${ld.KARAN[_p.karanIdx]} (${_fmtAMPM(_karanEnd)} तक)`,
+              sub:   `तत्पश्चात ${_p.nextKaran}`,
+            },
           ];
           return (
             <section ref={addToRefs} className="px-4 mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
@@ -1248,7 +1294,10 @@ export default function Home() {
                         <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
                         <span className="hindi-body text-sm text-gray-600">{row.label}</span>
                       </div>
-                      <span className="hindi-body text-sm font-semibold" style={{ color: "#C2410C" }}>{row.value}</span>
+                      <div className="text-right">
+                        <span className="hindi-body text-sm font-semibold" style={{ color: "#C2410C" }}>{row.value}</span>
+                        {row.sub && <p className="hindi-body text-xs text-orange-500 mt-0.5">{row.sub}</p>}
+                      </div>
                     </div>
                   ))}
                 </div>
