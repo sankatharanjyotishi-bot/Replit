@@ -147,43 +147,137 @@ function _toJD(d: Date) {
   return day + Math.floor((153*M+2)/5) + 365*Y + Math.floor(Y/4) - Math.floor(Y/100) + Math.floor(Y/400) - 32045 + (h-12)/24;
 }
 function _calcPanchang(date: Date) {
-  const D = _toJD(date) - 2451545.0, T = D/36525;
-  const ayanamsha = 23.85 + T*50.3/3600;
-  const g = (357.529 + 0.98560028*D) % 360;
-  const q = (280.459 + 0.98564736*D) % 360;
-  const sunTrop = (q + 1.915*Math.sin(g*Math.PI/180) + 0.020*Math.sin(2*g*Math.PI/180)) % 360;
-  const sunV = ((sunTrop - ayanamsha) % 360 + 360) % 360;
-  const mML = (218.316 + 13.176396*D) % 360;
-  const mMA = (134.963 + 13.064993*D) % 360;
-  const mEv = 1.274*Math.sin((2*(mML-sunTrop)-mMA)*Math.PI/180);
-  const moonV = (((mML + 6.289*Math.sin(mMA*Math.PI/180) + mEv) % 360) - ayanamsha + 360) % 360;
-  const moonAge = _moonAge(date);
-  const isShukla = moonAge < 15;
-  const tithiIdx = Math.min(Math.floor(moonAge), 29);
-  const nakshatraIdx = Math.floor(moonV/(360/27));
-  const yogaIdx = Math.floor(((sunV+moonV)%360)/(360/27));
-  const karanIdx = Math.floor(moonAge*2) % 11;
-  const lunarMonthIdx = date.getMonth();
+  const D2R = Math.PI / 180;
+  const sinD = (d: number) => Math.sin(d * D2R);
+  const norm = (x: number) => ((x % 360) + 360) % 360;
+  const T = (_toJD(date) - 2451545.0) / 36525;
+
+  // Lahiri ayanamsa (Chitrapaksha) — 23°51'11" at J2000, 50.2388"/yr = 1.39552°/century
+  const ay = 23.8531 + T * 1.39552;
+
+  // Sun tropical longitude (Meeus Ch 25, 3-term equation of center)
+  const L0 = norm(280.46646 + 36000.76983*T + 0.0003032*T*T);
+  const M  = norm(357.52911 + 35999.05029*T - 0.0001537*T*T);
+  const C  = (1.914602 - 0.004817*T - 0.000014*T*T)*sinD(M)
+           + (0.019993 - 0.000101*T)*sinD(2*M)
+           + 0.000289*sinD(3*M);
+  const omega = norm(125.04 - 1934.136*T);
+  const sunV  = norm(norm(L0 + C - 0.00569 - 0.00478*sinD(omega)) - ay);
+
+  // Moon tropical longitude (Meeus Ch 22, 27-term series)
+  const Lm = norm(218.3164477 + 481267.88123421*T - 0.0015786*T*T);
+  const Dm = norm(297.8501921 + 445267.1114034 *T - 0.0018819*T*T);
+  const Ms = norm(357.5291092 + 35999.0502909  *T - 0.0001536*T*T);
+  const Mm = norm(134.9633964 + 477198.8675055 *T + 0.0087414*T*T);
+  const F  = norm( 93.2720950 + 483202.0175233 *T - 0.0036539*T*T);
+  const moonV = norm(norm(Lm
+    + 6.288774*sinD(Mm)         + 1.274027*sinD(2*Dm-Mm)
+    + 0.658314*sinD(2*Dm)       + 0.213618*sinD(2*Mm)
+    - 0.185116*sinD(Ms)         - 0.114332*sinD(2*F)
+    + 0.058793*sinD(2*Dm-2*Mm)  + 0.057066*sinD(2*Dm-Ms-Mm)
+    + 0.053322*sinD(2*Dm+Mm)    + 0.045758*sinD(2*Dm-Ms)
+    - 0.040923*sinD(Ms-Mm)      - 0.034720*sinD(Dm)
+    - 0.030383*sinD(Ms+Mm)      + 0.015327*sinD(2*Dm-2*F)
+    - 0.012528*sinD(Mm+2*F)     + 0.010980*sinD(Mm-2*F)
+    + 0.010675*sinD(4*Dm-Mm)    + 0.010034*sinD(3*Mm)
+    + 0.008548*sinD(4*Dm-2*Mm)  - 0.007888*sinD(2*Dm+Ms-Mm)
+    - 0.006766*sinD(2*Dm+Ms)    - 0.005163*sinD(Dm-Mm)
+    + 0.004987*sinD(Dm+Ms)      + 0.004036*sinD(2*Dm-Ms+Mm)
+    + 0.003994*sinD(2*Dm+2*Mm)  + 0.003861*sinD(4*Dm)
+    + 0.003665*sinD(2*Dm-3*Mm)) - ay);
+
+  // Tithi (0–29) from Moon–Sun elongation: every 12° = 1 tithi
+  const elong = norm(moonV - sunV);
+  const tithiIdx = Math.floor(elong / 12);
+  const isShukla = tithiIdx < 15;
+
+  // Nakshatra (0–26) — Moon sidereal ÷ 13.333°
+  const nakshatraIdx = Math.floor(moonV / (360 / 27));
+
+  // Yoga (0–26) — (Sun+Moon) sidereal ÷ 13.333°
+  const yogaIdx = Math.floor(norm(sunV + moonV) / (360 / 27));
+
+  // Karana — proper 60-karana Vedic sequence (7 movable × 8 + 4 fixed)
+  const _MOV = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि"];
+  const k = Math.floor(elong / 6);
+  let karanName: string, karanIdx: number;
+  if (k === 0)       { karanName = "किंस्तुघ्न"; karanIdx = 10; }
+  else if (k === 57) { karanName = "शकुनि";       karanIdx = 7;  }
+  else if (k === 58) { karanName = "चतुष्पद";     karanIdx = 8;  }
+  else if (k >= 59)  { karanName = "नाग";          karanIdx = 9;  }
+  else               { karanIdx = (k - 1) % 7; karanName = _MOV[karanIdx]; }
+
+  // Lunar month from Sun's sidereal rashi (Amanta system)
+  const lunarMonthIdx = Math.floor(sunV / 30) % 12;
+
+  // Vikram Samvat — +57 after Chaitra Shukla Pratipada (~Mar 20), +56 before
+  const mo = date.getMonth() + 1, da = date.getDate();
+  const vikramYear = date.getFullYear() + ((mo < 3 || (mo === 3 && da < 20)) ? 56 : 57);
+
   return {
     tithi: _TITHI_LIST[tithiIdx],
     paksha: isShukla ? "शुक्ल" : "कृष्ण",
     lunarMonth: _LUNAR_MONTHS[lunarMonthIdx],
-    vikramSamvat: _toHindi(date.getFullYear() + 57),
+    vikramSamvat: _toHindi(vikramYear),
     nakshatra: _NAKSH[nakshatraIdx],
     yoga: _YOGA[yogaIdx],
-    karan: _KARAN[karanIdx],
+    karan: karanName,
     vara: date.getDay(),
     tithiIdx, nakshatraIdx, yogaIdx, karanIdx, lunarMonthIdx, isShukla,
   };
 }
-function _sunTimes(date: Date) {
-  // Lookup-based for North India — more accurate than pure formula
-  const baseSunrise = [435,418,388,355,330,322,330,345,362,378,400,425];
-  const baseSunset  = [1050,1080,1105,1130,1155,1162,1158,1140,1110,1075,1045,1038];
-  const v = Math.sin((date.getDate()-15)*Math.PI/15)*8;
-  const rm = baseSunrise[date.getMonth()] + v;
-  const sm = baseSunset[date.getMonth()] + v;
-  return { rise: rm/60, set: sm/60, riseMin: Math.round(rm), setMin: Math.round(sm) };
+function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
+  // NOAA iterative method — accurate to ±1 min for Indian latitudes
+  const D2R = Math.PI / 180;
+  const sinD = (d: number) => Math.sin(d * D2R);
+  const cosD = (d: number) => Math.cos(d * D2R);
+  const norm = (x: number) => ((x % 360) + 360) % 360;
+  const yr = date.getFullYear(), mo = date.getMonth() + 1, da = date.getDate();
+
+  function sunAt(jd: number) {
+    const T = (jd - 2451545.0) / 36525;
+    const L0 = norm(280.46646 + 36000.76983*T + 0.0003032*T*T);
+    const M  = norm(357.52911 + 35999.05029*T - 0.0001537*T*T);
+    const C  = (1.914602 - 0.004817*T - 0.000014*T*T)*sinD(M)
+             + (0.019993 - 0.000101*T)*sinD(2*M) + 0.000289*sinD(3*M);
+    const omega = norm(125.04 - 1934.136*T);
+    const lam  = norm(L0 + C - 0.00569 - 0.00478*sinD(omega));
+    const eps0 = 23.439291111 - 0.013004167*T - 1.64e-7*T*T;
+    const eps  = (eps0 + 0.00256 * cosD(omega)) * D2R;
+    const dec  = Math.asin(Math.sin(eps) * sinD(lam));
+    const e    = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
+    const ytmp = Math.tan(eps / 2) ** 2;
+    const L0r  = L0 * D2R, Mr = M * D2R;
+    const eotH = (4 / 60) * (180 / Math.PI) * (
+      ytmp * Math.sin(2 * L0r) - 2 * e * Math.sin(Mr)
+      + 4 * e * ytmp * Math.sin(Mr) * Math.cos(2 * L0r)
+      - 0.5 * ytmp * ytmp * Math.sin(4 * L0r)
+      - 1.25 * e * e * Math.sin(2 * Mr));
+    return { dec, eotH };
+  }
+
+  const jd0   = _toJD(new Date(yr, mo - 1, da, 12, 0, 0)) - 5.5 / 24;
+  const s0    = sunAt(jd0);
+  const noon0 = 12.0 + (82.5 - lon) / 15 - s0.eotH;
+  const latR  = lat * D2R;
+  const cosHA0 = (cosD(90.8333) - Math.sin(latR) * Math.sin(s0.dec))
+                 / (Math.cos(latR) * Math.cos(s0.dec));
+  const HA0 = Math.acos(Math.max(-1, Math.min(1, cosHA0))) / D2R / 15;
+
+  function refine(istH: number) {
+    const utcH = istH - 5.5;
+    const jdR  = _toJD(new Date(yr, mo - 1, da, Math.floor(utcH), Math.round((utcH % 1) * 60), 0));
+    const s    = sunAt(jdR);
+    const noon = 12.0 + (82.5 - lon) / 15 - s.eotH;
+    const cosHA = (cosD(90.8333) - Math.sin(latR) * Math.sin(s.dec))
+                  / (Math.cos(latR) * Math.cos(s.dec));
+    if (Math.abs(cosHA) > 1) return istH;
+    return noon + (istH < 12 ? -1 : 1) * Math.acos(cosHA) / D2R / 15;
+  }
+
+  const rise = refine(noon0 - HA0);
+  const set  = refine(noon0 + HA0);
+  return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60) };
 }
 function _shubhMuhurat(vara: number, riseMin: number, setMin: number) {
   const noonBase = Math.floor((riseMin + setMin) / 2);
@@ -431,14 +525,14 @@ export default function Home() {
     const p      = _calcPanchang(today);
     const sun    = _sunTimes(today);
     const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin);
-    const rk     = _RAHU_IST[p.vara];
-    const nowH   = today.getHours() + today.getMinutes() / 60;
-    const parseH = (t: string) => {
-      const [time, ap] = t.split(" ");
-      const [hh, mm] = time.split(":").map(Number);
-      return (hh % 12) + (ap === "PM" ? 12 : 0) + mm / 60;
-    };
-    return { today, p, sun, shubh, rk, rkActive: nowH >= parseH(rk.s) && nowH < parseH(rk.e) };
+    // Dynamic rahukaal from actual sunrise/sunset (Drik Panchang slot order: Sun–Sat)
+    const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
+    const rahuSlot  = (sun.set - sun.rise) / 8;
+    const rahuStart = sun.rise + (rahuOffsets[p.vara] - 1) * rahuSlot;
+    const rahuEnd   = rahuStart + rahuSlot;
+    const rk = { s: _fmtAMPM(rahuStart), e: _fmtAMPM(rahuEnd) };
+    const nowH = today.getHours() + today.getMinutes() / 60;
+    return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd };
   }, [todayKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there

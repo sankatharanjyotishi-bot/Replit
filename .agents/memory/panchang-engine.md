@@ -1,77 +1,102 @@
 ---
 name: Panchang engine
-description: Astronomy core, muhurta calculations, inauspicious yoga detection, and Indian National Panchang methodology in Panchang.tsx
+description: Astronomy core, muhurta calculations, inauspicious yoga detection, and Indian National Panchang methodology — three implementations must stay in sync.
 ---
+
+## THREE implementations — all must use the same formulas
+
+1. `artifacts/sankatharan/src/pages/Panchang.tsx` — reference (most complete)
+2. `artifacts/sankatharan/src/pages/Home.tsx` — `_calcPanchang()` + `_sunTimes()` (summary card)
+3. `artifacts/sankatharan/public/voice-agent.html` — `buildLivePanchang()` (JS, not TS)
+
+**Why:** Users compare values across screens. If implementations diverge they will see different tithis/nakshatras on the home card vs the full panchang page.
 
 ## Astronomy Core (Rashtriya Panchang / Drik Siddhanta)
 
-Implemented in `artifacts/sankatharan/src/pages/Panchang.tsx`.
-
 ### Lahiri Ayanamsa
-`_ayanamsa(T) = 23.8531 + T * 1.39552` where T = Julian centuries from J2000.
+`ay = 23.8531 + T * 1.39552` where T = Julian centuries from J2000.
 - J2000 epoch: 23°51'11" = 23.8531°
-- Rate: 50.2388"/yr = 1.39552°/century
+- Rate: 50.2388"/yr = **1.39552°/century** — NOT 50.3/3600 (that was 100× too small; was the bug in Home.tsx)
 - Official for Rashtriya Panchang (India Meteorological Department)
 
 ### Sun Longitude (±0.01°)
-`_sunTropical(T)` — Meeus Astronomical Algorithms Ch 25, full apparent longitude formula with L0, M, equation of center C (3 terms), nutation omega correction.
+Meeus Astronomical Algorithms Ch 25: L0, M, equation of center C (3 terms), nutation omega correction.
+`sunV = norm(norm(L0 + C - 0.00569 - 0.00478*sinD(omega)) - ay)`
 
 ### Moon Longitude (±0.1°)
-`_moonTropical(T)` — Meeus Ch 22, 27-term series using Lm, Dm (mean elongation), Ms (sun anomaly), Mm (moon anomaly), F (arg of latitude).
+Meeus Ch 22, **27-term series** using Lm, Dm, Ms, Mm, F.
+`moonV = norm(norm(Lm + [27 perturbation terms]) - ay)`
+**Do NOT use 2-term or mean-longitude formulas** — they give wrong nakshatra near boundaries.
 
 ### Sidereal Conversion
-Both Sun and Moon: `sidereal = _norm(tropical - _ayanamsa(T))`
+Both Sun and Moon: `sidereal = norm(tropical - ay)`
 
-### End Times
-- Tithi end: `_hoursToNext(elongation, 12, 12.19)` — elongation rate ~12.19°/day
-- Nakshatra end: `_hoursToNext(moonV, 360/27, 13.18)` — moon rate ~13.18°/day
-- Yoga end: `_hoursToNext(yogaAngle, 360/27, 14.17)` — sun+moon rate ~14.17°/day
+### Tithi
+`elong = norm(moonV - sunV)` then `tithiIdx = floor(elong / 12)` (0–29).
+**Do NOT use synodic moonAge** — elongation is the Drik Panchang method.
 
-### Karana (corrected sequence)
-`_karanaName(elong)` — proper 60-karana Vedic sequence:
-- k=0: Kimstughna (fixed, Shukla Pratipada 1st half)
-- k=1..56: 7 movable repeating 8 times: `_KARAN_MOV[(k-1)%7]` = [Bav, Balav, Kaulav, Taitil, Gar, Vanij, Vishti]
+### Nakshatra
+`nkIdx = floor(moonV / (360/27))` using **sidereal** moonV. Never use tropical longitude.
+
+### Yoga
+`yogaIdx = floor(norm(sunV + moonV) / (360/27))`
+
+### Karana — proper 60-karana Vedic sequence
+`k = floor(elong / 6)`
+- k=0: Kimstughna (fixed)
+- k=1..56: `_KARAN_MOV[(k-1)%7]` = [Bav, Balav, Kaulav, Taitil, Gar, Vanij, Vishti]
 - k=57: Shakuni, k=58: Chatushpad, k=59: Naga (fixed)
+**Do NOT use `% 11`** — that cycles wrong and loses the fixed-karana positions.
 
 ### Tithi Names (30-entry array)
-`_TITHI30[0..29]` — index 14 = Purnima, index 29 = Amavasya (avoids wrong "Purnima" display when tithiIdx=29, which old `TITHI[idx%15]` gave).
+`_TITHI30[0..29]` — index 14 = Purnima, index 29 = Amavasya.
 
 ### Vikram Samvat
-`_vikramSamvat(date) = year + (before Mar 20 ? 56 : 57)`
-**Why:** The +57 is only valid after Chaitra Shukla Pratipada (~Mar 20). Jan-Mar gives +56.
+`year + (before Mar 20 ? 56 : 57)`
+**Why:** The +57 is only valid after Chaitra Shukla Pratipada (~Mar 20). Jan-Mar gives +56. Home.tsx was always +57.
 
 ### Shaka Samvat
-`_shakaSamvat(date) = year - (before Mar 22 ? 79 : 78)`
+`year - (before Mar 22 ? 79 : 78)`
 
-## Sunrise/Sunset — NOAA method (getSunriseSunset)
+### Lunar Month
+`lunarMonthIdx = floor(sunV / 30) % 12` (Amanta system, from Sun's sidereal rashi).
+**Not** `date.getMonth()` — gregorian month doesn't map to lunar month.
+
+## Sunrise/Sunset — NOAA iterative method
 Full NOAA algorithm with equation of time (EoT) + atmospheric refraction (zenith = 90.8333°).
 Accuracy: ±1 min for Indian latitudes.
 IST solar noon = `12.0 + (82.5 - lon) / 15 - eotH` (82.5°E = IST standard meridian).
-Two-pass iteration (refine sunrise and sunset separately using their actual solar declination).
+Two-pass iteration: refine rise and set each using their actual solar declination.
+Default location: Delhi (28.6139°N, 77.209°E).
+**Do NOT use lookup tables** — they ignore location and have ±5-10 min error in summer.
 
-## Geolocation
-Component uses `navigator.geolocation.getCurrentPosition` on mount; defaults to Delhi (28.6139°N, 77.209°E).
-`loc` state passed to all `getSunriseSunset` calls including the 7-day weekly tab.
+## Rahukaal — Drik Panchang slot order
+`offsets = [8, 2, 7, 5, 6, 4, 3]` for Sun–Sat (1-indexed slot out of 8 equal day divisions).
+`rahuStart = rise + (offsets[vara] - 1) * slot` where `slot = (set - rise) / 8`.
+**Always compute dynamically from sunrise/sunset** — fixed IST strings drift in summer.
+The old voice-agent.html had `[7,1,6,4,5,3,2]` (each value off by 1 — wrong for all weekdays).
 
-## Muhurta formulas
+## Yamaghanta
+`offsets = [5, 4, 3, 2, 1, 7, 6]` for Sun–Sat.
+
+## Gulik Kaal
+`offsets = [7, 6, 5, 4, 3, 2, 1]` for Sun–Sat.
+
+## Muhurta formulas (Panchang.tsx)
 - Day divided into 15 equal muhurtas: `muhurtaLen = (set - rise) / 15`
 - Solar noon: `noon = (rise + set) / 2`
 - **Brahma muhurta**: `rise - 1.6h` to `rise - 0.8h`
 - **Abhijit muhurta**: `noon ± muhurtaLen/2`. **Excluded on Wednesday (vara === 3)**.
 - **Vijay muhurta**: `noon + muhurtaLen` to `noon + 2*muhurtaLen`
 - **Godhuli**: `set ± 18 min`
-- Rahukaal / Yamaghanta / Gulik use 8-slot system `(set-rise)/8`.
 
-## Inauspicious yogas
+## Inauspicious yogas (Panchang.tsx only)
 
 ### Bhadra (Vishti Karana)
-`isBhadra(elongation)`: karana index `k = floor(elongation/6)`. k=0 or k>=57 → fixed karanas (not Vishti). Otherwise Vishti when `(k-1) % 7 === 6`.
-End time: `bhadraEndsInHours = (nextBoundary - elongation) / 12.19 * 24`.
+`isBhadra(elongation)`: k=0 or k>=57 → not Vishti. Otherwise Vishti when `(k-1) % 7 === 6`.
 
 ### Vishaghati
-Each nakshatra has a 24-min "poison ghati" at fixed ghati position. `VISHA_GHATI[27]` indexed by nakshatra 0=Ashwini.
-Detection: `ghati = floor((moonV % nkSize) / nkSize * 60) + 1; isActive = ghati === VISHA_GHATI[nkIdx]`.
+`VISHA_GHATI[27]` indexed by nakshatra 0=Ashwini. Ghati = floor((moonV % nkSize) / nkSize * 60) + 1.
 
 ### Dur Muhurta
-Weekday-specific inauspicious muhurta numbers (1-indexed within 15 day muhurtas):
-Sun:[5], Mon:[7,8], Tue:[6,7], Wed:[3], Thu:[6], Fri:[10,11], Sat:[6].
+Sun:[5], Mon:[7,8], Tue:[6,7], Wed:[3], Thu:[6], Fri:[10,11], Sat:[6] (1-indexed within 15 muhurtas).
