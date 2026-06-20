@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -336,7 +336,6 @@ export default function Home() {
   const [astroFilter, setAstroFilter] = useState("सभी");
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
-  const [heroScrollY, setHeroScrollY] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
@@ -345,12 +344,6 @@ export default function Home() {
   const ld = getLangData(i18nInst.language);
   const { isDark, toggle: toggleDark } = useDarkMode();
 
-  // Parallax scroll listener — drives hero OM watermark
-  useEffect(() => {
-    const onScroll = () => setHeroScrollY(window.scrollY);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const { progress: ptrProgress, triggered: ptrTriggered } = usePullToRefresh({
     onRefresh: () => setTodayKey(new Date().toDateString()),
@@ -398,10 +391,10 @@ export default function Home() {
   }, [chatOpen]);
 
 
-  // Live tickers: rahukaal HH:MM:SS (1 s) + concurrent users (30 s)
+  // Live tickers: rahukaal (60 s) + concurrent users (60 s)
   useEffect(() => {
-    const rahuId  = setInterval(() => { setRahuLabel(_rahuLabel()); setEkadashiLabel(_ekadashiLabel()); }, 1_000);
-    const usersId = setInterval(() => setLiveUsers(_liveUsers()), 30_000);
+    const rahuId  = setInterval(() => { setRahuLabel(_rahuLabel()); setEkadashiLabel(_ekadashiLabel()); }, 60_000);
+    const usersId = setInterval(() => setLiveUsers(_liveUsers()), 60_000);
     return () => { clearInterval(rahuId); clearInterval(usersId); };
   }, []);
 
@@ -430,6 +423,23 @@ export default function Home() {
     }, msToMidnight);
     return () => clearTimeout(tid);
   }, []);
+
+  // ── Memoized panchang data — recomputes only when date changes (midnight) ──
+  const panchangData = useMemo(() => {
+    void todayKey; // dependency — re-runs at midnight
+    const today  = new Date();
+    const p      = _calcPanchang(today);
+    const sun    = _sunTimes(today);
+    const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin);
+    const rk     = _RAHU_IST[p.vara];
+    const nowH   = today.getHours() + today.getMinutes() / 60;
+    const parseH = (t: string) => {
+      const [time, ap] = t.split(" ");
+      const [hh, mm] = time.split(":").map(Number);
+      return (hh % 12) + (ap === "PM" ? 12 : 0) + mm / 60;
+    };
+    return { today, p, sun, shubh, rk, rkActive: nowH >= parseH(rk.s) && nowH < parseH(rk.e) };
+  }, [todayKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there
   useEffect(() => {
@@ -1096,22 +1106,9 @@ export default function Home() {
           )}
         </section>
 
-        {/* 7. Panchang Section — live computed, auto-refreshes at midnight */}
+        {/* 7. Panchang Section — memoized, refreshes at midnight via todayKey */}
         {(() => {
-          void todayKey; // subscribe to midnight refresh
-          const _today = new Date();
-          const _p     = _calcPanchang(_today);
-          const _sun   = _sunTimes(_today);
-          const _shubh = _shubhMuhurat(_p.vara, _sun.riseMin, _sun.setMin);
-          const _rk    = _RAHU_IST[_p.vara];
-          // Check if current time falls in rahukaal or shubh muhurta windows
-          const _nowH  = _today.getHours() + _today.getMinutes()/60;
-          const _parseH = (t: string) => {
-            const [time, ap] = t.split(" ");
-            const [hh, mm] = time.split(":").map(Number);
-            return (hh % 12) + (ap === "PM" ? 12 : 0) + mm/60;
-          };
-          const _rkActive = _nowH >= _parseH(_rk.s) && _nowH < _parseH(_rk.e);
+          const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive } = panchangData;
           const _rows = [
             { icon: "🌅", label: t("panchang.sunrise"),   value: _fmtAMPM(_sun.rise) },
             { icon: "🌇", label: t("panchang.sunset"),    value: _fmtAMPM(_sun.set)  },
