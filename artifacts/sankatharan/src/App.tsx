@@ -83,6 +83,7 @@ const JoinPage             = lazy(() => import("@/pages/JoinPage"));
 const LuckyNumber          = lazy(() => import("@/pages/LuckyNumber"));
 const CelebrityKundli      = lazy(() => import("@/pages/CelebrityKundli"));
 const RamShalaka           = lazy(() => import("@/pages/RamShalaka"));
+const KundaliChart         = lazy(() => import("@/pages/KundaliChart"));
 const BirthPersonality     = lazy(() => import("@/pages/BirthPersonality"));
 const Prediction2026       = lazy(() => import("@/pages/Prediction2026"));
 const SankaTaranChallenge  = lazy(() => import("@/pages/SankaTaranChallenge"));
@@ -100,6 +101,7 @@ const queryClient = new QueryClient();
 // Breadcrumb label map — matches every route registered in Router below
 const BREADCRUMB_LABELS: Record<string, string> = {
   "/free-kundli": "Free कुंडली",
+  "/kundali-chart": "जन्म कुंडली",
   "/rashifal": "राशिफल",
   "/aaj-ka-rashifal": "आज का राशिफल",
   "/panchang": "पंचांग",
@@ -286,6 +288,7 @@ function Router() {
         <Route path="/challenge" component={SankaTaranChallenge} />
         <Route path="/notifications" component={Notifications} />
         <Route path="/ram-shalaka" component={RamShalaka} />
+        <Route path="/kundali-chart" component={KundaliChart} />
         <Route path="/career-astrology" component={CareerAstrology} />
         <Route path="/student-success" component={StudentSuccess} />
         <Route path="/marriage-muhurat-2026" component={MarriageMuhurat2026} />
