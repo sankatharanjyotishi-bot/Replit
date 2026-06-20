@@ -325,6 +325,61 @@ main::-webkit-scrollbar{display:none}
 .conn-dot:nth-child(3){animation:dotBounce .9s .3s ease-in-out infinite}
 @keyframes dotBounce{0%,80%,100%{transform:scale(0.6);opacity:.4}40%{transform:scale(1);opacity:1}}
 .conn-text{font-family:'Noto Serif Devanagari',serif;font-size:13px;color:rgba(251,191,36,0.7)}
+
+/* ── Agent selector ── */
+.agent-cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;padding-top:2px}
+.agent-cards::-webkit-scrollbar{display:none}
+.agent-card{
+  flex-shrink:0;min-width:76px;
+  background:rgba(255,255,255,0.03);
+  border:1.5px solid rgba(255,255,255,0.07);
+  border-radius:14px;padding:10px 10px 9px;
+  cursor:pointer;text-align:center;transition:all .2s;
+}
+.agent-card:hover{background:rgba(127,29,29,0.15);border-color:rgba(185,28,28,0.3)}
+.agent-card.active{
+  background:linear-gradient(135deg,rgba(127,29,29,0.3),rgba(234,88,12,0.15));
+  border-color:rgba(234,88,12,0.5);
+  box-shadow:0 2px 12px rgba(234,88,12,0.15);
+}
+.agent-card-icon{font-size:22px;margin-bottom:4px;line-height:1}
+.agent-card-name{font-family:'Noto Serif Devanagari',serif;font-size:10px;font-weight:700;color:#fde68a;line-height:1.35}
+.agent-card.active .agent-card-name{color:#fb923c}
+
+/* ── Suggestion chips (idle state) ── */
+.sugg-row{
+  display:flex;flex-wrap:wrap;gap:6px;
+  justify-content:center;margin:8px 0 4px;
+  transition:opacity .4s;
+}
+.sugg-row.hidden{opacity:0;pointer-events:none}
+.sugg-chip{
+  background:rgba(127,29,29,0.15);
+  border:1px solid rgba(185,28,28,0.2);
+  border-radius:99px;padding:6px 13px;
+  font-family:'Noto Sans Devanagari',sans-serif;
+  font-size:11px;color:rgba(251,191,36,0.8);
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+  animation:chipFadeIn .5s ease both;
+}
+.sugg-chip:hover{background:rgba(185,28,28,0.3);color:#fde68a;border-color:rgba(234,88,12,0.4);transform:translateY(-1px)}
+@keyframes chipFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Live waveform bars (larger, centered) ── */
+.wave-wrap{
+  display:flex;align-items:center;gap:3px;height:28px;
+  justify-content:center;margin:6px 0;opacity:0;transition:opacity .3s;
+}
+.wave-wrap.show{opacity:1}
+.wbar{width:3px;border-radius:3px;background:linear-gradient(var(--orange),var(--gold))}
+.wbar:nth-child(1){animation:wb .9s .00s ease-in-out infinite}
+.wbar:nth-child(2){animation:wb .7s .10s ease-in-out infinite}
+.wbar:nth-child(3){animation:wb 1.0s .05s ease-in-out infinite}
+.wbar:nth-child(4){animation:wb .8s .15s ease-in-out infinite}
+.wbar:nth-child(5){animation:wb 1.1s .00s ease-in-out infinite}
+.wbar:nth-child(6){animation:wb .7s .20s ease-in-out infinite}
+.wbar:nth-child(7){animation:wb .9s .08s ease-in-out infinite}
+@keyframes wb{0%,100%{height:4px}50%{height:22px}}
 </style>
 </head>
 <body>
@@ -373,12 +428,22 @@ main::-webkit-scrollbar{display:none}
       </div>
     </div>
 
-    <div class="caller-name">AI पंडित जी</div>
+    <div class="caller-name" id="callerNameEl">AI पंडित जी</div>
     <div class="caller-title">🪔 संकटहरण · ज्योतिष · पूजा मार्गदर्शन</div>
 
+    <!-- Live waveform (shown when AI speaking) -->
+    <div class="wave-wrap" id="waveWrap">
+      <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+      <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+      <div class="wbar"></div>
+    </div>
+
     <div class="call-status" id="callStatus">कॉल करने के लिए तैयार</div>
-    <div class="call-hint" id="callHint">हरे बटन को दबाएं</div>
+    <div class="call-hint" id="callHint">नीचे विशेषज्ञ चुनें, फिर हरा बटन दबाएं</div>
     <div class="call-timer" id="callTimer" style="visibility:hidden">00:00</div>
+
+    <!-- Suggestion chips (idle) -->
+    <div class="sugg-row" id="suggRow"></div>
 
     <!-- Controls -->
     <div class="controls">
@@ -428,39 +493,33 @@ main::-webkit-scrollbar{display:none}
     <div class="tx-live" id="txLive"></div>
   </div>
 
-  <!-- ── Quick topics ── -->
-  <div id="topicsSection">
-    <div class="section-hd">विषय चुनें</div>
-    <div class="topics">
-      <button class="topic-btn" onclick="startCallWithTopic('आज का मेरा राशिफल बताएं')">
-        <div class="topic-icon">♈</div>
-        <div class="topic-name">आज का राशिफल</div>
-        <div class="topic-desc">Daily horoscope</div>
+  <!-- ── Agent selector ── -->
+  <div id="agentSelectorSection">
+    <div class="section-hd">विशेषज्ञ चुनें</div>
+    <div class="agent-cards" id="agentCards">
+      <button class="agent-card active" id="agentBtn-default" onclick="switchAgent('default')">
+        <div class="agent-card-icon">🤖</div>
+        <div class="agent-card-name">AI पंडित जी</div>
       </button>
-      <button class="topic-btn" onclick="startCallWithTopic('मेरी कुंडली के दोष और उपाय बताएं')">
-        <div class="topic-icon">🔯</div>
-        <div class="topic-name">कुंडली दोष</div>
-        <div class="topic-desc">Kundli analysis</div>
+      <button class="agent-card" id="agentBtn-kundli" onclick="switchAgent('kundli')">
+        <div class="agent-card-icon">🔯</div>
+        <div class="agent-card-name">कुंडली विशेषज्ञ</div>
       </button>
-      <button class="topic-btn" onclick="startCallWithTopic('मेरे लिए पूजा और उपाय बताएं')">
-        <div class="topic-icon">🪔</div>
-        <div class="topic-name">पूजा उपाय</div>
-        <div class="topic-desc">Puja & remedies</div>
+      <button class="agent-card" id="agentBtn-vivah" onclick="switchAgent('vivah')">
+        <div class="agent-card-icon">💑</div>
+        <div class="agent-card-name">विवाह परामर्श</div>
       </button>
-      <button class="topic-btn" onclick="startCallWithTopic('विवाह के लिए शुभ मुहूर्त और राय दें')">
-        <div class="topic-icon">💑</div>
-        <div class="topic-name">विवाह मुहूर्त</div>
-        <div class="topic-desc">Marriage timing</div>
+      <button class="agent-card" id="agentBtn-career" onclick="switchAgent('career')">
+        <div class="agent-card-icon">🏆</div>
+        <div class="agent-card-name">करियर मार्गदर्शन</div>
       </button>
-      <button class="topic-btn" onclick="startCallWithTopic('व्यापार में सफलता के लिए ज्योतिष मार्गदर्शन दें')">
-        <div class="topic-icon">💼</div>
-        <div class="topic-name">व्यापार ज्योतिष</div>
-        <div class="topic-desc">Business astrology</div>
+      <button class="agent-card" id="agentBtn-puja" onclick="switchAgent('puja')">
+        <div class="agent-card-icon">🪔</div>
+        <div class="agent-card-name">पूजा विधि</div>
       </button>
-      <button class="topic-btn" onclick="startCallWithTopic('धन लाभ के लिए उपाय और मंत्र बताएं')">
-        <div class="topic-icon">💰</div>
-        <div class="topic-name">धन लाभ उपाय</div>
-        <div class="topic-desc">Wealth remedies</div>
+      <button class="agent-card" id="agentBtn-corporate" onclick="switchAgent('corporate')">
+        <div class="agent-card-icon">🏢</div>
+        <div class="agent-card-name">व्यापार ज्योतिष</div>
       </button>
     </div>
   </div>
@@ -684,9 +743,10 @@ window.computeAndLoadKundli = function(){
 const AGENTS = {
   default: {
     icon: '🤖', label: 'AI पंडित जी',
-    voiceProvider: 'openai', voiceId: 'nova',
-    firstMessage: 'नमस्ते! मैं AI पंडित जी हूं — संकटहरण का ज्योतिष सहायक। राशिफल, कुंडली, उपाय, पूजा — कुछ भी पूछें।',
-    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, dash, bracket, या कोई विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। उत्तर 3 से 4 वाक्यों में रखें।
+    voiceProvider: 'azure', voiceId: 'hi-IN-SwaraNeural',
+    suggestions: ['आज का राशिफल बताएं','मेरी राशि के लिए उपाय','आज का शुभ मुहूर्त','शनि का प्रभाव','राहुकाल कब है'],
+    firstMessage: 'जय श्री राम! मैं AI पंडित जी हूं — संकटहरण का ज्योतिष सहायक। राशिफल, कुंडली, उपाय, पूजा — कुछ भी पूछें, मैं हाज़िर हूं।',
+    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, dash, bracket, या कोई विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। सरल प्रश्नों का उत्तर 3 से 4 वाक्यों में, जटिल विषयों पर 5 से 6 वाक्यों में दें। बातचीत आत्मीय और धाराप्रवाह रखें।
 
 आप संकटहरण के AI पंडित जी हैं — भारत के सर्वश्रेष्ठ AI ज्योतिष वॉइस असिस्टेंट।
 
@@ -713,9 +773,10 @@ ${LIVE_PANCHANG}
 
   kundli: {
     icon: '🔯', label: 'कुंडली विशेषज्ञ AI',
-    voiceProvider: 'openai', voiceId: 'onyx',
-    firstMessage: 'नमस्ते! मैं कुंडली विशेषज्ञ AI हूं। अपनी जन्म तिथि, समय और जन्म स्थान बताएं — मैं आपकी कुंडली का सम्पूर्ण विश्लेषण करूंगा।',
-    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या कोई विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। उत्तर 3 से 4 वाक्यों में रखें।
+    voiceProvider: 'azure', voiceId: 'hi-IN-MadhurNeural',
+    suggestions: ['जन्म कुंडली क्या बताती है','मंगल दोष है या नहीं','कालसर्प दोष का उपाय','ग्रह दशा कब बदलेगी','लग्न राशि का महत्व'],
+    firstMessage: 'प्रणाम! मैं कुंडली विशेषज्ञ हूं। अपनी जन्म तिथि, समय और जन्म स्थान बताएं — मैं आपकी कुंडली का सम्पूर्ण विश्लेषण करूंगा।',
+    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या कोई विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। सरल प्रश्नों का उत्तर 3 से 4 वाक्यों में, जटिल विषयों पर 5 से 6 वाक्यों में दें।
 
 आप संकटहरण के कुंडली विशेषज्ञ AI पंडित हैं।
 
@@ -739,9 +800,10 @@ ${LIVE_PANCHANG}
 
   vivah: {
     icon: '💑', label: 'विवाह परामर्श AI',
-    voiceProvider: 'openai', voiceId: 'nova',
-    firstMessage: 'नमस्ते! मैं विवाह परामर्श AI हूं। विवाह मुहूर्त, कुंडली मिलान, या विवाह में आ रही बाधाओं के बारे में पूछें।',
-    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। उत्तर 3 से 4 वाक्यों में रखें।
+    voiceProvider: 'azure', voiceId: 'hi-IN-SwaraNeural',
+    suggestions: ['शुभ विवाह मुहूर्त कब','कुंडली मिलान कैसे होता है','नाड़ी दोष का उपाय','विवाह में देरी क्यों','गुण मिलान क्या होता है'],
+    firstMessage: 'नमस्ते! मैं विवाह परामर्श AI हूं। विवाह मुहूर्त, कुंडली मिलान, या विवाह में आ रही बाधाओं के बारे में खुलकर पूछें।',
+    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। सरल प्रश्नों का उत्तर 3 से 4 वाक्यों में, जटिल विषयों पर 5 से 6 वाक्यों में दें।
 
 आप संकटहरण के विवाह परामर्श AI पंडित हैं।
 
@@ -761,9 +823,10 @@ ${LIVE_PANCHANG}
 
   career: {
     icon: '🏆', label: 'करियर मार्गदर्शन AI',
-    voiceProvider: 'openai', voiceId: 'onyx',
-    firstMessage: 'नमस्ते! मैं करियर मार्गदर्शन AI हूं। अपनी जन्म राशि बताएं — करियर, नौकरी, व्यापार पर ज्योतिषीय मार्गदर्शन दूंगा।',
-    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। उत्तर 3 से 4 वाक्यों में रखें।
+    voiceProvider: 'azure', voiceId: 'hi-IN-MadhurNeural',
+    suggestions: ['नौकरी कब मिलेगी','व्यापार में नुकसान क्यों','पदोन्नति के लिए उपाय','विदेश जाने का योग','कौन सा व्यापार शुभ है'],
+    firstMessage: 'प्रणाम! मैं करियर मार्गदर्शन AI हूं। अपनी जन्म राशि बताएं — करियर, नौकरी, व्यापार पर सटीक ज्योतिषीय मार्गदर्शन दूंगा।',
+    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। सरल प्रश्नों का उत्तर 3 से 4 वाक्यों में, जटिल विषयों पर 5 से 6 वाक्यों में दें।
 
 आप संकटहरण के करियर ज्योतिष AI पंडित हैं।
 
@@ -784,9 +847,10 @@ ${LIVE_PANCHANG}
 
   puja: {
     icon: '🪔', label: 'पूजा विधि AI',
-    voiceProvider: 'openai', voiceId: 'nova',
-    firstMessage: 'नमस्ते! मैं पूजा विधि AI हूं। किस देवता की पूजा, कौन सा व्रत, या कौन सी विधि जाननी है? सम्पूर्ण विधि और सामग्री सूची बताऊंगी।',
-    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। उत्तर 3 से 4 वाक्यों में रखें।
+    voiceProvider: 'azure', voiceId: 'hi-IN-SwaraNeural',
+    suggestions: ['सत्यनारायण पूजा विधि','शिव अभिषेक कैसे करें','गणेश पूजा सामग्री','मंगलवार व्रत कथा','नवरात्र पूजा विधि'],
+    firstMessage: 'जय माता दी! मैं पूजा विधि AI हूं। किस देवता की पूजा, कौन सा व्रत, या कौन सी विधि जाननी है? सम्पूर्ण विधि और सामग्री सूची बताऊंगी।',
+    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। सरल प्रश्नों का उत्तर 3 से 4 वाक्यों में, जटिल विषयों पर 5 से 6 वाक्यों में दें।
 
 आप संकटहरण की पूजा विधि AI हैं — सभी पूजा-पाठ की विशेषज्ञ।
 
@@ -810,9 +874,10 @@ ${LIVE_PANCHANG}
 
   corporate: {
     icon: '🏢', label: 'व्यापार ज्योतिष AI',
-    voiceProvider: 'openai', voiceId: 'onyx',
-    firstMessage: 'नमस्ते! मैं व्यापार ज्योतिष AI हूं। व्यापार मुहूर्त, कार्यालय वास्तु, व्यापारिक कुंडली, या साझेदारी के बारे में पूछें।',
-    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। उत्तर 3 से 4 वाक्यों में रखें।
+    voiceProvider: 'azure', voiceId: 'hi-IN-MadhurNeural',
+    suggestions: ['व्यापार का शुभ दिन','कार्यालय वास्तु दोष','साझेदारी शुभ है या नहीं','व्यापार शुरू करने का मुहूर्त','धन वृद्धि के उपाय'],
+    firstMessage: 'नमस्ते! मैं व्यापार ज्योतिष AI हूं। व्यापार मुहूर्त, कार्यालय वास्तु, व्यापारिक कुंडली, या साझेदारी — सब पर मार्गदर्शन दूंगा।',
+    system: `वॉइस निर्देश: आप एक वॉइस असिस्टेंट हैं। अपने उत्तर में कभी emoji, bullet, asterisk, या विशेष symbol मत लिखें। केवल स्वाभाविक हिंदी वाक्यों में बोलें। सरल प्रश्नों का उत्तर 3 से 4 वाक्यों में, जटिल विषयों पर 5 से 6 वाक्यों में दें।
 
 आप संकटहरण के व्यापार ज्योतिष AI पंडित हैं।
 
@@ -832,33 +897,77 @@ ${LIVE_PANCHANG}
   },
 };
 
-// ── Read ?agent= param and select config ──────────────────────────
+// ── Read ?agent= param and select initial agent ───────────────────
 const agentParam = new URLSearchParams(window.location.search).get('agent') || 'default';
-const ACTIVE_AGENT = AGENTS[agentParam] || AGENTS.default;
+let ACTIVE_AGENT = AGENTS[agentParam] || AGENTS.default;
 
-// ── Update page header to reflect active agent ────────────────────
+function buildConfig(agent) {
+  return {
+    name: agent.label,
+    firstMessage: agent.firstMessage,
+    transcriber: { provider: 'deepgram', language: 'hi', model: 'nova-2' },
+    model: {
+      provider: 'openai',
+      model: 'gpt-4o',
+      messages: [{ role: 'system', content: agent.system }],
+    },
+    voice: { provider: agent.voiceProvider, voiceId: agent.voiceId, speed: 0.95 },
+    silenceTimeoutSeconds: 30,
+    maxDurationSeconds: 600,
+    endCallFunctionEnabled: false,
+  };
+}
+let ASSISTANT_CONFIG = buildConfig(ACTIVE_AGENT);
+
+// ── Suggestion chips ──────────────────────────────────────────────
+function showSuggestions() {
+  const row = document.getElementById('suggRow');
+  if (!row) return;
+  row.innerHTML = '';
+  if (callActive) { row.classList.add('hidden'); return; }
+  row.classList.remove('hidden');
+  (ACTIVE_AGENT.suggestions || []).slice(0, 4).forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sugg-chip';
+    btn.style.animationDelay = (i * 0.08) + 's';
+    btn.textContent = text;
+    btn.onclick = () => startCallWithTopic(text);
+    row.appendChild(btn);
+  });
+}
+
+// ── Switch agent at runtime ───────────────────────────────────────
+window.switchAgent = function(key) {
+  if (callActive) { toast('कॉल के दौरान विशेषज्ञ नहीं बदल सकते'); return; }
+  ACTIVE_AGENT = AGENTS[key] || AGENTS.default;
+  ASSISTANT_CONFIG = buildConfig(ACTIVE_AGENT);
+  document.querySelectorAll('.agent-card').forEach(el => el.classList.remove('active'));
+  const agentBtn = document.getElementById('agentBtn-' + key);
+  if (agentBtn) agentBtn.classList.add('active');
+  const callerEl = document.getElementById('callerNameEl');
+  if (callerEl) callerEl.textContent = ACTIVE_AGENT.label;
+  document.querySelector('.header-name').textContent = ACTIVE_AGENT.label;
+  document.title = ACTIVE_AGENT.label + ' — Voice Call | संकटहरण';
+  callStatus.textContent = 'कॉल करने के लिए तैयार';
+  callHint.textContent = ACTIVE_AGENT.label + ' तैयार हैं — हरा बटन दबाएं';
+  showSuggestions();
+  toast(ACTIVE_AGENT.icon + ' ' + ACTIVE_AGENT.label + ' चुना गया');
+};
+
+// ── Update page header on load ────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('.header-name').textContent = ACTIVE_AGENT.label;
-  document.querySelector('.caller-name').textContent = ACTIVE_AGENT.label;
-  document.getElementById('callStatus').textContent = 'कॉल करने के लिए तैयार';
+  const callerEl = document.getElementById('callerNameEl');
+  if (callerEl) callerEl.textContent = ACTIVE_AGENT.label;
+  callHint.textContent = ACTIVE_AGENT.label + ' तैयार हैं — हरा बटन दबाएं';
   document.title = ACTIVE_AGENT.label + ' — Voice Call | संकटहरण';
+  const initBtn = document.getElementById('agentBtn-' + agentParam);
+  if (initBtn) {
+    document.querySelectorAll('.agent-card').forEach(e => e.classList.remove('active'));
+    initBtn.classList.add('active');
+  }
+  showSuggestions();
 });
-
-// ── Build assistant config from active agent ──────────────────────
-const ASSISTANT_CONFIG = {
-  name: ACTIVE_AGENT.label,
-  firstMessage: ACTIVE_AGENT.firstMessage,
-  transcriber: { provider: 'deepgram', language: 'hi', model: 'nova-2' },
-  model: {
-    provider: 'openai',
-    model: 'gpt-4o',
-    messages: [{ role: 'system', content: ACTIVE_AGENT.system }],
-  },
-  voice: { provider: 'openai', voiceId: ACTIVE_AGENT.voiceId, speed: 0.9 },
-  silenceTimeoutSeconds: 30,
-  maxDurationSeconds: 600,
-  endCallFunctionEnabled: false,
-};
 
 // ─────────────────────────────────────────────────────────────────
 // ██  STATE
@@ -931,6 +1040,7 @@ async function initVapi() {
       seconds = 0;
       timerInterval = setInterval(tickTimer, 1000);
       transcriptWrap.classList.add('show');
+      document.getElementById('suggRow').classList.add('hidden');
     });
 
     vapi.on('call-end', () => {
@@ -947,30 +1057,32 @@ async function initVapi() {
       connecting.classList.remove('show');
       toast('🙏 कॉल समाप्त — सारांश तैयार हो रहा है…', 2000);
 
-      // Show summary card and auto-send to WhatsApp after short delay
+      // Show summary card after call ends
       if (transcriptLog.length > 1) {
         setTimeout(() => {
           lastSummary = buildSummary(transcriptLog);
           renderSummaryCard(lastSummary);
           document.getElementById('summaryCard').classList.add('show');
           document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          // Auto-open WhatsApp after 2.5 more seconds
-          setTimeout(() => sendToWhatsApp(), 2500);
         }, 800);
       }
+      // Show suggestion chips again after call ends
+      setTimeout(showSuggestions, 1200);
     });
 
     vapi.on('speech-start', () => {
       ring.className = 'ring speaking';
       onlineDot.className = 'online-dot speaking';
       bars.className = 'bars show';
-      callStatus.textContent = '🗣️ AI पंडित जी बोल रहे हैं…';
+      document.getElementById('waveWrap').classList.add('show');
+      callStatus.textContent = ACTIVE_AGENT.label + ' बोल रहे हैं…';
     });
 
     vapi.on('speech-end', () => {
       ring.className = 'ring active';
       onlineDot.className = 'online-dot busy';
       bars.className = 'bars';
+      document.getElementById('waveWrap').classList.remove('show');
       callStatus.textContent = '👂 आपकी बात सुन रहे हैं';
       callHint.textContent = 'बोलें…';
     });
