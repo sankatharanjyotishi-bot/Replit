@@ -5,6 +5,7 @@ import { generatePanchangCard } from "@/lib/panchangCard";
 import SharePreviewModal from "@/components/SharePreviewModal";
 import { useAuth } from "@/context/AuthContext";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import LocationChangeSheet from "@/components/LocationChangeSheet";
 import { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -496,7 +497,8 @@ export default function Home() {
   const { t, i18n: i18nInst } = useTranslation();
   const ld = getLangData(i18nInst.language);
   const { isDark, toggle: toggleDark } = useDarkMode();
-  const { lat: userLat, lon: userLon, city: userCity } = useUserLocation();
+  const { lat: userLat, lon: userLon, city: userCity, setManualLocation, redetect } = useUserLocation();
+  const [showLocationSheet, setShowLocationSheet] = useState(false);
 
   const { progress: ptrProgress, triggered: ptrTriggered } = usePullToRefresh({
     onRefresh: () => setTodayKey(new Date().toDateString()),
@@ -1339,9 +1341,16 @@ export default function Home() {
                       {_today.getDate()} {_ENG_MON[_today.getMonth()]} {_today.getFullYear()}
                     </p>
                     <p className="hindi-body text-xs text-orange-600 font-medium">{ld.VARA[_p.vara]}</p>
-                    <p className="text-[9px] text-gray-400 font-medium mt-0.5" style={{ fontFamily: "'Poppins',sans-serif" }}>
-                      📍 {userCity}, IST
-                    </p>
+                    <button
+                      onClick={() => setShowLocationSheet(true)}
+                      className="flex items-center gap-0.5 mt-0.5 cursor-pointer border-none bg-transparent p-0 group"
+                      title="स्थान बदलें"
+                    >
+                      <span className="text-[9px] text-gray-400 font-medium group-hover:text-orange-500 transition-colors" style={{ fontFamily: "'Poppins',sans-serif" }}>
+                        📍 {userCity}, IST
+                      </span>
+                      <span className="text-[9px] text-gray-300 group-hover:text-orange-400 transition-colors ml-0.5">✎</span>
+                    </button>
                   </div>
                 </div>
                 {/* Rows */}
@@ -2693,6 +2702,13 @@ export default function Home() {
           }}
         />
       )}
+      <LocationChangeSheet
+        open={showLocationSheet}
+        currentCity={userCity}
+        onClose={() => setShowLocationSheet(false)}
+        onSelectCity={setManualLocation}
+        onRedetect={redetect}
+      />
     </>
   );
 }

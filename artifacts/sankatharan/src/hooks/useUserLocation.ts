@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 const STORAGE_KEY = "sk_location";
 const CACHE_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -24,6 +24,10 @@ function loadStored(): StoredLocation | null {
   }
 }
 
+function saveStored(loc: StoredLocation) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(loc)); } catch {}
+}
+
 async function reverseGeocode(lat: number, lon: number): Promise<string> {
   try {
     const res = await fetch(
@@ -44,7 +48,12 @@ export interface UserLocation {
   isLocating: boolean;
 }
 
-export function useUserLocation(): UserLocation {
+export interface UserLocationHook extends UserLocation {
+  setManualLocation: (loc: { lat: number; lon: number; city: string }) => void;
+  redetect: () => void;
+}
+
+export function useUserLocation(): UserLocationHook {
   const cached = loadStored();
 
   const [location, setLocation] = useState<UserLocation>({
@@ -54,13 +63,17 @@ export function useUserLocation(): UserLocation {
     isLocating: !cached,
   });
 
+  const [detectTrigger, setDetectTrigger] = useState(0);
+
   useEffect(() => {
-    if (cached) return;
+    if (detectTrigger === 0 && loadStored()) return;
 
     if (!navigator.geolocation) {
       setLocation(l => ({ ...l, isLocating: false }));
       return;
     }
+
+    setLocation(l => ({ ...l, isLocating: true }));
 
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -68,17 +81,29 @@ export function useUserLocation(): UserLocation {
         const lon = pos.coords.longitude;
         const city = await reverseGeocode(lat, lon);
         const stored: StoredLocation = { lat, lon, city, ts: Date.now() };
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stored)); } catch {}
+        saveStored(stored);
         setLocation({ lat, lon, city, isLocating: false });
       },
       () => {
         const stored: StoredLocation = { ...DELHI, ts: Date.now() };
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stored)); } catch {}
+        saveStored(stored);
         setLocation({ ...DELHI, isLocating: false });
       },
       { timeout: 8000, maximumAge: 24 * 60 * 60 * 1000 },
     );
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detectTrigger]);
 
-  return location;
+  const setManualLocation = useCallback((loc: { lat: number; lon: number; city: string }) => {
+    const stored: StoredLocation = { ...loc, ts: Date.now() };
+    saveStored(stored);
+    setLocation({ ...loc, isLocating: false });
+  }, []);
+
+  const redetect = useCallback(() => {
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    setDetectTrigger(n => n + 1);
+  }, []);
+
+  return { ...location, setManualLocation, redetect };
 }
