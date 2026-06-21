@@ -363,6 +363,15 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   });
 }
 
+export function downloadBlob(blob: Blob, filename = "panchang-sankatharan.png"): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 export async function shareFromBlob(blob: Blob, cardTitle: string): Promise<void> {
   const file = new File([blob], "panchang-sankatharan.png", { type: "image/png" });
 

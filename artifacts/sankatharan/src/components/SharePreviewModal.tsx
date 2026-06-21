@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { shareFromBlob } from "@/lib/panchangCard";
+import { shareFromBlob, downloadBlob } from "@/lib/panchangCard";
 
 interface SharePreviewModalProps {
   imageUrl: string;
@@ -9,8 +9,42 @@ interface SharePreviewModalProps {
   onClose: () => void;
 }
 
+const LONG_PRESS_MS = 600;
+
 export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }: SharePreviewModalProps) {
   const [sharing, setSharing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didLongPress = useRef(false);
+
+  const triggerSave = useCallback(() => {
+    downloadBlob(blob);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2200);
+  }, [blob]);
+
+  const handleTouchStart = useCallback(() => {
+    didLongPress.current = false;
+    longPressTimer.current = setTimeout(() => {
+      didLongPress.current = true;
+      triggerSave();
+    }, LONG_PRESS_MS);
+  }, [triggerSave]);
+
+  const cancelLongPress = useCallback(() => {
+    if (longPressTimer.current !== null) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  }, []);
+
+  const handleContextMenu = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      triggerSave();
+    },
+    [triggerSave],
+  );
 
   const handleShare = async () => {
     setSharing(true);
@@ -73,22 +107,95 @@ export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }
             शेयर पूर्वावलोकन
           </p>
 
-          {/* Card preview */}
-          <div
-            style={{
-              borderRadius: 14,
-              overflow: "hidden",
-              boxShadow: "0 8px 32px rgba(0,0,0,0.20)",
-              aspectRatio: "3 / 4",
-              width: "min(260px, 70vw)",
-              flexShrink: 0,
-            }}
-          >
-            <img
-              src={imageUrl}
-              alt="पंचांग कार्ड पूर्वावलोकन"
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-            />
+          {/* Card preview — long-press or right-click to save */}
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+            <div
+              style={{
+                borderRadius: 14,
+                overflow: "hidden",
+                boxShadow: "0 8px 32px rgba(0,0,0,0.20)",
+                aspectRatio: "3 / 4",
+                width: "min(260px, 70vw)",
+                flexShrink: 0,
+                position: "relative",
+                userSelect: "none",
+                WebkitUserSelect: "none",
+                cursor: "pointer",
+              }}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={cancelLongPress}
+              onTouchMove={cancelLongPress}
+              onContextMenu={handleContextMenu}
+            >
+              <img
+                src={imageUrl}
+                alt="पंचांग कार्ड पूर्वावलोकन"
+                draggable={false}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  display: "block",
+                  pointerEvents: "none",
+                }}
+              />
+
+              {/* "Saved" overlay */}
+              <AnimatePresence>
+                {saved && (
+                  <motion.div
+                    key="saved-overlay"
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.85 }}
+                    transition={{ duration: 0.18 }}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "rgba(0,0,0,0.52)",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <svg
+                      width="44"
+                      height="44"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#4ade80"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span
+                      className="hindi-body"
+                      style={{ color: "#fff", fontSize: 14, fontWeight: 700 }}
+                    >
+                      सहेजा गया!
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Hint label */}
+            <p
+              className="hindi-body"
+              style={{
+                margin: 0,
+                fontSize: 11,
+                color: "#9ca3af",
+                textAlign: "center",
+              }}
+            >
+              फ़ोटो सहेजने के लिए देर तक दबाएं
+            </p>
           </div>
 
           {/* Action buttons */}
