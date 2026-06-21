@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { sharePanchangCard } from "@/lib/panchangCard";
@@ -336,6 +336,23 @@ interface ChatMessage {
 }
 
 const _todayDateStr = new Date().toISOString().split("T")[0];
+
+// Small component — manages its own 1-second interval so only this tiny node
+// re-renders each tick, leaving the rest of Home untouched.
+function PanchangCountdown({ endMs }: { endMs: number }) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick(t => t + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const diffMs = Math.max(0, endMs - Date.now());
+  const secs   = Math.floor(diffMs / 1000);
+  const h = Math.floor(secs / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  const s = secs % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return <>{pad(h)}:{pad(m)}:{pad(s)} तक</>;
+}
 const FREE_LIMIT    = 3;
 function isUnlocked(): boolean {
   try {
@@ -587,14 +604,28 @@ export default function Home() {
     const nowJD = _toJD(now);
     const lp   = _calcPanchang(nowJD, now);
     const nowH = now.getHours() + now.getMinutes() / 60;
-    // Convert "hours until next boundary from now" → absolute IST end-time
+    const nowMs = now.getTime();
+    // Convert "hours until next boundary from now" → absolute IST end-time + epoch ms
     return {
       ...lp,
       nkEndAbsH:    nowH + lp.nkEndH,
       yogaEndAbsH:  nowH + lp.yogaEndH,
       karanEndAbsH: nowH + lp.karanEndH,
+      nkEndMs:      nowMs + lp.nkEndH    * 3_600_000,
+      yogaEndMs:    nowMs + lp.yogaEndH  * 3_600_000,
+      karanEndMs:   nowMs + lp.karanEndH * 3_600_000,
     };
   }, [nowMinute]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // When livePanchang updates, schedule an exact flip at the nearest boundary.
+  // This fires regardless of the 60-second minute ticker so the card flips at
+  // exactly 00:00:00 rather than waiting up to a full minute after zero.
+  useEffect(() => {
+    const nearest = Math.min(livePanchang.nkEndMs, livePanchang.yogaEndMs, livePanchang.karanEndMs);
+    const delay   = Math.max(0, nearest - Date.now()) + 250; // 250 ms buffer past zero
+    const tid = setTimeout(() => setNowMinute(m => m + 1), delay);
+    return () => clearTimeout(tid);
+  }, [livePanchang.nkEndMs, livePanchang.yogaEndMs, livePanchang.karanEndMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there
   useEffect(() => {
@@ -1266,22 +1297,22 @@ export default function Home() {
           const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive } = panchangData;
           // Nakshatra / yoga / karana: use live values recomputed at current time
           const _lp = livePanchang;
-          const _rows: Array<{ icon: string; label: string; value: string; sub?: string }> = [
+          const _rows: Array<{ icon: string; label: string; value: ReactNode; sub?: string }> = [
             { icon: "🌅", label: t("panchang.sunrise"),   value: _fmtAMPM(_sun.rise) },
             { icon: "🌇", label: t("panchang.sunset"),    value: _fmtAMPM(_sun.set)  },
             {
               icon: "🌙", label: t("panchang.nakshatra"),
-              value: `${ld.NAKSH[_lp.nakshatraIdx]} (${_fmtAMPM(_lp.nkEndAbsH)} तक)`,
+              value: <>{ld.NAKSH[_lp.nakshatraIdx]} (<PanchangCountdown endMs={_lp.nkEndMs} />)</>,
               sub:   `तत्पश्चात ${_lp.nextNaksh}`,
             },
             {
               icon: "🪐", label: t("panchang.yoga"),
-              value: `${ld.YOGA[_lp.yogaIdx]} (${_fmtAMPM(_lp.yogaEndAbsH)} तक)`,
+              value: <>{ld.YOGA[_lp.yogaIdx]} (<PanchangCountdown endMs={_lp.yogaEndMs} />)</>,
               sub:   `तत्पश्चात ${_lp.nextYoga}`,
             },
             {
               icon: "🌀", label: t("panchang.karan"),
-              value: `${ld.KARAN[_lp.karanIdx]} (${_fmtAMPM(_lp.karanEndAbsH)} तक)`,
+              value: <>{ld.KARAN[_lp.karanIdx]} (<PanchangCountdown endMs={_lp.karanEndMs} />)</>,
               sub:   `तत्पश्चात ${_lp.nextKaran}`,
             },
           ];
