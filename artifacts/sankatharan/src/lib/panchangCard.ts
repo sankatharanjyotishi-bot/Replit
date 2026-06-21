@@ -68,6 +68,15 @@ function drawText(
   }
 }
 
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
 function renderOmToCanvas(size: number): HTMLCanvasElement {
   const offscreen = document.createElement("canvas");
   offscreen.width = size;
@@ -87,12 +96,24 @@ function renderOmToCanvas(size: number): HTMLCanvasElement {
 
 export async function generatePanchangCard(data: PanchangCardData): Promise<Blob> {
   await document.fonts.ready;
-  await Promise.allSettled([
-    document.fonts.load(`700 48px "Noto Serif Devanagari"`),
-    document.fonts.load(`400 36px "Noto Sans Devanagari"`),
-    document.fonts.load(`700 36px "Noto Sans Devanagari"`),
-    document.fonts.load(`700 48px "Poppins"`),
-  ]);
+  const base = import.meta.env.BASE_URL as string;
+  const [, , , , sunriseResult, sunsetResult, moonResult, planetResult, spiralResult] =
+    await Promise.allSettled([
+      document.fonts.load(`700 48px "Noto Serif Devanagari"`),
+      document.fonts.load(`400 36px "Noto Sans Devanagari"`),
+      document.fonts.load(`700 36px "Noto Sans Devanagari"`),
+      document.fonts.load(`700 48px "Poppins"`),
+      loadImage(`${base}icon-sunrise.svg`),
+      loadImage(`${base}icon-sunset.svg`),
+      loadImage(`${base}icon-moon.svg`),
+      loadImage(`${base}icon-planet.svg`),
+      loadImage(`${base}icon-spiral.svg`),
+    ]);
+  const iconSunrise = sunriseResult.status === "fulfilled" ? sunriseResult.value : null;
+  const iconSunset  = sunsetResult.status  === "fulfilled" ? sunsetResult.value  : null;
+  const iconMoon    = moonResult.status    === "fulfilled" ? moonResult.value    : null;
+  const iconPlanet  = planetResult.status  === "fulfilled" ? planetResult.value  : null;
+  const iconSpiral  = spiralResult.status  === "fulfilled" ? spiralResult.value  : null;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -178,12 +199,12 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   ctx.fillStyle = "rgba(255,255,255,0.96)";
   ctx.fill();
 
-  const rows: { icon: string; label: string; value: string }[] = [
-    { icon: "🌅", label: "सूर्योदय", value: data.sunrise },
-    { icon: "🌇", label: "सूर्यास्त", value: data.sunset },
-    { icon: "🌙", label: "नक्षत्र", value: data.nakshatra },
-    { icon: "🪐", label: "योग", value: data.yoga },
-    { icon: "🌀", label: "करण", value: data.karan },
+  const rows: { img: HTMLImageElement | null; label: string; value: string }[] = [
+    { img: iconSunrise, label: "सूर्योदय", value: data.sunrise },
+    { img: iconSunset,  label: "सूर्यास्त", value: data.sunset },
+    { img: iconMoon,    label: "नक्षत्र",   value: data.nakshatra },
+    { img: iconPlanet,  label: "योग",       value: data.yoga },
+    { img: iconSpiral,  label: "करण",       value: data.karan },
   ];
 
   const rowH = cardH / rows.length;
@@ -204,7 +225,10 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
     ctx.arc(cx, cy, 38, 0, Math.PI * 2);
     ctx.fillStyle = "#fff7ed";
     ctx.fill();
-    drawText(ctx, row.icon, cx, cy, { size: 46, align: "center", baseline: "middle" });
+    if (row.img) {
+      const iconSize = 52;
+      ctx.drawImage(row.img, cx - iconSize / 2, cy - iconSize / 2, iconSize, iconSize);
+    }
 
     // label
     drawText(ctx, row.label, 178, cy - 10, {
