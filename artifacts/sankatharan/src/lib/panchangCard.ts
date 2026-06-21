@@ -12,6 +12,7 @@ export interface PanchangCardData {
   rahuStart: string;
   rahuEnd: string;
   locationLabel?: string;
+  title?: string;
 }
 
 const W = 1080;
@@ -128,7 +129,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   ctx.drawImage(omCanvas, W / 2 - omSize / 2, 20, omSize, omSize);
 
   // Title
-  drawText(ctx, "आज का पंचांग", W / 2, 145, {
+  drawText(ctx, data.title ?? "आज का पंचांग", W / 2, 145, {
     font: "Noto Serif Devanagari",
     size: 58,
     color: "#fff7ed",
@@ -357,6 +358,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
 export async function sharePanchangCard(data: PanchangCardData): Promise<void> {
   const blob = await generatePanchangCard(data);
   const file = new File([blob], "panchang-sankatharan.png", { type: "image/png" });
+  const cardTitle = data.title ?? "आज का पंचांग";
 
   if (
     navigator.share &&
@@ -365,8 +367,8 @@ export async function sharePanchangCard(data: PanchangCardData): Promise<void> {
   ) {
     await navigator.share({
       files: [file],
-      title: "आज का पंचांग — संकटहरण",
-      text: "📅 आज का पंचांग — संकटहरण | www.sankatharan.in",
+      title: `${cardTitle} — संकटहरण`,
+      text: `📅 ${cardTitle} — संकटहरण | www.sankatharan.in`,
     });
   } else {
     const url = URL.createObjectURL(blob);

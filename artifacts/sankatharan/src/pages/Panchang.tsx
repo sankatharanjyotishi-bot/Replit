@@ -927,8 +927,9 @@ export default function Panchang() {
                   try {
                     const _MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
                     const shubh = muhurtas.find(m => m.type === "shubh");
+                    const _dateLabel = `${selectedDate.getDate()} ${_MON[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
                     await sharePanchangCard({
-                      gregorianDate: `${selectedDate.getDate()} ${_MON[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`,
+                      gregorianDate: _dateLabel,
                       vara: VARA[p.vara],
                       lunarDate: `${lunarMonth} ${paksha} ${_tithiName(p.tithiIdx)}, वि.सं. ${_vikramSamvat(selectedDate)}`,
                       sunrise: fmtTime(rise),
@@ -940,6 +941,7 @@ export default function Panchang() {
                       shubhName: shubh?.name ?? "—",
                       rahuStart: fmtTime(rahukaal.start),
                       rahuEnd: fmtTime(rahukaal.end),
+                      title: isSelectedToday ? undefined : `${_dateLabel} का पंचांग`,
                     });
                   } catch {
                     // ignore share cancellation
