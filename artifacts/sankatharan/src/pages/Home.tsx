@@ -818,8 +818,9 @@ export default function Home() {
                 <span className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#C2410C", lineHeight:1 }}>संकटहरण AI</span>
               </div>
             </div>
-            {/* Right: wallet + bell + search */}
+            {/* Right: language + wallet + bell + search */}
             <div style={{ display:"flex", alignItems:"center", gap:6 }}>
+              <LanguageSwitcher />
               <button
                 data-testid="icon-wallet"
                 onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior:"smooth" }); }}
@@ -842,27 +843,25 @@ export default function Home() {
             </div>
           </div>
           {/* Horizontal tab nav */}
-          <div style={{ display:"flex", borderTop:"1px solid #f3f4f6", overflowX:"auto", scrollbarWidth:"none", padding:"0 6px" }}>
+          <div style={{ display:"flex", borderTop:"1px solid #f3f4f6", padding:"0 4px" }}>
             {[
-              { label:"होम",       key:"home",     action:()=>setActiveTab("home") },
-              { label:"2026",      key:"2026",     action:()=>navigate("/rashifal") },
-              { label:"Consult",   key:"consult",  action:()=>navigate("/consult") },
-              { label:"राशिफल",   key:"rashifal", action:()=>navigate("/rashifal") },
-              { label:"पंचांग",   key:"panchang", action:()=>navigate("/panchang") },
+              { label:"होम",      key:"home",     action:()=>setActiveTab("home") },
+              { label:"राशिफल",  key:"rashifal", action:()=>navigate("/rashifal") },
+              { label:"परामर्श", key:"consult",  action:()=>navigate("/consult") },
+              { label:"पंचांग",  key:"panchang", action:()=>navigate("/panchang") },
+              { label:"पूजा",    key:"puja",     action:()=>navigate("/puja-akashvani") },
             ].map(tab => (
               <button key={tab.key} onClick={tab.action}
-                style={{ padding:"9px 12px", border:"none", background:"transparent", cursor:"pointer",
+                style={{ flex:1, padding:"10px 0", border:"none", background:"transparent", cursor:"pointer",
                   fontSize:13, fontWeight:activeTab===tab.key?700:500,
                   color:activeTab===tab.key?"#EA580C":"#6b7280",
                   borderBottom:activeTab===tab.key?"2.5px solid #EA580C":"2.5px solid transparent",
-                  whiteSpace:"nowrap", flexShrink:0,
+                  whiteSpace:"nowrap", textAlign:"center",
                   fontFamily:"'Noto Sans Devanagari',sans-serif", transition:"color .15s" }}
               >{tab.label}</button>
             ))}
           </div>
         </header>
-
-        <LanguageSwitcher />
 
         {/* ══ NEW COMPACT HERO ══ */}
         <section ref={heroRef} style={{ background:"#fff" }}>
@@ -935,8 +934,8 @@ export default function Home() {
                 { icon:"♈",  label:"Horoscope",  action:()=>navigate("/horoscope") },
                 { icon:"🔮", label:"Predictions", action:()=>navigate("/rashifal") },
                 { icon:"💊", label:"Health",      action:()=>navigate("/upay") },
-                { icon:"🤝", label:"Business",    action:()=>navigate("/vastu") },
-                { icon:"📈", label:"Career",      action:()=>navigate("/free-kundli") },
+                { icon:"🏠", label:"वास्तु",      action:()=>navigate("/vastu") },
+                { icon:"📈", label:"Career",      action:()=>navigate("/career-astrology") },
                 { icon:"🕉️", label:"Muhurat",     action:()=>navigate("/panchang") },
               ].map((s,i) => (
                 <button key={i} onClick={s.action}
