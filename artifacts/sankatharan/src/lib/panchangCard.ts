@@ -66,18 +66,31 @@ function drawText(
   }
 }
 
+function renderOmToCanvas(size: number): HTMLCanvasElement {
+  const offscreen = document.createElement("canvas");
+  offscreen.width = size;
+  offscreen.height = size;
+  const ctx = offscreen.getContext("2d")!;
+  const grad = ctx.createLinearGradient(0, 0, 0, size);
+  grad.addColorStop(0, "#FFE082");
+  grad.addColorStop(0.55, "#FFD700");
+  grad.addColorStop(1, "#F9A825");
+  ctx.font = `700 ${Math.round(size * 0.82)}px "Noto Serif Devanagari", serif`;
+  ctx.fillStyle = grad;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("ॐ", size / 2, size / 2 + size * 0.04);
+  return offscreen;
+}
+
 export async function generatePanchangCard(data: PanchangCardData): Promise<Blob> {
   await document.fonts.ready;
-  try {
-    await Promise.all([
-      document.fonts.load(`700 48px "Noto Serif Devanagari"`),
-      document.fonts.load(`400 36px "Noto Sans Devanagari"`),
-      document.fonts.load(`700 36px "Noto Sans Devanagari"`),
-      document.fonts.load(`700 48px "Poppins"`),
-    ]);
-  } catch {
-    // font load errors are non-fatal; canvas will fall back to system fonts
-  }
+  await Promise.allSettled([
+    document.fonts.load(`700 48px "Noto Serif Devanagari"`),
+    document.fonts.load(`400 36px "Noto Sans Devanagari"`),
+    document.fonts.load(`700 36px "Noto Sans Devanagari"`),
+    document.fonts.load(`700 48px "Poppins"`),
+  ]);
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
@@ -107,8 +120,11 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   ctx.fillStyle = "rgba(0,0,0,0.25)";
   ctx.fillRect(0, 0, W, 220);
 
-  // OM symbol large decorative
-  drawText(ctx, "🕉", W / 2, 78, { size: 72, align: "center", baseline: "middle" });
+  // Om symbol — rendered via offscreen canvas with loaded Noto Serif Devanagari
+  // (avoids emoji glyph variation across Android/iOS/desktop)
+  const omSize = 104;
+  const omCanvas = renderOmToCanvas(omSize);
+  ctx.drawImage(omCanvas, W / 2 - omSize / 2, 20, omSize, omSize);
 
   // Title
   drawText(ctx, "आज का पंचांग", W / 2, 145, {

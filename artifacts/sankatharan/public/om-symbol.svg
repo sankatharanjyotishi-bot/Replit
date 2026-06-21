@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@700&amp;display=swap');
+    </style>
+    <linearGradient id="g" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="55%" stop-color="#FFD700"/>
+      <stop offset="100%" stop-color="#F9A825"/>
+    </linearGradient>
+  </defs>
+  <text
+    x="100"
+    y="162"
+    font-size="160"
+    text-anchor="middle"
+    font-family="'Noto Serif Devanagari', serif"
+    font-weight="700"
+    fill="url(#g)"
+  >ॐ</text>
+</svg>
