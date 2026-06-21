@@ -452,6 +452,8 @@ export default function Home() {
   const [rahuLabel,     setRahuLabel]     = useState(() => _rahuLabel());
   const [ekadashiLabel, setEkadashiLabel] = useState(() => _ekadashiLabel());
   const [liveUsers,     setLiveUsers]     = useState(() => _liveUsers());
+  // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
+  const [nowMinute, setNowMinute] = useState(0);
   const [chatQUsed, setChatQUsed] = useState(() => {
     try { const s = localStorage.getItem(`sk_acharya_q_${_todayDateStr}`); return s ? Math.min(parseInt(s, 10), FREE_LIMIT) : 0; }
     catch { return 0; }
@@ -520,11 +522,12 @@ export default function Home() {
   }, [chatOpen]);
 
 
-  // Live tickers: rahukaal (60 s) + concurrent users (60 s)
+  // Live tickers: rahukaal (60 s) + concurrent users (60 s) + nakshatra/yoga/karana (60 s)
   useEffect(() => {
     const rahuId  = setInterval(() => { setRahuLabel(_rahuLabel()); setEkadashiLabel(_ekadashiLabel()); }, 60_000);
     const usersId = setInterval(() => setLiveUsers(_liveUsers()), 60_000);
-    return () => { clearInterval(rahuId); clearInterval(usersId); };
+    const nowId   = setInterval(() => setNowMinute(m => m + 1), 60_000);
+    return () => { clearInterval(rahuId); clearInterval(usersId); clearInterval(nowId); };
   }, []);
 
   // Auto-open chat when arriving from /consult concern-selection page
@@ -554,6 +557,7 @@ export default function Home() {
   }, []);
 
   // ── Memoized panchang data — recomputes only when date changes (midnight) ──
+  // Tithi and rahukaal use Udayadi rule (computed at sunrise).
   const panchangData = useMemo(() => {
     void todayKey; // dependency — re-runs at midnight
     const today  = new Date();
@@ -571,6 +575,25 @@ export default function Home() {
     const nowH = today.getHours() + today.getMinutes() / 60;
     return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd };
   }, [todayKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Live nakshatra / yoga / karana — recomputes every minute at current JD ──
+  // Nakshatra, yoga, and karana move through the day; we re-evaluate at "now"
+  // so when a boundary passes the card shows the new value and a fresh end-time.
+  // Tithi and rahukaal stay sunrise-based (Udayadi rule) from panchangData above.
+  const livePanchang = useMemo(() => {
+    void nowMinute; // dependency — ticks every minute
+    const now  = new Date();
+    const nowJD = _toJD(now);
+    const lp   = _calcPanchang(nowJD, now);
+    const nowH = now.getHours() + now.getMinutes() / 60;
+    // Convert "hours until next boundary from now" → absolute IST end-time
+    return {
+      ...lp,
+      nkEndAbsH:    nowH + lp.nkEndH,
+      yogaEndAbsH:  nowH + lp.yogaEndH,
+      karanEndAbsH: nowH + lp.karanEndH,
+    };
+  }, [nowMinute]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there
   useEffect(() => {
@@ -1237,30 +1260,28 @@ export default function Home() {
           )}
         </section>
 
-        {/* 7. Panchang Section — memoized, refreshes at midnight via todayKey */}
+        {/* 7. Panchang Section — tithi/rahukaal from sunrise (Udayadi); nakshatra/yoga/karana live */}
         {(() => {
           const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive } = panchangData;
-          // End-times in IST = sunrise + hours-until-boundary
-          const _nkEnd    = _sun.rise + _p.nkEndH;
-          const _yogaEnd  = _sun.rise + _p.yogaEndH;
-          const _karanEnd = _sun.rise + _p.karanEndH;
+          // Nakshatra / yoga / karana: use live values recomputed at current time
+          const _lp = livePanchang;
           const _rows: Array<{ icon: string; label: string; value: string; sub?: string }> = [
             { icon: "🌅", label: t("panchang.sunrise"),   value: _fmtAMPM(_sun.rise) },
             { icon: "🌇", label: t("panchang.sunset"),    value: _fmtAMPM(_sun.set)  },
             {
               icon: "🌙", label: t("panchang.nakshatra"),
-              value: `${ld.NAKSH[_p.nakshatraIdx]} (${_fmtAMPM(_nkEnd)} तक)`,
-              sub:   `तत्पश्चात ${_p.nextNaksh}`,
+              value: `${ld.NAKSH[_lp.nakshatraIdx]} (${_fmtAMPM(_lp.nkEndAbsH)} तक)`,
+              sub:   `तत्पश्चात ${_lp.nextNaksh}`,
             },
             {
               icon: "🪐", label: t("panchang.yoga"),
-              value: `${ld.YOGA[_p.yogaIdx]} (${_fmtAMPM(_yogaEnd)} तक)`,
-              sub:   `तत्पश्चात ${_p.nextYoga}`,
+              value: `${ld.YOGA[_lp.yogaIdx]} (${_fmtAMPM(_lp.yogaEndAbsH)} तक)`,
+              sub:   `तत्पश्चात ${_lp.nextYoga}`,
             },
             {
               icon: "🌀", label: t("panchang.karan"),
-              value: `${ld.KARAN[_p.karanIdx]} (${_fmtAMPM(_karanEnd)} तक)`,
-              sub:   `तत्पश्चात ${_p.nextKaran}`,
+              value: `${ld.KARAN[_lp.karanIdx]} (${_fmtAMPM(_lp.karanEndAbsH)} तक)`,
+              sub:   `तत्पश्चात ${_lp.nextKaran}`,
             },
           ];
           return (
@@ -1374,9 +1395,9 @@ export default function Home() {
                           lunarDate: `${ld.LUNAR_MONTHS[_p.lunarMonthIdx]} ${ld.PAKSHA[_p.isShukla ? 0 : 1]} ${ld.TITHI[_p.tithiIdx]}, वि.सं. ${_p.vikramSamvat}`,
                           sunrise: _fmtAMPM(_sun.rise),
                           sunset: _fmtAMPM(_sun.set),
-                          nakshatra: `${ld.NAKSH[_p.nakshatraIdx]} (${_fmtAMPM(_nkEnd)} तक)`,
-                          yoga: `${ld.YOGA[_p.yogaIdx]} (${_fmtAMPM(_yogaEnd)} तक)`,
-                          karan: `${ld.KARAN[_p.karanIdx]} (${_fmtAMPM(_karanEnd)} तक)`,
+                          nakshatra: `${ld.NAKSH[_lp.nakshatraIdx]} (${_fmtAMPM(_lp.nkEndAbsH)} तक)`,
+                          yoga: `${ld.YOGA[_lp.yogaIdx]} (${_fmtAMPM(_lp.yogaEndAbsH)} तक)`,
+                          karan: `${ld.KARAN[_lp.karanIdx]} (${_fmtAMPM(_lp.karanEndAbsH)} तक)`,
                           shubhTime: _shubh.time,
                           shubhName: _shubh.name,
                           rahuStart: _rk.s,
@@ -1431,9 +1452,9 @@ export default function Home() {
 
 🌅 सूर्योदय: *${_fmtAMPM(_sun.rise)}*
 🌇 सूर्यास्त: *${_fmtAMPM(_sun.set)}*
-🌙 नक्षत्र: *${ld.NAKSH[_p.nakshatraIdx]}*
-🪐 योग: *${ld.YOGA[_p.yogaIdx]}*
-🌀 करण: *${ld.KARAN[_p.karanIdx]}*
+🌙 नक्षत्र: *${ld.NAKSH[_lp.nakshatraIdx]}*
+🪐 योग: *${ld.YOGA[_lp.yogaIdx]}*
+🌀 करण: *${ld.KARAN[_lp.karanIdx]}*
 
 ✦ *शुभ मुहूर्त*
 ⏰ ${_shubh.time}
