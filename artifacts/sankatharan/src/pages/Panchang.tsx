@@ -420,6 +420,11 @@ export default function Panchang() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const [now, setNow] = useState(new Date());
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const d = new Date();
+    d.setHours(6, 0, 0, 0);
+    return d;
+  });
   const [chogDay, setChogDay] = useState(true);
   const [tab, setTab] = useState<"today" | "week" | "festivals">("today");
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
@@ -430,6 +435,21 @@ export default function Panchang() {
     return () => clearInterval(t);
   }, []);
 
+  function prevDay() {
+    setSelectedDate(d => { const nd = new Date(d); nd.setDate(nd.getDate() - 1); return nd; });
+  }
+  function nextDay() {
+    setSelectedDate(d => { const nd = new Date(d); nd.setDate(nd.getDate() + 1); return nd; });
+  }
+  function goToDate(iso: string) {
+    const d = new Date(iso + "T06:00:00");
+    if (!isNaN(d.getTime())) setSelectedDate(d);
+  }
+
+  const todayStr = isoDate(new Date());
+  const selectedStr = isoDate(selectedDate);
+  const isSelectedToday = selectedStr === todayStr;
+
   useEffect(() => {
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
@@ -439,9 +459,9 @@ export default function Panchang() {
     );
   }, []);
 
-  const { rise, set } = getSunriseSunset(now, loc.lat, loc.lon);
+  const { rise, set } = getSunriseSunset(selectedDate, loc.lat, loc.lon);
   // Udayadi Tithi rule: header chip values (tithi/nakshatra/yoga) reflect sunrise epoch
-  const p = calcPanchangAtSunrise(now, rise);
+  const p = calcPanchangAtSunrise(selectedDate, rise);
   const slot = (set - rise) / 8;
   const rahukaal = getRahukaal(p.vara, rise, set);
   const yamaghanta = getYamaghanta(p.vara, rise, set);
@@ -459,7 +479,7 @@ export default function Panchang() {
 
   // Bhadra & Vishaghati
   const bhadraActive      = isBhadra(p.elongation);
-  const bhadraEndTime     = bhadraActive ? fmtTime((nowH + bhadraEndsInHours(p.elongation)) % 24) : null;
+  const bhadraEndTime     = bhadraActive ? fmtTime((rise + bhadraEndsInHours(p.elongation)) % 24) : null;
   const vishaghatiActive  = isVishaghati(p.moonV);
 
   // Dur Muhurta slots for today's vara
@@ -484,9 +504,9 @@ export default function Panchang() {
     })),
   ];
 
-  // Format end-time as IST clock string
-  function endClock(hoursFromNow: number) {
-    const t = (nowH + hoursFromNow) % 24;
+  // Format end-time as IST clock string — computed from sunrise so it's correct for any date
+  function endClock(hoursFromSunrise: number) {
+    const t = (rise + hoursFromSunrise) % 24;
     return fmtTime(t) + " तक";
   }
 
@@ -513,12 +533,13 @@ export default function Panchang() {
     const shubh = muhurtas.find(m => m.type === "shubh");
     const shubhStr = shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—";
     const shubhName = shubh?.name ?? "—";
-    const day = now.getDate();
-    const monEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][now.getMonth()];
+    const day = selectedDate.getDate();
+    const monEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][selectedDate.getMonth()];
+    const dateLabel = isSelectedToday ? "आज का पंचांग" : `${day} ${monEn} ${selectedDate.getFullYear()} का पंचांग`;
     const text =
-`🪔 *आज का पंचांग — संकटहरण*
+`🪔 *${dateLabel} — संकटहरण*
 ━━━━━━━━━━━━━━━━━━
-📅 *${day} ${monEn} ${now.getFullYear()} | ${VARA[p.vara]}*
+📅 *${day} ${monEn} ${selectedDate.getFullYear()} | ${VARA[p.vara]}*
 🔱 ${lunarMonth} ${paksha} ${tithi}
 
 🌅 सूर्योदय: *${fmtTime(rise)}*
@@ -613,21 +634,43 @@ export default function Panchang() {
         <div className="relative z-10">
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
             <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.25)", color: "#fff" }}>
-              वि.सं. {_vikramSamvat(now)} · शक {_shakaSamvat(now)}
+              वि.सं. {_vikramSamvat(selectedDate)} · शक {_shakaSamvat(selectedDate)}
             </span>
             <span className="hindi-title text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.18)", color: "#fff" }}>
               {lunarMonth} मास · {paksha} पक्ष
             </span>
           </div>
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="hindi-title text-white font-black leading-tight" style={{ fontSize: "24px" }}>{getHindiDate(now)}</div>
-              <div className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.75)" }}>
-                {now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+            <div className="flex-1">
+              {/* Date navigation */}
+              <div className="flex items-center gap-2 mb-1">
+                <button onClick={prevDay} aria-label="पिछला दिन" style={{ background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#fff", fontSize: 16, flexShrink: 0 }}>‹</button>
+                <div className="flex-1 min-w-0">
+                  <div className="hindi-title text-white font-black leading-tight" style={{ fontSize: "22px" }}>{getHindiDate(selectedDate)}</div>
+                  <div className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.75)" }}>
+                    {selectedDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                  </div>
+                </div>
+                <button onClick={nextDay} aria-label="अगला दिन" style={{ background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#fff", fontSize: 16, flexShrink: 0 }}>›</button>
               </div>
+              {/* Jump-to-date input */}
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.15)", borderRadius: 20, padding: "3px 10px", cursor: "pointer" }}>
+                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", fontFamily: "Poppins" }}>📅</span>
+                <input
+                  type="date"
+                  value={selectedStr}
+                  onChange={e => goToDate(e.target.value)}
+                  style={{ background: "transparent", border: "none", outline: "none", color: "rgba(255,255,255,0.9)", fontSize: 11, fontFamily: "Poppins", cursor: "pointer", width: 120 }}
+                />
+              </label>
+              {!isSelectedToday && (
+                <button onClick={() => { const d = new Date(); d.setHours(6,0,0,0); setSelectedDate(d); }} style={{ marginLeft: 6, background: "rgba(255,255,255,0.25)", border: "none", borderRadius: 12, padding: "3px 10px", color: "#fff", fontSize: 10, fontFamily: "Poppins", cursor: "pointer", fontWeight: 700 }}>
+                  आज
+                </button>
+              )}
             </div>
             <div className="text-right flex-shrink-0">
-              <div className="font-bold text-white" style={{ fontSize: "22px", fontFamily: "'Poppins',sans-serif", letterSpacing: "1px" }}>{hh}:{mm}:{ss}</div>
+              <div className="font-bold text-white" style={{ fontSize: "20px", fontFamily: "'Poppins',sans-serif", letterSpacing: "1px" }}>{hh}:{mm}:{ss}</div>
               <div className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.7)" }}>{VARA[now.getDay()]}</div>
             </div>
           </div>
@@ -713,7 +756,7 @@ export default function Panchang() {
               <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>⏰ शुभ मुहूर्त व अशुभ काल</h3>
               <div className="space-y-2.5">
                 {muhurtas.map(m => {
-                  const active = nowH >= m.start && nowH < m.end;
+                  const active = isSelectedToday && nowH >= m.start && nowH < m.end;
                   const pct = Math.max(0, Math.min(100, ((nowH - m.start) / (m.end - m.start)) * 100));
                   const col = colorFor(m.type);
                   const bg = bgFor(m.type);
@@ -741,7 +784,7 @@ export default function Panchang() {
 
             {/* Bhadra / Vishaghati */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>🔮 अशुभ योग — आज</h3>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>🔮 अशुभ योग — {isSelectedToday ? "आज" : selectedDate.getDate() + " " + ["जन","फर","मार","अप्र","मई","जून","जुल","अग","सित","अक्","नव","दिस"][selectedDate.getMonth()]}</h3>
               <div className="space-y-2">
                 {/* Bhadra */}
                 <div className="flex items-start gap-3 rounded-xl p-2.5 border" style={{ background: bhadraActive ? "#fff7ed" : "#f9fafb", borderColor: bhadraActive ? "#C2410C" : "#e5e7eb" }}>
@@ -790,7 +833,7 @@ export default function Panchang() {
               </div>
               <div className="grid grid-cols-4 gap-2">
                 {chog.map((c, i) => {
-                  const active = nowH >= c.start && nowH < c.end;
+                  const active = isSelectedToday && nowH >= c.start && nowH < c.end;
                   return (
                     <div key={i} className="rounded-xl p-2 text-center border" style={{ background: active ? `${c.color}22` : "#fff7ed", borderColor: active ? c.color : "rgba(185,28,28,0.08)" }}>
                       <div className="hindi-title font-bold text-[11px]" style={{ color: c.color }}>{c.name}</div>
