@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
-import { sharePanchangCard } from "@/lib/panchangCard";
+import { generatePanchangCard } from "@/lib/panchangCard";
+import SharePreviewModal from "@/components/SharePreviewModal";
 import { useAuth } from "@/context/AuthContext";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { getLangData } from "@/i18n";
@@ -483,6 +484,9 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [astroFilter, setAstroFilter] = useState("सभी");
   const [panchangShareLoading, setPanchangShareLoading] = useState(false);
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
+  const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
   const heroRef = useRef<HTMLElement>(null);
@@ -1420,7 +1424,7 @@ export default function Home() {
                     onClick={async () => {
                       setPanchangShareLoading(true);
                       try {
-                        await sharePanchangCard({
+                        const blob = await generatePanchangCard({
                           gregorianDate: `${_today.getDate()} ${_ENG_MON[_today.getMonth()]} ${_today.getFullYear()}`,
                           vara: ld.VARA[_p.vara],
                           lunarDate: `${ld.LUNAR_MONTHS[_p.lunarMonthIdx]} ${ld.PAKSHA[_p.isShukla ? 0 : 1]} ${ld.TITHI[_p.tithiIdx]}, वि.सं. ${_p.vikramSamvat}`,
@@ -1435,8 +1439,12 @@ export default function Home() {
                           rahuEnd: _rk.e,
                           locationLabel: userCity,
                         });
+                        const url = URL.createObjectURL(blob);
+                        setSharePreviewBlob(blob);
+                        setSharePreviewTitle("आज का पंचांग");
+                        setSharePreviewUrl(url);
                       } catch {
-                        // ignore share cancellation
+                        // ignore
                       } finally {
                         setPanchangShareLoading(false);
                       }
@@ -2672,6 +2680,18 @@ export default function Home() {
             </div>
           </div>
         </div>
+      )}
+      {sharePreviewUrl && sharePreviewBlob && (
+        <SharePreviewModal
+          imageUrl={sharePreviewUrl}
+          blob={sharePreviewBlob}
+          cardTitle={sharePreviewTitle}
+          onClose={() => {
+            URL.revokeObjectURL(sharePreviewUrl);
+            setSharePreviewUrl(null);
+            setSharePreviewBlob(null);
+          }}
+        />
       )}
     </>
   );

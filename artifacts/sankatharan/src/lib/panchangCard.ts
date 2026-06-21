@@ -355,10 +355,8 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   });
 }
 
-export async function sharePanchangCard(data: PanchangCardData): Promise<void> {
-  const blob = await generatePanchangCard(data);
+export async function shareFromBlob(blob: Blob, cardTitle: string): Promise<void> {
   const file = new File([blob], "panchang-sankatharan.png", { type: "image/png" });
-  const cardTitle = data.title ?? "आज का पंचांग";
 
   if (
     navigator.share &&
@@ -378,4 +376,9 @@ export async function sharePanchangCard(data: PanchangCardData): Promise<void> {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
+}
+
+export async function sharePanchangCard(data: PanchangCardData): Promise<void> {
+  const blob = await generatePanchangCard(data);
+  await shareFromBlob(blob, data.title ?? "आज का पंचांग");
 }

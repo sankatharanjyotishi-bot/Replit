@@ -4,7 +4,8 @@ import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft, Share2 } from "lucide-react";
 import RelatedLinks from "@/components/RelatedLinks";
 import { useAuth } from "@/context/AuthContext";
-import { sharePanchangCard } from "@/lib/panchangCard";
+import { generatePanchangCard } from "@/lib/panchangCard";
+import SharePreviewModal from "@/components/SharePreviewModal";
 
 // ── Festival Calendar 2025–2026 ────────────────────────────────────────────────
 const FESTIVALS: { date: string; name: string; icon: string; type: "major" | "vrat" | "ekadashi" | "purnima" | "amavasya" }[] = [
@@ -430,6 +431,9 @@ export default function Panchang() {
   const [chogDay, setChogDay] = useState(true);
   const [tab, setTab] = useState<"today" | "week" | "festivals">("today");
   const [panchangShareLoading, setPanchangShareLoading] = useState(false);
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
+  const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
   const [loc, setLoc] = useState({ lat: 28.6139, lon: 77.209, isGps: false });
   // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
@@ -928,7 +932,8 @@ export default function Panchang() {
                     const _MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
                     const shubh = muhurtas.find(m => m.type === "shubh");
                     const _dateLabel = `${selectedDate.getDate()} ${_MON[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
-                    await sharePanchangCard({
+                    const cardTitle = isSelectedToday ? "आज का पंचांग" : `${_dateLabel} का पंचांग`;
+                    const blob = await generatePanchangCard({
                       gregorianDate: _dateLabel,
                       vara: VARA[p.vara],
                       lunarDate: `${lunarMonth} ${paksha} ${_tithiName(p.tithiIdx)}, वि.सं. ${_vikramSamvat(selectedDate)}`,
@@ -941,10 +946,14 @@ export default function Panchang() {
                       shubhName: shubh?.name ?? "—",
                       rahuStart: fmtTime(rahukaal.start),
                       rahuEnd: fmtTime(rahukaal.end),
-                      title: isSelectedToday ? undefined : `${_dateLabel} का पंचांग`,
+                      title: isSelectedToday ? undefined : cardTitle,
                     });
+                    const url = URL.createObjectURL(blob);
+                    setSharePreviewBlob(blob);
+                    setSharePreviewTitle(cardTitle);
+                    setSharePreviewUrl(url);
                   } catch {
-                    // ignore share cancellation
+                    // ignore
                   } finally {
                     setPanchangShareLoading(false);
                   }
@@ -1237,6 +1246,18 @@ export default function Panchang() {
           })}
         </div>
       </nav>
+      {sharePreviewUrl && sharePreviewBlob && (
+        <SharePreviewModal
+          imageUrl={sharePreviewUrl}
+          blob={sharePreviewBlob}
+          cardTitle={sharePreviewTitle}
+          onClose={() => {
+            URL.revokeObjectURL(sharePreviewUrl);
+            setSharePreviewUrl(null);
+            setSharePreviewBlob(null);
+          }}
+        />
+      )}
     </div>
   );
 }
