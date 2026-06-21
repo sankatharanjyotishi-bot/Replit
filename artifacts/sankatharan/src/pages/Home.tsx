@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { sharePanchangCard } from "@/lib/panchangCard";
 import { useAuth } from "@/context/AuthContext";
+import { useUserLocation } from "@/hooks/useUserLocation";
 import { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
@@ -474,7 +475,7 @@ export default function Home() {
   const { t, i18n: i18nInst } = useTranslation();
   const ld = getLangData(i18nInst.language);
   const { isDark, toggle: toggleDark } = useDarkMode();
-
+  const { lat: userLat, lon: userLon, city: userCity } = useUserLocation();
 
   const { progress: ptrProgress, triggered: ptrTriggered } = usePullToRefresh({
     onRefresh: () => setTodayKey(new Date().toDateString()),
@@ -556,13 +557,13 @@ export default function Home() {
     return () => clearTimeout(tid);
   }, []);
 
-  // ── Memoized panchang data — recomputes only when date changes (midnight) ──
+  // ── Memoized panchang data — recomputes when date changes or user location resolves ──
   // Tithi and rahukaal use Udayadi rule (computed at sunrise).
   const panchangData = useMemo(() => {
     void todayKey; // dependency — re-runs at midnight
     const today  = new Date();
     // Compute sunrise first — Udayadi Tithi: panchang elements at sunrise, not now
-    const sun    = _sunTimes(today);
+    const sun    = _sunTimes(today, userLat, userLon);
     // Use riseJD directly — bypasses UTC/IST timezone ambiguity completely
     const p      = _calcPanchang(sun.riseJD, today);
     const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin);
@@ -574,7 +575,7 @@ export default function Home() {
     const rk = { s: _fmtAMPM(rahuStart), e: _fmtAMPM(rahuEnd) };
     const nowH = today.getHours() + today.getMinutes() / 60;
     return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd };
-  }, [todayKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [todayKey, userLat, userLon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Live nakshatra / yoga / karana — recomputes every minute at current JD ──
   // Nakshatra, yoga, and karana move through the day; we re-evaluate at "now"
@@ -1305,7 +1306,7 @@ export default function Home() {
                     </p>
                     <p className="hindi-body text-xs text-orange-600 font-medium">{ld.VARA[_p.vara]}</p>
                     <p className="text-[9px] text-gray-400 font-medium mt-0.5" style={{ fontFamily: "'Poppins',sans-serif" }}>
-                      📍 नई दिल्ली, IST
+                      📍 {userCity}, IST
                     </p>
                   </div>
                 </div>
@@ -1402,6 +1403,7 @@ export default function Home() {
                           shubhName: _shubh.name,
                           rahuStart: _rk.s,
                           rahuEnd: _rk.e,
+                          locationLabel: userCity,
                         });
                       } catch {
                         // ignore share cancellation

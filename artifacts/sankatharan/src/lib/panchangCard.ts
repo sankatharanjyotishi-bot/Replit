@@ -11,6 +11,7 @@ export interface PanchangCardData {
   shubhName: string;
   rahuStart: string;
   rahuEnd: string;
+  locationLabel?: string;
 }
 
 const W = 1080;
@@ -314,27 +315,36 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   ctx.lineTo(W - 80, footerTop + 1);
   ctx.stroke();
 
-  drawText(ctx, "🙏 संकटहरण — AI पंडित जी", W / 2, footerTop + 72, {
+  drawText(ctx, "🙏 संकटहरण — AI पंडित जी", W / 2, footerTop + 50, {
     font: "Noto Serif Devanagari",
     size: 38,
     color: "#fff7ed",
     align: "center",
     baseline: "middle",
   });
-  drawText(ctx, "हिंदी में मुफ्त ज्योतिष सलाह  •  24/7", W / 2, footerTop + 124, {
+  drawText(ctx, "हिंदी में मुफ्त ज्योतिष सलाह  •  24/7", W / 2, footerTop + 98, {
     font: "Noto Sans Devanagari",
     size: 28,
     color: "rgba(255,255,255,0.80)",
     align: "center",
     baseline: "middle",
   });
-  drawText(ctx, "www.sankatharan.in", W / 2, footerTop + 174, {
+  drawText(ctx, "www.sankatharan.in", W / 2, footerTop + 144, {
     font: "Poppins",
     size: 30,
     color: "#fbbf24",
     align: "center",
     baseline: "middle",
   });
+  if (data.locationLabel) {
+    drawText(ctx, `📍 ${data.locationLabel}, IST`, W / 2, footerTop + 186, {
+      font: "Poppins",
+      size: 22,
+      color: "rgba(255,255,255,0.55)",
+      align: "center",
+      baseline: "middle",
+    });
+  }
 
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
