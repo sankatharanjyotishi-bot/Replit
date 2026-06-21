@@ -330,6 +330,14 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
     align: "center",
     baseline: "middle",
   });
+  // Om watermark — small instance flanking the URL line
+  const omFooterSize = 44;
+  const omFooterCanvas = renderOmToCanvas(omFooterSize);
+  ctx.globalAlpha = 0.85;
+  ctx.drawImage(omFooterCanvas, W / 2 - 198, footerTop + 144 - omFooterSize / 2, omFooterSize, omFooterSize);
+  ctx.drawImage(omFooterCanvas, W / 2 + 154, footerTop + 144 - omFooterSize / 2, omFooterSize, omFooterSize);
+  ctx.globalAlpha = 1.0;
+
   drawText(ctx, "www.sankatharan.in", W / 2, footerTop + 144, {
     font: "Poppins",
     size: 30,
