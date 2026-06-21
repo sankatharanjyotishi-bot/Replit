@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft, Share2 } from "lucide-react";
@@ -224,6 +224,7 @@ function _panchangFromT(T: number, vara: number) {
   const tithiEndH = _hoursToNext(elongation, 12,       12.19);
   const nkEndH    = _hoursToNext(moonV,      360/27,   13.18);
   const yogaEndH  = _hoursToNext(yogaAngle,  360/27,   14.17);
+  const karanEndH = _hoursToNext(elongation, 6,        12.19); // karana = half-tithi
 
   const karana    = _karanaName(elongation);
   const sunRashi  = Math.floor(sunV  / 30);
@@ -240,7 +241,7 @@ function _panchangFromT(T: number, vara: number) {
   else if (phase < 0.8125) moonIcon = "🌗";
   else                     moonIcon = "🌘";
 
-  return { tithiIdx, tithiPct, tithiEndH, nkIdx, nkPct, nkEndH, yogaIdx, yogaEndH, karana, vara, sunV, moonV, sunRashi, moonRashi, moonIcon, elongation, yogaAngle };
+  return { tithiIdx, tithiPct, tithiEndH, nkIdx, nkPct, nkEndH, yogaIdx, yogaEndH, karanEndH, karana, vara, sunV, moonV, sunRashi, moonRashi, moonIcon, elongation, yogaAngle };
 }
 
 function calcPanchang(date: Date) {
@@ -431,10 +432,17 @@ export default function Panchang() {
   const [panchangShareLoading, setPanchangShareLoading] = useState(false);
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
   const [loc, setLoc] = useState({ lat: 28.6139, lon: 77.209, isGps: false });
+  // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
+  const [nowMinute, setNowMinute] = useState(0);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const id = setInterval(() => setNowMinute(m => m + 1), 60_000);
+    return () => clearInterval(id);
   }, []);
 
   function prevDay() {
@@ -451,6 +459,36 @@ export default function Panchang() {
   const todayStr = isoDate(new Date());
   const selectedStr = isoDate(selectedDate);
   const isSelectedToday = selectedStr === todayStr;
+
+  // Live nakshatra / yoga / karana — recomputes every minute at current JD.
+  // Only meaningful when viewing today; past/future dates show sunrise-based values.
+  // Tithi and rahukaal remain sunrise-based (Udayadi rule).
+  const liveP = useMemo(() => {
+    void nowMinute; // dependency — ticks every minute
+    if (!isSelectedToday) return null;
+    const n = new Date();
+    const nowH = n.getHours() + n.getMinutes() / 60;
+    const lp = calcPanchang(n);
+    return {
+      ...lp,
+      nkEndAbsH:    nowH + lp.nkEndH,
+      yogaEndAbsH:  nowH + lp.yogaEndH,
+      karanEndAbsH: nowH + lp.karanEndH,
+      nkEndMs:      n.getTime() + lp.nkEndH    * 3_600_000,
+      yogaEndMs:    n.getTime() + lp.yogaEndH  * 3_600_000,
+      karanEndMs:   n.getTime() + lp.karanEndH * 3_600_000,
+    };
+  }, [nowMinute, isSelectedToday]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Schedule a precise flip at the nearest nakshatra/yoga/karana boundary so the
+  // display updates exactly at the crossing rather than waiting up to a full minute.
+  useEffect(() => {
+    if (!liveP) return;
+    const nearest = Math.min(liveP.nkEndMs, liveP.yogaEndMs, liveP.karanEndMs);
+    const delay = Math.max(0, nearest - Date.now()) + 250; // 250 ms buffer past zero
+    const tid = setTimeout(() => setNowMinute(m => m + 1), delay);
+    return () => clearTimeout(tid);
+  }, [liveP?.nkEndMs, liveP?.yogaEndMs, liveP?.karanEndMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!navigator.geolocation) return;
@@ -479,10 +517,12 @@ export default function Panchang() {
   const muhurtaLen = (set - rise) / 15;    // 1 of 15 day-muhurtas
   const noon       = (rise + set) / 2;     // solar noon ≈ midday
 
-  // Bhadra & Vishaghati
-  const bhadraActive      = isBhadra(p.elongation);
-  const bhadraEndTime     = bhadraActive ? fmtTime((rise + bhadraEndsInHours(p.elongation)) % 24) : null;
-  const vishaghatiActive  = isVishaghati(p.moonV);
+  // Bhadra & Vishaghati — use live elongation/moonV when viewing today
+  const _liveElong        = liveP?.elongation ?? p.elongation;
+  const _liveMoonV        = liveP?.moonV      ?? p.moonV;
+  const bhadraActive      = isBhadra(_liveElong);
+  const bhadraEndTime     = bhadraActive ? fmtTime((nowH + bhadraEndsInHours(_liveElong)) % 24) : null;
+  const vishaghatiActive  = isVishaghati(_liveMoonV);
 
   // Dur Muhurta slots for today's vara
   const durSlots = DUR_MUHURTA[p.vara].map(n => ({
@@ -512,11 +552,18 @@ export default function Panchang() {
     return fmtTime(t) + " तक";
   }
 
+  // Nakshatra/yoga/karana: use live values when viewing today, sunrise-based otherwise
+  const _nkIdx    = liveP?.nkIdx    ?? p.nkIdx;
+  const _yogaIdx  = liveP?.yogaIdx  ?? p.yogaIdx;
+  const _karana   = liveP?.karana   ?? p.karana;
+  const _nkSub    = liveP ? fmtTime(liveP.nkEndAbsH   % 24) + " तक" : endClock(p.nkEndH);
+  const _yogaSub  = liveP ? fmtTime(liveP.yogaEndAbsH % 24) + " तक" : endClock(p.yogaEndH);
+
   const pancha = [
     { icon: "🌙", label: "तिथि",   value: _tithiName(p.tithiIdx),  sub: endClock(p.tithiEndH), badge: (p.tithiIdx === 29 || p.tithiIdx === 14) ? "#EA580C" : (p.tithiIdx % 15 === 10) ? "#16a34a" : "#C2410C" },
-    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[p.nkIdx],       sub: endClock(p.nkEndH),    badge: "#EA580C" },
-    { icon: "🔯", label: "योग",    value: YOGA[p.yogaIdx],           sub: endClock(p.yogaEndH),  badge: "#F97316" },
-    { icon: "⚡", label: "करण",    value: p.karana,                  sub: "अर्ध तिथि",             badge: "#EA580C" },
+    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[_nkIdx],        sub: _nkSub,                badge: "#EA580C" },
+    { icon: "🔯", label: "योग",    value: YOGA[_yogaIdx],            sub: _yogaSub,              badge: "#F97316" },
+    { icon: "⚡", label: "करण",    value: _karana,                   sub: "अर्ध तिथि",             badge: "#EA580C" },
     { icon: "🌞", label: "वार",    value: VARA[p.vara],              sub: `स्वामी: ${VARA_LORD[p.vara]}`, badge: "#C2410C" },
   ];
 
@@ -529,9 +576,9 @@ export default function Panchang() {
 
   function shareWA() {
     const tithi = _tithiName(p.tithiIdx);
-    const nakshatra = NAKSHATRA[p.nkIdx];
-    const yoga = YOGA[p.yogaIdx];
-    const karan = p.karana;
+    const nakshatra = NAKSHATRA[_nkIdx];
+    const yoga = YOGA[_yogaIdx];
+    const karan = _karana;
     const shubh = muhurtas.find(m => m.type === "shubh");
     const shubhStr = shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—";
     const shubhName = shubh?.name ?? "—";
@@ -677,7 +724,7 @@ export default function Panchang() {
             </div>
           </div>
           <div className="flex gap-2 mt-3 flex-wrap">
-            {[VARA[p.vara], _tithiName(p.tithiIdx), `${NAKSHATRA[p.nkIdx]} नक्षत्र`, `${YOGA[p.yogaIdx]} योग`].map(t => (
+            {[VARA[p.vara], _tithiName(p.tithiIdx), `${NAKSHATRA[_nkIdx]} नक्षत्र`, `${YOGA[_yogaIdx]} योग`].map(t => (
               <span key={t} className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.18)" }}>{t}</span>
             ))}
             <span className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.13)" }}>
@@ -808,7 +855,7 @@ export default function Panchang() {
                   <span className="text-lg mt-0.5">⚡</span>
                   <div className="flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="hindi-title font-bold text-xs" style={{ color: vishaghatiActive ? "#f97316" : "#374151" }}>विषघटी — {NAKSHATRA[p.nkIdx]}</div>
+                      <div className="hindi-title font-bold text-xs" style={{ color: vishaghatiActive ? "#f97316" : "#374151" }}>विषघटी — {NAKSHATRA[_nkIdx]}</div>
                       <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: vishaghatiActive ? "#f97316" : "#d1fae5", color: vishaghatiActive ? "#fff" : "#065f46" }}>
                         {vishaghatiActive ? "⚠ सक्रिय" : "✓ नहीं"}
                       </span>
@@ -886,9 +933,9 @@ export default function Panchang() {
                       lunarDate: `${lunarMonth} ${paksha} ${_tithiName(p.tithiIdx)}, वि.सं. ${_vikramSamvat(selectedDate)}`,
                       sunrise: fmtTime(rise),
                       sunset: fmtTime(set),
-                      nakshatra: `${NAKSHATRA[p.nkIdx]} (${fmtTime((rise + p.nkEndH) % 24)} तक)`,
-                      yoga: `${YOGA[p.yogaIdx]} (${fmtTime((rise + p.yogaEndH) % 24)} तक)`,
-                      karan: p.karana,
+                      nakshatra: `${NAKSHATRA[_nkIdx]} (${_nkSub})`,
+                      yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
+                      karan: _karana,
                       shubhTime: shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—",
                       shubhName: shubh?.name ?? "—",
                       rahuStart: fmtTime(rahukaal.start),
