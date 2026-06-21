@@ -1,0 +1,353 @@
+export interface PanchangCardData {
+  gregorianDate: string;
+  vara: string;
+  lunarDate: string;
+  sunrise: string;
+  sunset: string;
+  nakshatra: string;
+  yoga: string;
+  karan: string;
+  shubhTime: string;
+  shubhName: string;
+  rahuStart: string;
+  rahuEnd: string;
+}
+
+const W = 1080;
+const H = 1440;
+
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number, y: number, w: number, h: number, r: number,
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  opts: {
+    font?: string;
+    size?: number;
+    color?: string;
+    align?: CanvasTextAlign;
+    baseline?: CanvasTextBaseline;
+    maxWidth?: number;
+  } = {},
+) {
+  const {
+    font = "Noto Sans Devanagari",
+    size = 36,
+    color = "#ffffff",
+    align = "left",
+    baseline = "alphabetic",
+    maxWidth,
+  } = opts;
+  ctx.font = `${size}px "${font}", "Noto Serif Devanagari", sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  if (maxWidth) {
+    ctx.fillText(text, x, y, maxWidth);
+  } else {
+    ctx.fillText(text, x, y);
+  }
+}
+
+export async function generatePanchangCard(data: PanchangCardData): Promise<Blob> {
+  await document.fonts.ready;
+  try {
+    await Promise.all([
+      document.fonts.load(`700 48px "Noto Serif Devanagari"`),
+      document.fonts.load(`400 36px "Noto Sans Devanagari"`),
+      document.fonts.load(`700 36px "Noto Sans Devanagari"`),
+      document.fonts.load(`700 48px "Poppins"`),
+    ]);
+  } catch {
+    // font load errors are non-fatal; canvas will fall back to system fonts
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+
+  // ── Background ────────────────────────────────────────────────────────────
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#7b1010");
+  bg.addColorStop(0.35, "#b91c1c");
+  bg.addColorStop(0.55, "#ea580c");
+  bg.addColorStop(1, "#c2410c");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // subtle texture dots
+  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  for (let i = 0; i < 60; i++) {
+    const tx = (i % 10) * 108 + 54;
+    const ty = Math.floor(i / 10) * 240 + 120;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ── Header band ───────────────────────────────────────────────────────────
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0, 0, W, 220);
+
+  // OM symbol large decorative
+  drawText(ctx, "🕉", W / 2, 78, { size: 72, align: "center", baseline: "middle" });
+
+  // Title
+  drawText(ctx, "आज का पंचांग", W / 2, 145, {
+    font: "Noto Serif Devanagari",
+    size: 58,
+    color: "#fff7ed",
+    align: "center",
+    baseline: "middle",
+  });
+
+  // Brand sub-line
+  drawText(ctx, "SANKATHARAN  •  www.sankatharan.in", W / 2, 198, {
+    font: "Poppins",
+    size: 26,
+    color: "rgba(255,255,255,0.70)",
+    align: "center",
+    baseline: "middle",
+  });
+
+  // ── Date card ─────────────────────────────────────────────────────────────
+  roundRect(ctx, 48, 236, W - 96, 168, 28);
+  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.25)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  drawText(ctx, `${data.vara} • ${data.gregorianDate}`, W / 2, 300, {
+    font: "Noto Sans Devanagari",
+    size: 38,
+    color: "#fef9c3",
+    align: "center",
+    baseline: "middle",
+  });
+
+  drawText(ctx, data.lunarDate, W / 2, 370, {
+    font: "Noto Serif Devanagari",
+    size: 34,
+    color: "#fff7ed",
+    align: "center",
+    baseline: "middle",
+    maxWidth: W - 140,
+  });
+
+  // ── Panchang rows card ────────────────────────────────────────────────────
+  const cardTop = 432;
+  const cardH = 560;
+  roundRect(ctx, 48, cardTop, W - 96, cardH, 32);
+  ctx.fillStyle = "rgba(255,255,255,0.96)";
+  ctx.fill();
+
+  const rows: { icon: string; label: string; value: string }[] = [
+    { icon: "🌅", label: "सूर्योदय", value: data.sunrise },
+    { icon: "🌇", label: "सूर्यास्त", value: data.sunset },
+    { icon: "🌙", label: "नक्षत्र", value: data.nakshatra },
+    { icon: "🪐", label: "योग", value: data.yoga },
+    { icon: "🌀", label: "करण", value: data.karan },
+  ];
+
+  const rowH = cardH / rows.length;
+  rows.forEach((row, i) => {
+    const ry = cardTop + i * rowH;
+    // separator
+    if (i > 0) {
+      ctx.strokeStyle = "rgba(249,115,22,0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(80, ry);
+      ctx.lineTo(W - 80, ry);
+      ctx.stroke();
+    }
+    // icon circle
+    const cx = 120, cy = ry + rowH / 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff7ed";
+    ctx.fill();
+    drawText(ctx, row.icon, cx, cy, { size: 46, align: "center", baseline: "middle" });
+
+    // label
+    drawText(ctx, row.label, 178, cy - 10, {
+      font: "Noto Sans Devanagari",
+      size: 30,
+      color: "#78350f",
+      align: "left",
+      baseline: "middle",
+    });
+
+    // value — right-aligned, truncated if needed
+    drawText(ctx, row.value, W - 80, cy, {
+      font: "Noto Serif Devanagari",
+      size: 32,
+      color: "#C2410C",
+      align: "right",
+      baseline: "middle",
+      maxWidth: 580,
+    });
+  });
+
+  // ── Bottom two boxes (Shubh + Rahu) ──────────────────────────────────────
+  const boxTop = cardTop + cardH + 28;
+  const boxH = 188;
+  const gap = 20;
+  const boxW = (W - 96 - gap) / 2;
+
+  // Shubh Muhurta (green)
+  roundRect(ctx, 48, boxTop, boxW, boxH, 24);
+  const gGreen = ctx.createLinearGradient(48, boxTop, 48, boxTop + boxH);
+  gGreen.addColorStop(0, "#dcfce7");
+  gGreen.addColorStop(1, "#bbf7d0");
+  ctx.fillStyle = gGreen;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(22,163,74,0.30)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  drawText(ctx, "✦ शुभ मुहूर्त", 48 + boxW / 2, boxTop + 50, {
+    font: "Noto Serif Devanagari",
+    size: 28,
+    color: "#15803d",
+    align: "center",
+    baseline: "middle",
+  });
+  drawText(ctx, data.shubhTime, 48 + boxW / 2, boxTop + 106, {
+    font: "Noto Sans Devanagari",
+    size: 32,
+    color: "#166534",
+    align: "center",
+    baseline: "middle",
+    maxWidth: boxW - 24,
+  });
+  drawText(ctx, data.shubhName, 48 + boxW / 2, boxTop + 154, {
+    font: "Noto Sans Devanagari",
+    size: 24,
+    color: "#15803d",
+    align: "center",
+    baseline: "middle",
+    maxWidth: boxW - 24,
+  });
+
+  // Rahukaal (red)
+  const rx2 = 48 + boxW + gap;
+  roundRect(ctx, rx2, boxTop, boxW, boxH, 24);
+  const gRed = ctx.createLinearGradient(rx2, boxTop, rx2, boxTop + boxH);
+  gRed.addColorStop(0, "#fee2e2");
+  gRed.addColorStop(1, "#fecaca");
+  ctx.fillStyle = gRed;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(220,38,38,0.28)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  drawText(ctx, "⚠ राहुकाल", rx2 + boxW / 2, boxTop + 50, {
+    font: "Noto Serif Devanagari",
+    size: 28,
+    color: "#b91c1c",
+    align: "center",
+    baseline: "middle",
+  });
+  drawText(ctx, `${data.rahuStart} – ${data.rahuEnd}`, rx2 + boxW / 2, boxTop + 106, {
+    font: "Noto Sans Devanagari",
+    size: 32,
+    color: "#991b1b",
+    align: "center",
+    baseline: "middle",
+    maxWidth: boxW - 24,
+  });
+  drawText(ctx, "इस समय शुभ कार्य न करें", rx2 + boxW / 2, boxTop + 154, {
+    font: "Noto Sans Devanagari",
+    size: 24,
+    color: "#b91c1c",
+    align: "center",
+    baseline: "middle",
+    maxWidth: boxW - 24,
+  });
+
+  // ── Footer ────────────────────────────────────────────────────────────────
+  const footerTop = boxTop + boxH + 32;
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  ctx.fillRect(0, footerTop, W, H - footerTop);
+
+  // Divider line
+  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(80, footerTop + 1);
+  ctx.lineTo(W - 80, footerTop + 1);
+  ctx.stroke();
+
+  drawText(ctx, "🙏 संकटहरण — AI पंडित जी", W / 2, footerTop + 72, {
+    font: "Noto Serif Devanagari",
+    size: 38,
+    color: "#fff7ed",
+    align: "center",
+    baseline: "middle",
+  });
+  drawText(ctx, "हिंदी में मुफ्त ज्योतिष सलाह  •  24/7", W / 2, footerTop + 124, {
+    font: "Noto Sans Devanagari",
+    size: 28,
+    color: "rgba(255,255,255,0.80)",
+    align: "center",
+    baseline: "middle",
+  });
+  drawText(ctx, "www.sankatharan.in", W / 2, footerTop + 174, {
+    font: "Poppins",
+    size: 30,
+    color: "#fbbf24",
+    align: "center",
+    baseline: "middle",
+  });
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error("Canvas toBlob returned null"));
+    }, "image/png");
+  });
+}
+
+export async function sharePanchangCard(data: PanchangCardData): Promise<void> {
+  const blob = await generatePanchangCard(data);
+  const file = new File([blob], "panchang-sankatharan.png", { type: "image/png" });
+
+  if (
+    navigator.share &&
+    navigator.canShare &&
+    navigator.canShare({ files: [file] })
+  ) {
+    await navigator.share({
+      files: [file],
+      title: "आज का पंचांग — संकटहरण",
+      text: "📅 आज का पंचांग — संकटहरण | www.sankatharan.in",
+    });
+  } else {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "panchang-sankatharan.png";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+}
