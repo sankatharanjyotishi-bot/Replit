@@ -343,6 +343,14 @@ export default function AppSidebar({ open, onClose }: Props) {
                 )}
               </AnimatePresence>
 
+              {/* 7. Festival Calendar */}
+              <Row
+                icon={<span style={{ fontSize: 20 }}>🪔</span>}
+                label="Festival Calendar"
+                sublabel="त्योहार व शुभ मुहूर्त"
+                onClick={() => go("/festival-calendar")}
+              />
+
               {/* ── divider 1 ── */}
               <Divider />
 
@@ -371,6 +379,33 @@ export default function AppSidebar({ open, onClose }: Props) {
                 }}
               />
 
+              {/* 11a. Rate App */}
+              <Row
+                icon={<span style={{ fontSize: 20 }}>⭐</span>}
+                label="Rate App"
+                sublabel="हमें 5★ दें"
+                onClick={() => {
+                  window.open("https://play.google.com/store/apps/details?id=in.sankatharan.app", "_blank");
+                  onClose();
+                }}
+              />
+
+              {/* 11b. Share App */}
+              <Row
+                icon={<span style={{ fontSize: 20 }}>🔗</span>}
+                label="Share App"
+                sublabel="दोस्तों को बताएं"
+                onClick={() => {
+                  const text = "संकटहरण — भारत का सबसे बड़ा हिंदी ज्योतिष ऐप 🙏\nhttps://www.sankatharan.in";
+                  if (navigator.share) {
+                    navigator.share({ title: "Sankatharan", text, url: "https://www.sankatharan.in" }).catch(() => {});
+                  } else {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+                  }
+                  onClose();
+                }}
+              />
+
               {/* ── divider 2 ── */}
               <Divider />
 
@@ -391,6 +426,14 @@ export default function AppSidebar({ open, onClose }: Props) {
                   chevron={false}
                 />
               )}
+
+              {/* 13. Privacy & Terms */}
+              <Row
+                icon={<span style={{ fontSize: 20 }}>🔒</span>}
+                label="Privacy & Terms"
+                sublabel="गोपनीयता नीति व शर्तें"
+                onClick={() => go("/privacy")}
+              />
 
               {/* ── divider 3 ── */}
               <Divider />
