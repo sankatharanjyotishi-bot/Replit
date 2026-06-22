@@ -6,7 +6,7 @@ import SharePreviewModal from "@/components/SharePreviewModal";
 import { useAuth } from "@/context/AuthContext";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import LocationChangeSheet from "@/components/LocationChangeSheet";
-import { getLangData } from "@/i18n";
+import i18nSingleton, { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import AppSidebar from "@/components/AppSidebar";
@@ -103,7 +103,7 @@ function _parseRahuDate(t: string): Date {
   d.setHours(h, mm, 0, 0);
   return d;
 }
-function _rahuLabel(): string {
+function _rahuLabel(en = false): string {
   const now = new Date();
   const rk  = _RAHU_IST[now.getDay()];
   const s   = _parseRahuDate(rk.s).getTime();
@@ -116,13 +116,13 @@ function _rahuLabel(): string {
     const sc = secs % 60;
     return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sc).padStart(2,"0")}`;
   };
-  if (ms >= s && ms <= e) return `राहुकाल समाप्त होने में: ${hms(e - ms)}`;
-  if (ms < s)             return `आज का राहुकाल शुरू होने में: ${hms(s - ms)}`;
-  return "आज राहुकाल समाप्त ✓";
+  if (ms >= s && ms <= e) return `${en ? "Rahukaal ends in:" : "राहुकाल समाप्त होने में:"} ${hms(e - ms)}`;
+  if (ms < s)             return `${en ? "Rahukaal starts in:" : "आज राहुकाल शुरू होने में:"} ${hms(s - ms)}`;
+  return en ? "Today's Rahukaal is over ✓" : "आज राहुकाल समाप्त ✓";
 }
 
 // Ekadashi live countdown — ticks every second
-function _ekadashiLabel(): string {
+function _ekadashiLabel(en = false): string {
   const knownNM = Date.UTC(2000, 0, 6, 18, 0); // same calibrated reference as _moonAge
   const cycleMs = 29.53058867 * 86400000;
   const now     = Date.now();
@@ -130,7 +130,7 @@ function _ekadashiLabel(): string {
   const ageDays = elapsed / 86400000;
   // Shukla Ekadashi = tithiIdx 10 (moonAge 10–11), Krishna = tithiIdx 25 (moonAge 25–26)
   if ((ageDays >= 10 && ageDays < 11) || (ageDays >= 25 && ageDays < 26))
-    return "🌟 एकादशी शुरू हो गई!";
+    return en ? "🌟 Ekadashi has begun!" : "🌟 एकादशी शुरू हो गई!";
   const targets = [10 * 86400000, 25 * 86400000];
   let best = Infinity;
   for (const t of targets) {
@@ -143,7 +143,7 @@ function _ekadashiLabel(): string {
   const m = Math.floor((totalSecs % 3600) / 60);
   const s = totalSecs % 60;
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `एकादशी शुरू होने में: ${pad(h)} घं : ${pad(m)} मि : ${pad(s)} से`;
+  return `${en ? "Ekadashi starts in:" : "एकादशी शुरू होने में:"} ${pad(h)} ${en ? "h" : "घं"} : ${pad(m)} ${en ? "m" : "मि"} : ${pad(s)} ${en ? "s" : "से"}`;
 }
 
 // Live concurrent users — peaks 8-10 AM and 7-10 PM, varies by minute
@@ -490,8 +490,8 @@ export default function Home() {
   const [sessionMemory, setSessionMemory] = useState<SessionMemory>(loadMemory);
   const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
-  const [rahuLabel,     setRahuLabel]     = useState(() => _rahuLabel());
-  const [ekadashiLabel, setEkadashiLabel] = useState(() => _ekadashiLabel());
+  const [rahuLabel,     setRahuLabel]     = useState(() => _rahuLabel(i18nSingleton.language === "en"));
+  const [ekadashiLabel, setEkadashiLabel] = useState(() => _ekadashiLabel(i18nSingleton.language === "en"));
   const [liveUsers,     setLiveUsers]     = useState(() => _liveUsers());
   // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
   const [nowMinute, setNowMinute] = useState(0);
@@ -570,9 +570,18 @@ export default function Home() {
   }, [chatOpen]);
 
 
+  // Sync rahu/ekadashi labels immediately whenever UI language changes
+  const langRef = useRef(i18nInst.language);
+  useEffect(() => { langRef.current = i18nInst.language; }, [i18nInst.language]);
+  useEffect(() => {
+    const en = i18nInst.language === "en";
+    setRahuLabel(_rahuLabel(en));
+    setEkadashiLabel(_ekadashiLabel(en));
+  }, [i18nInst.language]);
+
   // Live tickers: rahukaal (60 s) + concurrent users (60 s) + nakshatra/yoga/karana (60 s)
   useEffect(() => {
-    const rahuId  = setInterval(() => { setRahuLabel(_rahuLabel()); setEkadashiLabel(_ekadashiLabel()); }, 60_000);
+    const rahuId  = setInterval(() => { const en = langRef.current === "en"; setRahuLabel(_rahuLabel(en)); setEkadashiLabel(_ekadashiLabel(en)); }, 60_000);
     const usersId = setInterval(() => setLiveUsers(_liveUsers()), 60_000);
     const nowId   = setInterval(() => setNowMinute(m => m + 1), 60_000);
     return () => { clearInterval(rahuId); clearInterval(usersId); clearInterval(nowId); };
@@ -929,11 +938,13 @@ export default function Home() {
                   {onboarding?.name ? `${t("g.namaste")}, ${onboarding.name.split(" ")[0]}${t("g.ji")}! 🙏` : `${t("g.namaste")}! 🙏`}
                 </div>
                 <div className="hindi-body" style={{ fontSize:12, color:"#9ca3af", marginBottom:10 }}>
-                  {_VARA[new Date().getDay()]} · {_hindiDate(new Date())}
+                  {i18nInst.language === "en"
+                    ? new Date().toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long" })
+                    : `${_VARA[new Date().getDay()]} · ${_hindiDate(new Date())}`}
                 </div>
                 <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"rgba(249,115,22,0.07)", border:"1px solid rgba(249,115,22,0.15)", borderRadius:10, padding:"6px 12px" }}>
                   <span style={{ fontSize:13 }}>✨</span>
-                  <span className="hindi-body" style={{ fontSize:11, color:"#C2410C", fontWeight:600 }}>आज का मार्गदर्शन पाएं — AI पंडित जी से पूछें</span>
+                  <span className="hindi-body" style={{ fontSize:11, color:"#C2410C", fontWeight:600 }}>{t("g.guidance_pill")}</span>
                 </div>
               </div>
               <div style={{ width:48, height:48, borderRadius:16, background:"linear-gradient(135deg,#fbbf24,#d97706)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, boxShadow:"0 4px 14px rgba(251,191,36,0.4)" }}>
@@ -947,14 +958,14 @@ export default function Home() {
           <div style={{ padding:"4px 16px 16px", background:"#fff" }}>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"14px 6px" }}>
               {[
-                { icon:"🔯", label:"Kundli AI",          action:()=>navigate("/free-kundli") },
-                { icon:"♈",  label:"Horoscope",          action:()=>navigate("/rashifal") },
-                { icon:"🃏", label:"टैरो",               action:()=>navigate("/tarot") },
-                { icon:"🔢", label:"अंक ज्योतिष",        action:()=>navigate("/numerology") },
-                { icon:"🏹", label:"राम शलाका",          action:()=>navigate("/ram-shalaka") },
-                { icon:"🏠", label:"वास्तु",              action:()=>navigate("/vastu") },
-                { icon:"🖐️", label:"हस्त रेखा",          action:()=>navigate("/palmistry") },
-                { icon:"🕐", label:"मुहूर्त",             action:()=>navigate("/muhurat") },
+                { icon:"🔯", label:t("qs.kundli_ai"),    action:()=>navigate("/free-kundli") },
+                { icon:"♈",  label:t("qs.horoscope"),   action:()=>navigate("/rashifal") },
+                { icon:"🃏", label:t("qs.tarot"),        action:()=>navigate("/tarot") },
+                { icon:"🔢", label:t("qs.numerology"),   action:()=>navigate("/numerology") },
+                { icon:"🏹", label:t("qs.ram_shalaka"),  action:()=>navigate("/ram-shalaka") },
+                { icon:"🏠", label:t("qs.vastu"),        action:()=>navigate("/vastu") },
+                { icon:"🖐️", label:t("qs.palmistry"),   action:()=>navigate("/palmistry") },
+                { icon:"🕐", label:t("qs.muhurat"),      action:()=>navigate("/muhurat") },
               ].map((s,i) => (
                 <button key={i} onClick={s.action}
                   style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:7, background:"none", border:"none", cursor:"pointer", padding:0 }}>

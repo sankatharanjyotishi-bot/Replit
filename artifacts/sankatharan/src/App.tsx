@@ -20,6 +20,7 @@ import WhatsAppOptIn from "@/components/WhatsAppOptIn";
 import NotifOptIn from "@/components/NotifOptIn";
 import ExitIntent from "@/components/ExitIntent";
 import WhatsAppFAB from "@/components/WhatsAppFAB";
+import SplashScreen from "@/components/SplashScreen";
 
 // ── Lazy — loaded only when route is visited ──────────────────────────────────
 const Horoscope         = lazy(() => import("@/pages/Horoscope"));
@@ -311,6 +312,7 @@ function App() {
       <AuthProvider>
         <TooltipProvider>
           <a href="#main-content" className="skip-link">मुख्य सामग्री पर जाएं</a>
+          <SplashScreen />
           <OfflineBanner />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <div id="main-content" tabIndex={-1} style={{ outline: "none" }}>
