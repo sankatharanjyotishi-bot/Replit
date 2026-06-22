@@ -9,7 +9,6 @@ import LocationChangeSheet from "@/components/LocationChangeSheet";
 import { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 import AppSidebar from "@/components/AppSidebar";
 import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOverlay";
 import { openRazorpay, verifyPayment } from "@/lib/razorpay";
@@ -850,7 +849,7 @@ export default function Home() {
                 <span style={{ color:"#fff", fontWeight:900, fontSize:14, fontFamily:"Poppins,sans-serif" }}>S</span>
               </div>
               <div>
-                <span style={{ fontSize:16, fontWeight:800, color:"#C2410C", lineHeight:1, fontFamily:"'Poppins','Noto Sans Devanagari',sans-serif" }}>संकटहरण AI</span>
+                <span style={{ fontSize:16, fontWeight:800, color:"#C2410C", lineHeight:1, fontFamily:"Poppins,sans-serif" }}>Sankatharan AI</span>
               </div>
             </div>
             {/* Right: wallet + bell + search */}

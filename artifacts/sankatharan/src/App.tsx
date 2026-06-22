@@ -229,7 +229,7 @@ function Router() {
     <Suspense fallback={<PageFallback />}>
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/horoscope" component={Horoscope} />
+        <Route path="/horoscope" component={Rashifal} />
         <Route path="/panchang" component={Panchang} />
         <Route path="/rashifal" component={Rashifal} />
         <Route path="/upay" component={Upay} />
