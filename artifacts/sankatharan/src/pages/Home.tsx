@@ -1643,7 +1643,11 @@ export default function Home() {
               zIndex: 2,
             }}
           >
-            🔯
+            <img
+              src="/logo.png"
+              alt="Sankatharan"
+              style={{ width: 38, height: 38, objectFit: "contain", objectPosition: "center", borderRadius: "50%" }}
+            />
           </button>
 
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-around", paddingTop:8, paddingBottom:6 }}>
