@@ -902,21 +902,13 @@ export default function Home() {
         <section ref={heroRef} style={{ background:"#fff" }}>
 
           {/* Greeting bar */}
-          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 16px 8px", background:"linear-gradient(90deg,#fff7ed,#fff)" }}>
-            <div>
-              <div className="hindi-title" style={{ fontSize:15, fontWeight:700, color:"#1f2937", lineHeight:1.2 }}>
-                {onboarding?.name ? `नमस्ते, ${onboarding.name.split(" ")[0]} जी! 🙏` : "नमस्ते! 🙏"}
-              </div>
-              <div className="hindi-body" style={{ fontSize:11, color:"#9ca3af", marginTop:1 }}>
-                {_VARA[new Date().getDay()]}, {_hindiDate(new Date())}
-              </div>
+          <div style={{ padding:"14px 16px 10px", background:"linear-gradient(90deg,#fff7ed,#fff)" }}>
+            <div className="hindi-title" style={{ fontSize:30, fontWeight:900, color:"#1f2937", lineHeight:1.15 }}>
+              {onboarding?.name ? `नमस्ते, ${onboarding.name.split(" ")[0]} जी! 🙏` : "नमस्ते! 🙏"}
             </div>
-            <button
-              onClick={() => navigate(user ? "/profile" : "/login")}
-              style={{ width:38, height:38, borderRadius:"50%", border:"2px solid rgba(234,88,12,0.2)", background:"linear-gradient(135deg,#fff7ed,#fed7aa)", display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0 }}
-            >
-              <User size={17} style={{ color:"#EA580C" }} />
-            </button>
+            <div className="hindi-body" style={{ fontSize:12, color:"#9ca3af", marginTop:4 }}>
+              {_VARA[new Date().getDay()]}, {_hindiDate(new Date())}
+            </div>
           </div>
 
           {/* AI Ask bar */}
@@ -938,27 +930,6 @@ export default function Home() {
             </button>
           </div>
 
-          {/* Promo Banner */}
-          <div style={{ padding:"0 14px 12px" }}>
-            <div id="section-recharge" style={{ background:"linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F97316 100%)", borderRadius:20, overflow:"hidden", position:"relative", padding:"16px 16px 14px", boxShadow:"0 6px 24px rgba(194,65,12,0.28)" }}>
-              <div style={{ position:"absolute", right:-8, top:"50%", transform:"translateY(-50%)", fontSize:100, color:"rgba(255,255,255,0.06)", fontFamily:"Poppins,sans-serif", fontWeight:900, lineHeight:1, pointerEvents:"none", userSelect:"none" }}>₹</div>
-              <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-                <div style={{ flex:1 }}>
-                  <div style={{ background:"rgba(251,191,36,0.92)", color:"#92400e", fontSize:9, fontWeight:800, padding:"2px 8px", borderRadius:20, letterSpacing:.5, fontFamily:"Poppins,sans-serif", display:"inline-block", marginBottom:6 }}>SPECIAL OFFER</div>
-                  <div className="hindi-title" style={{ color:"#fff", fontSize:19, fontWeight:900, lineHeight:1.25 }}>पहले रिचार्ज पर<br/>100% कैशबैक!</div>
-                  <div className="hindi-body" style={{ color:"rgba(255,255,255,0.85)", fontSize:11, marginTop:4 }}>₹100 रिचार्ज करें — पाएं ₹100 वापस</div>
-                </div>
-                <div style={{ background:"rgba(255,255,255,0.18)", borderRadius:16, padding:"12px 14px", textAlign:"center", backdropFilter:"blur(8px)", border:"1px solid rgba(255,255,255,0.3)", flexShrink:0 }}>
-                  <div style={{ color:"#fff", fontSize:26, fontWeight:900, fontFamily:"Poppins,sans-serif", lineHeight:1 }}>₹100</div>
-                  <div style={{ color:"rgba(255,255,255,0.8)", fontSize:9, fontFamily:"Poppins,sans-serif", marginTop:3 }}>CASHBACK</div>
-                </div>
-              </div>
-              <button
-                onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior:"smooth" }); }}
-                style={{ marginTop:12, width:"100%", background:"#fff", border:"none", borderRadius:12, padding:"11px", fontSize:14, fontWeight:700, color:"#EA580C", cursor:"pointer", fontFamily:"'Noto Serif Devanagari',serif" }}
-              >अभी रिचार्ज करें →</button>
-            </div>
-          </div>
 
           {/* Quick Services — AstroSage-style orange circles */}
           <div style={{ padding:"4px 14px 14px", background:"#fff" }}>
