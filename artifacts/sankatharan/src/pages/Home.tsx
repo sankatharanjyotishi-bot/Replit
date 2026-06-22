@@ -931,18 +931,18 @@ export default function Home() {
           </div>
 
 
-          {/* Quick Services — AstroSage-style orange circles */}
+          {/* Quick Services */}
           <div style={{ padding:"4px 14px 14px", background:"#fff" }}>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"14px 6px" }}>
               {[
-                { icon:"🔯", label:"Kundli AI",   action:()=>navigate("/free-kundli") },
-                { icon:"💑", label:"Matching",    action:()=>navigate("/matching") },
-                { icon:"♈",  label:"Horoscope",  action:()=>navigate("/horoscope") },
-                { icon:"🔮", label:"Predictions", action:()=>navigate("/rashifal") },
-                { icon:"💊", label:"Health",      action:()=>navigate("/upay") },
-                { icon:"🏠", label:"वास्तु",      action:()=>navigate("/vastu") },
-                { icon:"📈", label:"Career",      action:()=>navigate("/career-astrology") },
-                { icon:"🕉️", label:"Muhurat",     action:()=>navigate("/panchang") },
+                { icon:"🔯", label:"Kundli AI",          action:()=>navigate("/free-kundli") },
+                { icon:"♈",  label:"Horoscope",          action:()=>navigate("/rashifal") },
+                { icon:"🃏", label:"टैरो",               action:()=>navigate("/tarot") },
+                { icon:"🔢", label:"अंक ज्योतिष",        action:()=>navigate("/numerology") },
+                { icon:"🏹", label:"राम शलाका",          action:()=>navigate("/ram-shalaka") },
+                { icon:"🏠", label:"वास्तु",              action:()=>navigate("/vastu") },
+                { icon:"🖐️", label:"हस्त रेखा",          action:()=>navigate("/palmistry") },
+                { icon:"🕐", label:"मुहूर्त",             action:()=>navigate("/muhurat") },
               ].map((s,i) => (
                 <button key={i} onClick={s.action}
                   style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:7, background:"none", border:"none", cursor:"pointer", padding:0 }}>
