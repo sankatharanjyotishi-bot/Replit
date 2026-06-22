@@ -650,6 +650,17 @@ a:focus-visible,
   animation: badge-shine 3s linear infinite;
 }
 
+/* ── Panchang boundary-passed flash ────────────────────────────────────────── */
+@keyframes boundary-flash {
+  0%   { background-color: rgba(234, 88, 12, 0.22); }
+  40%  { background-color: rgba(234, 88, 12, 0.12); }
+  100% { background-color: transparent; }
+}
+.panchang-row-flash {
+  animation: boundary-flash 1.5s ease-out forwards;
+  border-radius: 10px;
+}
+
 /* ── Safe area insets (notch / home indicator) ─────────────────────────────── */
 .bottom-nav-ios {
   padding-bottom: env(safe-area-inset-bottom, 0px);

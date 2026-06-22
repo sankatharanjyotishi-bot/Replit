@@ -506,6 +506,9 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [astroFilter, setAstroFilter] = useState("सभी");
   const [panchangShareLoading, setPanchangShareLoading] = useState(false);
+  const [flashingRows, setFlashingRows] = useState<Set<string>>(new Set());
+  const prevLiveIdxRef = useRef<{ nakshatra: number; yoga: number; karan: number } | null>(null);
+  const flashTimersRef = useRef<Partial<Record<string, ReturnType<typeof setTimeout>>>>({});
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
@@ -653,6 +656,29 @@ export default function Home() {
     const tid = setTimeout(() => setNowMinute(m => m + 1), delay);
     return () => clearTimeout(tid);
   }, [livePanchang.nkEndMs, livePanchang.yogaEndMs, livePanchang.karanEndMs]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Flash the affected row when nakshatra / yoga / karana boundary passes.
+  // Each row has its own independent timer stored in flashTimersRef so that
+  // one row changing cannot cancel another row's in-flight flash.
+  useEffect(() => {
+    const { nakshatraIdx, yogaIdx, karanIdx } = livePanchang;
+    const prev = prevLiveIdxRef.current;
+    prevLiveIdxRef.current = { nakshatra: nakshatraIdx, yoga: yogaIdx, karan: karanIdx };
+    if (prev === null) return;
+    const changed: string[] = [];
+    if (prev.nakshatra !== nakshatraIdx) changed.push("nakshatra");
+    if (prev.yoga      !== yogaIdx)      changed.push("yoga");
+    if (prev.karan     !== karanIdx)     changed.push("karan");
+    if (changed.length === 0) return;
+    // Start flash for each changed row independently
+    changed.forEach(key => {
+      clearTimeout(flashTimersRef.current[key]); // restart if already flashing
+      setFlashingRows(s => { const n = new Set(s); n.add(key); return n; });
+      flashTimersRef.current[key] = setTimeout(() => {
+        setFlashingRows(s => { const n = new Set(s); n.delete(key); return n; });
+      }, 1500);
+    });
+  }, [livePanchang.nakshatraIdx, livePanchang.yogaIdx, livePanchang.karanIdx]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Handle deep-link params: ?chat=1 auto-opens chat, ?section=upay scrolls there
   useEffect(() => {
@@ -1116,23 +1142,26 @@ export default function Home() {
           const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive } = panchangData;
           // Nakshatra / yoga / karana: use live values recomputed at current time
           const _lp = livePanchang;
-          const _rows: Array<{ icon: string; label: string; value: ReactNode; sub?: string }> = [
+          const _rows: Array<{ icon: string; label: string; value: ReactNode; sub?: string; flashKey?: string }> = [
             { icon: "🌅", label: t("panchang.sunrise"),   value: `${_fmtAMPM(_sun.rise, _tzDeltaH)} ${_localTzLabel}` },
             { icon: "🌇", label: t("panchang.sunset"),    value: `${_fmtAMPM(_sun.set,  _tzDeltaH)} ${_localTzLabel}` },
             {
               icon: "🌙", label: t("panchang.nakshatra"),
               value: <>{ld.NAKSH[_lp.nakshatraIdx]} (<PanchangCountdown endMs={_lp.nkEndMs} />)</>,
               sub:   `तत्पश्चात ${_lp.nextNaksh}`,
+              flashKey: "nakshatra",
             },
             {
               icon: "🪐", label: t("panchang.yoga"),
               value: <>{ld.YOGA[_lp.yogaIdx]} (<PanchangCountdown endMs={_lp.yogaEndMs} />)</>,
               sub:   `तत्पश्चात ${_lp.nextYoga}`,
+              flashKey: "yoga",
             },
             {
               icon: "🌀", label: t("panchang.karan"),
               value: <>{ld.KARAN[_lp.karanIdx]} (<PanchangCountdown endMs={_lp.karanEndMs} />)</>,
               sub:   `तत्पश्चात ${_lp.nextKaran}`,
+              flashKey: "karan",
             },
           ];
           return (
@@ -1171,7 +1200,8 @@ export default function Home() {
                 {/* Rows */}
                 <div className="px-4 py-1">
                   {_rows.map((row, i) => (
-                    <div key={i} className="flex items-center justify-between py-2.5"
+                    <div key={i}
+                      className={`flex items-center justify-between py-2.5${row.flashKey && flashingRows.has(row.flashKey) ? " panchang-row-flash" : ""}`}
                       style={{ borderBottom: i < _rows.length-1 ? "1px solid rgba(249,115,22,0.08)" : "none" }}>
                       <div className="flex items-center gap-2">
                         <span className="w-7 h-7 rounded-lg flex items-center justify-center text-sm" style={{ background: "#fff7ed" }}>{row.icon}</span>
