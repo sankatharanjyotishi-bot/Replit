@@ -1148,19 +1148,19 @@ export default function Home() {
             {
               icon: "🌙", label: t("panchang.nakshatra"),
               value: <>{ld.NAKSH[_lp.nakshatraIdx]} (<PanchangCountdown endMs={_lp.nkEndMs} />)</>,
-              sub:   `तत्पश्चात ${_lp.nextNaksh}`,
+              sub:   `${_fmtAMPM(_lp.nkEndAbsH)} तक · तत्पश्चात ${_lp.nextNaksh}`,
               flashKey: "nakshatra",
             },
             {
               icon: "🪐", label: t("panchang.yoga"),
               value: <>{ld.YOGA[_lp.yogaIdx]} (<PanchangCountdown endMs={_lp.yogaEndMs} />)</>,
-              sub:   `तत्पश्चात ${_lp.nextYoga}`,
+              sub:   `${_fmtAMPM(_lp.yogaEndAbsH)} तक · तत्पश्चात ${_lp.nextYoga}`,
               flashKey: "yoga",
             },
             {
               icon: "🌀", label: t("panchang.karan"),
               value: <>{ld.KARAN[_lp.karanIdx]} (<PanchangCountdown endMs={_lp.karanEndMs} />)</>,
-              sub:   `तत्पश्चात ${_lp.nextKaran}`,
+              sub:   `${_fmtAMPM(_lp.karanEndAbsH)} तक · तत्पश्चात ${_lp.nextKaran}`,
               flashKey: "karan",
             },
           ];
