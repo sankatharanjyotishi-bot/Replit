@@ -62,6 +62,17 @@ function FacebookIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+function YouTubeIcon({ size = 22 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="#FF0000" />
+      <path d="M25.8 11.6a2.77 2.77 0 0 0-1.95-1.96C22.1 9.2 16 9.2 16 9.2s-6.1 0-7.85.44A2.77 2.77 0 0 0 6.2 11.6C5.76 13.36 5.76 17 5.76 17s0 3.64.44 5.4a2.77 2.77 0 0 0 1.95 1.96C9.9 24.8 16 24.8 16 24.8s6.1 0 7.85-.44a2.77 2.77 0 0 0 1.95-1.96C26.24 20.64 26.24 17 26.24 17s0-3.64-.44-5.4z" fill="#FF0000" stroke="#fff" strokeWidth="0"/>
+      <path d="M25.8 11.6a2.77 2.77 0 0 0-1.95-1.96C22.1 9.2 16 9.2 16 9.2s-6.1 0-7.85.44A2.77 2.77 0 0 0 6.2 11.6C5.76 13.36 5.76 17 5.76 17s0 3.64.44 5.4a2.77 2.77 0 0 0 1.95 1.96C9.9 24.8 16 24.8 16 24.8s6.1 0 7.85-.44a2.77 2.77 0 0 0 1.95-1.96C26.24 20.64 26.24 17 26.24 17s0-3.64-.44-5.4z" fill="#FF0000"/>
+      <polygon points="13.5,13 13.5,21 20.5,17" fill="#fff"/>
+    </svg>
+  );
+}
+
 /* ── row component ──────────────────────────────────────────── */
 
 function Row({
@@ -439,23 +450,28 @@ export default function AppSidebar({ open, onClose }: Props) {
               <Divider />
 
               {/* 14. Social row */}
-              <div style={{ display: "flex", gap: 20, padding: "16px 20px 24px", alignItems: "center" }}>
-                <span style={{ fontSize: 12, color: "#6b7280", fontFamily: "'Calibri','Carlito', sans-serif", marginRight: 4 }}>{t("sb.follow")}</span>
+              <div style={{ display: "flex", gap: 14, padding: "16px 20px 24px", alignItems: "center" }}>
+                <span style={{ fontSize: 12, color: "#6b7280", fontFamily: "'Calibri','Carlito', sans-serif", marginRight: 2 }}>{t("sb.follow")}</span>
                 <button
-                  onClick={() => window.open("https://instagram.com/sankatharan", "_blank")}
-                  style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}
+                  onClick={() => window.open("https://www.instagram.com/sankatharangenz?igsh=aDJ0bmN1YXB0NXk=", "_blank")}
+                  style={{ background: "none", border: "none", cursor: "pointer", padding: 3, display: "flex" }}
                   aria-label="Instagram"
                 ><InstagramIcon size={30} /></button>
                 <button
-                  onClick={() => window.open("https://twitter.com/sankatharan", "_blank")}
-                  style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}
-                  aria-label="Twitter / X"
+                  onClick={() => window.open("https://x.com/sankatharanIN", "_blank")}
+                  style={{ background: "none", border: "none", cursor: "pointer", padding: 3, display: "flex" }}
+                  aria-label="X (Twitter)"
                 ><TwitterXIcon size={30} /></button>
                 <button
-                  onClick={() => window.open("https://facebook.com/sankatharan", "_blank")}
-                  style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}
+                  onClick={() => window.open("https://www.facebook.com/share/1Bv12k88A2/", "_blank")}
+                  style={{ background: "none", border: "none", cursor: "pointer", padding: 3, display: "flex" }}
                   aria-label="Facebook"
                 ><FacebookIcon size={30} /></button>
+                <button
+                  onClick={() => window.open("https://youtube.com/@sankatharan-ai-pandit-ji", "_blank")}
+                  style={{ background: "none", border: "none", cursor: "pointer", padding: 3, display: "flex" }}
+                  aria-label="YouTube"
+                ><YouTubeIcon size={30} /></button>
               </div>
 
             </div>
