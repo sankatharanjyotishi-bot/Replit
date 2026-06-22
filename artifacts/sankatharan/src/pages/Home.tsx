@@ -921,33 +921,25 @@ export default function Home() {
         {/* ══ NEW COMPACT HERO ══ */}
         <section ref={heroRef}>
 
-          {/* Greeting bar */}
-          <div style={{ padding:"14px 16px 10px", background:"#fff" }}>
-            <div className="hindi-title" style={{ fontSize:30, fontWeight:900, color:"#1f2937", lineHeight:1.15 }}>
-              {onboarding?.name ? `${t("g.namaste")}, ${onboarding.name.split(" ")[0]}${t("g.ji")}! 🙏` : `${t("g.namaste")}! 🙏`}
-            </div>
-            <div className="hindi-body" style={{ fontSize:12, color:"#6b7280", marginTop:4 }}>
-              {_VARA[new Date().getDay()]}, {_hindiDate(new Date())}
-            </div>
-          </div>
-
-          {/* AI Ask bar */}
-          <div style={{ padding:"6px 16px 10px" }}>
-            <button
-              onClick={openChat}
-              data-testid="button-free-kundli"
-              style={{ width:"100%", background:"#f9fafb", border:"1.5px solid #e5e7eb", borderRadius:16, padding:"11px 16px", display:"flex", alignItems:"center", gap:12, cursor:"pointer", textAlign:"left" }}
-            >
-              <div style={{ width:34, height:34, borderRadius:10, background:"linear-gradient(135deg,#EA580C,#F97316)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, boxShadow:"0 3px 10px rgba(234,88,12,0.3)" }}>
-                <span style={{ fontSize:16 }}>🔮</span>
+          {/* Greeting bar — polished hero */}
+          <div style={{ padding:"20px 16px 18px", background:"linear-gradient(160deg,#fff8f4 0%,#fff 60%)", borderBottom:"1px solid #f3f4f6" }}>
+            <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:12 }}>
+              <div style={{ flex:1, minWidth:0 }}>
+                <div className="hindi-title" style={{ fontSize:26, fontWeight:900, color:"#1f2937", lineHeight:1.2, marginBottom:5 }}>
+                  {onboarding?.name ? `${t("g.namaste")}, ${onboarding.name.split(" ")[0]}${t("g.ji")}! 🙏` : `${t("g.namaste")}! 🙏`}
+                </div>
+                <div className="hindi-body" style={{ fontSize:12, color:"#9ca3af", marginBottom:10 }}>
+                  {_VARA[new Date().getDay()]} · {_hindiDate(new Date())}
+                </div>
+                <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"rgba(249,115,22,0.07)", border:"1px solid rgba(249,115,22,0.15)", borderRadius:10, padding:"6px 12px" }}>
+                  <span style={{ fontSize:13 }}>✨</span>
+                  <span className="hindi-body" style={{ fontSize:11, color:"#C2410C", fontWeight:600 }}>आज का मार्गदर्शन पाएं — AI पंडित जी से पूछें</span>
+                </div>
               </div>
-              <span className="hindi-body" style={{ fontSize:13, color:"#6b7280", flex:1, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-                {quickSuggestions[new Date().getMinutes() % quickSuggestions.length]}
-              </span>
-              <div style={{ width:28, height:28, borderRadius:"50%", background:"#EA580C", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <span style={{ color:"#fff", fontSize:17, lineHeight:1, marginTop:-1 }}>›</span>
+              <div style={{ width:48, height:48, borderRadius:16, background:"linear-gradient(135deg,#fbbf24,#d97706)", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, boxShadow:"0 4px 14px rgba(251,191,36,0.4)" }}>
+                <span style={{ fontSize:26, fontFamily:"'Noto Serif Devanagari',serif", color:"#7c2d12", lineHeight:1 }}>ॐ</span>
               </div>
-            </button>
+            </div>
           </div>
 
 
@@ -1117,21 +1109,29 @@ export default function Home() {
         <section ref={addToRefs} className="px-4 mb-6 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="rounded-2xl overflow-hidden border border-orange-200 relative"
             style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", boxShadow: "0 2px 16px rgba(249,115,22,0.10)" }}>
-            <div className="absolute right-3 top-3 text-4xl opacity-20 pointer-events-none">🪔</div>
+            <div className="absolute right-3 top-3 text-4xl opacity-20 pointer-events-none select-none">💬</div>
             <div className="p-4 relative z-10">
               <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "#F97316" }}>AI Powered</span>
-              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>{t("s.chat_title")}</h4>
-              <p className="hindi-body text-xs text-gray-600 mb-3">{t("s.chat_sub")}</p>
-              <div className="flex gap-2 flex-wrap">
-                <button onClick={openChat} className="hindi-body text-xs py-2 px-4 rounded-xl font-bold text-white"
-                  style={{ background: "linear-gradient(135deg,#EA580C,#F97316)" }} data-testid="button-pooja-start">
-                  {t("s.start_puja")}
-                </button>
-                <button onClick={openChat} className="hindi-body text-xs py-2 px-4 rounded-xl font-semibold border border-orange-300 text-orange-700 cursor-pointer"
-                  data-testid="button-pandit-book">
-                  {t("s.book_pandit")}
-                </button>
+              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>AI पंडित जी से चैट करें 💬</h4>
+              <p className="hindi-body text-xs text-gray-600 mb-3">पूजा, कुंडली, उपाय या ज्योतिष — कुछ भी पूछें, तुरंत जवाब पाएं</p>
+
+              {/* Quick topic chips */}
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:12 }}>
+                {["🪔 पूजा विधि", "🔯 कुंडली", "🌿 उपाय", "♈ राशिफल"].map(chip => (
+                  <button key={chip} onClick={openChat}
+                    className="hindi-body"
+                    style={{ fontSize:10, fontWeight:600, padding:"4px 10px", borderRadius:20, border:"1.5px solid rgba(194,65,12,0.25)", background:"rgba(255,255,255,0.7)", color:"#C2410C", cursor:"pointer" }}>
+                    {chip}
+                  </button>
+                ))}
               </div>
+
+              <button onClick={openChat}
+                className="hindi-body w-full"
+                style={{ height:42, border:"none", borderRadius:12, background:"linear-gradient(135deg,#EA580C,#F97316)", color:"#fff", fontWeight:900, fontSize:14, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8, boxShadow:"0 4px 14px rgba(234,88,12,0.35)" }}
+                data-testid="button-pooja-start">
+                <span style={{ fontSize:16 }}>💬</span> अभी चैट शुरू करें
+              </button>
             </div>
           </div>
         </section>
