@@ -845,12 +845,7 @@ export default function Home() {
               >
                 <Menu size={18} style={{ color:"#374151" }} />
               </button>
-              <div style={{ width:34, height:34, borderRadius:10, background:"linear-gradient(135deg,#C2410C,#F97316)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 2px 8px rgba(194,65,12,0.35)", flexShrink:0 }}>
-                <span style={{ color:"#fff", fontWeight:900, fontSize:14, fontFamily:"'Calibri','Carlito',sans-serif" }}>S</span>
-              </div>
-              <div>
-                <span style={{ fontSize:16, fontWeight:800, color:"#C2410C", lineHeight:1, fontFamily:"'Calibri','Carlito',sans-serif" }}>Sankatharan AI</span>
-              </div>
+                <span style={{ fontSize:17, fontWeight:800, color:"#C2410C", whiteSpace:"nowrap", fontFamily:"'Calibri','Carlito',sans-serif" }}>Sankatharan AI</span>
             </div>
             {/* Right: wallet + bell + search */}
             <div style={{ display:"flex", alignItems:"center", gap:6 }}>
@@ -1570,49 +1565,6 @@ export default function Home() {
 
 
 
-        {/* ── Sticky CTA Bar — slides up when hero scrolls out ── */}
-        {showSticky && (
-          <div
-            className="animate-sticky-slide-up fixed left-0 right-0 max-w-lg mx-auto"
-            style={{
-              bottom: "calc(60px + env(safe-area-inset-bottom, 0px))",
-              zIndex: 45,
-              padding: "10px 14px",
-              background: "rgba(255,255,255,0.97)",
-              backdropFilter: "blur(14px)",
-              WebkitBackdropFilter: "blur(14px)",
-              borderTop: "1.5px solid rgba(251,191,36,0.35)",
-              display: "flex", gap: 10,
-              boxShadow: "0 -6px 24px rgba(249,115,22,0.12)",
-            }}
-          >
-            <button
-              onClick={() => navigate("/free-kundli")}
-              style={{
-                flex: 1, height: 46, border: "none", borderRadius: 12,
-                background: "linear-gradient(135deg,#fbbf24,#f59e0b)",
-                color: "#C2410C", fontWeight: 900, fontSize: 14, cursor: "pointer",
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-                fontFamily: "'Noto Sans Devanagari',sans-serif",
-                boxShadow: "0 4px 16px rgba(251,191,36,0.45)",
-              }}
-            >
-              🔯 <span>Free कुंडली</span>
-            </button>
-            <button
-              onClick={openChat}
-              style={{
-                flex: 1, height: 46, border: "2px solid #F97316", borderRadius: 12,
-                background: "transparent", color: "#C2410C", fontWeight: 900, fontSize: 14,
-                cursor: "pointer", display: "flex", alignItems: "center",
-                justifyContent: "center", gap: 6,
-                fontFamily: "'Noto Sans Devanagari',sans-serif",
-              }}
-            >
-              <img src="/pandit-avatar.jpg" alt="" style={{ width: 18, height: 18, borderRadius: "50%", objectFit: "cover", objectPosition: "center top" }} /> <span>AI से पूछें</span>
-            </button>
-          </div>
-        )}
 
 
 
@@ -1621,35 +1573,6 @@ export default function Home() {
           className="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-orange-100 z-40 bottom-nav-ios"
           style={{ boxShadow: "0 -4px 20px rgba(249,115,22,0.1)" }}
         >
-          {/* Floating AI center button — 56px, rises 16px above nav */}
-          <button
-            onClick={() => { setActiveTab("chat"); openChat(); }}
-            data-testid="nav-ai-center"
-            aria-label="AI पंडित जी"
-            style={{
-              position: "absolute",
-              top: -28,
-              left: "50%",
-              transform: "translateX(-50%)",
-              width: 56, height: 56,
-              borderRadius: "50%",
-              border: "3px solid #fff",
-              background: "linear-gradient(135deg,#fbbf24 0%,#f59e0b 55%,#d97706 100%)",
-              cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 26,
-              boxShadow: "0 4px 20px rgba(251,191,36,0.55), 0 0 0 6px rgba(251,191,36,0.15)",
-              animation: "ai-nav-glow 2.2s ease-in-out infinite",
-              zIndex: 2,
-            }}
-          >
-            <img
-              src="/logo.png"
-              alt="Sankatharan"
-              style={{ width: 38, height: 38, objectFit: "contain", objectPosition: "center", borderRadius: "50%" }}
-            />
-          </button>
-
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-around", paddingTop:8, paddingBottom:6 }}>
             {/* होम */}
             <button onClick={() => setActiveTab("home")}
@@ -1667,8 +1590,16 @@ export default function Home() {
               <span style={{ fontSize:10, color:activeTab==="consult"?"#F97316":"#6b7280", fontWeight:activeTab==="consult"?700:400, fontFamily:"'Calibri','Carlito','Noto Sans Devanagari',sans-serif" }}>{t("nav.consult")}</span>
             </button>
 
-            {/* Spacer — floating button lives here */}
-            <div style={{ width:64 }} />
+            {/* Center — Om / AI button */}
+            <button
+              onClick={() => { setActiveTab("chat"); openChat(); }}
+              data-testid="nav-ai-center"
+              aria-label="AI पंडित जी"
+              style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"4px 10px", borderRadius:14, border:"none", background:"linear-gradient(135deg,#fbbf24,#d97706)", cursor:"pointer", minWidth:56, boxShadow:"0 2px 10px rgba(251,191,36,0.4)" }}
+            >
+              <span style={{ fontSize:22, fontWeight:900, color:"#7c2d12", fontFamily:"'Noto Serif Devanagari',serif", lineHeight:1.1 }}>ॐ</span>
+              <span style={{ fontSize:9, color:"#7c2d12", fontWeight:700, fontFamily:"'Calibri','Carlito',sans-serif", whiteSpace:"nowrap" }}>AI पंडित</span>
+            </button>
 
             {/* राशिफल */}
             <button onClick={() => { setActiveTab("rashifal"); navigate("/rashifal"); }}
