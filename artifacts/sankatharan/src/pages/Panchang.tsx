@@ -435,7 +435,7 @@ function daysUntil(dateStr: string, from: Date) {
 }
 
 // ── PanchangCountdown ─────────────────────────────────────────────────────────
-function PanchangCountdown({ endMs }: { endMs: number }) {
+function PanchangCountdown({ endMs, bare = false }: { endMs: number; bare?: boolean }) {
   const [, setTick] = useState(0);
   useEffect(() => {
     const id = setInterval(() => setTick(t => t + 1), 1000);
@@ -447,7 +447,7 @@ function PanchangCountdown({ endMs }: { endMs: number }) {
   const m = Math.floor((secs % 3600) / 60);
   const s = secs % 60;
   const pad = (n: number) => String(n).padStart(2, "0");
-  return <>{pad(h)}:{pad(m)}:{pad(s)} तक</>;
+  return <>{pad(h)}:{pad(m)}:{pad(s)}{bare ? "" : " तक"}</>;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -592,9 +592,9 @@ export default function Panchang() {
 
   const pancha = [
     { icon: "🌙", label: "तिथि",   value: _tithiName(p.tithiIdx),  sub: endClock(p.tithiEndH), badge: (p.tithiIdx === 29 || p.tithiIdx === 14) ? "#EA580C" : (p.tithiIdx % 15 === 10) ? "#16a34a" : "#C2410C" },
-    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[_nkIdx],        sub: liveP ? <PanchangCountdown endMs={liveP.nkEndMs} /> : _nkSub,    badge: "#EA580C" },
-    { icon: "🔯", label: "योग",    value: YOGA[_yogaIdx],            sub: liveP ? <PanchangCountdown endMs={liveP.yogaEndMs} /> : _yogaSub, badge: "#F97316" },
-    { icon: "⚡", label: "करण",    value: _karana,                   sub: liveP ? <PanchangCountdown endMs={liveP.karanEndMs} /> : "अर्ध तिथि", badge: "#EA580C" },
+    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[_nkIdx],        sub: liveP ? <>{fmtTime(liveP.nkEndAbsH   % 24)} तक · शेष <PanchangCountdown endMs={liveP.nkEndMs} bare /></>   : _nkSub,    badge: "#EA580C" },
+    { icon: "🔯", label: "योग",    value: YOGA[_yogaIdx],            sub: liveP ? <>{fmtTime(liveP.yogaEndAbsH % 24)} तक · शेष <PanchangCountdown endMs={liveP.yogaEndMs} bare /></> : _yogaSub, badge: "#F97316" },
+    { icon: "⚡", label: "करण",    value: _karana,                   sub: liveP ? <>{fmtTime(liveP.karanEndAbsH % 24)} तक · शेष <PanchangCountdown endMs={liveP.karanEndMs} bare /></> : "अर्ध तिथि", badge: "#EA580C" },
     { icon: "🌞", label: "वार",    value: VARA[p.vara],              sub: `स्वामी: ${VARA_LORD[p.vara]}`, badge: "#C2410C" },
   ];
 
