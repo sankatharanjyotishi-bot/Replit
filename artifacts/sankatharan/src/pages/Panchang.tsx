@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
+import { useUserLocation } from "@/hooks/useUserLocation";
 import { ArrowLeft, Share2 } from "lucide-react";
 import RelatedLinks from "@/components/RelatedLinks";
 import { useAuth } from "@/context/AuthContext";
@@ -435,7 +436,7 @@ export default function Panchang() {
   const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
-  const [loc, setLoc] = useState({ lat: 28.6139, lon: 77.209, isGps: false });
+  const { lat, lon, city: locationCity, isLocating } = useUserLocation();
   // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
   const [nowMinute, setNowMinute] = useState(0);
 
@@ -494,16 +495,7 @@ export default function Panchang() {
     return () => clearTimeout(tid);
   }, [liveP?.nkEndMs, liveP?.yogaEndMs, liveP?.karanEndMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      pos => setLoc({ lat: pos.coords.latitude, lon: pos.coords.longitude, isGps: true }),
-      () => {},
-      { timeout: 8000 }
-    );
-  }, []);
-
-  const { rise, set } = getSunriseSunset(selectedDate, loc.lat, loc.lon);
+  const { rise, set } = getSunriseSunset(selectedDate, lat, lon);
   // Udayadi Tithi rule: header chip values (tithi/nakshatra/yoga) reflect sunrise epoch
   const p = calcPanchangAtSunrise(selectedDate, rise);
   const slot = (set - rise) / 8;
@@ -732,7 +724,7 @@ export default function Panchang() {
               <span key={t} className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.18)" }}>{t}</span>
             ))}
             <span className="hindi-body text-white rounded-full px-2.5 py-1 text-[10px]" style={{ background: "rgba(255,255,255,0.13)" }}>
-              📍 {loc.isGps ? "आपका स्थान" : "दिल्ली (डिफ़ॉल्ट)"}
+              📍 {isLocating ? "स्थान खोज रहे हैं…" : locationCity}
             </span>
           </div>
         </div>
@@ -947,6 +939,7 @@ export default function Panchang() {
                       rahuStart: fmtTime(rahukaal.start),
                       rahuEnd: fmtTime(rahukaal.end),
                       title: isSelectedToday ? undefined : cardTitle,
+                      locationLabel: locationCity,
                     });
                     const url = URL.createObjectURL(blob);
                     setSharePreviewBlob(blob);
@@ -1037,7 +1030,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d, loc.lat, loc.lon);
+                  const { rise: r, set: s } = getSunriseSunset(d, lat, lon);
                   const rk = getRahukaal(vara, r, s);
                   const isToday = isoDate(d) === todayIso;
                   const isNowActive = isToday && nowH >= rk.start && nowH < rk.end;
@@ -1059,7 +1052,7 @@ export default function Panchang() {
                   );
                 })}
               </div>
-              <p className="text-[10px] hindi-body mt-3 text-center" style={{ color: "#9ca3af" }}>* दिल्ली (28.6°N) के आधार पर गणना की गई है</p>
+              <p className="text-[10px] hindi-body mt-3 text-center" style={{ color: "#9ca3af" }}>* {locationCity} के आधार पर गणना की गई है</p>
             </div>
 
             {/* Weekly Yamaghanta */}
@@ -1068,7 +1061,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d, loc.lat, loc.lon);
+                  const { rise: r, set: s } = getSunriseSunset(d, lat, lon);
                   const yk = getYamaghanta(vara, r, s);
                   const isToday = isoDate(d) === todayIso;
                   return (
@@ -1091,7 +1084,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d, loc.lat, loc.lon);
+                  const { rise: r, set: s } = getSunriseSunset(d, lat, lon);
                   const ml = (s - r) / 15;
                   const n = (r + s) / 2;
                   const aStart = n - ml / 2, aEnd = n + ml / 2;
