@@ -10,6 +10,7 @@ import { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import AppSidebar from "@/components/AppSidebar";
 import { getOnboardingData, type OnboardingData } from "@/components/WelcomeOverlay";
 import { openRazorpay, verifyPayment } from "@/lib/razorpay";
 import EmailCapture from "@/components/EmailCapture";
@@ -2737,6 +2738,7 @@ export default function Home() {
         onSelectCity={setManualLocation}
         onRedetect={redetect}
       />
+      <AppSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
     </>
   );
 }
