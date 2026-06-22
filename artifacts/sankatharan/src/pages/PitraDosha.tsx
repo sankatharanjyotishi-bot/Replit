@@ -102,7 +102,7 @@ export default function PitraDosha() {
           background: "linear-gradient(135deg,#92400e 0%,#78350f 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🕊️</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>PITRU PAKSHA • SHRADDHA • TARPAN</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>PITRU PAKSHA • SHRADDHA • TARPAN</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             पितृ दोष<br />उपाय और निवारण
           </h1>
@@ -164,7 +164,7 @@ export default function PitraDosha() {
                   alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{u.icon}</div>
                 <div style={{ flex: 1 }}>
                   <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: "0 0 2px" }}>{u.title}</p>
-                  <p style={{ fontSize: 10, color: "#d97706", fontFamily: "Poppins,sans-serif", fontWeight: 600, margin: 0 }}>{u.day}</p>
+                  <p style={{ fontSize: 10, color: "#d97706", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, margin: 0 }}>{u.day}</p>
                 </div>
                 {openUpay === i ? <ChevronUp className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} />}
               </button>

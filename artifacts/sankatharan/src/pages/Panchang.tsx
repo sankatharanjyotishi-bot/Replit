@@ -719,22 +719,22 @@ export default function Panchang() {
               </div>
               {/* Jump-to-date input */}
               <label style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "rgba(255,255,255,0.15)", borderRadius: 20, padding: "3px 10px", cursor: "pointer" }}>
-                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", fontFamily: "Poppins" }}>📅</span>
+                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", fontFamily: "'Calibri','Carlito'" }}>📅</span>
                 <input
                   type="date"
                   value={selectedStr}
                   onChange={e => goToDate(e.target.value)}
-                  style={{ background: "transparent", border: "none", outline: "none", color: "rgba(255,255,255,0.9)", fontSize: 11, fontFamily: "Poppins", cursor: "pointer", width: 120 }}
+                  style={{ background: "transparent", border: "none", outline: "none", color: "rgba(255,255,255,0.9)", fontSize: 11, fontFamily: "'Calibri','Carlito'", cursor: "pointer", width: 120 }}
                 />
               </label>
               {!isSelectedToday && (
-                <button onClick={() => { const d = new Date(); d.setHours(6,0,0,0); setSelectedDate(d); }} style={{ marginLeft: 6, background: "rgba(255,255,255,0.25)", border: "none", borderRadius: 12, padding: "3px 10px", color: "#fff", fontSize: 10, fontFamily: "Poppins", cursor: "pointer", fontWeight: 700 }}>
+                <button onClick={() => { const d = new Date(); d.setHours(6,0,0,0); setSelectedDate(d); }} style={{ marginLeft: 6, background: "rgba(255,255,255,0.25)", border: "none", borderRadius: 12, padding: "3px 10px", color: "#fff", fontSize: 10, fontFamily: "'Calibri','Carlito'", cursor: "pointer", fontWeight: 700 }}>
                   आज
                 </button>
               )}
             </div>
             <div className="text-right flex-shrink-0">
-              <div className="font-bold text-white" style={{ fontSize: "20px", fontFamily: "'Poppins',sans-serif", letterSpacing: "1px" }}>{hh}:{mm}:{ss}</div>
+              <div className="font-bold text-white" style={{ fontSize: "20px", fontFamily: "'Calibri','Carlito',sans-serif", letterSpacing: "1px" }}>{hh}:{mm}:{ss}</div>
               <div className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.7)" }}>{VARA[now.getDay()]}</div>
             </div>
           </div>
@@ -832,7 +832,7 @@ export default function Panchang() {
                           <span className="hindi-title font-bold text-xs" style={{ color: col }}>{m.name}</span>
                           {active && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ background: col }}>अभी</span>}
                         </div>
-                        <span className="text-[10px] font-semibold" style={{ color: "#6b7280", fontFamily: "Poppins" }}>{fmtTime(m.start)}–{fmtTime(m.end)}</span>
+                        <span className="text-[10px] font-semibold" style={{ color: "#6b7280", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(m.start)}–{fmtTime(m.end)}</span>
                       </div>
                       <div className="hindi-body text-[11px] mb-1" style={{ color: "#6b7280" }}>{m.desc}</div>
                       {active && (
@@ -902,7 +902,7 @@ export default function Panchang() {
                     <div key={i} className="rounded-xl p-2 text-center border" style={{ background: active ? `${c.color}22` : "#fff7ed", borderColor: active ? c.color : "rgba(185,28,28,0.08)" }}>
                       <div className="hindi-title font-bold text-[11px]" style={{ color: c.color }}>{c.name}</div>
                       <div className="hindi-body text-[9px] mt-0.5" style={{ color: "#9ca3af" }}>{c.type}</div>
-                      <div className="text-[9px] mt-0.5" style={{ color: "#6b7280", fontFamily: "Poppins" }}>{fmtTime(c.start)}</div>
+                      <div className="text-[9px] mt-0.5" style={{ color: "#6b7280", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(c.start)}</div>
                       {active && <div className="text-[8px] font-bold mt-0.5" style={{ color: c.color }}>▶ अभी</div>}
                     </div>
                   );
@@ -925,7 +925,7 @@ export default function Panchang() {
             <div className="rounded-2xl p-4 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#C2410C,#EA580C,#F97316)" }}>
               <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[52px] pointer-events-none select-none" style={{ opacity: 0.12, fontFamily: "'Noto Serif Devanagari',serif" }}>ॐ</div>
               <div className="relative z-10">
-                <div className="text-[11px] font-semibold mb-1.5 tracking-wide uppercase" style={{ color: "rgba(255,255,255,0.7)", fontFamily: "Poppins" }}>✨ आज का मंत्र</div>
+                <div className="text-[11px] font-semibold mb-1.5 tracking-wide uppercase" style={{ color: "rgba(255,255,255,0.7)", fontFamily: "'Calibri','Carlito'" }}>✨ आज का मंत्र</div>
                 <div className="hindi-title font-bold text-lg leading-snug mb-1.5" style={{ color: "#fbbf24" }}>{mantra.text}</div>
                 <div className="hindi-body text-xs" style={{ color: "rgba(255,255,255,0.75)" }}>{mantra.meaning}</div>
               </div>
@@ -1058,11 +1058,11 @@ export default function Panchang() {
                     <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#fff7ed" : "#fff", border: `1.5px solid ${isToday ? "#C2410C" : "rgba(234,88,12,0.1)"}` }}>
                       <div className="flex-shrink-0 w-16">
                         <div className="hindi-title font-bold text-xs" style={{ color: isToday ? "#C2410C" : "#374151" }}>{VARA_SHORT[vara]}</div>
-                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
+                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-bold" style={{ color: "#C2410C", fontFamily: "Poppins" }}>{fmtTime(rk.start)} – {fmtTime(rk.end)}</span>
+                          <span className="text-[11px] font-bold" style={{ color: "#C2410C", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(rk.start)} – {fmtTime(rk.end)}</span>
                           {isNowActive && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ background: "#C2410C" }}>अभी</span>}
                         </div>
                         <div className="text-[10px] hindi-body mt-0.5" style={{ color: "#9ca3af" }}>सूर्योदय {fmtTime(r)} · अस्त {fmtTime(s)}</div>
@@ -1088,9 +1088,9 @@ export default function Panchang() {
                     <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#ffedd5" : "#fff7ed", border: `1.5px solid ${isToday ? "#f97316" : "rgba(185,28,28,0.08)"}` }}>
                       <div className="flex-shrink-0 w-16">
                         <div className="hindi-title font-bold text-xs" style={{ color: isToday ? "#f97316" : "#374151" }}>{VARA_SHORT[vara]}</div>
-                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
+                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
                       </div>
-                      <span className="flex-1 text-[11px] font-bold" style={{ color: "#f97316", fontFamily: "Poppins" }}>{fmtTime(yk.start)} – {fmtTime(yk.end)}</span>
+                      <span className="flex-1 text-[11px] font-bold" style={{ color: "#f97316", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(yk.start)} – {fmtTime(yk.end)}</span>
                       {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: "#f97316", color: "#fff" }}>आज</span>}
                     </div>
                   );
@@ -1114,11 +1114,11 @@ export default function Panchang() {
                     <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? (isWed ? "#fef3c7" : "#dcfce7") : "#fff7ed", border: `1.5px solid ${isToday ? (isWed ? "#d97706" : "#16a34a") : "rgba(185,28,28,0.08)"}` }}>
                       <div className="flex-shrink-0 w-16">
                         <div className="hindi-title font-bold text-xs" style={{ color: isWed ? "#d97706" : isToday ? "#16a34a" : "#374151" }}>{VARA_SHORT[vara]}</div>
-                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
+                        <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>{d.getDate()} {MONTHS_HI[d.getMonth()].slice(0,3)}</div>
                       </div>
                       {isWed
                         ? <span className="flex-1 hindi-body text-[10px]" style={{ color: "#d97706" }}>बुधवार — अभिजित वर्जित</span>
-                        : <span className="flex-1 text-[11px] font-bold" style={{ color: "#16a34a", fontFamily: "Poppins" }}>{fmtTime(aStart)} – {fmtTime(aEnd)}</span>
+                        : <span className="flex-1 text-[11px] font-bold" style={{ color: "#16a34a", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(aStart)} – {fmtTime(aEnd)}</span>
                       }
                       {isToday && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full flex-shrink-0" style={{ background: isWed ? "#d97706" : "#16a34a", color: "#fff" }}>आज</span>}
                     </div>
@@ -1166,7 +1166,7 @@ export default function Panchang() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="hindi-title font-bold text-xs" style={{ color: festTypeColor[f.type] }}>{f.name}</div>
-                            <div className="text-[10px] mt-0.5" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>
+                            <div className="text-[10px] mt-0.5" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>
                               {d.getDate()} {MONTHS_HI[d.getMonth()]} · {VARA[d.getDay()]}
                             </div>
                           </div>
@@ -1176,7 +1176,7 @@ export default function Panchang() {
                             ) : isTomorrow ? (
                               <span className="text-[9px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "#f97316" }}>कल</span>
                             ) : (
-                              <span className="text-[9px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{diff} दिन</span>
+                              <span className="text-[9px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>{diff} दिन</span>
                             )}
                           </div>
                         </div>
@@ -1204,9 +1204,9 @@ export default function Panchang() {
                         <div className="w-8 h-8 rounded-xl flex items-center justify-center text-lg flex-shrink-0 bg-gray-100">{f.icon}</div>
                         <div className="flex-1">
                           <div className="hindi-body text-xs font-semibold text-gray-600">{f.name}</div>
-                          <div className="text-[10px] text-gray-400" style={{ fontFamily: "Poppins" }}>{d.getDate()} {MONTHS_HI[d.getMonth()]}</div>
+                          <div className="text-[10px] text-gray-400" style={{ fontFamily: "'Calibri','Carlito'" }}>{d.getDate()} {MONTHS_HI[d.getMonth()]}</div>
                         </div>
-                        <span className="text-[9px] text-gray-400" style={{ fontFamily: "Poppins" }}>{diff} दिन पहले</span>
+                        <span className="text-[9px] text-gray-400" style={{ fontFamily: "'Calibri','Carlito'" }}>{diff} दिन पहले</span>
                       </div>
                     );
                   })}

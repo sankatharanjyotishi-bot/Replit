@@ -31,7 +31,7 @@ const RASHIS = ["मेष","वृषभ","मिथुन","कर्क","स
 const FIELD_STYLE: React.CSSProperties = {
   width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
   padding: "11px 14px", fontSize: 13, outline: "none", background: "#fff7ed",
-  fontFamily: "'Noto Sans Devanagari', Poppins, sans-serif", color: "#3b1a08",
+  fontFamily: "'Noto Sans Devanagari', 'Calibri','Carlito', sans-serif", color: "#3b1a08",
   boxSizing: "border-box",
 };
 
@@ -421,7 +421,7 @@ Code: *${refCode}*
                     आपका Referral Code
                   </div>
                   <div style={{ color:"#fbbf24", fontSize:18, fontWeight:700,
-                    letterSpacing:3, fontFamily:"'Poppins',sans-serif" }}>{refCode}</div>
+                    letterSpacing:3, fontFamily:"'Calibri','Carlito',sans-serif" }}>{refCode}</div>
                 </div>
                 <button onClick={copyCode}
                   style={{ background: copied ? "#22c55e" : "rgba(255,255,255,0.2)",

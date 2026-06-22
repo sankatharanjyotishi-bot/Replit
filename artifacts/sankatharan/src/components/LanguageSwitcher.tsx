@@ -34,7 +34,7 @@ export default function LanguageSwitcher() {
           display: "flex", alignItems: "center", gap: 3,
           border: "1.5px solid #e5e7eb", borderRadius: 20,
           padding: "5px 9px", background: "#fff", cursor: "pointer",
-          fontFamily: "'Noto Serif Devanagari','Poppins',sans-serif",
+          fontFamily: "'Noto Serif Devanagari','Calibri','Carlito',sans-serif",
           fontSize: 12, fontWeight: 700, color: "#C2410C",
           whiteSpace: "nowrap",
         }}

@@ -149,7 +149,7 @@ export default function WelcomeOverlay() {
       </div>
 
       {/* ── Step counter (top-left) ── */}
-      <div style={{ position:"absolute", top:18, left:18, color:"rgba(255,255,255,0.35)", fontSize:11, fontFamily:"Poppins,sans-serif", zIndex:1 }}>
+      <div style={{ position:"absolute", top:18, left:18, color:"rgba(255,255,255,0.35)", fontSize:11, fontFamily:"'Calibri','Carlito',sans-serif", zIndex:1 }}>
         {step + 1} / 3
       </div>
 

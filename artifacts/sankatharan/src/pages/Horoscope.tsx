@@ -451,12 +451,12 @@ function KundliChakraSVG({ result }: { result: KundliResult }) {
 
             {/* House number */}
             <text x={x+4} y={y+11} fontSize="8" fill="rgba(185,28,28,0.38)"
-              fontFamily="Poppins, sans-serif" fontWeight="600">{hNum}</text>
+              fontFamily="'Calibri','Carlito', sans-serif" fontWeight="600">{hNum}</text>
 
             {/* Lagna label */}
             {isLagna && (
               <text x={x+w-4} y={y+11} textAnchor="end" fontSize="7.5" fill="#b91c1c"
-                fontFamily="Poppins, sans-serif" fontWeight="800">Lg</text>
+                fontFamily="'Calibri','Carlito', sans-serif" fontWeight="800">Lg</text>
             )}
 
             {/* Sign name (2-char Hindi abbreviation) */}
@@ -480,7 +480,7 @@ function KundliChakraSVG({ result }: { result: KundliResult }) {
                   </text>
                   {retrograde && (
                     <text x={x+w/2+10} y={py-5} fontSize="7" fill="#1d4ed8"
-                      fontFamily="Poppins, sans-serif" fontWeight="900">R</text>
+                      fontFamily="'Calibri','Carlito', sans-serif" fontWeight="900">R</text>
                   )}
                   {combust && (
                     <circle cx={x+w/2-11} cy={py-4} r="2.8" fill="#f97316" opacity="0.75" />
@@ -1088,7 +1088,7 @@ export default function Horoscope() {
                   cursor: "pointer", display: "flex", flexDirection: "column",
                   alignItems: "center", gap: 3 }}
               >
-                <span style={{ fontSize: 10, opacity: 0.8, fontFamily: "'Poppins',sans-serif" }}>Full PDF Report</span>
+                <span style={{ fontSize: 10, opacity: 0.8, fontFamily: "'Calibri','Carlito',sans-serif" }}>Full PDF Report</span>
                 <span className="hindi-title" style={{ fontSize: 20, fontWeight: 900 }}>₹49</span>
                 <span className="hindi-body" style={{ fontSize: 9, opacity: 0.8 }}>तुरंत Download करें</span>
               </button>
@@ -1099,7 +1099,7 @@ export default function Horoscope() {
                   cursor: "pointer", display: "flex", flexDirection: "column",
                   alignItems: "center", gap: 3 }}
               >
-                <span style={{ fontSize: 10, color: "#16a34a", fontFamily: "'Poppins',sans-serif" }}>दोस्त की कुंडली</span>
+                <span style={{ fontSize: 10, color: "#16a34a", fontFamily: "'Calibri','Carlito',sans-serif" }}>दोस्त की कुंडली</span>
                 <span style={{ fontSize: 22 }}>📱</span>
                 <span className="hindi-body" style={{ fontSize: 9, color: "#16a34a" }}>WhatsApp भेजें</span>
               </button>

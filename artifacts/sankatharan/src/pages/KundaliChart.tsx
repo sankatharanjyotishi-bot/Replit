@@ -272,7 +272,7 @@ function NorthIndianChart({ data }: { data: ChartData }) {
               fontSize="10"
               fontWeight="600"
               fill="rgba(194,65,12,0.7)"
-              fontFamily="Poppins, sans-serif"
+              fontFamily="'Calibri','Carlito', sans-serif"
             >{sign}</text>
 
             {/* Planet abbreviations */}
@@ -341,12 +341,12 @@ function PlanetTable({ data }: { data: ChartData }) {
           <div className="text-xs font-bold" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>
             लग्न — {RASHI_HI[lagnaRow.sign]} ({RASHI_EN[lagnaRow.sign]})
           </div>
-          <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>
+          <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>
             {lagnaRow.deg} · {NAKSHATRA_HI[lagnaRow.nkIdx]} नक्षत्र
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#fff7ed", color: "#EA580C", fontFamily: "Poppins" }}>
+          <div className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#fff7ed", color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>
             भाव १
           </div>
         </div>
@@ -365,12 +365,12 @@ function PlanetTable({ data }: { data: ChartData }) {
                 {r.dig}
               </span>
             </div>
-            <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>
+            <div className="text-[10px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>
               {RASHI_HI[r.sign]} · {r.deg} · {NAKSHATRA_HI[r.nkIdx]}
             </div>
           </div>
           <div className="text-right flex-shrink-0">
-            <div className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#fff7ed", color: "#EA580C", fontFamily: "Poppins" }}>
+            <div className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "#fff7ed", color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>
               भाव {r.house}
             </div>
           </div>
@@ -462,7 +462,7 @@ export default function KundaliChart() {
                 <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>
                   जन्म कुंडली
                 </div>
-                <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#EA580C", fontFamily: "Poppins" }}>
+                <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>
                   NORTH INDIAN CHART
                 </div>
               </div>
@@ -491,7 +491,7 @@ export default function KundaliChart() {
               <div className="relative overflow-hidden rounded-2xl mt-4 mb-5" style={{ background: "linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F97316 85%,#FB923C 100%)", padding: "24px 20px" }}>
                 <div className="absolute right-4 top-3 text-[64px] pointer-events-none select-none" style={{ color: "rgba(255,255,255,0.09)", fontFamily: "'Noto Serif Devanagari', serif" }}>ॐ</div>
                 <div className="relative z-10">
-                  <div className="text-[10px] font-bold tracking-widest uppercase mb-1" style={{ color: "rgba(255,255,255,0.75)", fontFamily: "Poppins" }}>
+                  <div className="text-[10px] font-bold tracking-widest uppercase mb-1" style={{ color: "rgba(255,255,255,0.75)", fontFamily: "'Calibri','Carlito'" }}>
                     लाहिरी अयनांश · वैदिक ज्योतिष
                   </div>
                   <div className="font-bold text-xl text-white mb-1" style={{ fontFamily: "'Noto Serif Devanagari', serif" }}>
@@ -571,7 +571,7 @@ export default function KundaliChart() {
                   <div key={c.label} className="bg-white rounded-xl p-2.5 text-center border border-orange-100">
                     <div className="text-xl mb-0.5">{c.icon}</div>
                     <div className="text-[10px] font-bold" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>{c.label}</div>
-                    <div className="text-[9px]" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{c.sub}</div>
+                    <div className="text-[9px]" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>{c.sub}</div>
                   </div>
                 ))}
               </div>
@@ -586,7 +586,7 @@ export default function KundaliChart() {
                 <div className="absolute right-3 top-2 text-[52px] pointer-events-none select-none" style={{ opacity: 0.09, fontFamily: "'Noto Serif Devanagari', serif", color: "#fff" }}>ॐ</div>
                 <div className="relative z-10">
                   <div className="font-bold text-white text-base" style={{ fontFamily: "'Noto Serif Devanagari', serif" }}>{result.form.name}</div>
-                  <div className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.8)", fontFamily: "Poppins" }}>
+                  <div className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.8)", fontFamily: "'Calibri','Carlito'" }}>
                     {result.form.date} · {result.form.time} IST · {result.city.name}
                   </div>
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
@@ -605,7 +605,7 @@ export default function KundaliChart() {
 
               {/* The Chart */}
               <div className="bg-white rounded-2xl p-3 mb-4 border border-orange-100" style={{ boxShadow: "0 4px 24px rgba(180,60,0,0.12)" }}>
-                <div className="text-center text-[9px] font-bold uppercase tracking-widest mb-2" style={{ color: "#EA580C", fontFamily: "Poppins" }}>
+                <div className="text-center text-[9px] font-bold uppercase tracking-widest mb-2" style={{ color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>
                   NORTH INDIAN · WHOLE SIGN HOUSES
                 </div>
                 <NorthIndianChart data={result.data} />
@@ -617,7 +617,7 @@ export default function KundaliChart() {
                   ].map(l => (
                     <div key={l.label} className="flex items-center gap-1">
                       <div className="w-2 h-2 rounded-full" style={{ background: l.dot }} />
-                      <span className="text-[8px] font-semibold" style={{ color: "#9ca3af", fontFamily: "Poppins" }}>{l.label}</span>
+                      <span className="text-[8px] font-semibold" style={{ color: "#9ca3af", fontFamily: "'Calibri','Carlito'" }}>{l.label}</span>
                     </div>
                   ))}
                 </div>

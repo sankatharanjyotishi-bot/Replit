@@ -171,7 +171,7 @@ export default function LocationChangeSheet({ open, currentCity, onClose, onSele
                   <MapPin className="w-3.5 h-3.5 flex-shrink-0" style={{ color: isActive ? "#C2410C" : "#9CA3AF" }} />
                   <span className="hindi-body text-sm font-medium text-gray-800">{c.city}</span>
                 </div>
-                <span className="text-[11px] text-gray-400" style={{ fontFamily: "'Poppins',sans-serif" }}>
+                <span className="text-[11px] text-gray-400" style={{ fontFamily: "'Calibri','Carlito',sans-serif" }}>
                   {c.state}
                 </span>
               </button>

@@ -168,7 +168,7 @@ export async function ensureFonts() {
   await Promise.allSettled([
     document.fonts.load("bold 120px 'Noto Serif Devanagari'"),
     document.fonts.load("600 72px 'Noto Sans Devanagari'"),
-    document.fonts.load("700 60px Poppins"),
+    document.fonts.load("700 60px 'Calibri','Carlito'"),
   ]);
 }
 
@@ -249,7 +249,7 @@ export function drawCardBase(
   ctx.font = `bold ${Math.round(W*0.052)}px 'Noto Serif Devanagari', serif`;
   ctx.fillText("🪔 संकटहरण", W/2, H-190);
   ctx.fillStyle = "rgba(251,191,36,0.5)";
-  ctx.font = `${Math.round(W*0.037)}px Poppins, sans-serif`;
+  ctx.font = `${Math.round(W*0.037)}px 'Calibri','Carlito', sans-serif`;
   ctx.fillText("sankatharan.in", W/2, H-112);
 }
 

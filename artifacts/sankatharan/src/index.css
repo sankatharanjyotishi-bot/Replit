@@ -94,7 +94,7 @@
 }
 
 :root {
-  --background: 28 100% 97%;
+  --background: 0 0% 100%;
   --foreground: 10 80% 25%;
   --card: 0 0% 100%;
   --card-foreground: 10 80% 25%;
@@ -130,7 +130,7 @@
   --chart-4: 35 100% 60%;
   --chart-5: 0 85% 45%;
 
-  --app-font-sans: 'Poppins', sans-serif;
+  --app-font-sans: 'Calibri', 'Carlito', sans-serif;
   --app-font-serif: 'Noto Serif Devanagari', serif;
   --app-font-mono: Menlo, monospace;
   --radius: .5rem;
@@ -188,7 +188,7 @@
 }
 
 .hindi-body {
-  font-family: 'Poppins', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', sans-serif;
+  font-family: 'Calibri', 'Carlito', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Malayalam', sans-serif;
 }
 
 .hide-scrollbar {
@@ -648,4 +648,19 @@ a:focus-visible,
   background: linear-gradient(90deg, #15803d 40%, #22c55e 50%, #15803d 60%);
   background-size: 200% auto;
   animation: badge-shine 3s linear infinite;
+}
+
+/* ── Safe area insets (notch / home indicator) ─────────────────────────────── */
+.bottom-nav-ios {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Sticky header clears the status bar / notch on iOS */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Page scroll area: bottom padding grows to clear the bottom nav + home indicator */
+.page-safe-bottom {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
 }

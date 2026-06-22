@@ -294,7 +294,7 @@ export default function RamShalaka() {
               </div>
               <div>
                 <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>राम शलाका प्रश्नावली</div>
-                <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#EA580C", fontFamily: "Poppins" }}>Ram Shalaka Prashnavali</div>
+                <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>Ram Shalaka Prashnavali</div>
               </div>
             </div>
           </div>
@@ -319,7 +319,7 @@ export default function RamShalaka() {
                 <div className="relative z-10 text-center">
                   <div className="text-[48px] mb-2" style={{ fontFamily: "'Noto Serif Devanagari', serif", color: "#fbbf24", lineHeight: 1.1 }}>श्री राम</div>
                   <div className="font-bold text-white text-xl mb-1" style={{ fontFamily: "'Noto Serif Devanagari', serif" }}>शलाका प्रश्नावली</div>
-                  <div className="text-[11px] font-medium tracking-wider" style={{ color: "rgba(255,255,255,0.8)", fontFamily: "Poppins" }}>RAMCHARITMANAS DIVINATION</div>
+                  <div className="text-[11px] font-medium tracking-wider" style={{ color: "rgba(255,255,255,0.8)", fontFamily: "'Calibri','Carlito'" }}>RAMCHARITMANAS DIVINATION</div>
                 </div>
               </div>
 
@@ -368,7 +368,7 @@ export default function RamShalaka() {
               >
                 {countdown < 3 && !focusDone ? `श्रीराम... ${countdown}` : "🙏 प्रश्नावली आरंभ करें"}
               </button>
-              <p className="text-center text-[10px] mt-3 mb-6" style={{ color: "#9CA3AF", fontFamily: "Poppins" }}>
+              <p className="text-center text-[10px] mt-3 mb-6" style={{ color: "#9CA3AF", fontFamily: "'Calibri','Carlito'" }}>
                 Powered by Ramcharitmanas · Goswami Tulsidas
               </p>
             </motion.div>
@@ -451,7 +451,7 @@ export default function RamShalaka() {
               <div className="rounded-2xl p-5 mb-4 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#C2410C 0%,#EA580C 50%,#F97316 100%)", boxShadow: "0 6px 30px rgba(194,65,12,0.35)" }}>
                 <div className="absolute right-3 top-2 text-[64px] pointer-events-none select-none" style={{ opacity: 0.10, fontFamily: "'Noto Serif Devanagari', serif", color: "#fff" }}>ॐ</div>
                 <div className="relative z-10">
-                  <div className="text-[9px] font-bold tracking-widest uppercase mb-3" style={{ color: "rgba(255,255,255,0.75)", fontFamily: "Poppins" }}>
+                  <div className="text-[9px] font-bold tracking-widest uppercase mb-3" style={{ color: "rgba(255,255,255,0.75)", fontFamily: "'Calibri','Carlito'" }}>
                     📜 {answer.src} · रामचरितमानस
                   </div>
                   <div className="font-bold text-lg leading-relaxed mb-2" style={{ color: "#fef3c7", fontFamily: "'Noto Serif Devanagari', serif" }}>

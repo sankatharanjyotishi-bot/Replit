@@ -19,7 +19,7 @@ function drawPredictionCard(canvas: HTMLCanvasElement, rashiId: string) {
   ctx.save();
   ctx.globalAlpha = 0.08;
   ctx.fillStyle = "#fbbf24";
-  ctx.font = `bold ${Math.round(W*0.55)}px Poppins, sans-serif`;
+  ctx.font = `bold ${Math.round(W*0.55)}px 'Calibri','Carlito', sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("2026", W/2, H*0.52);
   ctx.restore();

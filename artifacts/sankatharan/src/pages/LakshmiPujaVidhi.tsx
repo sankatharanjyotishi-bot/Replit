@@ -102,7 +102,7 @@ export default function LakshmiPujaVidhi() {
           background: "linear-gradient(135deg,#d97706 0%,#b45309 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🪷</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>DHAN LAKSHMI • DHANLABH PUJA</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>DHAN LAKSHMI • DHANLABH PUJA</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             लक्ष्मी पूजा विधि<br />धन, सुख, समृद्धि
           </h1>
@@ -143,7 +143,7 @@ export default function LakshmiPujaVidhi() {
                 <div style={{ width: 32, height: 32, borderRadius: 10, background: accent, display: "flex",
                   alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{s.icon}</div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: 10, color: accent, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 1px" }}>चरण {s.step}</p>
+                  <p style={{ fontSize: 10, color: accent, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 1px" }}>चरण {s.step}</p>
                   <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: 0 }}>{s.title}</p>
                 </div>
                 {openStep === i ? <ChevronUp className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} />}
@@ -163,7 +163,7 @@ export default function LakshmiPujaVidhi() {
             <div key={m.name} style={{ marginBottom: 12, background: "#fff", borderRadius: 12, padding: "12px 14px", border }}>
               <p className="hindi-body" style={{ fontSize: 11, color: accent, fontWeight: 700, margin: "0 0 4px" }}>{m.name}</p>
               <p className="hindi-title" style={{ fontSize: 13, color: "#92400e", fontWeight: 700, margin: "0 0 4px", lineHeight: 1.5 }}>{m.text}</p>
-              <p style={{ fontSize: 10, color: "#9ca3af", margin: 0, fontFamily: "Poppins,sans-serif" }}>उपयोग: {m.use}</p>
+              <p style={{ fontSize: 10, color: "#9ca3af", margin: 0, fontFamily: "'Calibri','Carlito',sans-serif" }}>उपयोग: {m.use}</p>
             </div>
           ))}
         </div>

@@ -311,7 +311,7 @@ function ReportPages({ form, result }: { form:Form; result:KundliResult }) {
         </div>
         <div>
           <div style={{borderTop:"1px solid rgba(255,255,255,0.3)", paddingTop:10, fontSize:9, opacity:0.7, display:"flex", justifyContent:"space-between"}}>
-            <span style={{fontFamily:"Poppins,sans-serif"}}>Report ID: {rptId}</span>
+            <span style={{fontFamily:"'Calibri','Carlito',sans-serif"}}>Report ID: {rptId}</span>
             <span style={{fontFamily:"'Noto Sans Devanagari',sans-serif"}}>तैयार: {todayHi()}</span>
           </div>
         </div>
@@ -364,7 +364,7 @@ function ReportPages({ form, result }: { form:Form; result:KundliResult }) {
               <tr key={i} style={{background: i%2===0 ? "#fff7ed":"#fff"}}>
                 <td style={{padding:"4px 6px",fontWeight:700,fontFamily:"'Noto Sans Devanagari',sans-serif"}}>{P[i].hi}</td>
                 <td style={{padding:"4px 6px",fontFamily:"'Noto Sans Devanagari',sans-serif"}}>{R[p.sign]}</td>
-                <td style={{padding:"4px 6px",fontFamily:"Poppins,sans-serif",fontSize:9}}>{p.deg.toFixed(2)}°</td>
+                <td style={{padding:"4px 6px",fontFamily:"'Calibri','Carlito',sans-serif",fontSize:9}}>{p.deg.toFixed(2)}°</td>
                 <td style={{padding:"4px 6px",fontFamily:"'Noto Sans Devanagari',sans-serif"}}>{p.house}</td>
                 <td style={{padding:"4px 6px",fontFamily:"'Noto Sans Devanagari',sans-serif",color: p.status==="exalted"?"#16a34a":p.status==="debilitated"?"#dc2626":"#374151"}}>
                   {p.status==="exalted"?"उच्च ⬆️":p.status==="debilitated"?"नीच ⬇️":"सामान्य"}
@@ -459,9 +459,9 @@ function ReportPages({ form, result }: { form:Form; result:KundliResult }) {
               return (
                 <tr key={i} style={{background: isCur?"#fee2e2": i%2===0?"#fffbeb":"#fff", fontWeight: isCur?700:400}}>
                   <td style={{padding:"3px 6px",fontFamily:"'Noto Sans Devanagari',sans-serif",color: isCur?"#b91c1c":"#374151"}}>{d.hi} {isCur?"◀ अभी":""}</td>
-                  <td style={{padding:"3px 6px",fontFamily:"Poppins,sans-serif",fontSize:8}}>{d.start.getFullYear()}</td>
-                  <td style={{padding:"3px 6px",fontFamily:"Poppins,sans-serif",fontSize:8}}>{d.end.getFullYear()}</td>
-                  <td style={{padding:"3px 6px",fontFamily:"Poppins,sans-serif",fontSize:8}}>{d.y}</td>
+                  <td style={{padding:"3px 6px",fontFamily:"'Calibri','Carlito',sans-serif",fontSize:8}}>{d.start.getFullYear()}</td>
+                  <td style={{padding:"3px 6px",fontFamily:"'Calibri','Carlito',sans-serif",fontSize:8}}>{d.end.getFullYear()}</td>
+                  <td style={{padding:"3px 6px",fontFamily:"'Calibri','Carlito',sans-serif",fontSize:8}}>{d.y}</td>
                 </tr>
               );
             })}
@@ -619,7 +619,7 @@ function ReportPages({ form, result }: { form:Form; result:KundliResult }) {
           <div className="hindi-body" style={{fontSize:9.5, opacity:0.9, lineHeight:1.7}}>
             इस रिपोर्ट के बारे में कोई प्रश्न है? Sankatharan के AI आचार्य से WhatsApp पर तुरंत पूछें — 100% मुफ्त।
           </div>
-          <div style={{marginTop:6, fontFamily:"Poppins,sans-serif", fontSize:9, opacity:0.8}}>wa.me/{WA_NUM}</div>
+          <div style={{marginTop:6, fontFamily:"'Calibri','Carlito',sans-serif", fontSize:9, opacity:0.8}}>wa.me/{WA_NUM}</div>
         </div>
         <div style={{padding:"8px 12px", background:"#f9fafb", borderRadius:10, border:"1px solid #e5e7eb"}}>
           <div className="hindi-body" style={{fontSize:8, color:"#9ca3af", lineHeight:1.6}}>
@@ -653,14 +653,14 @@ function SalesPage({ form, result, onPay }: { form:Form; result:KundliResult; on
       {/* Price comparison */}
       <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16}}>
         <div style={{padding:"12px", background:"#fef2f2", borderRadius:14, border:"1.5px solid #fca5a5", textAlign:"center", opacity:0.7}}>
-          <div style={{fontSize:9, color:"#991b1b", fontFamily:"Poppins,sans-serif", textDecoration:"line-through"}}>AstroSage</div>
+          <div style={{fontSize:9, color:"#991b1b", fontFamily:"'Calibri','Carlito',sans-serif", textDecoration:"line-through"}}>AstroSage</div>
           <div className="hindi-title" style={{fontSize:20, fontWeight:900, color:"#991b1b"}}>₹299–599</div>
-          <div style={{fontSize:8, color:"#6b7280", fontFamily:"Poppins,sans-serif"}}>वही रिपोर्ट</div>
+          <div style={{fontSize:8, color:"#6b7280", fontFamily:"'Calibri','Carlito',sans-serif"}}>वही रिपोर्ट</div>
         </div>
         <div style={{padding:"12px", background:"#f0fdf4", borderRadius:14, border:"2px solid #16a34a", textAlign:"center"}}>
-          <div style={{fontSize:9, color:"#166534", fontFamily:"Poppins,sans-serif"}}>Sankatharan ✅</div>
+          <div style={{fontSize:9, color:"#166534", fontFamily:"'Calibri','Carlito',sans-serif"}}>Sankatharan ✅</div>
           <div className="hindi-title" style={{fontSize:28, fontWeight:900, color:"#166534"}}>₹49</div>
-          <div style={{fontSize:8, color:"#166534", fontFamily:"Poppins,sans-serif"}}>86% सस्ता!</div>
+          <div style={{fontSize:8, color:"#166534", fontFamily:"'Calibri','Carlito',sans-serif"}}>86% सस्ता!</div>
         </div>
       </div>
 
@@ -767,7 +767,7 @@ function PaymentPage({ form, onConfirm }: { form:Form; onConfirm:()=>void }) {
         <>
           <div style={{background:"#fff7ed", borderRadius:14, padding:"14px 16px", marginBottom:12, border:"1.5px solid #fde68a"}}>
             <div className="hindi-body" style={{fontSize:11, fontWeight:700, color:"#7f1d1d", marginBottom:6}}>UPI ID:</div>
-            <div style={{fontFamily:"Poppins,sans-serif", fontSize:15, fontWeight:700, color:"#111", letterSpacing:1, marginBottom:4}}>sankatharan@ybl</div>
+            <div style={{fontFamily:"'Calibri','Carlito',sans-serif", fontSize:15, fontWeight:700, color:"#111", letterSpacing:1, marginBottom:4}}>sankatharan@ybl</div>
             <div className="hindi-body" style={{fontSize:10, color:"#92400e"}}>GPay / PhonePe / Paytm / BHIM — ₹49 भेजें</div>
           </div>
           <a href={`upi://pay?pa=sankatharan@ybl&pn=Sankatharan&am=49&cu=INR&tn=KundliReport`} style={{display:"block", marginBottom:10}}>
@@ -877,7 +877,7 @@ export default function KundliReport() {
         maxWidth:500, margin:"0 auto", boxShadow:"0 2px 8px rgba(127,29,29,0.1)"}}>
         <div style={{flex:1}}>
           <div className="hindi-title" style={{fontSize:13, fontWeight:700, color:"#7f1d1d"}}>🔯 कुंडली रिपोर्ट तैयार!</div>
-          <div style={{fontSize:9, color:"#92400e", fontFamily:"Poppins,sans-serif"}}>Chrome: Print → Save as PDF</div>
+          <div style={{fontSize:9, color:"#92400e", fontFamily:"'Calibri','Carlito',sans-serif"}}>Chrome: Print → Save as PDF</div>
         </div>
         <button
           onClick={() => window.print()}

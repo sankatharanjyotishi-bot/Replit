@@ -103,7 +103,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
       document.fonts.load(`700 48px "Noto Serif Devanagari"`),
       document.fonts.load(`400 36px "Noto Sans Devanagari"`),
       document.fonts.load(`700 36px "Noto Sans Devanagari"`),
-      document.fonts.load(`700 48px "Poppins"`),
+      document.fonts.load(`700 48px "'Calibri','Carlito'"`),
       loadImage(`${base}icon-sunrise.svg`),
       loadImage(`${base}icon-sunset.svg`),
       loadImage(`${base}icon-moon.svg`),
@@ -161,7 +161,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
 
   // Brand sub-line
   drawText(ctx, "SANKATHARAN  •  www.sankatharan.in", W / 2, 198, {
-    font: "Poppins",
+    font: "'Calibri','Carlito'",
     size: 26,
     color: "rgba(255,255,255,0.70)",
     align: "center",
@@ -364,7 +364,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   ctx.globalAlpha = 1.0;
 
   drawText(ctx, "www.sankatharan.in", W / 2, footerTop + 144, {
-    font: "Poppins",
+    font: "'Calibri','Carlito'",
     size: 30,
     color: "#fbbf24",
     align: "center",
@@ -372,7 +372,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   });
   if (data.locationLabel) {
     drawText(ctx, `📍 ${data.locationLabel}, ${data.tzLabel ?? "IST"}`, W / 2, footerTop + 186, {
-      font: "Poppins",
+      font: "'Calibri','Carlito'",
       size: 22,
       color: "rgba(255,255,255,0.55)",
       align: "center",

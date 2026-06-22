@@ -93,7 +93,7 @@ export default function MeshRashi2026() {
         <div style={{ margin: "16px 16px 0", borderRadius: 20, overflow: "hidden",
           background: "linear-gradient(135deg,#dc2626 0%,#7f1d1d 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 10, right: 16, fontSize: 64, opacity: 0.18 }}>♈</div>
-          <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)", fontFamily: "Poppins,sans-serif",
+          <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)", fontFamily: "'Calibri','Carlito',sans-serif",
             fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>ARIES • 2026 ANNUAL HOROSCOPE</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 12px" }}>
             मेष राशि 2026<br />वार्षिक भविष्यवाणी
@@ -193,7 +193,7 @@ export default function MeshRashi2026() {
                 border: "1px solid rgba(185,28,28,0.15)" }}>{u.icon}</div>
               <div style={{ flex: 1 }}>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#1f2937", margin: "0 0 2px", lineHeight: 1.5 }}>{u.text}</p>
-                <p style={{ fontSize: 10, color: "#f97316", fontFamily: "Poppins,sans-serif", fontWeight: 600, margin: 0 }}>{u.when}</p>
+                <p style={{ fontSize: 10, color: "#f97316", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, margin: 0 }}>{u.when}</p>
               </div>
             </div>
           ))}

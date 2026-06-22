@@ -103,7 +103,7 @@ export default function PradoshVrat2026() {
           background: "linear-gradient(135deg,#7c3aed 0%,#4c1d95 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🔱</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>SHIVA VRAT • TRAYODASHI</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>SHIVA VRAT • TRAYODASHI</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             प्रदोष व्रत 2026<br />सम्पूर्ण तिथि सूची
           </h1>
@@ -130,7 +130,7 @@ export default function PradoshVrat2026() {
               background: "#faf5ff", borderRadius: 10, border: "1px solid rgba(109,40,217,0.1)" }}>
               <div style={{ minWidth: 80 }}>
                 <p className="hindi-title" style={{ fontSize: 12, fontWeight: 700, color: "#6d28d9", margin: "0 0 2px" }}>{t.type}</p>
-                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>{t.day}</p>
+                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>{t.day}</p>
               </div>
               <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0, lineHeight: 1.5 }}>{t.benefit}</p>
             </div>
@@ -147,14 +147,14 @@ export default function PradoshVrat2026() {
                 background: d.special ? "#faf5ff" : "#fff", borderRadius: 10,
                 border: d.special ? "1px solid #7c3aed" : "1px solid rgba(109,40,217,0.1)" }}>
                 <div style={{ minWidth: 72, textAlign: "center" }}>
-                  <p style={{ fontSize: 12, color: "#6d28d9", fontFamily: "Poppins,sans-serif", fontWeight: 800, margin: 0 }}>{d.date}</p>
-                  <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>{d.paksha} पक्ष</p>
+                  <p style={{ fontSize: 12, color: "#6d28d9", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 800, margin: 0 }}>{d.date}</p>
+                  <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>{d.paksha} पक्ष</p>
                 </div>
                 <div style={{ flex: 1 }}>
                   <p className="hindi-body" style={{ fontSize: 12, fontWeight: 700, color: "#1f2937", margin: "0 0 1px" }}>
                     {d.day} — {d.type}
                   </p>
-                  {d.special && <p style={{ fontSize: 10, color: "#7c3aed", fontFamily: "Poppins,sans-serif", margin: 0 }}>{d.special}</p>}
+                  {d.special && <p style={{ fontSize: 10, color: "#7c3aed", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>{d.special}</p>}
                 </div>
               </div>
             ))}

@@ -131,7 +131,7 @@ export default function Experts() {
                 </div>
                 <div>
                   <div className="hindi-title" style={{ color: "#fff", fontSize: 16, fontWeight: 900 }}>AI पंडित जी</div>
-                  <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 10, fontFamily: "Poppins,sans-serif" }}>
+                  <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 10, fontFamily: "'Calibri','Carlito',sans-serif" }}>
                     Vedic Astrology · Powered by AI
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 3 }}>
@@ -203,7 +203,7 @@ export default function Experts() {
                   </div>
                   <div style={{ flex: 1 }}>
                     <div className="hindi-title" style={{ color: "#fff", fontSize: 14, fontWeight: 800 }}>{sp.title}</div>
-                    <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 9, fontFamily: "Poppins,sans-serif", marginTop: 1 }}>{sp.titleEn}</div>
+                    <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 9, fontFamily: "'Calibri','Carlito',sans-serif", marginTop: 1 }}>{sp.titleEn}</div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 4,
                     background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 10px" }}>

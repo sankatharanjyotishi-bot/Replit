@@ -62,7 +62,7 @@ export default function VrisabhRashiToday() {
           background: "linear-gradient(135deg,#15803d 0%,#14532d 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>♉</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 6px" }}>TAURUS • TODAY'S HOROSCOPE</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 6px" }}>TAURUS • TODAY'S HOROSCOPE</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900, lineHeight: 1.25, margin: "0 0 6px" }}>
             Vrishabh Rashi Today<br />आज का वृषभ राशिफल
           </h1>

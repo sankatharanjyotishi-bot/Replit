@@ -93,7 +93,7 @@ function Row({
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{
           display: "block", fontSize: 14.5, fontWeight: 500,
-          fontFamily: "Poppins, 'Noto Sans Devanagari', sans-serif",
+          fontFamily: "'Calibri','Carlito', 'Noto Sans Devanagari', sans-serif",
           color: danger ? "#dc2626" : "#1f2937", lineHeight: 1.2,
         }}>{label}</span>
         {sublabel && (
@@ -198,15 +198,15 @@ export default function AppSidebar({ open, onClose }: Props) {
                     display: "flex", alignItems: "center", justifyContent: "center",
                     flexShrink: 0,
                   }}>
-                    <span style={{ color: "#fff", fontSize: 22, fontWeight: 700, fontFamily: "Poppins, sans-serif" }}>
+                    <span style={{ color: "#fff", fontSize: 22, fontWeight: 700, fontFamily: "'Calibri','Carlito', sans-serif" }}>
                       {initial}
                     </span>
                   </div>
                   <div>
-                    <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, fontFamily: "Poppins, sans-serif", lineHeight: 1.2 }}>
+                    <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, fontFamily: "'Calibri','Carlito', sans-serif", lineHeight: 1.2 }}>
                       {user.name || t("sb.default_user")}
                     </div>
-                    <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 3, fontFamily: "Poppins, sans-serif" }}>
+                    <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 3, fontFamily: "'Calibri','Carlito', sans-serif" }}>
                       {user.phone}
                     </div>
                   </div>
@@ -229,10 +229,10 @@ export default function AppSidebar({ open, onClose }: Props) {
                     <span style={{ fontSize: 24 }}>🙏</span>
                   </div>
                   <div>
-                    <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, fontFamily: "Poppins, sans-serif" }}>
+                    <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, fontFamily: "'Calibri','Carlito', sans-serif" }}>
                       {t("sb.login")}
                     </div>
-                    <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 2, fontFamily: "Poppins, sans-serif" }}>
+                    <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 2, fontFamily: "'Calibri','Carlito', sans-serif" }}>
                       {t("sb.login_sub")}
                     </div>
                   </div>
@@ -285,10 +285,10 @@ export default function AppSidebar({ open, onClose }: Props) {
               >
                 <span style={{ flexShrink: 0, fontSize: 20 }}>🌐</span>
                 <span style={{ flex: 1 }}>
-                  <span style={{ display: "block", fontSize: 14.5, fontWeight: 500, fontFamily: "Poppins, 'Noto Sans Devanagari', sans-serif", color: "#1f2937" }}>
+                  <span style={{ display: "block", fontSize: 14.5, fontWeight: 500, fontFamily: "'Calibri','Carlito', 'Noto Sans Devanagari', sans-serif", color: "#1f2937" }}>
                     {t("sb.language")}
                   </span>
-                  <span style={{ display: "block", fontSize: 11.5, color: "#EA580C", marginTop: 1, fontFamily: "Poppins, sans-serif" }}>
+                  <span style={{ display: "block", fontSize: 11.5, color: "#EA580C", marginTop: 1, fontFamily: "'Calibri','Carlito', sans-serif" }}>
                     {LANG_OPTIONS.find(l => l.code === currentLang)?.label ?? "हिन्दी"}
                   </span>
                 </span>
@@ -323,12 +323,12 @@ export default function AppSidebar({ open, onClose }: Props) {
                           display: "flex", alignItems: "center", justifyContent: "center",
                           fontSize: 11, fontWeight: 700, flexShrink: 0,
                           color: currentLang === lang.code ? "#fff" : "#6b7280",
-                          fontFamily: "Poppins, sans-serif",
+                          fontFamily: "'Calibri','Carlito', sans-serif",
                         }}>
                           {lang.script}
                         </span>
                         <span style={{
-                          fontSize: 13.5, fontFamily: "Poppins, 'Noto Sans Devanagari', sans-serif",
+                          fontSize: 13.5, fontFamily: "'Calibri','Carlito', 'Noto Sans Devanagari', sans-serif",
                           color: currentLang === lang.code ? "#EA580C" : "#374151",
                           fontWeight: currentLang === lang.code ? 600 : 400,
                         }}>
@@ -440,7 +440,7 @@ export default function AppSidebar({ open, onClose }: Props) {
 
               {/* 14. Social row */}
               <div style={{ display: "flex", gap: 20, padding: "16px 20px 24px", alignItems: "center" }}>
-                <span style={{ fontSize: 12, color: "#6b7280", fontFamily: "Poppins, sans-serif", marginRight: 4 }}>{t("sb.follow")}</span>
+                <span style={{ fontSize: 12, color: "#6b7280", fontFamily: "'Calibri','Carlito', sans-serif", marginRight: 4 }}>{t("sb.follow")}</span>
                 <button
                   onClick={() => window.open("https://instagram.com/sankatharan", "_blank")}
                   style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}

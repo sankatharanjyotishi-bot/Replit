@@ -253,7 +253,7 @@ sankatharan.in`;
             {/* Content preview */}
             <pre style={{
               margin: 0, padding: "14px 18px",
-              fontFamily: "'Noto Sans Devanagari','Poppins',monospace",
+              fontFamily: "'Noto Sans Devanagari','Calibri','Carlito',monospace",
               fontSize: 12, lineHeight: 1.6, color: "#374151",
               whiteSpace: "pre-wrap", wordBreak: "break-word",
               background: "#fafafa",

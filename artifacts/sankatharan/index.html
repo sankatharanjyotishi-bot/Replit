@@ -2,7 +2,7 @@
 <html lang="hi">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, interactive-widget=resizes-content" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, interactive-widget=resizes-content, viewport-fit=cover" />
     <title>संकटहरण — Free कुंडली, आज का राशिफल, पंचांग | AI पंडित जी</title>
     <meta name="description" content="Free जन्म कुंडली, आज का राशिफल हिंदी में, पंचांग, शुभ मुहूर्त — AI पंडित जी से 24/7 हिंदी में ज्योतिष परामर्श। पहली चैट मुफ्त। भारत का सबसे बड़ा AI ज्योतिष मंच।" />
     <meta name="keywords" content="AI ज्योतिष, कुंडली, राशिफल, पूजा, उपाय, पंचांग, शुभ मुहूर्त, गुण मिलान, प्रेम कैलकुलेटर, रत्न परामर्श, हिंदी ज्योतिष, AI पंडित, संकटहरण" />
@@ -38,8 +38,8 @@
 
     <!-- Inline critical CSS — prevents white/unstyled flash before CSS bundle loads -->
     <style>
-      html{background:#fff8f0}
-      body{margin:0;background:#fff8f0;font-family:'Noto Sans Devanagari',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+      html{background:#fff}
+      body{margin:0;background:#fff;font-family:'Calibri','Carlito','Noto Sans Devanagari',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
       #root{min-height:100dvh;min-height:100vh}
     </style>
 
@@ -53,16 +53,16 @@
     <!-- ai-acharya.jpg is only above-fold on the home page; loaded on demand elsewhere -->
     <link rel="preload" href="/ai-acharya.jpg" as="image" fetchpriority="low" />
 
-    <!-- Critical fonts: Devanagari + Poppins only — non-blocking, smallest possible URL -->
+    <!-- Critical fonts: Devanagari + Carlito (Calibri-compatible) — non-blocking -->
     <!-- preload hint tells browser to fetch early without blocking render -->
     <link rel="preload" as="style"
-      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" />
+      href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" />
     <link rel="stylesheet"
       media="print" onload="this.media='all'"
-      href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" />
+      href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" />
     <noscript>
       <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;600;700&display=swap" />
+        href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&family=Noto+Serif+Devanagari:wght@600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" />
     </noscript>
     <!-- Regional fonts (Gujarati/Telugu/Tamil/Malayalam): injected after load, zero blocking impact -->
     <script>

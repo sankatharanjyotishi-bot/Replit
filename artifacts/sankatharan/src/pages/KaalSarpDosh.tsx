@@ -98,7 +98,7 @@ export default function KaalSarpDosh() {
           background: "linear-gradient(135deg,#166534 0%,#14532d 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🐍</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>RAHU • KETU • 12 TYPES</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>RAHU • KETU • 12 TYPES</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             कालसर्प दोष<br />निवारण उपाय
           </h1>
@@ -133,12 +133,12 @@ export default function KaalSarpDosh() {
                   border: "none", cursor: "pointer", textAlign: "left", gap: 8 }}>
                 <div style={{ flex: 1 }}>
                   <p className="hindi-title" style={{ fontSize: 12, fontWeight: 700, color: "#1f2937", margin: "0 0 2px" }}>{t.name}</p>
-                  <p style={{ fontSize: 10, color: "#9ca3af", margin: 0, fontFamily: "Poppins,sans-serif" }}>भाव: {t.axis}</p>
+                  <p style={{ fontSize: 10, color: "#9ca3af", margin: 0, fontFamily: "'Calibri','Carlito',sans-serif" }}>भाव: {t.axis}</p>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ fontSize: 10, background: `${severityColor(t.severity)}18`,
                     color: severityColor(t.severity), padding: "2px 6px", borderRadius: 6,
-                    fontFamily: "Poppins,sans-serif", fontWeight: 700, whiteSpace: "nowrap" }}>{t.severity}</span>
+                    fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, whiteSpace: "nowrap" }}>{t.severity}</span>
                   {openType === i ? <ChevronUp className="w-4 h-4" style={{ color: "#9ca3af" }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#9ca3af" }} />}
                 </div>
               </button>

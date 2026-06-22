@@ -30,7 +30,7 @@ function drawLuckyCard(canvas: HTMLCanvasElement, num: number, lp: number, dob: 
   ctx.shadowColor = meta.colorHex;
   ctx.shadowBlur = 80;
   ctx.fillStyle = "#fbbf24";
-  ctx.font = `bold ${Math.round(W*0.42)}px Poppins, sans-serif`;
+  ctx.font = `bold ${Math.round(W*0.42)}px 'Calibri','Carlito', sans-serif`;
   ctx.fillText(String(num), W/2, 900);
   ctx.restore();
 

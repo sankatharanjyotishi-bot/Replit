@@ -50,7 +50,7 @@ export default function About() {
             </button>
             <div>
               <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 800, fontSize: 15 }}>हमारे बारे में</div>
-              <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "Poppins,sans-serif" }}>Our Story</div>
+              <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Calibri','Carlito',sans-serif" }}>Our Story</div>
             </div>
           </div>
         </header>
@@ -145,11 +145,11 @@ export default function About() {
                   <div className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: "#fff", lineHeight: 1.3 }}>
                     विनायक त्रिपाठी
                   </div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 10, color: "rgba(251,191,36,0.9)",
+                  <div style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 10, color: "rgba(251,191,36,0.9)",
                     marginTop: 4, fontWeight: 600 }}>
                     Founder, Sankatharan
                   </div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9.5,
+                  <div style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 9.5,
                     color: "rgba(255,255,255,0.65)", marginTop: 3, lineHeight: 1.4 }}>
                     Pursuing B.Tech, IIT (BHU), Varanasi
                   </div>
@@ -175,7 +175,7 @@ export default function About() {
                   <div className="hindi-title" style={{ fontSize: 12, fontWeight: 900, color: "#fbbf24" }}>
                     — विनायक त्रिपाठी
                   </div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 9,
+                  <div style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 9,
                     color: "rgba(255,255,255,0.55)", marginTop: 2 }}>
                     Founder, Sankatharan
                   </div>
@@ -215,16 +215,16 @@ export default function About() {
                 <div className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: "#7f1d1d" }}>
                   विनायक त्रिपाठी
                 </div>
-                <div style={{ fontSize: 11, color: "#374151", marginTop: 3, fontFamily: "Poppins,sans-serif", fontWeight: 600 }}>
+                <div style={{ fontSize: 11, color: "#374151", marginTop: 3, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600 }}>
                   Founder, Sankatharan
                 </div>
-                <div style={{ fontSize: 10, color: "#6b7280", marginTop: 2, fontFamily: "Poppins,sans-serif" }}>
+                <div style={{ fontSize: 10, color: "#6b7280", marginTop: 2, fontFamily: "'Calibri','Carlito',sans-serif" }}>
                   Pursuing B.Tech, IIT (BHU), Varanasi
                 </div>
                 <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
                   {["IIT (BHU)", "Vedic Jyotish", "AI & Tech"].map(t => (
                     <span key={t} style={{ background: "rgba(127,29,29,0.08)", borderRadius: 99,
-                      padding: "2px 8px", fontSize: 9, color: "#7f1d1d", fontFamily: "Poppins,sans-serif",
+                      padding: "2px 8px", fontSize: 9, color: "#7f1d1d", fontFamily: "'Calibri','Carlito',sans-serif",
                       fontWeight: 600 }}>{t}</span>
                   ))}
                 </div>
@@ -286,7 +286,7 @@ export default function About() {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div className="hindi-title" style={{ color: "#fff", fontSize: 15, fontWeight: 900 }}>AI पंडित जी</div>
-                  <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, fontFamily: "Poppins,sans-serif", marginTop: 2 }}>
+                  <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, fontFamily: "'Calibri','Carlito',sans-serif", marginTop: 2 }}>
                     Vedic Astrology AI · Powered by OpenAI
                   </div>
                   <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
@@ -298,7 +298,7 @@ export default function About() {
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <div className="hindi-body" style={{ fontSize: 9, color: "rgba(255,255,255,0.6)", marginBottom: 2 }}>परामर्श</div>
-                  <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 14, fontWeight: 900, color: "#fbbf24" }}>3K+</div>
+                  <div style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 14, fontWeight: 900, color: "#fbbf24" }}>3K+</div>
                 </div>
               </div>
               <div className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, lineHeight: 1.7, marginBottom: 12 }}>
@@ -358,7 +358,7 @@ export default function About() {
                 <div style={{ flex: 1, paddingTop: 6 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
                     <div className="hindi-title" style={{ fontSize: 13, fontWeight: 800, color: "#111" }}>{m.label}</div>
-                    <span style={{ fontFamily: "Poppins,sans-serif", fontSize: 10, color: "#ea580c",
+                    <span style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 10, color: "#ea580c",
                       fontWeight: 700, background: "#fff7ed", borderRadius: 99, padding: "1px 8px" }}>
                       {m.year}
                     </span>
@@ -394,7 +394,7 @@ export default function About() {
                 </div>
                 <div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 4 }}>
-                    <span style={{ fontFamily: "Poppins,sans-serif", fontSize: 10, fontWeight: 800,
+                    <span style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 10, fontWeight: 800,
                       color: "#ea580c" }}>{n}</span>
                     <div className="hindi-title" style={{ fontSize: 13, fontWeight: 800, color: "#111" }}>{title}</div>
                   </div>

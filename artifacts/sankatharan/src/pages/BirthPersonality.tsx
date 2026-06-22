@@ -29,7 +29,7 @@ function drawPersonalityCard(canvas: HTMLCanvasElement, lp: number) {
   ctx.shadowColor = "#fbbf24";
   ctx.shadowBlur = 100;
   ctx.fillStyle = "#fbbf24";
-  ctx.font = `bold ${Math.round(W*0.38)}px Poppins, sans-serif`;
+  ctx.font = `bold ${Math.round(W*0.38)}px 'Calibri','Carlito', sans-serif`;
   ctx.fillText(String(lp), W/2, 920);
   ctx.restore();
 

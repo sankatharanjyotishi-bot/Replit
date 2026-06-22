@@ -90,7 +90,7 @@ export default function Consult() {
             aria-label="वापस जाएं">←</button>
           <div>
             <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 10,
-              fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase" }}>
+              fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase" }}>
               Verified Astrologers
             </div>
             <h1 className="hindi-title" style={{ color: "#fff", fontSize: 20, fontWeight: 900,
@@ -102,7 +102,7 @@ export default function Consult() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {["🛡️ 100% Verified", "⚡ WhatsApp Instant", "🔒 Secure Payment"].map(t => (
             <span key={t} style={{ background: "rgba(255,255,255,0.18)", borderRadius: 99,
-              padding: "4px 10px", fontSize: 10, color: "#fff", fontFamily: "Poppins,sans-serif",
+              padding: "4px 10px", fontSize: 10, color: "#fff", fontFamily: "'Calibri','Carlito',sans-serif",
               fontWeight: 600 }}>{t}</span>
           ))}
         </div>
@@ -150,7 +150,7 @@ export default function Consult() {
                     </span>
                     <span style={{ background: pkg.badgeBg, color: pkg.badgeColor,
                       fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 99,
-                      fontFamily: "Poppins,sans-serif" }}>{pkg.badge}</span>
+                      fontFamily: "'Calibri','Carlito',sans-serif" }}>{pkg.badge}</span>
                   </div>
                   <div className="hindi-title" style={{ fontSize: 14, fontWeight: 700, color: "#1c1917",
                     marginBottom: 3 }}>{pkg.title}</div>
@@ -161,7 +161,7 @@ export default function Consult() {
                     {pkg.features.map(f => (
                       <span key={f} style={{ background: "rgba(127,29,29,0.07)", borderRadius: 99,
                         padding: "2px 8px", fontSize: 10, color: "#7f1d1d",
-                        fontFamily: "Poppins,sans-serif", fontWeight: 600 }}>
+                        fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600 }}>
                         ✓ {f}
                       </span>
                     ))}

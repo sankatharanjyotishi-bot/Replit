@@ -92,7 +92,7 @@ export default function SankashtiChaturthi2026() {
           background: "linear-gradient(135deg,#c2410c 0%,#9a3412 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🐘</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>GANESH CHATURTHI • MONTHLY VRAT</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>GANESH CHATURTHI • MONTHLY VRAT</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             संकष्टी चतुर्थी 2026<br />सम्पूर्ण तिथि सूची
           </h1>
@@ -111,10 +111,10 @@ export default function SankashtiChaturthi2026() {
               marginBottom: 6, background: i % 2 === 0 ? "#fff7ed" : "#fff",
               borderRadius: 10, border: "1px solid rgba(249,115,22,0.1)" }}>
               <div style={{ textAlign: "center", minWidth: 56 }}>
-                <p style={{ fontSize: 13, color: "#c2410c", fontFamily: "Poppins,sans-serif", fontWeight: 800, margin: 0 }}>
+                <p style={{ fontSize: 13, color: "#c2410c", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 800, margin: 0 }}>
                   {d.date.split(" ")[0]}
                 </p>
-                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>
+                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>
                   {d.date.split(" ")[1]} {d.date.split(" ")[2]}
                 </p>
               </div>
@@ -122,7 +122,7 @@ export default function SankashtiChaturthi2026() {
                 <p className="hindi-body" style={{ fontSize: 12, fontWeight: 700, color: "#1f2937", margin: "0 0 2px" }}>
                   {d.day} {d.special ? `• ${d.special}` : ""}
                 </p>
-                <p style={{ fontSize: 11, color: "#6b7280", fontFamily: "Poppins,sans-serif", margin: 0 }}>
+                <p style={{ fontSize: 11, color: "#6b7280", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>
                   🌙 चंद्रोदय: {d.moonrise}
                 </p>
               </div>

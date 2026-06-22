@@ -16,7 +16,7 @@ function drawChallengeCard(canvas: HTMLCanvasElement, rashiId: string, destiny: 
 
   // Hashtag banner at top
   ctx.fillStyle = "#fbbf24";
-  ctx.font = `bold ${Math.round(W*0.058)}px Poppins, sans-serif`;
+  ctx.font = `bold ${Math.round(W*0.058)}px 'Calibri','Carlito', sans-serif`;
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText("#SankaTaranChallenge", W/2, 480);
 

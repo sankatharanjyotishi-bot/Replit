@@ -146,7 +146,7 @@ export default function NavagrahaMantra() {
           background: "linear-gradient(135deg,#6d28d9 0%,#4c1d95 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🪐</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>VEDIC ASTROLOGY • BEEJ MANTRA</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>VEDIC ASTROLOGY • BEEJ MANTRA</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             नवग्रह मंत्र<br />सभी 9 ग्रहों के मंत्र
           </h1>
@@ -167,7 +167,7 @@ export default function NavagrahaMantra() {
               <p className="hindi-title" style={{ fontSize: 12, fontWeight: 800,
                 color: selected === i ? "#fff" : "#1f2937", margin: "0 0 2px" }}>{g.name}</p>
               <p style={{ fontSize: 9, color: selected === i ? "rgba(255,255,255,0.8)" : "#9ca3af",
-                fontFamily: "Poppins,sans-serif", margin: 0 }}>{g.eng}</p>
+                fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>{g.eng}</p>
             </button>
           ))}
         </div>
@@ -183,30 +183,30 @@ export default function NavagrahaMantra() {
                   alignItems: "center", justifyContent: "center", fontSize: 22 }}>{g.symbol}</div>
                 <div>
                   <p className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: g.color, margin: "0 0 2px" }}>{g.name} ({g.eng})</p>
-                  <p style={{ fontSize: 11, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>
+                  <p style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>
                     शुभ दिन: {g.day} • रत्न: {g.ratan}
                   </p>
                 </div>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 4px" }}>मूल मंत्र</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 4px" }}>मूल मंत्र</p>
                 <p className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#1f2937", margin: "0 0 4px" }}>{g.mantra}</p>
-                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>जप संख्या: {g.jap}</p>
+                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>जप संख्या: {g.jap}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>बीज मंत्र</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>बीज मंत्र</p>
                 <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: 0 }}>{g.beej}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>गायत्री मंत्र</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>गायत्री मंत्र</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0, lineHeight: 1.5 }}>{g.gayatri}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>लाभ</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>लाभ</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.benefits}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 3px" }}>सरल उपाय</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>सरल उपाय</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.upay}</p>
               </div>
             </div>

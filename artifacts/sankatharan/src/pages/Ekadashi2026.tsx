@@ -123,7 +123,7 @@ export default function Ekadashi2026() {
           background: "linear-gradient(135deg,#0369a1 0%,#1e3a5f 100%)", padding: "24px 20px 20px", position: "relative" }}>
           <div style={{ position: "absolute", top: 8, right: 14, fontSize: 72, opacity: 0.15 }}>🙏</div>
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
-            fontFamily: "Poppins,sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>VISHNU VRAT • 2026 DATES</p>
+            fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>VISHNU VRAT • 2026 DATES</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
             एकादशी 2026<br />सम्पूर्ण तिथि सूची
           </h1>
@@ -154,7 +154,7 @@ export default function Ekadashi2026() {
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#0369a1" }} />
                   <span className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937" }}>{g.month}</span>
-                  <span style={{ fontSize: 11, color: "#9ca3af", fontFamily: "Poppins,sans-serif" }}>({g.items.length} एकादशी)</span>
+                  <span style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif" }}>({g.items.length} एकादशी)</span>
                 </div>
                 {openMonth === g.month ? <ChevronUp className="w-4 h-4" style={{ color: "#9ca3af" }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#9ca3af" }} />}
               </button>
@@ -165,16 +165,16 @@ export default function Ekadashi2026() {
                       padding: "8px 10px", background: "#fff", borderRadius: 10,
                       border: e.special ? "1px solid #0369a1" : "1px solid rgba(2,132,199,0.12)" }}>
                       <div style={{ textAlign: "center", minWidth: 52 }}>
-                        <p style={{ fontSize: 11, color: "#0369a1", fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: 0 }}>
+                        <p style={{ fontSize: 11, color: "#0369a1", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: 0 }}>
                           {e.date.split(" ")[0]} {e.date.split(" ")[1]}
                         </p>
-                        <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "Poppins,sans-serif", margin: 0 }}>{e.day}</p>
+                        <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>{e.day}</p>
                       </div>
                       <div style={{ flex: 1 }}>
                         <p className="hindi-title" style={{ fontSize: 12, fontWeight: 700, color: "#1f2937", margin: "0 0 2px" }}>
                           {e.name} {e.special ? "⭐" : ""}
                         </p>
-                        <p style={{ fontSize: 10, color: "#6b7280", fontFamily: "Poppins,sans-serif", margin: 0 }}>
+                        <p style={{ fontSize: 10, color: "#6b7280", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>
                           {e.paksha} पक्ष
                         </p>
                       </div>
@@ -195,7 +195,7 @@ export default function Ekadashi2026() {
               <div style={{ width: 32, height: 32, borderRadius: 10, background: "#0369a1", display: "flex",
                 alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0 }}>{v.icon}</div>
               <div style={{ flex: 1 }}>
-                <p style={{ fontSize: 10, color: "#0369a1", fontFamily: "Poppins,sans-serif", fontWeight: 700, margin: "0 0 2px" }}>चरण {v.step}</p>
+                <p style={{ fontSize: 10, color: "#0369a1", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 2px" }}>चरण {v.step}</p>
                 <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: "0 0 2px" }}>{v.title}</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#4b5563", margin: 0, lineHeight: 1.5 }}>{v.desc}</p>
               </div>

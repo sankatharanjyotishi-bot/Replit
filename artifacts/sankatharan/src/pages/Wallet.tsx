@@ -97,10 +97,10 @@ export default function Wallet() {
           <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
             borderRadius: 24, padding: 24, marginBottom: 16, position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", right: 20, top: "50%", transform: "translateY(-50%)",
-              fontSize: 80, opacity: 0.1, color: "#fff", fontFamily: "Poppins" }}>₹</div>
+              fontSize: 80, opacity: 0.1, color: "#fff", fontFamily: "'Calibri','Carlito'" }}>₹</div>
             <div style={{ position: "relative", zIndex: 1 }}>
               <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginBottom: 4 }}>वर्तमान बैलेंस</div>
-              <div style={{ color: "#fff", fontSize: 42, fontWeight: 900, lineHeight: 1, fontFamily: "Poppins" }}>
+              <div style={{ color: "#fff", fontSize: 42, fontWeight: 900, lineHeight: 1, fontFamily: "'Calibri','Carlito'" }}>
                 ₹{wallet.balance}
               </div>
               <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 6 }}>
@@ -146,7 +146,7 @@ export default function Wallet() {
                     )}
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <div>
-                        <div style={{ fontSize: 22, fontWeight: 900, color: "#7f1d1d", fontFamily: "Poppins" }}>
+                        <div style={{ fontSize: 22, fontWeight: 900, color: "#7f1d1d", fontFamily: "'Calibri','Carlito'" }}>
                           ₹{plan.amount}
                         </div>
                         <div style={{ fontSize: 11, color: "#9ca3af", marginTop: 2 }}>

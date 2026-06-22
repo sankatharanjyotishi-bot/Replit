@@ -224,7 +224,7 @@ export default function Plans() {
             <h1 className="hindi-title" style={{ fontSize: 20, fontWeight: 900, marginBottom: 4 }}>
               {plan.nameHi} Plan
             </h1>
-            <div style={{ fontSize: 32, fontWeight: 900, fontFamily: "Poppins,sans-serif" }}>
+            <div style={{ fontSize: 32, fontWeight: 900, fontFamily: "'Calibri','Carlito',sans-serif" }}>
               ₹{plan.price}<span style={{ fontSize: 14, fontWeight: 500, opacity: .8 }}>/month</span>
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function Plans() {
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
                 background: "#fff", borderRadius: 10, padding: "10px 14px",
                 border: "1px solid #fde68a", marginBottom: 8 }}>
-                <span style={{ fontFamily: "Poppins,sans-serif", fontSize: 16, fontWeight: 800, color: "#111" }}>
+                <span style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 16, fontWeight: 800, color: "#111" }}>
                   {UPI_ID}
                 </span>
                 <button
@@ -377,7 +377,7 @@ export default function Plans() {
                     <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                       <span style={{ fontSize: 24 }}>{plan.emoji}</span>
                       <div>
-                        <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 13, fontWeight: 800,
+                        <div style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 13, fontWeight: 800,
                           color: isSelected ? "#fff" : "#111", letterSpacing: .5 }}>
                           {plan.name}
                         </div>
@@ -388,12 +388,12 @@ export default function Plans() {
                       </div>
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      <div style={{ fontFamily: "Poppins,sans-serif", fontSize: 22, fontWeight: 900,
+                      <div style={{ fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 22, fontWeight: 900,
                         color: isSelected ? "#fff" : plan.borderColor, lineHeight: 1 }}>
                         ₹{plan.price}
                       </div>
                       <div style={{ fontSize: 10, color: isSelected ? "rgba(255,255,255,0.75)" : "#9ca3af",
-                        fontFamily: "Poppins,sans-serif" }}>/month</div>
+                        fontFamily: "'Calibri','Carlito',sans-serif" }}>/month</div>
                     </div>
                   </div>
 
@@ -404,7 +404,7 @@ export default function Plans() {
                     borderBottom: `1px solid ${isSelected ? plan.borderColor + "25" : "#f3f4f6"}` }}>
                     <span style={{ display: "inline-block", background: plan.badgeColor, color: "#fff",
                       fontSize: 9, padding: "2px 10px", borderRadius: 99, marginBottom: 8,
-                      fontFamily: "Poppins,sans-serif", letterSpacing: .4 }}>
+                      fontFamily: "'Calibri','Carlito',sans-serif", letterSpacing: .4 }}>
                       {plan.badge}
                     </span>
                   </div>
@@ -492,7 +492,7 @@ export default function Plans() {
               <div style={{ padding: "8px 12px 8px 18px" }} />
               {["₹99", "₹299", "₹999"].map((p, i) => (
                 <div key={i} style={{ padding: "8px 4px", textAlign: "center",
-                  fontFamily: "Poppins,sans-serif", fontSize: 12, fontWeight: 800,
+                  fontFamily: "'Calibri','Carlito',sans-serif", fontSize: 12, fontWeight: 800,
                   color: ["#ea580c","#b91c1c","#92400e"][i] }}>
                   {p}
                 </div>

@@ -88,7 +88,7 @@ export default function UrgencyBar() {
         </div>
         <span className="hindi-title" style={{
           fontSize: 14, fontWeight: 900, color: "#b91c1c",
-          fontFamily: "'Poppins',sans-serif",
+          fontFamily: "'Calibri','Carlito',sans-serif",
         }}>
           {todayKundlis.toLocaleString("en-IN")} लोगों ने
         </span>
@@ -105,7 +105,7 @@ export default function UrgencyBar() {
           </div>
           <span style={{
             fontSize: 11, fontWeight: 700, color: "#d97706",
-            fontFamily: "'Poppins',sans-serif", flexShrink: 0,
+            fontFamily: "'Calibri','Carlito',sans-serif", flexShrink: 0,
           }}>
             {muhurta}
           </span>
@@ -122,7 +122,7 @@ export default function UrgencyBar() {
         </div>
         <span style={{
           fontSize: 11, fontWeight: 800, color: "#7f1d1d",
-          fontFamily: "'Poppins',monospace",
+          fontFamily: "'Calibri','Carlito',monospace",
           letterSpacing: "0.04em", flexShrink: 0,
         }}>
           {festLabel}
