@@ -876,17 +876,18 @@ export default function Home() {
               ><Search size={16} style={{ color:"#6b7280" }} /></button>
             </div>
           </div>
-          {/* Horizontal tab nav */}
-          <div style={{ display:"flex", borderTop:"1px solid #f3f4f6", padding:"0 4px" }}>
+          {/* Horizontal tab nav — scrollable so all 6 tabs fit without compression */}
+          <div style={{ display:"flex", borderTop:"1px solid #f3f4f6", overflowX:"auto", scrollbarWidth:"none", WebkitOverflowScrolling:"touch" } as React.CSSProperties}>
             {[
-              { label:"होम",      key:"home",     action:()=>setActiveTab("home") },
-              { label:"राशिफल",  key:"rashifal", action:()=>navigate("/rashifal") },
-              { label:"परामर्श", key:"consult",  action:()=>navigate("/consult") },
-              { label:"पंचांग",  key:"panchang", action:()=>navigate("/panchang") },
-              { label:"पूजा",    key:"puja",     action:()=>navigate("/puja-akashvani") },
+              { label:"होम",         key:"home",     action:()=>setActiveTab("home") },
+              { label:"राशिफल",     key:"rashifal", action:()=>navigate("/rashifal") },
+              { label:"परामर्श",    key:"consult",  action:()=>navigate("/consult") },
+              { label:"पंचांग",     key:"panchang", action:()=>navigate("/panchang") },
+              { label:"ज्ञान केंद्र", key:"gyan",    action:()=>navigate("/gyan") },
+              { label:"पूजा",       key:"puja",     action:()=>navigate("/puja-akashvani") },
             ].map(tab => (
               <button key={tab.key} onClick={tab.action}
-                style={{ flex:1, padding:"10px 0", border:"none", background:"transparent", cursor:"pointer",
+                style={{ flexShrink:0, padding:"10px 16px", border:"none", background:"transparent", cursor:"pointer",
                   fontSize:13, fontWeight:activeTab===tab.key?700:500,
                   color:activeTab===tab.key?"#EA580C":"#6b7280",
                   borderBottom:activeTab===tab.key?"2.5px solid #EA580C":"2.5px solid transparent",
