@@ -64,13 +64,33 @@ function _toHindi(n: number) {
   const d = ["०","१","२","३","४","५","६","७","८","९"];
   return String(n).split("").map(c => d[+c] ?? c).join("");
 }
-function _fmtAMPM(h: number) {
-  const hh = Math.floor(h) % 24, mm = Math.round((h - Math.floor(h)) * 60);
+function _fmtAMPM(h: number, tzDelta = 0) {
+  const adj = ((h + tzDelta) % 24 + 24) % 24;
+  const hh = Math.floor(adj), mm = Math.round((adj - hh) * 60);
+  const mmCapped = mm >= 60 ? 59 : mm;
   const ampm = hh >= 12 ? "PM" : "AM";
   const h12 = hh % 12 || 12;
-  return `${String(h12).padStart(2,"0")}:${String(mm).padStart(2,"0")} ${ampm}`;
+  return `${String(h12).padStart(2,"0")}:${String(mmCapped).padStart(2,"0")} ${ampm}`;
 }
-function _fmtRange(s: number, e: number) { return `${_fmtAMPM(s)} – ${_fmtAMPM(e)}`; }
+function _fmtRange(s: number, e: number, tzDelta = 0) { return `${_fmtAMPM(s, tzDelta)} – ${_fmtAMPM(e, tzDelta)}`; }
+
+// ── Timezone helpers — computed once at module load ──────────────────────────
+// IST is UTC+5:30. _tzDeltaH is how many hours to add to IST hours to get local hours.
+const _IST_OFFSET_H = 5.5;
+const _localOffsetH = -new Date().getTimezoneOffset() / 60;
+const _tzDeltaH     = _localOffsetH - _IST_OFFSET_H;
+const _isIST        = Math.abs(_tzDeltaH) < 0.084; // within 5 min of IST
+const _localTzLabel = _isIST
+  ? "IST"
+  : (() => {
+      try {
+        return (
+          new Intl.DateTimeFormat("en", { timeZoneName: "short" })
+            .formatToParts(new Date())
+            .find(p => p.type === "timeZoneName")?.value ?? "LT"
+        );
+      } catch { return "LT"; }
+    })();
 
 // Parse IST time string "04:30 PM" → today's Date
 function _parseRahuDate(t: string): Date {
@@ -316,14 +336,14 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
   const riseJD = jd0 + (rise - 12) / 24;
   return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60), riseJD };
 }
-function _shubhMuhurat(vara: number, riseMin: number, setMin: number) {
+function _shubhMuhurat(vara: number, riseMin: number, setMin: number, tzDelta = 0) {
   const noonBase = Math.floor((riseMin + setMin) / 2);
   if (vara === 3) { // Wednesday — use Abhijit
-    return { time: `${_fmtRange((noonBase-24)/60, (noonBase+24)/60)}`, name: "अभिजित मुहूर्त" };
+    return { time: `${_fmtRange((noonBase-24)/60, (noonBase+24)/60, tzDelta)}`, name: "अभिजित मुहूर्त" };
   }
   const amritStart = (riseMin + 105) / 60;
   const amritEnd   = (riseMin + 195) / 60;
-  return { time: _fmtRange(amritStart, amritEnd), name: "अमृत काल" };
+  return { time: _fmtRange(amritStart, amritEnd, tzDelta), name: "अमृत काल" };
 }
 function _hindiDate(d: Date) {
   return `${_toHindi(d.getDate())} ${_MONTHS[d.getMonth()]} ${_toHindi(d.getFullYear())}`;
@@ -589,13 +609,13 @@ export default function Home() {
     const sun    = _sunTimes(today, userLat, userLon);
     // Use riseJD directly — bypasses UTC/IST timezone ambiguity completely
     const p      = _calcPanchang(sun.riseJD, today);
-    const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin);
+    const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin, _tzDeltaH);
     // Dynamic rahukaal from actual sunrise/sunset (Drik Panchang slot order: Sun–Sat)
     const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
     const rahuSlot  = (sun.set - sun.rise) / 8;
     const rahuStart = sun.rise + (rahuOffsets[p.vara] - 1) * rahuSlot;
     const rahuEnd   = rahuStart + rahuSlot;
-    const rk = { s: _fmtAMPM(rahuStart), e: _fmtAMPM(rahuEnd) };
+    const rk = { s: _fmtAMPM(rahuStart, _tzDeltaH), e: _fmtAMPM(rahuEnd, _tzDeltaH) };
     const nowH = today.getHours() + today.getMinutes() / 60;
     return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd };
   }, [todayKey, userLat, userLon]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1303,8 +1323,8 @@ export default function Home() {
           // Nakshatra / yoga / karana: use live values recomputed at current time
           const _lp = livePanchang;
           const _rows: Array<{ icon: string; label: string; value: ReactNode; sub?: string }> = [
-            { icon: "🌅", label: t("panchang.sunrise"),   value: _fmtAMPM(_sun.rise) },
-            { icon: "🌇", label: t("panchang.sunset"),    value: _fmtAMPM(_sun.set)  },
+            { icon: "🌅", label: t("panchang.sunrise"),   value: `${_fmtAMPM(_sun.rise, _tzDeltaH)} ${_localTzLabel}` },
+            { icon: "🌇", label: t("panchang.sunset"),    value: `${_fmtAMPM(_sun.set,  _tzDeltaH)} ${_localTzLabel}` },
             {
               icon: "🌙", label: t("panchang.nakshatra"),
               value: <>{ld.NAKSH[_lp.nakshatraIdx]} (<PanchangCountdown endMs={_lp.nkEndMs} />)</>,
@@ -1437,8 +1457,8 @@ export default function Home() {
                           gregorianDate: `${_today.getDate()} ${_ENG_MON[_today.getMonth()]} ${_today.getFullYear()}`,
                           vara: ld.VARA[_p.vara],
                           lunarDate: `${ld.LUNAR_MONTHS[_p.lunarMonthIdx]} ${ld.PAKSHA[_p.isShukla ? 0 : 1]} ${ld.TITHI[_p.tithiIdx]}, वि.सं. ${_p.vikramSamvat}`,
-                          sunrise: _fmtAMPM(_sun.rise),
-                          sunset: _fmtAMPM(_sun.set),
+                          sunrise: `${_fmtAMPM(_sun.rise, _tzDeltaH)} ${_localTzLabel}`,
+                          sunset: `${_fmtAMPM(_sun.set,  _tzDeltaH)} ${_localTzLabel}`,
                           nakshatra: `${ld.NAKSH[_lp.nakshatraIdx]} (${_fmtAMPM(_lp.nkEndAbsH)} तक)`,
                           yoga: `${ld.YOGA[_lp.yogaIdx]} (${_fmtAMPM(_lp.yogaEndAbsH)} तक)`,
                           karan: `${ld.KARAN[_lp.karanIdx]} (${_fmtAMPM(_lp.karanEndAbsH)} तक)`,
@@ -1447,6 +1467,7 @@ export default function Home() {
                           rahuStart: _rk.s,
                           rahuEnd: _rk.e,
                           locationLabel: userCity,
+                          tzLabel: _localTzLabel,
                         });
                         const url = URL.createObjectURL(blob);
                         setSharePreviewBlob(blob);
@@ -1499,8 +1520,8 @@ export default function Home() {
 📅 *${dateStr} | ${ld.VARA[_p.vara]}*
 🔱 ${ld.LUNAR_MONTHS[_p.lunarMonthIdx]} ${ld.PAKSHA[_p.isShukla ? 0 : 1]} ${ld.TITHI[_p.tithiIdx]}, वि.सं. ${_p.vikramSamvat}
 
-🌅 सूर्योदय: *${_fmtAMPM(_sun.rise)}*
-🌇 सूर्यास्त: *${_fmtAMPM(_sun.set)}*
+🌅 सूर्योदय: *${_fmtAMPM(_sun.rise, _tzDeltaH)} ${_localTzLabel}*
+🌇 सूर्यास्त: *${_fmtAMPM(_sun.set,  _tzDeltaH)} ${_localTzLabel}*
 🌙 नक्षत्र: *${ld.NAKSH[_lp.nakshatraIdx]}*
 🪐 योग: *${ld.YOGA[_lp.yogaIdx]}*
 🌀 करण: *${ld.KARAN[_lp.karanIdx]}*

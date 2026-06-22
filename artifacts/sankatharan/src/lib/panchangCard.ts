@@ -12,6 +12,7 @@ export interface PanchangCardData {
   rahuStart: string;
   rahuEnd: string;
   locationLabel?: string;
+  tzLabel?: string;
   title?: string;
 }
 
@@ -370,7 +371,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
     baseline: "middle",
   });
   if (data.locationLabel) {
-    drawText(ctx, `📍 ${data.locationLabel}, IST`, W / 2, footerTop + 186, {
+    drawText(ctx, `📍 ${data.locationLabel}, ${data.tzLabel ?? "IST"}`, W / 2, footerTop + 186, {
       font: "Poppins",
       size: 22,
       color: "rgba(255,255,255,0.55)",

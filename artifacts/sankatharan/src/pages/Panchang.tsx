@@ -359,10 +359,29 @@ function getGulikKaal(vara: number, rise: number, set: number) {
   return { start, end: start + slot };
 }
 
-function fmtTime(h: number) {
-  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
-  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+function fmtTime(h: number, tzDelta = 0) {
+  const adj = ((h + tzDelta) % 24 + 24) % 24;
+  const hh = Math.floor(adj), mm = Math.round((adj - hh) * 60);
+  const mmCapped = mm >= 60 ? 59 : mm;
+  return `${String(hh).padStart(2, "0")}:${String(mmCapped).padStart(2, "0")}`;
 }
+
+// ── Timezone helpers — computed once at module load ───────────────────────────
+const _IST_OFFSET_H = 5.5;
+const _localOffsetH = -new Date().getTimezoneOffset() / 60;
+const _tzDeltaH     = _localOffsetH - _IST_OFFSET_H;
+const _isIST        = Math.abs(_tzDeltaH) < 0.084;
+const _localTzLabel = _isIST
+  ? "IST"
+  : (() => {
+      try {
+        return (
+          new Intl.DateTimeFormat("en", { timeZoneName: "short" })
+            .formatToParts(new Date())
+            .find(p => p.type === "timeZoneName")?.value ?? "LT"
+        );
+      } catch { return "LT"; }
+    })();
 
 function getChoghadiya(vara: number, rise: number, set: number, isDay: boolean) {
   const daySeq: Record<number, number[]> = {
@@ -587,8 +606,8 @@ export default function Panchang() {
 📅 *${day} ${monEn} ${selectedDate.getFullYear()} | ${VARA[p.vara]}*
 🔱 ${lunarMonth} ${paksha} ${tithi}
 
-🌅 सूर्योदय: *${fmtTime(rise)}*
-🌇 सूर्यास्त: *${fmtTime(set)}*
+🌅 सूर्योदय: *${fmtTime(rise, _tzDeltaH)} ${_localTzLabel}*
+🌇 सूर्यास्त: *${fmtTime(set,  _tzDeltaH)} ${_localTzLabel}*
 🌙 नक्षत्र: *${nakshatra}*
 🪐 योग: *${yoga}*
 🌀 करण: *${karan}*
@@ -780,8 +799,8 @@ export default function Panchang() {
             {/* Sun / Moon */}
             <div className="grid grid-cols-2 gap-3">
               {[
-                { icon: "☀️", title: "सूर्य", rise: fmtTime(rise), set: fmtTime(set), rashi: RASHI_HI[p.sunRashi] },
-                { icon: p.moonIcon, title: "चंद्र", rise: fmtTime((rise + p.elongation / 360 * 24.8) % 24), set: fmtTime((set + p.elongation / 360 * 24.8) % 24), rashi: RASHI_HI[p.moonRashi] },
+                { icon: "☀️", title: "सूर्य", rise: `${fmtTime(rise, _tzDeltaH)} ${_localTzLabel}`, set: `${fmtTime(set, _tzDeltaH)} ${_localTzLabel}`, rashi: RASHI_HI[p.sunRashi] },
+                { icon: p.moonIcon, title: "चंद्र", rise: `${fmtTime((rise + p.elongation / 360 * 24.8) % 24, _tzDeltaH)} ${_localTzLabel}`, set: `${fmtTime((set + p.elongation / 360 * 24.8) % 24, _tzDeltaH)} ${_localTzLabel}`, rashi: RASHI_HI[p.moonRashi] },
               ].map(s => (
                 <div key={s.title} className="bg-white rounded-2xl p-3.5 text-center border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
                   <div className="text-3xl mb-1.5">{s.icon}</div>
@@ -929,8 +948,8 @@ export default function Panchang() {
                       gregorianDate: _dateLabel,
                       vara: VARA[p.vara],
                       lunarDate: `${lunarMonth} ${paksha} ${_tithiName(p.tithiIdx)}, वि.सं. ${_vikramSamvat(selectedDate)}`,
-                      sunrise: fmtTime(rise),
-                      sunset: fmtTime(set),
+                      sunrise: `${fmtTime(rise, _tzDeltaH)} ${_localTzLabel}`,
+                      sunset:  `${fmtTime(set,  _tzDeltaH)} ${_localTzLabel}`,
                       nakshatra: `${NAKSHATRA[_nkIdx]} (${_nkSub})`,
                       yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
                       karan: _karana,
@@ -940,6 +959,7 @@ export default function Panchang() {
                       rahuEnd: fmtTime(rahukaal.end),
                       title: isSelectedToday ? undefined : cardTitle,
                       locationLabel: locationCity,
+                      tzLabel: _localTzLabel,
                     });
                     const url = URL.createObjectURL(blob);
                     setSharePreviewBlob(blob);
