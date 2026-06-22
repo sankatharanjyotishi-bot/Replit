@@ -97,7 +97,7 @@ function Row({
           color: danger ? "#dc2626" : "#1f2937", lineHeight: 1.2,
         }}>{label}</span>
         {sublabel && (
-          <span style={{ display: "block", fontSize: 11.5, color: "#9ca3af", marginTop: 1 }}>{sublabel}</span>
+          <span style={{ display: "block", fontSize: 11.5, color: "#6b7280", marginTop: 1 }}>{sublabel}</span>
         )}
       </span>
       {chevron && <ChevronRight size={16} style={{ color: "#d1d5db", flexShrink: 0 }} />}
@@ -179,8 +179,8 @@ export default function AppSidebar({ open, onClose }: Props) {
               <button
                 onClick={onClose}
                 style={{
-                  position: "absolute", top: 14, right: 14,
-                  width: 32, height: 32, borderRadius: "50%",
+                  position: "absolute", top: 10, right: 10,
+                  width: 44, height: 44, borderRadius: "50%",
                   border: "none", background: "rgba(255,255,255,0.15)",
                   cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
                 }}
@@ -397,7 +397,7 @@ export default function AppSidebar({ open, onClose }: Props) {
 
               {/* 14. Social row */}
               <div style={{ display: "flex", gap: 20, padding: "16px 20px 24px", alignItems: "center" }}>
-                <span style={{ fontSize: 12, color: "#9ca3af", fontFamily: "Poppins, sans-serif", marginRight: 4 }}>{t("sb.follow")}</span>
+                <span style={{ fontSize: 12, color: "#6b7280", fontFamily: "Poppins, sans-serif", marginRight: 4 }}>{t("sb.follow")}</span>
                 <button
                   onClick={() => window.open("https://instagram.com/sankatharan", "_blank")}
                   style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}
