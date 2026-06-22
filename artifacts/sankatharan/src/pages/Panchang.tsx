@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { useUserLocation } from "@/hooks/useUserLocation";
@@ -590,6 +590,23 @@ export default function Panchang() {
   const _nkSub    = liveP ? fmtTime(liveP.nkEndAbsH   % 24) + " तक" : endClock(p.nkEndH);
   const _yogaSub  = liveP ? fmtTime(liveP.yogaEndAbsH % 24) + " तक" : endClock(p.yogaEndH);
 
+  // Flash the nakshatra/yoga row briefly when its live value crosses a boundary.
+  const [rowFlash, setRowFlash] = useState<Record<string, number>>({});
+  const _prevNkIdx = useRef(_nkIdx);
+  const _prevYogaIdx = useRef(_yogaIdx);
+  useEffect(() => {
+    if (_prevNkIdx.current !== _nkIdx) {
+      _prevNkIdx.current = _nkIdx;
+      setRowFlash(f => ({ ...f, "नक्षत्र": Date.now() }));
+    }
+  }, [_nkIdx]);
+  useEffect(() => {
+    if (_prevYogaIdx.current !== _yogaIdx) {
+      _prevYogaIdx.current = _yogaIdx;
+      setRowFlash(f => ({ ...f, "योग": Date.now() }));
+    }
+  }, [_yogaIdx]);
+
   const pancha = [
     { icon: "🌙", label: "तिथि",   value: _tithiName(p.tithiIdx),  sub: endClock(p.tithiEndH), badge: (p.tithiIdx === 29 || p.tithiIdx === 14) ? "#EA580C" : (p.tithiIdx % 15 === 10) ? "#16a34a" : "#C2410C" },
     { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[_nkIdx],        sub: liveP ? <>{fmtTime(liveP.nkEndAbsH   % 24)} तक · शेष <PanchangCountdown endMs={liveP.nkEndMs} bare /></>   : _nkSub,    badge: "#EA580C" },
@@ -799,7 +816,7 @@ export default function Panchang() {
               </div>
               <div className="divide-y divide-orange-50">
                 {pancha.map(e => (
-                  <div key={e.label} className="flex items-center py-2.5">
+                  <div key={`${e.label}-${rowFlash[e.label] ?? 0}`} className={`flex items-center py-2.5${rowFlash[e.label] ? " panchang-row-flash" : ""}`}>
                     <span className="text-xl w-8 flex-shrink-0">{e.icon}</span>
                     <div className="flex-1 mx-2.5">
                       <div className="text-[10px] hindi-body" style={{ color: "#9ca3af" }}>{e.label}</div>
