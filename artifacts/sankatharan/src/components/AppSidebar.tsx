@@ -4,6 +4,7 @@ import { X, ChevronRight, ChevronDown } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import i18next from "i18next";
+import { useTranslation } from "react-i18next";
 import { LANG_OPTIONS, type LangCode } from "@/i18n";
 import { WA_CHANNEL } from "@/lib/whatsapp";
 
@@ -113,6 +114,7 @@ function Divider() {
 export default function AppSidebar({ open, onClose }: Props) {
   const [, navigate] = useLocation();
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   const [langOpen, setLangOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState<LangCode>(
     (i18next.language as LangCode) || "hi"
@@ -202,7 +204,7 @@ export default function AppSidebar({ open, onClose }: Props) {
                   </div>
                   <div>
                     <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, fontFamily: "Poppins, sans-serif", lineHeight: 1.2 }}>
-                      {user.name || "संकटहरण उपयोगकर्ता"}
+                      {user.name || t("sb.default_user")}
                     </div>
                     <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 13, marginTop: 3, fontFamily: "Poppins, sans-serif" }}>
                       {user.phone}
@@ -228,10 +230,10 @@ export default function AppSidebar({ open, onClose }: Props) {
                   </div>
                   <div>
                     <div style={{ color: "#fff", fontWeight: 700, fontSize: 16, fontFamily: "Poppins, sans-serif" }}>
-                      Login करें
+                      {t("sb.login")}
                     </div>
                     <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, marginTop: 2, fontFamily: "Poppins, sans-serif" }}>
-                      अपना अकाउंट देखें
+                      {t("sb.login_sub")}
                     </div>
                   </div>
                 </button>
@@ -252,7 +254,7 @@ export default function AppSidebar({ open, onClose }: Props) {
               <Row
                 icon={<span style={{ fontSize: 20 }}>⭐</span>}
                 label="Subscription"
-                sublabel="प्लान और ऑफर देखें"
+                sublabel={t("sb.subscription_sub")}
                 onClick={() => go("/wallet")}
               />
 
@@ -260,7 +262,7 @@ export default function AppSidebar({ open, onClose }: Props) {
               <Row
                 icon={<span style={{ fontSize: 20 }}>🎁</span>}
                 label="Refer & Earn"
-                sublabel="दोस्तों को जोड़ें, पाएं इनाम"
+                sublabel={t("sb.refer_sub")}
                 onClick={() => go("/refer")}
               />
 
@@ -268,7 +270,7 @@ export default function AppSidebar({ open, onClose }: Props) {
               <Row
                 icon={<WhatsAppIcon size={22} />}
                 label="WhatsApp Channel"
-                sublabel="हमसे जुड़ें — updates पाएं"
+                sublabel={t("sb.whatsapp_sub")}
                 onClick={() => { window.open(WA_CHANNEL, "_blank"); onClose(); }}
               />
 
@@ -284,7 +286,7 @@ export default function AppSidebar({ open, onClose }: Props) {
                 <span style={{ flexShrink: 0, fontSize: 20 }}>🌐</span>
                 <span style={{ flex: 1 }}>
                   <span style={{ display: "block", fontSize: 14.5, fontWeight: 500, fontFamily: "Poppins, 'Noto Sans Devanagari', sans-serif", color: "#1f2937" }}>
-                    Language बदलें
+                    {t("sb.language")}
                   </span>
                   <span style={{ display: "block", fontSize: 11.5, color: "#EA580C", marginTop: 1, fontFamily: "Poppins, sans-serif" }}>
                     {LANG_OPTIONS.find(l => l.code === currentLang)?.label ?? "हिन्दी"}
@@ -363,7 +365,7 @@ export default function AppSidebar({ open, onClose }: Props) {
                 icon={<span style={{ fontSize: 20 }}>💬</span>}
                 label="Feedback"
                 onClick={() => {
-                  const msg = "नमस्ते! संकटहरण के बारे में मेरा feedback:";
+                  const msg = t("sb.feedback_msg");
                   window.open(`https://wa.me/919129224225?text=${encodeURIComponent(msg)}`, "_blank");
                   onClose();
                 }}
@@ -384,7 +386,7 @@ export default function AppSidebar({ open, onClose }: Props) {
               ) : (
                 <Row
                   icon={<span style={{ fontSize: 20 }}>🔑</span>}
-                  label="Login करें"
+                  label={t("sb.login_menu")}
                   onClick={() => go("/login")}
                   chevron={false}
                 />
@@ -395,7 +397,7 @@ export default function AppSidebar({ open, onClose }: Props) {
 
               {/* 14. Social row */}
               <div style={{ display: "flex", gap: 20, padding: "16px 20px 24px", alignItems: "center" }}>
-                <span style={{ fontSize: 12, color: "#9ca3af", fontFamily: "Poppins, sans-serif", marginRight: 4 }}>Follow us</span>
+                <span style={{ fontSize: 12, color: "#9ca3af", fontFamily: "Poppins, sans-serif", marginRight: 4 }}>{t("sb.follow")}</span>
                 <button
                   onClick={() => window.open("https://instagram.com/sankatharan", "_blank")}
                   style={{ background: "none", border: "none", cursor: "pointer", padding: 4, display: "flex" }}

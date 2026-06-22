@@ -801,10 +801,10 @@ export default function Home() {
   };
 
   const quickSuggestions = [
-    "आज कौन सी पूजा करें?",
-    "मेरा राशिफल बताएं",
-    "धन प्राप्ति का उपाय",
-    "घर में शांति के मंत्र",
+    t("g.suggest1"),
+    t("g.suggest2"),
+    t("g.suggest3"),
+    t("g.suggest4"),
   ];
 
   return (
@@ -879,12 +879,12 @@ export default function Home() {
           {/* Horizontal tab nav — scrollable so all 6 tabs fit without compression */}
           <div style={{ display:"flex", borderTop:"1px solid #f3f4f6", overflowX:"auto", scrollbarWidth:"none", WebkitOverflowScrolling:"touch" } as React.CSSProperties}>
             {[
-              { label:"होम",         key:"home",     action:()=>setActiveTab("home") },
-              { label:"राशिफल",     key:"rashifal", action:()=>navigate("/rashifal") },
-              { label:"परामर्श",    key:"consult",  action:()=>navigate("/consult") },
-              { label:"पंचांग",     key:"panchang", action:()=>navigate("/panchang") },
-              { label:"ज्ञान केंद्र", key:"gyan",    action:()=>navigate("/gyan") },
-              { label:"पूजा",       key:"puja",     action:()=>navigate("/puja-akashvani") },
+              { label:t("nav.home"),     key:"home",     action:()=>setActiveTab("home") },
+              { label:t("nav.rashifal"), key:"rashifal", action:()=>navigate("/rashifal") },
+              { label:t("nav.consult"),  key:"consult",  action:()=>navigate("/consult") },
+              { label:t("nav.panchang"), key:"panchang", action:()=>navigate("/panchang") },
+              { label:t("nav.gyan"),     key:"gyan",    action:()=>navigate("/gyan") },
+              { label:t("nav.puja"),     key:"puja",     action:()=>navigate("/puja-akashvani") },
             ].map(tab => (
               <button key={tab.key} onClick={tab.action}
                 style={{ flexShrink:0, padding:"10px 16px", border:"none", background:"transparent", cursor:"pointer",
@@ -899,12 +899,12 @@ export default function Home() {
         </header>
 
         {/* ══ NEW COMPACT HERO ══ */}
-        <section ref={heroRef} style={{ background:"#fff" }}>
+        <section ref={heroRef}>
 
           {/* Greeting bar */}
           <div style={{ padding:"14px 16px 10px", background:"linear-gradient(90deg,#fff7ed,#fff)" }}>
             <div className="hindi-title" style={{ fontSize:30, fontWeight:900, color:"#1f2937", lineHeight:1.15 }}>
-              {onboarding?.name ? `नमस्ते, ${onboarding.name.split(" ")[0]} जी! 🙏` : "नमस्ते! 🙏"}
+              {onboarding?.name ? `${t("g.namaste")}, ${onboarding.name.split(" ")[0]}${t("g.ji")}! 🙏` : `${t("g.namaste")}! 🙏`}
             </div>
             <div className="hindi-body" style={{ fontSize:12, color:"#9ca3af", marginTop:4 }}>
               {_VARA[new Date().getDay()]}, {_hindiDate(new Date())}
@@ -960,16 +960,16 @@ export default function Home() {
             <div style={{ background:"linear-gradient(135deg,#fef3c7,#fde68a)", borderRadius:14, padding:"10px 14px", border:"1px solid #fde047", display:"flex", alignItems:"center", gap:10 }}>
               <span style={{ fontSize:18 }}>⏰</span>
               <span className="hindi-body" style={{ fontSize:12, fontWeight:700, color:"#92400e", flex:1 }}>{rahuLabel}</span>
-              <button onClick={() => navigate("/panchang")} style={{ background:"rgba(180,83,9,0.12)", border:"none", borderRadius:8, padding:"4px 10px", fontSize:10, color:"#b45309", fontWeight:700, cursor:"pointer", fontFamily:"Poppins,sans-serif", whiteSpace:"nowrap" }}>पंचांग →</button>
+              <button onClick={() => navigate("/panchang")} style={{ background:"rgba(180,83,9,0.12)", border:"none", borderRadius:8, padding:"4px 10px", fontSize:10, color:"#b45309", fontWeight:700, cursor:"pointer", fontFamily:"Poppins,sans-serif", whiteSpace:"nowrap" }}>{t("g.panchang_btn")}</button>
             </div>
           </div>
 
           {/* Live users + trust strip */}
           <div style={{ margin:"0 14px 16px", background:"#fff7ed", borderRadius:14, padding:"10px 14px", border:"1px solid rgba(249,115,22,0.12)", display:"flex", alignItems:"center", justifyContent:"space-around" }}>
             {[
-              { val:`${liveUsers.toLocaleString("en-IN")}`, label:"अभी ऑनलाइन" },
-              { val:"★ 4.7", label:"854 रेटिंग" },
-              { val:"15K+", label:"उपयोगकर्ता" },
+              { val:`${liveUsers.toLocaleString("en-IN")}`, label:t("g.online") },
+              { val:"★ 4.7", label:`854 ${t("g.rating")}` },
+              { val:"15K+", label:t("g.users_lbl") },
             ].map((s,i) => (
               <div key={i} style={{ textAlign:"center" }}>
                 <div style={{ fontWeight:900, fontSize:15, color:"#C2410C", fontFamily:"Poppins,sans-serif", lineHeight:1 }}>{s.val}</div>
@@ -1006,8 +1006,8 @@ export default function Home() {
                   <div className="flex items-center gap-2">
                     <span style={{ fontSize: 20 }}>{tip.emoji}</span>
                     <div>
-                      <div className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>{tip.day} का आशीर्वाद</div>
-                      <div className="hindi-body" style={{ color: "rgba(255,255,255,0.75)", fontSize: 10 }}>देवता · मंत्र · उपाय</div>
+                      <div className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 700 }}>{tip.day}{t("s.ashirvad")}</div>
+                      <div className="hindi-body" style={{ color: "rgba(255,255,255,0.75)", fontSize: 10 }}>{t("s.ashirvad_sub")}</div>
                     </div>
                   </div>
                   <button onClick={shareMsg} className="hindi-body"
@@ -1019,20 +1019,20 @@ export default function Home() {
                 <div className="bg-white" style={{ padding: "14px 16px" }}>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
                     <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px", border: "1px solid rgba(249,115,22,0.1)" }}>
-                      <div style={{ fontSize: 9, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>देवता</div>
+                      <div style={{ fontSize: 9, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>{t("s.deity")}</div>
                       <div className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#C2410C" }}>🙏 {tip.devta}</div>
                     </div>
                     <div style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px", border: "1px solid rgba(249,115,22,0.1)" }}>
-                      <div style={{ fontSize: 9, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>शुभ राशि</div>
+                      <div style={{ fontSize: 9, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 }}>{t("s.lucky_sign")}</div>
                       <div className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#C2410C" }}>♈ {tip.rashi}</div>
                     </div>
                   </div>
                   <div style={{ background: "linear-gradient(135deg,#fef3c7,#fde68a)", borderRadius: 12, padding: "10px 14px", marginBottom: 10, border: "1px solid #fde047" }}>
-                    <div style={{ fontSize: 9, color: "#92400e", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>📿 आज का मंत्र</div>
+                    <div style={{ fontSize: 9, color: "#92400e", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>{t("s.todays_mantra")}</div>
                     <div className="hindi-title" style={{ fontSize: 15, fontWeight: 900, color: "#C2410C", letterSpacing: "0.02em" }}>{tip.mantra}</div>
                   </div>
                   <div style={{ background: "#f0fdf4", borderRadius: 12, padding: "10px 14px", border: "1px solid #86efac" }}>
-                    <div style={{ fontSize: 9, color: "#15803d", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>🌿 आज का उपाय</div>
+                    <div style={{ fontSize: 9, color: "#15803d", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 }}>{t("s.todays_upay")}</div>
                     <div className="hindi-body" style={{ fontSize: 13, color: "#166534", fontWeight: 600 }}>{tip.upay}</div>
                   </div>
                 </div>
@@ -1044,15 +1044,15 @@ export default function Home() {
         {/* 2. Aaj Ka Upay */}
         <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-300">
           <div className="flex items-center justify-between px-4 mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>🌿 आज का उपाय</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/upay")}>और देखें →</span>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>{t("s.upay_title")}</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/upay")}>{t("s.see_more")}</span>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2">
             {[
-              { icon: "💛", title: "धन प्राप्ति उपाय", sub: "लक्ष्मी कृपा का उपाय", badge: "लक्ष्मी उपाय", badgeCls: "bg-yellow-50 text-yellow-700 border-yellow-200", msg: "धन प्राप्ति का उपाय बताएं" },
-              { icon: "❤️", title: "प्रेम संबंध उपाय", sub: "वीनस की कृपा पाएं", badge: "शुक्र उपाय", badgeCls: "bg-pink-50 text-pink-700 border-pink-200", msg: "प्रेम संबंध के लिए उपाय बताएं" },
-              { icon: "🏆", title: "करियर सफलता", sub: "शनि के उपाय", badge: "शनि उपाय", badgeCls: "bg-blue-50 text-blue-700 border-blue-200", msg: "करियर में सफलता के लिए उपाय बताएं" },
-              { icon: "🏥", title: "स्वास्थ्य उपाय", sub: "सूर्य की कृपा से", badge: "सूर्य उपाय", badgeCls: "bg-green-50 text-green-700 border-green-200", msg: "स्वास्थ्य सुधार के लिए उपाय बताएं" },
+              { icon: "💛", title: t("s.upay_dhan"),    sub: t("s.upay_dhan_sub"),    badge: t("s.upay_dhan_badge"),    badgeCls: "bg-yellow-50 text-yellow-700 border-yellow-200", msg: "धन प्राप्ति का उपाय बताएं" },
+              { icon: "❤️", title: t("s.upay_prem"),    sub: t("s.upay_prem_sub"),    badge: t("s.upay_prem_badge"),    badgeCls: "bg-pink-50 text-pink-700 border-pink-200", msg: "प्रेम संबंध के लिए उपाय बताएं" },
+              { icon: "🏆", title: t("s.upay_career"),  sub: t("s.upay_career_sub"),  badge: t("s.upay_career_badge"),  badgeCls: "bg-blue-50 text-blue-700 border-blue-200", msg: "करियर में सफलता के लिए उपाय बताएं" },
+              { icon: "🏥", title: t("s.upay_health"),  sub: t("s.upay_health_sub"),  badge: t("s.upay_health_badge"),  badgeCls: "bg-green-50 text-green-700 border-green-200", msg: "स्वास्थ्य सुधार के लिए उपाय बताएं" },
             ].map((r, i) => (
               <div key={i} onClick={() => handleSend(r.msg)}
                 className="w-44 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform"
@@ -1069,19 +1069,19 @@ export default function Home() {
         {/* 3. Puja Vidhi aur Vrat */}
         <section ref={addToRefs} className="mb-5 opacity-0 translate-y-4 transition-all duration-700 delay-500">
           <div className="flex items-center justify-between px-4 mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>🪔 पूजा विधि & व्रत 2026</h3>
-            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/panchang")}>पंचांग देखें →</span>
+            <h3 className="hindi-title font-bold text-base" style={{ color: "#C2410C" }}>{t("s.puja_vrat")}</h3>
+            <span className="text-xs text-orange-500 font-medium cursor-pointer" onClick={() => navigate("/panchang")}>{t("s.see_panchang")}</span>
           </div>
           <div className="flex gap-3 px-4 overflow-x-auto hide-scrollbar pb-2">
             {[
-              { emoji: "🐘", label: "गणेश पूजा विधि",    path: "/ganesh-puja-vidhi" },
-              { emoji: "🔱", label: "शिव पूजा विधि",     path: "/shiv-puja-vidhi" },
-              { emoji: "🪔", label: "लक्ष्मी पूजा विधि", path: "/lakshmi-puja-vidhi" },
-              { emoji: "🙏", label: "एकादशी 2026",        path: "/ekadashi-2026" },
-              { emoji: "🐘", label: "संकष्टी चतुर्थी",    path: "/sankashti-chaturthi-2026" },
-              { emoji: "🔱", label: "प्रदोष व्रत 2026",   path: "/pradosh-vrat-2026" },
-              { emoji: "🪐", label: "नवग्रह मंत्र",        path: "/navagraha-mantra" },
-              { emoji: "🤖", label: "AI पंडित जी गाइड",   path: "/ai-acharya-voice" },
+              { emoji: "🐘", label: t("s.puja_ganesh"),    path: "/ganesh-puja-vidhi" },
+              { emoji: "🔱", label: t("s.puja_shiv"),     path: "/shiv-puja-vidhi" },
+              { emoji: "🪔", label: t("s.puja_lakshmi"),  path: "/lakshmi-puja-vidhi" },
+              { emoji: "🙏", label: t("s.puja_ekadashi"), path: "/ekadashi-2026" },
+              { emoji: "🐘", label: t("s.puja_sankashti"),path: "/sankashti-chaturthi-2026" },
+              { emoji: "🔱", label: t("s.puja_pradosh"),  path: "/pradosh-vrat-2026" },
+              { emoji: "🪐", label: t("s.puja_navagraha"),path: "/navagraha-mantra" },
+              { emoji: "🤖", label: t("s.puja_ai"),       path: "/ai-acharya-voice" },
             ].map(item => (
               <div key={item.path} onClick={() => navigate(item.path)}
                 className="w-28 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform text-center"
@@ -1100,16 +1100,16 @@ export default function Home() {
             <div className="absolute right-3 top-3 text-4xl opacity-20 pointer-events-none">🪔</div>
             <div className="p-4 relative z-10">
               <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "#F97316" }}>AI Powered</span>
-              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>AI पंडित जी से पूजा की तैयारी 🙏</h4>
-              <p className="hindi-body text-xs text-gray-600 mb-3">कोई भी पूजा, कहीं भी — AI पंडित जी हर कदम पर आपके साथ हैं</p>
+              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>{t("s.chat_title")}</h4>
+              <p className="hindi-body text-xs text-gray-600 mb-3">{t("s.chat_sub")}</p>
               <div className="flex gap-2 flex-wrap">
                 <button onClick={openChat} className="hindi-body text-xs py-2 px-4 rounded-xl font-bold text-white"
                   style={{ background: "linear-gradient(135deg,#EA580C,#F97316)" }} data-testid="button-pooja-start">
-                  🪔 पूजा शुरू करें
+                  {t("s.start_puja")}
                 </button>
                 <button onClick={openChat} className="hindi-body text-xs py-2 px-4 rounded-xl font-semibold border border-orange-300 text-orange-700 cursor-pointer"
                   data-testid="button-pandit-book">
-                  पंडित बुक करें
+                  {t("s.book_pandit")}
                 </button>
               </div>
             </div>
@@ -1370,28 +1370,28 @@ export default function Home() {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span style={{ fontSize:20 }}>🎙️</span>
-                  <span className="hindi-title font-black" style={{ fontSize:18,color:"#C2410C" }}>AI विशेषज्ञ</span>
+                  <span className="hindi-title font-black" style={{ fontSize:18,color:"#C2410C" }}>{t("s.visheshagya")}</span>
                   <span className="flex items-center gap-1 px-2 py-0.5 rounded-full"
                     style={{ background:"rgba(22,163,74,0.12)",border:"1px solid rgba(22,163,74,0.35)",fontSize:8,fontWeight:800,color:"#16A34A",letterSpacing:.4 }}>
                     <span style={{ width:5,height:5,borderRadius:"50%",background:"#16A34A",display:"inline-block",animation:"pulseDot 2s ease-in-out infinite" }}/>
                     LIVE
                   </span>
                 </div>
-                <p className="hindi-body" style={{ fontSize:11,color:"#EA580C" }}>5 AI विशेषज्ञ · Voice Call · २४/७ उपलब्ध</p>
+                <p className="hindi-body" style={{ fontSize:11,color:"#EA580C" }}>{t("s.visheshagya_sub")}</p>
               </div>
               <button onClick={() => window.location.href = "/voice-agent.html"}
                 style={{ background:"linear-gradient(135deg,#EA580C,#F97316)",color:"#fff",border:"none",borderRadius:99,padding:"7px 14px",fontSize:10,fontWeight:800,cursor:"pointer",boxShadow:"0 3px 14px rgba(234,88,12,0.45)",letterSpacing:.3,fontFamily:"Poppins,sans-serif",flexShrink:0 }}>
-                🎤 VOICE AI
+                {t("s.voice_ai_btn")}
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2.5 relative z-10">
               {([
-                { icon:"🔯", name:"कुंडली विशेषज्ञ AI", sub:"Kundli Analysis",  agent:"kundli",    iconBg:"linear-gradient(135deg,#fef3c7,#fde68a)", glow:"rgba(251,191,36,0.35)" },
-                { icon:"💑", name:"विवाह परामर्श AI",   sub:"Marriage Guidance", agent:"vivah",     iconBg:"linear-gradient(135deg,#fce7f3,#fbcfe8)", glow:"rgba(244,114,182,0.35)" },
-                { icon:"🏆", name:"करियर मार्गदर्शन AI",sub:"Career & Business", agent:"career",    iconBg:"linear-gradient(135deg,#dcfce7,#86efac)",  glow:"rgba(34,197,94,0.30)"  },
-                { icon:"🪔", name:"पूजा विधि AI",        sub:"Puja & Remedies",  agent:"puja",      iconBg:"linear-gradient(135deg,#fff7ed,#fed7aa)", glow:"rgba(234,88,12,0.35)"  },
+                { icon:"🔯", name:t("s.agent_kundli"),  sub:"Kundli Analysis",  agent:"kundli",    iconBg:"linear-gradient(135deg,#fef3c7,#fde68a)", glow:"rgba(251,191,36,0.35)" },
+                { icon:"💑", name:t("s.agent_vivah"),   sub:"Marriage Guidance", agent:"vivah",     iconBg:"linear-gradient(135deg,#fce7f3,#fbcfe8)", glow:"rgba(244,114,182,0.35)" },
+                { icon:"🏆", name:t("s.agent_career"),  sub:"Career & Business", agent:"career",    iconBg:"linear-gradient(135deg,#dcfce7,#86efac)",  glow:"rgba(34,197,94,0.30)"  },
+                { icon:"🪔", name:t("s.agent_puja"),    sub:"Puja & Remedies",  agent:"puja",      iconBg:"linear-gradient(135deg,#fff7ed,#fed7aa)", glow:"rgba(234,88,12,0.35)"  },
                 { icon:"🏢", name:"Corporate Jyotish AI",sub:"Business Astro",   agent:"corporate", iconBg:"linear-gradient(135deg,#e0f2fe,#bae6fd)", glow:"rgba(56,189,248,0.30)" },
-              ] as const).map((a, i) => (
+              ]).map((a, i) => (
                 <div key={i}
                   onClick={() => window.location.href = `/voice-agent.html?agent=${a.agent}`}
                   className={i === 4 ? "col-span-2" : ""}
@@ -1415,7 +1415,7 @@ export default function Home() {
                     <p style={{ color:"#9CA3AF",fontSize:10,fontFamily:"Poppins,sans-serif" }}>{a.sub}</p>
                     <div style={{ display:"flex",alignItems:"center",gap:6,marginTop:8 }}>
                       <span style={{ width:6,height:6,borderRadius:"50%",background:"#16A34A",display:"inline-block",flexShrink:0,boxShadow:"0 0 6px #22c55e" }}/>
-                      <span style={{ color:"#16A34A",fontSize:10,fontFamily:"Poppins,sans-serif",fontWeight:600 }}>Voice Call →</span>
+                      <span style={{ color:"#16A34A",fontSize:10,fontFamily:"Poppins,sans-serif",fontWeight:600 }}>{t("s.voice_call")}</span>
                     </div>
                   </div>
                   <span style={{ position:"absolute",top:8,right:8,background:"#F97316",color:"#fff",fontSize:7,fontWeight:800,padding:"2px 7px",borderRadius:99,letterSpacing:.3,fontFamily:"Poppins,sans-serif" }}>AI</span>
@@ -1425,7 +1425,7 @@ export default function Home() {
             <button onClick={() => window.location.href = "/voice-agent.html"}
               className="w-full mt-3 relative z-10 hindi-title"
               style={{ background:"#F97316",color:"#fff",border:"none",borderRadius:16,padding:"15px 16px",fontSize:15,fontWeight:800,cursor:"pointer",letterSpacing:.3,boxShadow:"0 4px 20px rgba(249,115,22,0.4)" }}>
-              🎙️ अभी Voice Call करें — पहले ५ मिनट मुफ्त
+              {t("s.voice_cta")}
             </button>
           </div>
         </section>
@@ -1433,8 +1433,8 @@ export default function Home() {
         {/* 7. Viral Share Kare */}
         <section ref={addToRefs} className="px-4 mb-4 opacity-0 translate-y-4 transition-all duration-700 delay-150">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="hindi-title font-bold text-base" style={{ color:"#C2410C" }}>🔥 Viral — Share करें, Fame पाएं</h3>
-            <span className="hindi-body" style={{ fontSize:10, color:"#ea580c", fontWeight:700, background:"rgba(234,88,12,0.1)", padding:"3px 8px", borderRadius:20 }}>TRENDING</span>
+            <h3 className="hindi-title font-bold text-base" style={{ color:"#C2410C" }}>{t("s.viral_title")}</h3>
+            <span className="hindi-body" style={{ fontSize:10, color:"#ea580c", fontWeight:700, background:"rgba(234,88,12,0.1)", padding:"3px 8px", borderRadius:20 }}>{t("s.trending")}</span>
           </div>
           <div className="grid grid-cols-1 gap-2.5">
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
@@ -1498,29 +1498,29 @@ export default function Home() {
         <section style={{ padding: "24px 16px 0" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
             <div style={{ width: 4, height: 22, background: "linear-gradient(180deg,#EA580C,#F97316)", borderRadius: 2 }} />
-            <h2 className="hindi-title" style={{ color: "#C2410C", fontSize: 16, fontWeight: 800 }}>मुफ़्त उपकरण</h2>
+            <h2 className="hindi-title" style={{ color: "#C2410C", fontSize: 16, fontWeight: 800 }}>{t("s.muft_title")}</h2>
             <span style={{ marginLeft: 4, fontSize: 10, color: "#fff", background: "#F97316", padding: "1px 8px", borderRadius: 99, fontWeight: 700 }}>NEW</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[
-              { icon: "💕", label: "प्रेम कैलकुलेटर", sub: "Love Compatibility",  path: "/love-calculator",   bg: "linear-gradient(135deg,#F97316,#FB923C)", badge: "135K/माह" },
-              { icon: "💎", label: "रत्न परामर्श",     sub: "Gemstone Guide",      path: "/gemstone",          bg: "linear-gradient(135deg,#16A34A,#22C55E)", badge: "24K/माह" },
-              { icon: "🪔", label: "त्योहार कैलेंडर", sub: "Festival Calendar",    path: "/festival-calendar", bg: "linear-gradient(135deg,#78350f,#d97706,#f59e0b)", badge: "30K/माह" },
-              { icon: "⏰", label: "शुभ मुहूर्त",      sub: "Muhurat Finder 2026", path: "/muhurat",            bg: "linear-gradient(135deg,#EA580C,#F97316)", badge: "60K/माह" },
-            ].map(t => (
-              <button key={t.path} onClick={() => navigate(t.path)}
-                style={{ background: t.bg, borderRadius: 18, padding: "16px 14px",
+              { icon: "💕", label: t("s.muft_love"),    sub: "Love Compatibility",  path: "/love-calculator",   bg: "linear-gradient(135deg,#F97316,#FB923C)", badge: "135K/माह" },
+              { icon: "💎", label: t("s.muft_gem"),     sub: "Gemstone Guide",      path: "/gemstone",          bg: "linear-gradient(135deg,#16A34A,#22C55E)", badge: "24K/माह" },
+              { icon: "🪔", label: t("s.muft_fest"),    sub: "Festival Calendar",    path: "/festival-calendar", bg: "linear-gradient(135deg,#78350f,#d97706,#f59e0b)", badge: "30K/माह" },
+              { icon: "⏰", label: t("s.muft_muhurat"), sub: "Muhurat Finder 2026", path: "/muhurat",            bg: "linear-gradient(135deg,#EA580C,#F97316)", badge: "60K/माह" },
+            ].map(item => (
+              <button key={item.path} onClick={() => navigate(item.path)}
+                style={{ background: item.bg, borderRadius: 18, padding: "16px 14px",
                   border: "none", cursor: "pointer", textAlign: "left",
                   boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
                   display: "flex", flexDirection: "column", gap: 4,
                   position: "relative", overflow: "hidden" }}>
-                <span style={{ fontSize: 26 }}>{t.icon}</span>
-                <span className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: 1.2 }}>{t.label}</span>
-                <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 10 }}>{t.sub}</span>
+                <span style={{ fontSize: 26 }}>{item.icon}</span>
+                <span className="hindi-title" style={{ color: "#fff", fontSize: 13, fontWeight: 800, lineHeight: 1.2 }}>{item.label}</span>
+                <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 10 }}>{item.sub}</span>
                 <span style={{ position: "absolute", top: 8, right: 8,
                   background: "rgba(255,255,255,0.2)", color: "#fff",
                   fontSize: 9, fontWeight: 700, padding: "2px 7px", borderRadius: 99 }}>
-                  {t.badge}
+                  {item.badge}
                 </span>
               </button>
             ))}
@@ -1656,7 +1656,7 @@ export default function Home() {
               style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"6px 12px", borderRadius:12, border:"none", background:activeTab==="home"?"rgba(249,115,22,0.07)":"transparent", cursor:"pointer", minWidth:48 }}
               data-testid="nav-home">
               <HomeIcon size={20} style={{ color: activeTab==="home"?"#F97316":"#9ca3af" }} />
-              <span style={{ fontSize:10, color:activeTab==="home"?"#F97316":"#9ca3af", fontWeight:activeTab==="home"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>होम</span>
+              <span style={{ fontSize:10, color:activeTab==="home"?"#F97316":"#9ca3af", fontWeight:activeTab==="home"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>{t("nav.home")}</span>
             </button>
 
             {/* Consult */}
@@ -1664,7 +1664,7 @@ export default function Home() {
               style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"6px 12px", borderRadius:12, border:"none", background:activeTab==="consult"?"rgba(249,115,22,0.07)":"transparent", cursor:"pointer", minWidth:48 }}
               data-testid="nav-consult">
               <MessageCircle size={20} style={{ color: activeTab==="consult"?"#F97316":"#9ca3af" }} />
-              <span style={{ fontSize:10, color:activeTab==="consult"?"#F97316":"#9ca3af", fontWeight:activeTab==="consult"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>परामर्श</span>
+              <span style={{ fontSize:10, color:activeTab==="consult"?"#F97316":"#9ca3af", fontWeight:activeTab==="consult"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>{t("nav.consult")}</span>
             </button>
 
             {/* Spacer — floating button lives here */}
@@ -1675,7 +1675,7 @@ export default function Home() {
               style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"6px 12px", borderRadius:12, border:"none", background:activeTab==="rashifal"?"rgba(249,115,22,0.07)":"transparent", cursor:"pointer", minWidth:48 }}
               data-testid="nav-rashifal">
               <Sparkles size={20} style={{ color: activeTab==="rashifal"?"#F97316":"#9ca3af" }} />
-              <span style={{ fontSize:10, color:activeTab==="rashifal"?"#F97316":"#9ca3af", fontWeight:activeTab==="rashifal"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>राशिफल</span>
+              <span style={{ fontSize:10, color:activeTab==="rashifal"?"#F97316":"#9ca3af", fontWeight:activeTab==="rashifal"?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>{t("nav.rashifal")}</span>
             </button>
 
             {/* और ▾ */}
@@ -1683,7 +1683,7 @@ export default function Home() {
               style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2, padding:"6px 12px", borderRadius:12, border:"none", background:showMoreDrawer?"rgba(249,115,22,0.07)":"transparent", cursor:"pointer", minWidth:48 }}
               data-testid="nav-more">
               <MoreHorizontal size={20} style={{ color: showMoreDrawer?"#F97316":"#9ca3af" }} />
-              <span style={{ fontSize:10, color:showMoreDrawer?"#F97316":"#9ca3af", fontWeight:showMoreDrawer?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>और</span>
+              <span style={{ fontSize:10, color:showMoreDrawer?"#F97316":"#9ca3af", fontWeight:showMoreDrawer?700:400, fontFamily:"'Noto Sans Devanagari',sans-serif" }}>{t("nav.more_short")}</span>
             </button>
           </div>
         </nav>
