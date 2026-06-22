@@ -19,7 +19,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import {
   Search, Bell, Wallet, Receipt, MessageCircle, Phone,
   Home as HomeIcon, Calendar, Leaf, User, X, Send, Bot, Sparkles,
-  Star, MoreHorizontal
+  Star, MoreHorizontal, Menu
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -472,6 +472,7 @@ async function* streamMessage(
 export default function Home() {
   const [, navigate] = useLocation();
   const { user, token } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("home");
   const [chatOpen, setChatOpen] = useState(false);
   const [showAllServices, setShowAllServices] = useState(false);
@@ -835,8 +836,15 @@ export default function Home() {
         <header className="sticky top-0 z-50 bg-white" style={{ boxShadow:"0 1px 0 rgba(0,0,0,0.08)" }}>
           {/* Top bar */}
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"10px 14px 9px" }}>
-            {/* Left: logo + brand */}
+            {/* Left: hamburger + logo + brand */}
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+              <button
+                onClick={() => setSidebarOpen(true)}
+                style={{ width:34, height:34, borderRadius:8, border:"none", background:"#f9fafb", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}
+                aria-label="Open menu"
+              >
+                <Menu size={18} style={{ color:"#374151" }} />
+              </button>
               <div style={{ width:34, height:34, borderRadius:10, background:"linear-gradient(135deg,#C2410C,#F97316)", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 2px 8px rgba(194,65,12,0.35)", flexShrink:0 }}>
                 <span style={{ color:"#fff", fontWeight:900, fontSize:14, fontFamily:"Poppins,sans-serif" }}>S</span>
               </div>
@@ -844,9 +852,9 @@ export default function Home() {
                 <span className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#C2410C", lineHeight:1 }}>संकटहरण AI</span>
               </div>
             </div>
-            {/* Right: language + wallet + bell + search */}
+            {/* Right: brand label + wallet + bell + search */}
             <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-              <LanguageSwitcher />
+              <span style={{ fontSize:13, fontWeight:700, color:"#C2410C", fontFamily:"Poppins,sans-serif", letterSpacing:"-0.2px" }}>Sankatharan AI</span>
               <button
                 data-testid="icon-wallet"
                 onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior:"smooth" }); }}
