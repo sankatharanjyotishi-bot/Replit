@@ -852,9 +852,8 @@ export default function Home() {
                 <span className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#C2410C", lineHeight:1 }}>संकटहरण AI</span>
               </div>
             </div>
-            {/* Right: brand label + wallet + bell + search */}
+            {/* Right: wallet + bell + search */}
             <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-              <span style={{ fontSize:13, fontWeight:700, color:"#C2410C", fontFamily:"Poppins,sans-serif", letterSpacing:"-0.2px" }}>Sankatharan AI</span>
               <button
                 data-testid="icon-wallet"
                 onClick={() => { const el = document.getElementById("section-recharge"); if (el) el.scrollIntoView({ behavior:"smooth" }); }}
