@@ -1037,7 +1037,9 @@ export default function Panchang() {
                       <circle cx="8.5" cy="8.5" r="1.5"/>
                       <polyline points="21 15 16 10 5 21"/>
                     </svg>
-                    इमेज शेयर करें
+                    {isSelectedToday
+                      ? "इमेज शेयर करें"
+                      : `${selectedDate.getDate()} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][selectedDate.getMonth()]} ${selectedDate.getFullYear()} शेयर करें`}
                   </>
                 )}
               </button>
