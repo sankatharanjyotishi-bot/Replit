@@ -663,6 +663,52 @@ export default function Horoscope() {
   const [savePhone,     setSavePhone]     = useState("");
   const [saveDone,      setSaveDone]      = useState(false);
 
+  // ── Profile auto-fill ──────────────────────────────────────────────────────
+  type SavedKundli = { id: number; name: string; dob: string; birthTime: string; birthPlace: string };
+  const [savedKundlis, setSavedKundlis] = useState<SavedKundli[]>([]);
+  const [showKundliPicker, setShowKundliPicker] = useState(false);
+
+  // Read the extended profile that the user saved on the Profile page
+  const profilePreset = (() => {
+    if (!user) return null;
+    try {
+      const lp = JSON.parse(localStorage.getItem("sk_profile") ?? "{}") as
+        { dob?: string; time?: string; place?: string };
+      return {
+        name:  user.name  ?? "",
+        dob:   lp.dob   ?? "",
+        tob:   lp.time  ?? "",
+        pob:   lp.place ?? "",
+      };
+    } catch { return null; }
+  })();
+
+  // Fetch the user's saved kundlis once on mount (silent fail)
+  useEffect(() => {
+    if (!token) return;
+    fetch("/api/profile/kundlis", { headers: { Authorization: `Bearer ${token}` } })
+      .then(r => r.json())
+      .then(d => { if (Array.isArray(d.kundlis)) setSavedKundlis(d.kundlis); })
+      .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
+  function fillFromProfile() {
+    if (!profilePreset) return;
+    setForm({ name: profilePreset.name, dob: profilePreset.dob,
+              tob: profilePreset.tob, pob: profilePreset.pob, gender: "पुरुष" });
+    setFormStep(2);
+    setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
+  }
+
+  function fillFromSavedKundli(k: SavedKundli) {
+    setForm({ name: k.name, dob: k.dob, tob: k.birthTime, pob: k.birthPlace, gender: "पुरुष" });
+    setShowKundliPicker(false);
+    setFormStep(2);
+    setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
+  }
+  // ──────────────────────────────────────────────────────────────────────────
+
   const { isDark, toggle: toggleDark } = useDarkMode();
 
   const fillSample = (name: string, dob: string, tob: string, pob: string) => {
@@ -883,6 +929,94 @@ export default function Horoscope() {
 
               {/* ── Step 0: Name + Gender ── */}
               {formStep === 0 && <>
+
+                {/* ── Profile auto-fill banner (logged-in users only) ── */}
+                {profilePreset && (
+                  <div style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)",
+                    border: "1.5px solid rgba(185,28,28,0.18)", borderRadius: 16,
+                    padding: "14px 16px" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                      <div style={{ width: 38, height: 38, borderRadius: "50%",
+                        background: "linear-gradient(135deg,#7f1d1d,#ea580c)",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        fontSize: 18, flexShrink: 0 }}>
+                        🪐
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700,
+                          color: "#7f1d1d", margin: 0, lineHeight: 1.3 }}>
+                          {profilePreset.name ? `${profilePreset.name} की कुंडली` : "अपनी कुंडली बनाएं"}
+                        </p>
+                        <p className="hindi-body" style={{ fontSize: 11, color: "#92400e",
+                          margin: 0, marginTop: 2 }}>
+                          {profilePreset.dob
+                            ? `📅 ${profilePreset.dob}${profilePreset.tob ? ` · ⏰ ${profilePreset.tob}` : ""}${profilePreset.pob ? ` · 📍 ${profilePreset.pob}` : ""}`
+                            : "प्रोफाइल में जन्म तिथि सहेजें"}
+                        </p>
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button
+                        onClick={fillFromProfile}
+                        disabled={!profilePreset.dob}
+                        className="hindi-body"
+                        style={{ flex: 1, padding: "9px 0", border: "none", borderRadius: 10,
+                          background: profilePreset.dob
+                            ? "linear-gradient(135deg,#7f1d1d,#b91c1c)"
+                            : "rgba(185,28,28,0.15)",
+                          color: profilePreset.dob ? "#fff" : "#9ca3af",
+                          fontSize: 12, fontWeight: 700, cursor: profilePreset.dob ? "pointer" : "not-allowed" }}>
+                        {profilePreset.dob ? "✨ मेरी प्रोफाइल से भरें" : "प्रोफाइल अधूरा है"}
+                      </button>
+                      {savedKundlis.length > 0 && (
+                        <button
+                          onClick={() => setShowKundliPicker(p => !p)}
+                          className="hindi-body"
+                          style={{ padding: "9px 14px", border: "1.5px solid rgba(185,28,28,0.3)",
+                            borderRadius: 10, background: "#fff", color: "#7f1d1d",
+                            fontSize: 12, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>
+                          📂 {savedKundlis.length} कुंडली
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Saved kundli picker */}
+                    {showKundliPicker && (
+                      <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+                        <p className="hindi-body" style={{ fontSize: 11, color: "#92400e", margin: 0 }}>
+                          सहेजी कुंडलियाँ चुनें:
+                        </p>
+                        {savedKundlis.map(k => (
+                          <button key={k.id} onClick={() => fillFromSavedKundli(k)}
+                            className="hindi-body"
+                            style={{ display: "flex", alignItems: "center", gap: 10,
+                              background: "#fff", border: "1px solid rgba(185,28,28,0.15)",
+                              borderRadius: 10, padding: "9px 12px", cursor: "pointer",
+                              textAlign: "left" }}>
+                            <span style={{ fontSize: 16 }}>🔯</span>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <p className="hindi-body" style={{ fontSize: 12, fontWeight: 600,
+                                color: "#3b1a08", margin: 0 }}>{k.name}</p>
+                              <p style={{ fontSize: 11, color: "#9ca3af", margin: 0 }}>
+                                {k.dob}{k.birthTime ? ` · ${k.birthTime}` : ""}{k.birthPlace ? ` · ${k.birthPlace}` : ""}
+                              </p>
+                            </div>
+                            <span style={{ fontSize: 11, color: "#b91c1c", fontWeight: 600 }}>चुनें →</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {!profilePreset.dob && (
+                      <p className="hindi-body" style={{ fontSize: 11, color: "#9ca3af",
+                        marginTop: 8, marginBottom: 0 }}>
+                        💡 <a href="/profile" style={{ color: "#b91c1c", textDecoration: "none" }}>
+                          प्रोफाइल पेज</a> पर जन्म तिथि सहेजें — अगली बार auto-fill होगा
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {/* Quick examples */}
                 <div>
                   <p style={{ fontSize: 11, color: "#9ca3af", marginBottom: 8 }}>त्वरित उदाहरण (सभी भर देगा):</p>
