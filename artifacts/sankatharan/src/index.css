@@ -4,32 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Auto dark-mode: mirror .dark vars when system prefers dark */
-@media (prefers-color-scheme: dark) {
-  :root:not(.force-light) {
-    --background: 10 80% 5%;
-    --foreground: 28 100% 97%;
-    --card: 10 80% 8%;
-    --card-foreground: 28 100% 97%;
-    --card-border: 10 60% 20%;
-    --primary: 0 72% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 28 80% 65%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 10 50% 15%;
-    --muted-foreground: 28 30% 75%;
-    --accent: 28 80% 55%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 72% 40%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 10 40% 20%;
-    --input: 10 40% 20%;
-    --ring: 0 72% 40%;
-    --popover: 10 80% 8%;
-    --popover-foreground: 28 100% 97%;
-    --popover-border: 10 60% 20%;
-  }
-}
+/* Dark mode is intentionally disabled — app always renders in light mode */
+/* color-scheme: light tells the browser to keep native widgets (inputs,
+   scrollbars, select menus) in light style even on dark-mode OS. */
 
 @theme inline {
   --color-background: hsl(var(--background));

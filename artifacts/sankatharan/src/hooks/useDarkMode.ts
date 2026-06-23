@@ -1,38 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect } from "react";
 
 const KEY = "sk_theme";
 
+// Dark mode is disabled — app always renders in light mode
+// to guarantee a consistent white background regardless of OS setting.
 export function useDarkMode() {
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) return saved === "dark";
-    } catch { /* SSR / storage blocked */ }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
-
-  // Apply class to <html> whenever isDark changes
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-  }, [isDark]);
-
-  // Stay in sync with OS preference when user has no explicit saved choice
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem(KEY)) setIsDark(e.matches);
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    // Remove any saved dark preference and strip the .dark class
+    try { localStorage.removeItem(KEY); } catch { /* storage blocked */ }
+    document.documentElement.classList.remove("dark");
+    document.documentElement.style.colorScheme = "light";
   }, []);
 
-  const toggle = useCallback(() => {
-    setIsDark(prev => {
-      const next = !prev;
-      try { localStorage.setItem(KEY, next ? "dark" : "light"); } catch { /* ignore */ }
-      return next;
-    });
-  }, []);
-
-  return { isDark, toggle };
+  return { isDark: false, toggle: () => {} };
 }

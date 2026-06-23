@@ -436,11 +436,16 @@ async function createConversation(title: string, token: string): Promise<{ id: n
 async function* streamMessage(
   conversationId: number,
   content: string,
-  token: string
+  token: string,
+  lang = "hi"
 ): AsyncGenerator<string> {
   const res = await fetch(`/api/openai/conversations/${conversationId}/messages`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+      "Accept-Language": lang,
+    },
     body: JSON.stringify({ content }),
   });
 
@@ -481,7 +486,9 @@ export default function Home() {
     {
       id: "welcome",
       role: "assistant",
-      content: "🙏 नमस्ते! मैं AI पंडित जी हूँ। पूजा, राशिफल, उपाय — जो मन में आए, बेझिझक पूछें। 🙏",
+      content: i18nSingleton.language === "en"
+        ? "🙏 Hello! I am AI Pandit Ji. Puja, horoscope, remedies — ask me anything! 🙏"
+        : "🙏 नमस्ते! मैं AI पंडित जी हूँ। पूजा, राशिफल, उपाय — जो मन में आए, बेझिझक पूछें। 🙏",
     },
   ]);
   const [inputText, setInputText] = useState("");
@@ -570,13 +577,25 @@ export default function Home() {
   }, [chatOpen]);
 
 
-  // Sync rahu/ekadashi labels immediately whenever UI language changes
+  // Sync rahu/ekadashi labels + chat welcome message whenever UI language changes
   const langRef = useRef(i18nInst.language);
   useEffect(() => { langRef.current = i18nInst.language; }, [i18nInst.language]);
   useEffect(() => {
     const en = i18nInst.language === "en";
     setRahuLabel(_rahuLabel(en));
     setEkadashiLabel(_ekadashiLabel(en));
+    // Update welcome message if it hasn't been replaced by real chat
+    setChatMessages(prev => {
+      if (prev.length === 1 && prev[0].id === "welcome") {
+        return [{
+          ...prev[0],
+          content: en
+            ? "🙏 Hello! I am AI Pandit Ji. Puja, horoscope, remedies — ask me anything! 🙏"
+            : "🙏 नमस्ते! मैं AI पंडित जी हूँ। पूजा, राशिफल, उपाय — जो मन में आए, बेझिझक पूछें। 🙏",
+        }];
+      }
+      return prev;
+    });
   }, [i18nInst.language]);
 
   // Live tickers: rahukaal (60 s) + concurrent users (60 s) + nakshatra/yoga/karana (60 s)
@@ -805,7 +824,7 @@ export default function Home() {
 
     let fullResponse = "";
     try {
-      for await (const chunk of streamMessage(convId, messageContent, token)) {
+      for await (const chunk of streamMessage(convId, messageContent, token, i18nInst.language)) {
         fullResponse += chunk;
         setChatMessages((prev) =>
           prev.map((m) =>
@@ -1983,7 +2002,7 @@ export default function Home() {
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-            placeholder="कुछ भी पूछें..."
+            placeholder={t("ai.placeholder")}
             className="flex-1 rounded-3xl px-4 py-2 text-[13px] outline-none hindi-body transition-colors"
             style={{
               border: "1.5px solid rgba(249,115,22,0.2)",
