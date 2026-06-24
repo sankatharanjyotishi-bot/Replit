@@ -472,6 +472,7 @@ export default function Panchang() {
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
+  const shareCardCacheRef = useRef<{ fp: string; blob: Blob } | null>(null);
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
   const { lat, lon, city: locationCity, isLocating } = useUserLocation();
   // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
@@ -1015,29 +1016,39 @@ export default function Panchang() {
                 data-testid="panchang-image-share"
                 disabled={panchangShareLoading}
                 onClick={async () => {
+                  const _MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+                  const shubh = muhurtas.find(m => m.type === "shubh");
+                  const _dateLabel = `${selectedDate.getDate()} ${_MON[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
+                  const cardTitle = isSelectedToday ? "आज का पंचांग" : `${_dateLabel} का पंचांग`;
+                  const cardArgs = {
+                    gregorianDate: _dateLabel,
+                    vara: VARA[p.vara],
+                    lunarDate: `${lunarMonth} ${paksha} ${_tithiName(p.tithiIdx)}, वि.सं. ${_vikramSamvat(selectedDate)}`,
+                    sunrise: `${fmtTime(rise, _tzDeltaH)} ${_localTzLabel}`,
+                    sunset:  `${fmtTime(set,  _tzDeltaH)} ${_localTzLabel}`,
+                    nakshatra: `${NAKSHATRA[_nkIdx]} (${_nkSub})`,
+                    yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
+                    karan: _karana,
+                    shubhTime: shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—",
+                    shubhName: shubh?.name ?? "—",
+                    rahuStart: fmtTime(rahukaal.start),
+                    rahuEnd: fmtTime(rahukaal.end),
+                    title: isSelectedToday ? undefined : cardTitle,
+                    locationLabel: locationCity,
+                    tzLabel: _localTzLabel,
+                  };
+                  const fp = JSON.stringify(cardArgs);
+                  const cached = shareCardCacheRef.current;
+                  if (cached && cached.fp === fp) {
+                    setSharePreviewBlob(cached.blob);
+                    setSharePreviewTitle(cardTitle);
+                    setSharePreviewUrl(URL.createObjectURL(cached.blob));
+                    return;
+                  }
                   setPanchangShareLoading(true);
                   try {
-                    const _MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-                    const shubh = muhurtas.find(m => m.type === "shubh");
-                    const _dateLabel = `${selectedDate.getDate()} ${_MON[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
-                    const cardTitle = isSelectedToday ? "आज का पंचांग" : `${_dateLabel} का पंचांग`;
-                    const blob = await generatePanchangCard({
-                      gregorianDate: _dateLabel,
-                      vara: VARA[p.vara],
-                      lunarDate: `${lunarMonth} ${paksha} ${_tithiName(p.tithiIdx)}, वि.सं. ${_vikramSamvat(selectedDate)}`,
-                      sunrise: `${fmtTime(rise, _tzDeltaH)} ${_localTzLabel}`,
-                      sunset:  `${fmtTime(set,  _tzDeltaH)} ${_localTzLabel}`,
-                      nakshatra: `${NAKSHATRA[_nkIdx]} (${_nkSub})`,
-                      yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
-                      karan: _karana,
-                      shubhTime: shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—",
-                      shubhName: shubh?.name ?? "—",
-                      rahuStart: fmtTime(rahukaal.start),
-                      rahuEnd: fmtTime(rahukaal.end),
-                      title: isSelectedToday ? undefined : cardTitle,
-                      locationLabel: locationCity,
-                      tzLabel: _localTzLabel,
-                    });
+                    const blob = await generatePanchangCard(cardArgs);
+                    shareCardCacheRef.current = { fp, blob };
                     const url = URL.createObjectURL(blob);
                     setSharePreviewBlob(blob);
                     setSharePreviewTitle(cardTitle);
