@@ -497,10 +497,27 @@ export default function Panchang() {
     const d = new Date(iso + "T06:00:00");
     if (!isNaN(d.getTime())) setSelectedDate(d);
   }
+  function goToMonth(ym: string) {
+    // ym is "YYYY-MM" from <input type="month">; jump to the 1st of that month
+    const d = new Date(ym + "-01T06:00:00");
+    if (!isNaN(d.getTime())) setSelectedDate(d);
+  }
 
   const todayStr = isoDate(new Date());
   const selectedStr = isoDate(selectedDate);
+  const selectedMonthStr = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth()+1).padStart(2,"0")}`;
   const isSelectedToday = selectedStr === todayStr;
+  const monthInputRef = useRef<HTMLInputElement>(null);
+  function openMonthPicker() {
+    const el = monthInputRef.current;
+    if (!el) return;
+    // showPicker() opens the native month sheet on supporting browsers; fall back to focus/click
+    if (typeof (el as HTMLInputElement & { showPicker?: () => void }).showPicker === "function") {
+      try { (el as HTMLInputElement & { showPicker?: () => void }).showPicker!(); return; } catch { /* fall through */ }
+    }
+    el.focus();
+    el.click();
+  }
 
   // Live nakshatra / yoga / karana — recomputes every minute at current JD.
   // Only meaningful when viewing today; past/future dates show sunrise-based values.
@@ -751,12 +768,30 @@ export default function Panchang() {
               {/* Date navigation */}
               <div className="flex items-center gap-2 mb-1">
                 <button onClick={prevDay} aria-label="पिछला दिन" style={{ background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#fff", fontSize: 16, flexShrink: 0 }}>‹</button>
-                <div className="flex-1 min-w-0">
-                  <div className="hindi-title text-white font-black leading-tight" style={{ fontSize: "22px" }}>{getHindiDate(selectedDate)}</div>
+                <button
+                  type="button"
+                  onClick={openMonthPicker}
+                  aria-label="महीना और साल चुनें"
+                  className="flex-1 min-w-0 text-left"
+                  style={{ background: "transparent", border: "none", padding: 0, cursor: "pointer", position: "relative" }}
+                >
+                  <div className="hindi-title text-white font-black leading-tight flex items-center gap-1" style={{ fontSize: "22px" }}>
+                    <span className="min-w-0 truncate">{getHindiDate(selectedDate)}</span>
+                    <span style={{ fontSize: 12, opacity: 0.8, flexShrink: 0 }}>▾</span>
+                  </div>
                   <div className="text-xs mt-0.5" style={{ color: "rgba(255,255,255,0.75)" }}>
                     {selectedDate.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
                   </div>
-                </div>
+                  <input
+                    ref={monthInputRef}
+                    type="month"
+                    value={selectedMonthStr}
+                    onChange={e => goToMonth(e.target.value)}
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    style={{ position: "absolute", left: 0, bottom: 0, width: 1, height: 1, opacity: 0, pointerEvents: "none" }}
+                  />
+                </button>
                 <button onClick={nextDay} aria-label="अगला दिन" style={{ background: "rgba(255,255,255,0.2)", border: "none", borderRadius: "50%", width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#fff", fontSize: 16, flexShrink: 0 }}>›</button>
               </div>
               {/* Jump-to-date input */}
