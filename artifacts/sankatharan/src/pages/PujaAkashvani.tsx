@@ -260,12 +260,12 @@ function ttsCancelCurrent() {
   window.speechSynthesis?.cancel();
 }
 
-function ttsFallback(text: string, rate: number, onEnd?: () => void) {
+function ttsFallback(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang   = "hi-IN";
-  utt.rate   = rate;
+  utt.rate   = 0.75;
   utt.pitch  = 0.85;
   utt.volume = 1.0;
   const applyVoice = () => {
@@ -281,13 +281,13 @@ function ttsFallback(text: string, rate: number, onEnd?: () => void) {
   synth.speak(utt);
 }
 
-async function acharyaSpeak(text: string, token: string, speed: number, onEnd?: () => void) {
+async function acharyaSpeak(text: string, token: string, onEnd?: () => void) {
   ttsCancelCurrent();
   try {
     const resp = await fetch(`${BASE}/api/openai/tts`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ text, speed }),
+      body: JSON.stringify({ text }),
     });
     if (!resp.ok) throw new Error("tts_api_fail");
     const blob = await resp.blob();
@@ -302,11 +302,11 @@ async function acharyaSpeak(text: string, token: string, speed: number, onEnd?: 
     audio.onerror = () => {
       URL.revokeObjectURL(url);
       _currentAudio = null;
-      ttsFallback(text, speed, onEnd);
+      ttsFallback(text, onEnd);
     };
     await audio.play();
   } catch {
-    ttsFallback(text, speed, onEnd);
+    ttsFallback(text, onEnd);
   }
 }
 
@@ -332,40 +332,23 @@ export default function PujaAkashvani() {
   const filtered = cat === "all" ? PUJAS : PUJAS.filter(p => p.category === cat);
 
   // ── TTS chain ───────────────────────────────────────────────────────────────
-  // Instruction part at 0.9 (clear, deliberate); mantra part at 0.72 (slow, devotional)
   const speakStep = useCallback((pi: PujaItem, idx: number) => {
     if (mutedRef.current) { setIsPlaying(false); return; }
     const s = pi.steps[idx];
     setIsPlaying(true);
-
-    const onStepDone = () => {
+    acharyaSpeak(`${s.title}। ${s.instruction} ${s.mantra}`, token ?? "", () => {
       setIsPlaying(false);
       if (autoAdvRef.current && !mutedRef.current) {
         if (idx < pi.steps.length - 1) {
           const next = idx + 1;
           stepIdxRef.current = next;
           setStepIdx(next);
-          setTimeout(() => speakStep(pi, next), 900);
+          setTimeout(() => speakStep(pi, next), 800);
         } else {
           setIsDone(true);
         }
       }
-    };
-
-    const instructionText = `${s.title}। ${s.instruction}`;
-    const mantraText = s.mantra.trim();
-
-    if (mantraText) {
-      // Speak instruction first, then mantra at slower pace
-      acharyaSpeak(instructionText, token ?? "", 0.9, () => {
-        if (mutedRef.current) { onStepDone(); return; }
-        setTimeout(() => {
-          acharyaSpeak(mantraText, token ?? "", 0.72, onStepDone);
-        }, 400);
-      });
-    } else {
-      acharyaSpeak(instructionText, token ?? "", 0.9, onStepDone);
-    }
+    });
   }, [token]);
 
   const startPuja = useCallback((p: PujaItem) => {

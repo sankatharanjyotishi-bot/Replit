@@ -317,16 +317,11 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
 // ─── TTS — AI Acharya "onyx" male voice ──────────────────────────────────────
 
 router.post("/tts", requireAuth, async (req, res) => {
-  const text: unknown  = req.body?.text;
-  const speedRaw: unknown = req.body?.speed;
+  const text: unknown = req.body?.text;
   if (typeof text !== "string" || text.trim().length === 0 || text.length > 2000) {
     res.status(400).json({ error: "Invalid request" });
     return;
   }
-  // Clamp speed between 0.5 and 1.5; default to 0.9 (deliberate, measured pace)
-  const speed = typeof speedRaw === "number"
-    ? Math.min(1.5, Math.max(0.5, speedRaw))
-    : 0.9;
 
   try {
     const mp3 = await openai.audio.speech.create({
@@ -334,7 +329,7 @@ router.post("/tts", requireAuth, async (req, res) => {
       voice: "onyx",        // deep, authoritative male baritone
       input: text,
       response_format: "mp3",
-      speed,
+      speed: 0.9,           // deliberate, measured pace
     });
 
     const buffer = Buffer.from(await mp3.arrayBuffer());
