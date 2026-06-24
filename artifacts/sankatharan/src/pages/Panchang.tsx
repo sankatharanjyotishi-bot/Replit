@@ -561,13 +561,20 @@ export default function Panchang() {
     end:   rise + n * muhurtaLen,
   }));
 
+  // Amrit Kaal = the "अमृत" slot(s) in the daytime Choghadiya
+  const dayChogFull = getChoghadiya(p.vara, rise, set, true);
+  const amritSlots  = dayChogFull.filter(c => c.name === "अमृत");
+
   type MT = "shubh" | "rahukaal" | "ashubh";
   const muhurtas: { name: string; icon: string; start: number; end: number; type: MT; desc: string }[] = [
-    { name: "ब्रह्म मुहूर्त",  icon: "🌅", start: rise - 1.6,            end: rise - 0.8,           type: "shubh",    desc: "ध्यान, पूजा, अध्ययन" },
+    { name: "ब्रह्म मुहूर्त",  icon: "🌅", start: rise - 1.6,                  end: rise - 0.8,                    type: "shubh",    desc: "ध्यान, पूजा, अध्ययन" },
+    ...amritSlots.map(s => ({
+      name: "अमृत काल", icon: "🪔", start: s.start, end: s.end, type: "shubh" as MT, desc: "सर्वोत्तम शुभ काल — नया कार्य, दान, पूजा",
+    })),
     { name: p.vara === 3 ? "अभिजित — बुध वर्जित" : "अभिजित मुहूर्त",
-                               icon: "☀️", start: noon - muhurtaLen / 2,  end: noon + muhurtaLen / 2, type: p.vara === 3 ? "ashubh" : "shubh", desc: p.vara === 3 ? "बुधवार को अभिजित वर्जित है" : "नया कार्य, यात्रा, व्यापार आरंभ" },
-    { name: "विजय मुहूर्त",   icon: "⚡", start: noon + muhurtaLen,       end: noon + 2 * muhurtaLen, type: "shubh",    desc: "शत्रु जय, महत्वपूर्ण कार्य" },
-    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - 0.3,               end: set + 0.3,             type: "shubh",    desc: "पूजा, संगीत, विवाह" },
+                               icon: "☀️", start: noon - muhurtaLen / 2,        end: noon + muhurtaLen / 2,         type: p.vara === 3 ? "ashubh" : "shubh", desc: p.vara === 3 ? "बुधवार को अभिजित वर्जित है" : "नया कार्य, यात्रा, व्यापार आरंभ" },
+    { name: "विजय मुहूर्त",   icon: "⚡", start: set - 2 * muhurtaLen,          end: set - muhurtaLen,              type: "shubh",    desc: "शत्रु जय, महत्वपूर्ण कार्य" },
+    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - 0.4,                    end: set + 0.4,                     type: "shubh",    desc: "पूजा, संगीत, विवाह" },
     { name: "राहुकाल",        icon: "⛔", start: rahukaal.start,           end: rahukaal.end,          type: "rahukaal", desc: "नया कार्य न करें" },
     { name: "यमघंट काल",      icon: "⚠️", start: yamaghanta.start,         end: yamaghanta.end,        type: "ashubh",   desc: "शुभ कार्य वर्जित" },
     { name: "गुलिक काल",      icon: "⚠️", start: gulikStart.start,         end: gulikStart.end,        type: "ashubh",   desc: "विवाद, यात्रा न करें" },
