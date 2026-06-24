@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
+<title>जीवन सहायक — Sankatharan</title>
+<meta name="description" content="अपनी समस्या साझा करें — भगवद गीता, ज्योतिष और सरल जीवन-परिवर्तन से मार्गदर्शन पाएं।"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --red:#7f1d1d;--red2:#b91c1c;--red3:#dc2626;
+  --gold:#c9a550;--gold2:#e8c96a;
+  --calm:#2d5e4e;--calm2:#3d7a64;
+  --bg:#fff7ed;--card:#fff;--border:rgba(127,29,29,0.1);
+  --text:#1c0a00;--muted:#6b7280;--light:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);font-family:'Poppins',sans-serif;padding-bottom:30px}
+.dv{font-family:'Noto Serif Devanagari',serif}
+.hs{font-family:'Noto Sans Devanagari',sans-serif}
+.wrap{max-width:480px;margin:0 auto}
+
+/* HEADER */
+#hdr{position:sticky;top:0;z-index:50;background:rgba(255,247,237,0.97);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.hdr-inner{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.back{color:var(--red);font-size:18px;text-decoration:none}
+.hdr-title{font-family:'Noto Serif Devanagari',serif;color:var(--red);font-weight:700;font-size:16px}
+.hdr-sub{font-size:10px;color:var(--muted)}
+
+/* INTRO */
+.intro-section{padding:24px 20px;text-align:center}
+.intro-icon{font-size:38px;margin-bottom:10px}
+.intro-title{font-family:'Noto Serif Devanagari',serif;font-size:20px;font-weight:900;color:var(--red);margin-bottom:8px}
+.intro-sub{font-size:13px;color:var(--muted);line-height:1.8;font-family:'Noto Sans Devanagari',sans-serif;max-width:340px;margin:0 auto}
+.privacy-note{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;
+  font-size:10.5px;color:var(--light)}
+
+/* LIFE AREA GRID */
+.area-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 20px}
+.area-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;
+  padding:16px 10px;text-align:center;cursor:pointer;transition:.2s}
+.area-card:active{transform:scale(.96);background:#fff7ed}
+.area-card.selected{border-color:var(--red2);background:rgba(127,29,29,0.04)}
+.area-icon{font-size:24px;margin-bottom:6px;display:block}
+.area-label{font-family:'Noto Serif Devanagari',serif;font-size:12.5px;font-weight:700;color:var(--text)}
+
+/* STEP CONTAINER */
+.step-wrap{display:none;padding:0 16px}
+.step-wrap.active{display:block}
+.step-card{background:var(--card);border-radius:18px;border:1px solid var(--border);
+  padding:22px 18px;box-shadow:0 3px 16px rgba(127,29,29,0.08)}
+.step-progress{display:flex;gap:5px;margin-bottom:18px}
+.progress-dot{flex:1;height:4px;border-radius:2px;background:rgba(127,29,29,0.1)}
+.progress-dot.done{background:var(--red2)}
+.step-q{font-family:'Noto Serif Devanagari',serif;font-size:17px;font-weight:700;
+  color:var(--text);line-height:1.5;margin-bottom:18px}
+.option-list{display:flex;flex-direction:column;gap:10px}
+.option-btn{background:#fff7ed;border:1.5px solid var(--border);border-radius:14px;
+  padding:14px 16px;text-align:left;cursor:pointer;font-size:13.5px;color:var(--text);
+  font-family:'Noto Sans Devanagari',sans-serif;transition:.15s;display:flex;
+  align-items:center;justify-content:space-between}
+.option-btn:active{transform:scale(.98);background:rgba(127,29,29,0.06);border-color:var(--red2)}
+.option-arrow{color:var(--light);font-size:12px}
+
+/* RESULT SCREENS */
+.result-wrap{display:none;padding:0 16px}
+.result-wrap.active{display:block}
+
+/* Crisis/escalation card - calm, supportive, non-alarming */
+.crisis-card{background:linear-gradient(135deg,#fefaf3,#fff);
+  border:2px solid var(--calm);border-radius:20px;padding:22px 20px;margin-bottom:16px}
+.crisis-icon{font-size:32px;text-align:center;margin-bottom:10px}
+.crisis-title{font-family:'Noto Serif Devanagari',serif;font-size:18px;font-weight:800;
+  color:var(--calm);text-align:center;margin-bottom:10px}
+.crisis-body{font-size:13.5px;color:var(--text);line-height:1.9;
+  font-family:'Noto Sans Devanagari',sans-serif;margin-bottom:16px;text-align:center}
+.helpline-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.helpline-item{display:flex;align-items:center;justify-content:space-between;
+  background:rgba(45,94,78,0.06);border:1px solid rgba(45,94,78,0.2);
+  border-radius:12px;padding:11px 14px}
+.helpline-name{font-size:12.5px;font-weight:700;color:var(--calm)}
+.helpline-sub{font-size:10px;color:var(--muted)}
+.helpline-call{background:var(--calm);color:#fff;border:none;border-radius:99px;
+  padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;
+  display:flex;align-items:center;gap:6px}
+.crisis-continue{width:100%;padding:13px;border:1.5px solid var(--calm);border-radius:12px;
+  background:transparent;color:var(--calm);font-weight:700;font-size:13px;cursor:pointer;
+  font-family:'Noto Serif Devanagari',serif}
+
+/* Gentle guidance result (normal path) */
+.guide-card{background:var(--card);border-radius:18px;border:1px solid var(--border);
+  padding:20px;margin-bottom:14px;box-shadow:0 2px 12px rgba(127,29,29,0.06)}
+.guide-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  border-bottom:1px solid var(--border);padding-bottom:12px}
+.guide-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0}
+.guide-icon.gita{background:rgba(201,165,80,0.15);color:#a8762f}
+.guide-icon.astro{background:rgba(127,29,29,0.1);color:var(--red2)}
+.guide-icon.action{background:rgba(45,94,78,0.12);color:var(--calm)}
+.guide-title{font-family:'Noto Serif Devanagari',serif;font-size:14.5px;font-weight:700;color:var(--text)}
+.guide-sub{font-size:10px;color:var(--muted)}
+.guide-body{font-size:13px;color:var(--text);line-height:1.9;font-family:'Noto Sans Devanagari',sans-serif}
+.gita-verse{background:rgba(201,165,80,0.07);border-left:3px solid var(--gold);
+  border-radius:8px;padding:12px 14px;margin-bottom:10px;font-family:'Noto Serif Devanagari',serif;
+  font-size:13.5px;color:#7a5a1f;line-height:1.8}
+.gita-ref{font-size:10.5px;color:var(--light);margin-top:6px;font-family:'Poppins'}
+
+.action-item{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.action-check{width:20px;height:20px;border-radius:50%;background:rgba(45,94,78,0.12);
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--calm);
+  flex-shrink:0;margin-top:2px}
+
+/* Disclaimer always visible at bottom of guidance results */
+.gentle-disclaimer{background:rgba(45,94,78,0.05);border:1px solid rgba(45,94,78,0.15);
+  border-radius:12px;padding:12px 14px;font-size:11px;color:var(--calm);
+  line-height:1.7;font-family:'Noto Sans Devanagari',sans-serif;margin-bottom:16px}
+
+/* AI follow-up CTA */
+.ai-followup{background:linear-gradient(135deg,#1a0505,#3b0f0f);border-radius:16px;
+  padding:16px;margin-bottom:16px}
+.ai-followup-text{font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:10px;
+  font-family:'Noto Sans Devanagari',sans-serif;line-height:1.7}
+.ai-followup-btn{display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:13px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#3a2a0a;
+  font-family:'Noto Serif Devanagari',serif;font-weight:700;font-size:13px;text-decoration:none}
+
+.restart-link{display:block;text-align:center;font-size:12px;color:var(--muted);
+  margin-top:8px;text-decoration:underline;cursor:pointer}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- HEADER -->
+<header id="hdr">
+  <div class="hdr-inner">
+    <a href="index.html" class="back"><i class="fas fa-arrow-left"></i></a>
+    <div>
+      <div class="hdr-title">जीवन सहायक</div>
+      <div class="hdr-sub">गीता ज्ञान + ज्योतिष + सरल उपाय</div>
+    </div>
+  </div>
+</header>
+
+<!-- INTRO + AREA SELECTION -->
+<div id="screenIntro">
+  <div class="intro-section">
+    <div class="intro-icon">🕉️</div>
+    <div class="intro-title">आज आपको क्या परेशान कर रहा है?</div>
+    <p class="intro-sub">अपनी स्थिति बताएं — हम भगवद गीता के ज्ञान, ज्योतिषीय समझ और छोटे व्यावहारिक बदलावों से आपकी मदद करेंगे।</p>
+    <div class="privacy-note"><i class="fas fa-lock"></i> आपकी जानकारी पूरी तरह गोपनीय रहती है</div>
+  </div>
+
+  <div class="area-grid">
+    <div class="area-card" data-area="overthinking" onclick="selectArea('overthinking')">
+      <span class="area-icon">🌀</span><span class="area-label">अधिक सोचना</span>
+    </div>
+    <div class="area-card" data-area="grahkalesh" onclick="selectArea('grahkalesh')">
+      <span class="area-icon">🏠</span><span class="area-label">गृह क्लेश</span>
+    </div>
+    <div class="area-card" data-area="career" onclick="selectArea('career')">
+      <span class="area-icon">💼</span><span class="area-label">करियर</span>
+    </div>
+    <div class="area-card" data-area="money" onclick="selectArea('money')">
+      <span class="area-icon">💰</span><span class="area-label">धन</span>
+    </div>
+    <div class="area-card" data-area="marriage" onclick="selectArea('marriage')">
+      <span class="area-icon">💑</span><span class="area-label">विवाह</span>
+    </div>
+    <div class="area-card" data-area="education" onclick="selectArea('education')">
+      <span class="area-icon">📚</span><span class="area-label">पढ़ाई</span>
+    </div>
+    <div class="area-card" data-area="illness" onclick="selectArea('illness')">
+      <span class="area-icon">🩺</span><span class="area-label">स्वास्थ्य</span>
+    </div>
+    <div class="area-card" data-area="society" onclick="selectArea('society')">
+      <span class="area-icon">👥</span><span class="area-label">समाज का दबाव</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     OVERTHINKING FLOW
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-overthinking">
+
+  <!-- Q1 -->
+  <div class="step-card" id="ot-step1">
+    <div class="step-progress">
+      <div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div>
+    </div>
+    <div class="step-q">यह "अधिक सोचने" वाली स्थिति कब से है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="otAnswer('duration','recent')">हाल ही में शुरू हुई <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="otAnswer('duration','months')">कुछ महीनों से <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="otAnswer('duration','long')">लंबे समय से (1 साल+) <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="step-card" id="ot-step2" style="display:none">
+    <div class="step-progress">
+      <div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div>
+    </div>
+    <div class="step-q">क्या इसका असर आपकी नींद या रोज़मर्रा के काम पर पड़ रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="otAnswer('impact','no')">नहीं, सामान्य है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="otAnswer('impact','some')">कुछ हद तक <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="otAnswer('impact','severe')">हाँ, बहुत ज्यादा असर है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="step-card" id="ot-step3" style="display:none">
+    <div class="step-progress">
+      <div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div>
+    </div>
+    <div class="step-q">क्या कभी ऐसा महसूस होता है कि कुछ भी ठीक नहीं हो सकता, या जीना मुश्किल लगता है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="otAnswer('severity','no')">नहीं, ऐसा नहीं है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="otAnswer('severity','sometimes')">कभी-कभी मन में आता है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="otAnswer('severity','often')">हाँ, अक्सर ऐसा महसूस होता है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     GRAH KALESH FLOW
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-grahkalesh">
+
+  <div class="step-card" id="gk-step1">
+    <div class="step-progress">
+      <div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div>
+    </div>
+    <div class="step-q">घर में तनाव की मुख्य वजह क्या है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="gkAnswer('cause','misunderstanding')">गलतफहमी / बातचीत की कमी <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="gkAnswer('cause','financial')">आर्थिक तनाव <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="gkAnswer('cause','elders')">बड़ों/रिश्तेदारों से मतभेद <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="gkAnswer('cause','conflict')">बार-बार झगड़ा होता है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+
+  <div class="step-card" id="gk-step2" style="display:none">
+    <div class="step-progress">
+      <div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div>
+    </div>
+    <div class="step-q">क्या यह तनाव कभी शारीरिक रूप ले लेता है (मारपीट, धमकी)?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="gkAnswer('safety','no')">नहीं, सिर्फ बातचीत में तनाव है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="gkAnswer('safety','yes')">हाँ, ऐसा होता है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+
+  <div class="step-card" id="gk-step3" style="display:none">
+    <div class="step-progress">
+      <div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div>
+    </div>
+    <div class="step-q">क्या आप अभी सुरक्षित महसूस कर रहे हैं?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="gkAnswer('feel_safe','yes')">हाँ, अभी सुरक्षित हूं <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="gkAnswer('feel_safe','no')">नहीं, चिंता है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CAREER FLOW
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-career">
+  <div class="step-card" id="career-step1">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="step-q">करियर में सबसे ज्यादा क्या परेशान कर रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="careerAnswer('nature','stuck')">आगे नहीं बढ़ पा रहा/रही हूं <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('nature','uncertain')">भविष्य अनिश्चित लगता है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('nature','conflict')">Boss/colleagues से तनाव <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('nature','failure')">असफलता का डर <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="career-step2" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div></div>
+    <div class="step-q">यह कब से चल रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="careerAnswer('duration','recent')">हाल ही में शुरू हुआ <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('duration','months')">कुछ महीनों से <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('duration','long')">लंबे समय से (1 साल+) <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="career-step3" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div></div>
+    <div class="step-q">क्या इसका असर आपके आत्मविश्वास या नींद पर पड़ रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="careerAnswer('impact','no')">नहीं, सामान्य है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('impact','some')">कुछ हद तक <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="careerAnswer('impact','severe')">हाँ, बहुत ज्यादा <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MONEY FLOW
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-money">
+  <div class="step-card" id="money-step1">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="step-q">धन से जुड़ी चिंता का मुख्य कारण क्या है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="moneyAnswer('nature','debt')">कर्ज़ है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('nature','income')">आय पर्याप्त नहीं है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('nature','loss')">अचानक नुकसान हुआ <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('nature','comparison')">दूसरों से तुलना का दबाव <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="money-step2" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div></div>
+    <div class="step-q">यह स्थिति कब से है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="moneyAnswer('duration','recent')">हाल ही में हुआ <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('duration','months')">कुछ महीनों से <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('duration','long')">लंबे समय से <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="money-step3" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div></div>
+    <div class="step-q">क्या इसका असर आपके परिवार/रिश्तों या रोज़मर्रा के जीवन पर पड़ रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="moneyAnswer('impact','no')">नहीं, संभाल पा रहा/रही हूं <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('impact','some')">कुछ हद तक <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="moneyAnswer('impact','severe')">हाँ, बहुत ज्यादा असर है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MARRIAGE FLOW (includes safety-check, mirrors grahkalesh)
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-marriage">
+  <div class="step-card" id="marriage-step1">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="step-q">विवाह/रिश्ते में मुख्य समस्या क्या है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="marriageAnswer('nature','communication')">बातचीत/समझ की कमी <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="marriageAnswer('nature','trust')">विश्वास की कमी <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="marriageAnswer('nature','family')">परिवार का दबाव <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="marriageAnswer('nature','separation')">अलगाव पर विचार कर रहे हैं <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="marriage-step2" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div></div>
+    <div class="step-q">क्या यह तनाव कभी शारीरिक रूप ले लेता है (मारपीट, धमकी)?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="marriageAnswer('safety','no')">नहीं, सिर्फ बातचीत में तनाव है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="marriageAnswer('safety','yes')">हाँ, ऐसा होता है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="marriage-step3" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div></div>
+    <div class="step-q">क्या आप अभी सुरक्षित महसूस कर रहे हैं?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="marriageAnswer('feel_safe','yes')">हाँ, अभी सुरक्षित हूं <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="marriageAnswer('feel_safe','no')">नहीं, चिंता है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     EDUCATION FLOW
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-education">
+  <div class="step-card" id="education-step1">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="step-q">पढ़ाई में सबसे ज्यादा क्या परेशान कर रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="educationAnswer('nature','exam')">परीक्षा का दबाव <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('nature','comparison')">दूसरों से तुलना <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('nature','failure')">असफलता का डर <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('nature','parental')">माता-पिता का दबाव <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="education-step2" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div></div>
+    <div class="step-q">यह दबाव कब से महसूस हो रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="educationAnswer('duration','recent')">हाल ही में शुरू हुआ <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('duration','months')">कुछ महीनों से <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('duration','long')">लंबे समय से <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="education-step3" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div></div>
+    <div class="step-q">क्या इसका असर आपकी नींद या खाने-पीने पर पड़ रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="educationAnswer('impact','no')">नहीं, सामान्य है <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('impact','some')">कुछ हद तक <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="educationAnswer('impact','severe')">हाँ, बहुत ज्यादा असर है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SOCIETY (समाज का दबाव) FLOW
+═══════════════════════════════════════ -->
+<div class="step-wrap" id="flow-society">
+  <div class="step-card" id="society-step1">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="step-q">समाज का दबाव किस बात को लेकर सबसे ज्यादा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="societyAnswer('nature','marriage_timeline')">विवाह की उम्र/समय <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('nature','career_choice')">करियर के चुनाव पर सवाल <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('nature','appearance')">दिखावट/रूप-रंग को लेकर <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('nature','social_media')">Social media पर तुलना <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="society-step2" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot"></div></div>
+    <div class="step-q">यह दबाव कब से महसूस हो रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="societyAnswer('duration','recent')">हाल ही में <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('duration','months')">कुछ महीनों से <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('duration','long')">लंबे समय से <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+  <div class="step-card" id="society-step3" style="display:none">
+    <div class="step-progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div></div>
+    <div class="step-q">क्या इसका असर आपके आत्म-सम्मान पर पड़ रहा है?</div>
+    <div class="option-list">
+      <button class="option-btn" onclick="societyAnswer('impact','no')">नहीं, संभाल पा रहा/रही हूं <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('impact','some')">कुछ हद तक <span class="option-arrow">→</span></button>
+      <button class="option-btn" onclick="societyAnswer('impact','severe')">हाँ, बहुत ज्यादा असर है <span class="option-arrow">→</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ILLNESS — Direct-to-guidance, NO question flow.
+     Rationale: doctor-first framing makes a 3-question
+     "diagnostic-feeling" flow inappropriate here. Selecting
+     this area routes straight to showIllnessGuidance().
+═══════════════════════════════════════ -->
+<!-- ═══════════════════════════════════════
+     ESCALATION / CRISIS RESULT (shared across all 8 areas)
+═══════════════════════════════════════ -->
+<div class="result-wrap" id="resultCrisis">
+  <div class="crisis-card">
+    <div class="crisis-icon">🤍</div>
+    <div class="crisis-title">आप जो भी महसूस कर रहे हैं, वह मायने रखता है</div>
+    <div class="crisis-body">
+      जो आपने बताया, उसमें किसी experienced counsellor या helpline से बात करना सच में बहुत मदद कर सकता है। यह बिल्कुल सामान्य है — और मदद लेना ताकत की निशानी है, कमज़ोरी नहीं। 🙏
+    </div>
+
+    <div class="helpline-list">
+      <div class="helpline-item">
+        <div>
+          <div class="helpline-name">Tele MANAS (भारत सरकार)</div>
+          <div class="helpline-sub">24x7 • निःशुल्क • हिंदी सहित कई भाषाएं</div>
+        </div>
+        <a href="tel:14416" class="helpline-call"><i class="fas fa-phone"></i> Call</a>
+      </div>
+      <div class="helpline-item">
+        <div>
+          <div class="helpline-name">Vandrevala Foundation</div>
+          <div class="helpline-sub">24x7 • निःशुल्क • Call/WhatsApp</div>
+        </div>
+        <a href="tel:18602662345" class="helpline-call"><i class="fas fa-phone"></i> Call</a>
+      </div>
+      <div class="helpline-item">
+        <div>
+          <div class="helpline-name">iCall (TISS)</div>
+          <div class="helpline-sub">सोम-शनि • 10am-8pm</div>
+        </div>
+        <a href="tel:+919152987821" class="helpline-call"><i class="fas fa-phone"></i> Call</a>
+      </div>
+      <div class="helpline-item">
+        <div>
+          <div class="helpline-name">AASRA</div>
+          <div class="helpline-sub">24x7 • निःशुल्क</div>
+        </div>
+        <a href="tel:+919820466726" class="helpline-call"><i class="fas fa-phone"></i> Call</a>
+      </div>
+    </div>
+
+    <button class="crisis-continue" onclick="continueAfterCrisis()">
+      साथ ही, गीता और ज्योतिष से भी मार्गदर्शन देखें →
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     GENTLE GUIDANCE RESULTS (per area, normal path)
+═══════════════════════════════════════ -->
+<div class="result-wrap" id="resultGuidance">
+  <div id="guidanceContent"><!-- Filled by JS based on area + answers --></div>
+
+  <div class="gentle-disclaimer">
+    <i class="fas fa-info-circle"></i> &nbsp;यह मार्गदर्शन सहायक है, चिकित्सा या मानसिक स्वास्थ्य उपचार का विकल्प नहीं। यदि भावनाएं गहरी या लगातार बनी रहें, तो किसी counsellor या doctor से बात करना भी सहायक हो सकता है।
+  </div>
+
+  <div class="ai-followup">
+    <div class="ai-followup-text">इस विषय पर और विस्तार से बात करनी है? AI आचार्य से सीधे पूछें।</div>
+    <a href="voice-agent.html" class="ai-followup-btn"><i class="fas fa-microphone"></i> AI आचार्य से बात करें</a>
+  </div>
+
+  <div class="restart-link" onclick="restart()">← दूसरा विषय चुनें</div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SANKATHARAN — जीवन सहायक (Life Companion)
+//
+// IMPORTANT FOR ANYONE EXTENDING THIS FILE:
+// The escalation logic in shouldEscalate() is the most
+// important function here. When in doubt about whether an
+// answer pattern should trigger the crisis/helpline screen,
+// err toward showing it — the cost of showing it unnecessarily
+// is low, the cost of NOT showing it when needed is high.
+// Do not remove or weaken these checks to make the flow
+// "feel smoother" — that defeats their purpose.
+// ═══════════════════════════════════════════════════════
+
+let currentArea = null;
+const answers = {};
+
+function selectArea(area) {
+  currentArea = area;
+  document.querySelectorAll('.area-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`[data-area="${area}"]`).classList.add('selected');
+
+  document.getElementById('screenIntro').style.display = 'none';
+
+  const flowMap = {
+    overthinking: 'flow-overthinking',
+    grahkalesh: 'flow-grahkalesh',
+    career: 'flow-career',
+    money: 'flow-money',
+    marriage: 'flow-marriage',
+    education: 'flow-education',
+    society: 'flow-society',
+  };
+
+  if (area === 'illness') {
+    // No question flow — direct to doctor-first guidance, per design decision.
+    showIllnessGuidance();
+  } else if (flowMap[area]) {
+    document.getElementById(flowMap[area]).classList.add('active');
+  } else {
+    showGenericGuidance(area);
+  }
+}
+
+// ── OVERTHINKING FLOW LOGIC ──
+function otAnswer(key, value) {
+  answers[key] = value;
+
+  if (key === 'duration') {
+    document.getElementById('ot-step1').style.display = 'none';
+    document.getElementById('ot-step2').style.display = 'block';
+  } else if (key === 'impact') {
+    document.getElementById('ot-step2').style.display = 'none';
+    document.getElementById('ot-step3').style.display = 'block';
+  } else if (key === 'severity') {
+    document.getElementById('ot-step3').style.display = 'none';
+    document.getElementById('flow-overthinking').classList.remove('active');
+
+    // ESCALATION CHECK — this is the critical branch
+    if (shouldEscalateOverthinking(answers)) {
+      showCrisisScreen();
+    } else {
+      showOverthinkingGuidance(answers);
+    }
+  }
+}
+
+function shouldEscalateOverthinking(a) {
+  // Escalate if: severity indicates frequent hopelessness,
+  // OR (long duration AND severe daily impact) even without
+  // explicit hopelessness — both patterns warrant a gentle nudge
+  // toward real support, not just astrological framing.
+  if (a.severity === 'often') return true;
+  if (a.duration === 'long' && a.impact === 'severe') return true;
+  if (a.severity === 'sometimes' && a.impact === 'severe') return true;
+  return false;
+}
+
+// ── GRAH KALESH FLOW LOGIC ──
+function gkAnswer(key, value) {
+  answers[key] = value;
+
+  if (key === 'cause') {
+    document.getElementById('gk-step1').style.display = 'none';
+    document.getElementById('gk-step2').style.display = 'block';
+  } else if (key === 'safety') {
+    if (value === 'yes') {
+      // Physical safety concern raised — escalate immediately,
+      // do not even ask the third question first.
+      document.getElementById('flow-grahkalesh').classList.remove('active');
+      showCrisisScreen();
+      return;
+    }
+    document.getElementById('gk-step2').style.display = 'none';
+    document.getElementById('gk-step3').style.display = 'block';
+  } else if (key === 'feel_safe') {
+    document.getElementById('gk-step3').style.display = 'none';
+    document.getElementById('flow-grahkalesh').classList.remove('active');
+
+    if (value === 'no') {
+      showCrisisScreen();
+    } else {
+      showGrahKaleshGuidance(answers);
+    }
+  }
+}
+
+// ── CRISIS SCREEN ──
+function showCrisisScreen() {
+  document.getElementById('resultCrisis').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function continueAfterCrisis() {
+  document.getElementById('resultCrisis').classList.remove('active');
+  const guidanceMap = {
+    overthinking: () => showOverthinkingGuidance(answers),
+    grahkalesh: () => showGrahKaleshGuidance(answers),
+    career: () => showCareerGuidance(answers),
+    money: () => showMoneyGuidance(answers),
+    marriage: () => showMarriageGuidance(answers),
+    education: () => showEducationGuidance(answers),
+    society: () => showSocietyGuidance(answers),
+  };
+  if (guidanceMap[currentArea]) guidanceMap[currentArea]();
+}
+
+// ── CAREER FLOW LOGIC ──
+function careerAnswer(key, value) {
+  answers[key] = value;
+  if (key === 'nature') {
+    document.getElementById('career-step1').style.display = 'none';
+    document.getElementById('career-step2').style.display = 'block';
+  } else if (key === 'duration') {
+    document.getElementById('career-step2').style.display = 'none';
+    document.getElementById('career-step3').style.display = 'block';
+  } else if (key === 'impact') {
+    document.getElementById('career-step3').style.display = 'none';
+    document.getElementById('flow-career').classList.remove('active');
+    if (shouldEscalateGeneric(answers)) showCrisisScreen();
+    else showCareerGuidance(answers);
+  }
+}
+
+// ── MONEY FLOW LOGIC ──
+function moneyAnswer(key, value) {
+  answers[key] = value;
+  if (key === 'nature') {
+    document.getElementById('money-step1').style.display = 'none';
+    document.getElementById('money-step2').style.display = 'block';
+  } else if (key === 'duration') {
+    document.getElementById('money-step2').style.display = 'none';
+    document.getElementById('money-step3').style.display = 'block';
+  } else if (key === 'impact') {
+    document.getElementById('money-step3').style.display = 'none';
+    document.getElementById('flow-money').classList.remove('active');
+    if (shouldEscalateGeneric(answers)) showCrisisScreen();
+    else showMoneyGuidance(answers);
+  }
+}
+
+// ── MARRIAGE FLOW LOGIC (includes safety-check, mirrors grahkalesh) ──
+function marriageAnswer(key, value) {
+  answers[key] = value;
+  if (key === 'nature') {
+    document.getElementById('marriage-step1').style.display = 'none';
+    document.getElementById('marriage-step2').style.display = 'block';
+  } else if (key === 'safety') {
+    if (value === 'yes') {
+      document.getElementById('flow-marriage').classList.remove('active');
+      showCrisisScreen();
+      return;
+    }
+    document.getElementById('marriage-step2').style.display = 'none';
+    document.getElementById('marriage-step3').style.display = 'block';
+  } else if (key === 'feel_safe') {
+    document.getElementById('marriage-step3').style.display = 'none';
+    document.getElementById('flow-marriage').classList.remove('active');
+    if (value === 'no') showCrisisScreen();
+    else showMarriageGuidance(answers);
+  }
+}
+
+// ── EDUCATION FLOW LOGIC ──
+function educationAnswer(key, value) {
+  answers[key] = value;
+  if (key === 'nature') {
+    document.getElementById('education-step1').style.display = 'none';
+    document.getElementById('education-step2').style.display = 'block';
+  } else if (key === 'duration') {
+    document.getElementById('education-step2').style.display = 'none';
+    document.getElementById('education-step3').style.display = 'block';
+  } else if (key === 'impact') {
+    document.getElementById('education-step3').style.display = 'none';
+    document.getElementById('flow-education').classList.remove('active');
+    if (shouldEscalateGeneric(answers)) showCrisisScreen();
+    else showEducationGuidance(answers);
+  }
+}
+
+// ── SOCIETY FLOW LOGIC ──
+function societyAnswer(key, value) {
+  answers[key] = value;
+  if (key === 'nature') {
+    document.getElementById('society-step1').style.display = 'none';
+    document.getElementById('society-step2').style.display = 'block';
+  } else if (key === 'duration') {
+    document.getElementById('society-step2').style.display = 'none';
+    document.getElementById('society-step3').style.display = 'block';
+  } else if (key === 'impact') {
+    document.getElementById('society-step3').style.display = 'none';
+    document.getElementById('flow-society').classList.remove('active');
+    if (shouldEscalateGeneric(answers)) showCrisisScreen();
+    else showSocietyGuidance(answers);
+  }
+}
+
+// ── SHARED ESCALATION CHECK for career/money/education/society ──
+// Same principle as shouldEscalateOverthinking(): long duration +
+// severe impact, or any pattern suggesting the distress has gone
+// beyond situational stress, routes to the shared crisis screen.
+// When in doubt, this errs toward escalating, not under-escalating.
+function shouldEscalateGeneric(a) {
+  if (a.duration === 'long' && a.impact === 'severe') return true;
+  if (a.impact === 'severe' && a.duration === 'months') return true;
+  return false;
+}
+
+
+// ── OVERTHINKING — GENTLE GUIDANCE CONTENT ──
+function showOverthinkingGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 2, श्लोक 47</div></div>
+      </div>
+      <div class="gita-verse">
+        "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।"<br/>
+        <span style="font-size:12px;color:#a8762f">— आपका अधिकार केवल कर्म करने पर है, फल पर नहीं।</span>
+      </div>
+      <div class="guide-body">
+        अधिक सोचने का एक बड़ा कारण है — परिणाम को नियंत्रित करने की कोशिश। गीता कहती है: अपना कर्म पूरी ईमानदारी से करें, परिणाम की चिंता छोड़ दें। यह सोच एक दिन में नहीं बदलेगी, पर धीरे-धीरे मन को शांति मिलती है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ — डर का कारण नहीं</div></div>
+      </div>
+      <div class="guide-body">
+        अधिक सोचने और मन की अस्थिरता को अक्सर चंद्रमा और बुध की स्थिति से जोड़ा जाता है। यह कोई "दोष" नहीं — सिर्फ यह दिखाता है कि मन अभी ज्यादा सक्रिय है। सही दिशा मिलने पर यही ऊर्जा एकाग्रता में बदल सकती है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज सुबह 10 मिनट बिना phone के, बस बैठकर सांस पर ध्यान दें। कुछ "करना" नहीं है — सिर्फ बैठना है।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">जो विचार बार-बार आ रहा है, उसे एक कागज़ पर लिख दें। मन से निकालकर कागज़ पर रखने से भार कम होता है।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">चाहें तो शाम को "ॐ शांति" का धीरे-धीरे 11 बार जाप करें — मन को टिकने की एक जगह मिलती है।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── GRAH KALESH — GENTLE GUIDANCE CONTENT ──
+function showGrahKaleshGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 16, श्लोक 3</div></div>
+      </div>
+      <div class="gita-verse">
+        "अक्रोध... दया... अद्रोह..."<br/>
+        <span style="font-size:12px;color:#a8762f">— क्रोध न करना, करुणा रखना, द्वेष न रखना — यही दैवीय गुण हैं।</span>
+      </div>
+      <div class="guide-body">
+        घर के तनाव में अक्सर दोनों पक्ष सही होते हैं अपनी जगह से। गीता सिखाती है कि शांत भाव से सुनना और बिना क्रोध के अपनी बात कहना — रिश्ते को टूटने से बचाता है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ</div></div>
+      </div>
+      <div class="guide-body">
+        परिवार में तनाव अक्सर राहु या मंगल की स्थिति से जोड़ा जाता है — यह सिर्फ इतना दिखाता है कि घर में संवाद/संतुलन पर ध्यान देने का समय है, किसी का "दोष" नहीं है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज किसी एक बात पर, बिना जीतने की कोशिश के, सिर्फ सुनने का प्रयास करें।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">घर में सुबह तुलसी के पास 2 मिनट दीपक जलाकर शांति से बैठें — पूरे घर के माहौल में फर्क महसूस होता है।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── CAREER — GENTLE GUIDANCE CONTENT ──
+function showCareerGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 3, श्लोक 19</div></div>
+      </div>
+      <div class="gita-verse">
+        "तस्मादसक्तः सततं कार्यं कर्म समाचर।"<br/>
+        <span style="font-size:12px;color:#a8762f">— आसक्ति छोड़कर, निरंतर अपना कर्तव्य कर्म करते रहो।</span>
+      </div>
+      <div class="guide-body">
+        करियर में रुकावट महसूस होने पर अक्सर हम नतीजे से खुद को बहुत जोड़ लेते हैं। गीता कहती है — परिणाम से चिपके बिना, अपना काम लगन से करते रहना ही असली प्रगति है। रास्ता धीमा लग सकता है, पर रुका नहीं है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ — डर का कारण नहीं</div></div>
+      </div>
+      <div class="guide-body">
+        करियर में ठहराव को अक्सर शनि की दशा/गोचर से जोड़ा जाता है। शनि धीमा है, पर अन्यायी नहीं — यह समय मेहनत और धैर्य को मजबूत आधार में बदलने का होता है, रुकावट का संकेत नहीं।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज अपने काम की एक छोटी सी उपलब्धि (चाहे कितनी भी छोटी हो) लिख लें — नज़र सिर्फ कमी पर नहीं, प्रगति पर भी डालें।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">किसी एक trusted व्यक्ति से अपनी स्थिति के बारे में खुलकर बात करें — अकेले ढोने से भार बढ़ता है।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── MONEY — GENTLE GUIDANCE CONTENT ──
+function showMoneyGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 2, श्लोक 70</div></div>
+      </div>
+      <div class="gita-verse">
+        "आपूर्यमाणमचलप्रतिष्ठं..."<br/>
+        <span style="font-size:12px;color:#a8762f">— जैसे सागर में नदियां समाती हैं पर सागर शांत रहता है, वैसे ही इच्छाओं के बीच जो शांत रहे, वही सच्ची शांति पाता है।</span>
+      </div>
+      <div class="guide-body">
+        धन की चिंता अक्सर तुलना से बढ़ती है — दूसरों के पास कितना है, यह देखकर। गीता सिखाती है कि अपनी ज़रूरतों और इच्छाओं के बीच फर्क समझना, और जो है उसमें संतोष खोजना ही असली संपन्नता है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ</div></div>
+      </div>
+      <div class="guide-body">
+        धन से जुड़े उतार-चढ़ाव को अक्सर बृहस्पति और दूसरे/ग्यारहवें भाव की स्थिति से जोड़ा जाता है। यह चक्र है, स्थायी स्थिति नहीं — सही समय पर सही प्रयास से संतुलन लौटता है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज अपनी आय-खर्च को एक कागज़ पर साफ-साफ लिख लें — स्पष्टता खुद आधी चिंता कम कर देती है।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">गुरुवार को पीले वस्त्र पहनकर बृहस्पति को जल चढ़ाना एक श्रद्धा-भाव की प्रथा है — यह मानसिक संतुलन में सहायक मानी जाती है, धन-वृद्धि की गारंटी नहीं।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── MARRIAGE — GENTLE GUIDANCE CONTENT ──
+function showMarriageGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 12, श्लोक 13-14</div></div>
+      </div>
+      <div class="gita-verse">
+        "अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च..."<br/>
+        <span style="font-size:12px;color:#a8762f">— बिना द्वेष के, मित्रता और करुणा के भाव से रहना — यही सच्चे रिश्ते की नींव है।</span>
+      </div>
+      <div class="guide-body">
+        रिश्ते में तनाव होने पर अक्सर हम "जीतने" की कोशिश में लग जाते हैं। गीता सिखाती है कि करुणा और समझ के साथ रहना रिश्ते को मज़बूत बनाता है — सही-गलत साबित करना नहीं।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ</div></div>
+      </div>
+      <div class="guide-body">
+        विवाह में तनाव को अक्सर सप्तम भाव या शुक्र की स्थिति से जोड़ा जाता है — यह सिर्फ इतना बताता है कि संवाद और समझ पर ध्यान देने का समय है, रिश्ता खराब होने का संकेत नहीं।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज बिना मोबाइल के, सिर्फ 15 मिनट अपने साथी के साथ बैठकर बात करें — बिना सलाह देने या सही ठहराने की कोशिश के, सिर्फ सुनें।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">यदि बात मुश्किल लगे, तो किसी अनुभवी विवाह counsellor से साथ में बात करना भी एक सम्मानजनक विकल्प है — यह रिश्ते की कमज़ोरी नहीं, बल्कि उसे बचाने की कोशिश है।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── EDUCATION — GENTLE GUIDANCE CONTENT ──
+function showEducationGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 6, श्लोक 5-6</div></div>
+      </div>
+      <div class="gita-verse">
+        "उद्धरेदात्मनात्मानं..."<br/>
+        <span style="font-size:12px;color:#a8762f">— अपने आप को स्वयं ऊँचा उठाओ, अपने आप को नीचा मत समझो — मन ही मित्र है और मन ही शत्रु है।</span>
+      </div>
+      <div class="guide-body">
+        परीक्षा और तुलना के दबाव में हम अक्सर अपने ही सबसे बड़े आलोचक बन जाते हैं। गीता कहती है — मन को मित्र बनाना सीखें, खुद के खिलाफ हथियार नहीं। नतीजा एक पल है, आप उससे कहीं ज्यादा हैं।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ</div></div>
+      </div>
+      <div class="guide-body">
+        पढ़ाई में एकाग्रता की कमी को अक्सर बुध की स्थिति से जोड़ा जाता है। यह सिर्फ बताता है कि मन को टिकने के लिए एक दिनचर्या और शांत माहौल की ज़रूरत है — क्षमता की कमी नहीं।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज पढ़ाई को 25 मिनट के छोटे हिस्सों में बांटें, बीच में 5 मिनट का ब्रेक लें — लगातार दबाव से ज्यादा यह तरीका असरदार होता है।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">अपने नतीजों की तुलना दूसरों से नहीं, बल्कि अपने पिछले प्रयास से करें — यही सच्ची प्रगति है।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── SOCIETY (समाज का दबाव) — GENTLE GUIDANCE CONTENT ──
+function showSocietyGuidance(a) {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का ज्ञान</div><div class="guide-sub">अध्याय 2, श्लोक 56</div></div>
+      </div>
+      <div class="gita-verse">
+        "दुःखेष्वनुद्विग्नमनाः सुखेषु विगतस्पृहः..."<br/>
+        <span style="font-size:12px;color:#a8762f">— जो दुख में विचलित नहीं होता और सुख में अति-आसक्त नहीं होता, वही स्थिर बुद्धि वाला है।</span>
+      </div>
+      <div class="guide-body">
+        समाज की राय हमेशा बदलती रहती है — आज जो सही लगता है, कल कुछ और कहा जाएगा। गीता सिखाती है कि अपने भीतर की स्थिरता खोजें, बाहरी राय में नहीं — यही असली आत्म-सम्मान है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon astro">🪐</div>
+        <div><div class="guide-title">ज्योतिषीय समझ</div><div class="guide-sub">सामान्य संदर्भ</div></div>
+      </div>
+      <div class="guide-body">
+        समाज/दूसरों की राय का दबाव अक्सर चंद्रमा और लग्न की संवेदनशीलता से जोड़ा जाता है। यह संवेदनशीलता एक कमज़ोरी नहीं — सही दिशा में यही गुण गहरी समझ और करुणा में बदल जाता है।
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">आज के लिए एक छोटा बदलाव</div><div class="guide-sub">व्यावहारिक • करने योग्य</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">आज एक दिन के लिए social media पर तुलना करने वाली scrolling से दूरी बनाएं — फर्क खुद महसूस होगा।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">अपनी तीन ऐसी बातें लिखें जिन पर आपको खुद पर गर्व है — किसी और की मंज़ूरी की ज़रूरत नहीं।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── ILLNESS — direct-to-guidance, doctor-first framing.
+// No astrological "remedy" for the illness itself — only
+// supportive framing for facing it with strength. This is
+// intentionally simpler/shorter than other areas.
+function showIllnessGuidance() {
+  const html = `
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">🩺</div>
+        <div><div class="guide-title">स्वास्थ्य के विषय में</div></div>
+      </div>
+      <div class="guide-body">
+        स्वास्थ्य से जुड़े मामलों में डॉक्टर की सलाह सबसे ज़रूरी है। ज्योतिष या कोई भी आध्यात्मिक अभ्यास इलाज का विकल्प नहीं है — यह सिर्फ इसके साथ, मानसिक शांति और हिम्मत बनाए रखने में सहायक भूमिका निभा सकता है।
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon gita">🕉️</div>
+        <div><div class="guide-title">भगवद गीता का संबल</div><div class="guide-sub">अध्याय 2, श्लोक 14</div></div>
+      </div>
+      <div class="gita-verse">
+        "आगमापायिनोऽनित्याः..."<br/>
+        <span style="font-size:12px;color:#a8762f">— सुख-दुख आते-जाते रहते हैं, जैसे मौसम बदलता है — इन्हें सहनशीलता से स्वीकार करें।</span>
+      </div>
+      <div class="guide-body">
+        बीमारी के समय धैर्य और सही चिकित्सा उपचार दोनों ज़रूरी हैं। गीता का यह ज्ञान इलाज की जगह नहीं लेता — यह सिर्फ कठिन समय में मन को संबल देने के लिए है।
+      </div>
+    </div>
+    <div class="guide-card">
+      <div class="guide-head">
+        <div class="guide-icon action">✅</div>
+        <div><div class="guide-title">साथ में किया जा सकता है</div><div class="guide-sub">डॉक्टर की सलाह के अतिरिक्त, उसके विकल्प में नहीं</div></div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">डॉक्टर के बताए इलाज का पूरी तरह पालन करें — यह सबसे पहली प्राथमिकता है।</div>
+      </div>
+      <div class="action-item"><div class="action-check">✓</div>
+        <div class="guide-body">चाहें तो दिन में कुछ मिनट शांत बैठकर गहरी सांस लें — यह तनाव कम करने में सहायक मानी जाती है।</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('guidanceContent').innerHTML = html;
+  document.getElementById('resultGuidance').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+// ── RESTART ──
+function restart() {
+  document.getElementById('resultGuidance').classList.remove('active');
+  document.getElementById('resultCrisis').classList.remove('active');
+  document.querySelectorAll('.step-wrap').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.step-card').forEach(s => s.style.display = 'none');
+
+  // Reset every area's first step back to visible for next attempt
+  const firstSteps = [
+    'ot-step1', 'gk-step1', 'career-step1', 'money-step1',
+    'marriage-step1', 'education-step1', 'society-step1'
+  ];
+  firstSteps.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'block';
+  });
+
+  document.querySelectorAll('.area-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('screenIntro').style.display = 'block';
+  currentArea = null;
+  for (const key in answers) delete answers[key];
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

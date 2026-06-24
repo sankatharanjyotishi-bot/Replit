@@ -1136,6 +1136,12 @@ export default function Home() {
                 <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#C2410C" }}>{item.label}</p>
               </div>
             ))}
+            <div onClick={() => { window.location.href = `${import.meta.env.BASE_URL}jeevan-sahayak.html`; }}
+              className="w-28 flex-shrink-0 bg-white rounded-2xl p-3 cursor-pointer border border-orange-50 hover:-translate-y-1 transition-transform text-center"
+              style={{ boxShadow: "0 2px 12px rgba(249,115,22,0.08)" }}>
+              <div className="text-2xl mb-2">🕉️</div>
+              <p className="hindi-body text-[11px] font-bold leading-tight" style={{ color: "#C2410C" }}>जीवन सहायक</p>
+            </div>
           </div>
         </section>
 
