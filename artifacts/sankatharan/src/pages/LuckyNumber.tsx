@@ -127,14 +127,14 @@ export default function LuckyNumber() {
         <button onClick={() => navigate("/")} style={{ background:"rgba(251,191,36,0.12)", border:"none", borderRadius:10, padding:"6px 12px", color:"#fbbf24", fontSize:16, cursor:"pointer" }}>←</button>
         <div>
           <div className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#fbbf24" }}>🔢 Daily Lucky Number</div>
-          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>आज का भाग्यांक — Share करें WhatsApp Status पर</div>
+          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>{tx("आज का भाग्यांक — Share करें WhatsApp Status पर", "Today's Lucky Number — Share on WhatsApp Status")}</div>
         </div>
       </div>
 
       <div style={{ padding:20 }}>
         {/* Input */}
         <div style={{ background:"rgba(251,191,36,0.08)", borderRadius:16, padding:20, marginBottom:16, border:"1px solid rgba(251,191,36,0.2)" }}>
-          <div className="hindi-body" style={{ fontSize:13, color:"#fbbf24", marginBottom:8, fontWeight:600 }}>अपनी जन्म तिथि दर्ज करें</div>
+          <div className="hindi-body" style={{ fontSize:13, color:"#fbbf24", marginBottom:8, fontWeight:600 }}>{tx("अपनी जन्म तिथि दर्ज करें", "Enter your date of birth")}</div>
           <input
             type="date" value={dob} onChange={e => setDob(e.target.value)}
             max={new Date().toISOString().slice(0,10)}
@@ -144,7 +144,7 @@ export default function LuckyNumber() {
             onClick={generate} disabled={!dob}
             style={{ width:"100%", marginTop:12, padding:"13px", border:"none", borderRadius:12, background: dob ? "linear-gradient(135deg,#b45309,#fbbf24)" : "rgba(251,191,36,0.15)", color: dob ? "#1c1917" : "#6b5a2a", fontWeight:800, fontSize:15, cursor: dob ? "pointer":"not-allowed", fontFamily:"'Noto Serif Devanagari', serif" }}
           >
-            {result ? "🔄 नया भाग्यांक देखें" : "🔢 मेरा भाग्यांक देखें"}
+            {result ? tx("🔄 नया भाग्यांक देखें", "🔄 See New Lucky Number") : tx("🔢 मेरा भाग्यांक देखें", "🔢 See My Lucky Number")}
           </button>
         </div>
 
@@ -158,10 +158,10 @@ export default function LuckyNumber() {
             {/* Quick info cards */}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:16 }}>
               {[
-                { label:"🎨 शुभ रंग", value: meta!.colorName },
-                { label:"💎 शुभ रत्न", value: meta!.stone },
-                { label:"🧭 शुभ दिशा", value: meta!.direction },
-                { label:"🙏 अधिदेव",   value: meta!.deity },
+                { label: `🎨 ${tx("शुभ रंग", "Lucky Colour")}`, value: meta!.colorName },
+                { label: `💎 ${tx("शुभ रत्न", "Lucky Gem")}`,   value: meta!.stone },
+                { label: `🧭 ${tx("शुभ दिशा", "Lucky Direction")}`, value: meta!.direction },
+                { label: `🙏 ${tx("अधिदेव", "Deity")}`,          value: meta!.deity },
               ].map(b => (
                 <div key={b.label} style={{ background:"rgba(251,191,36,0.08)", borderRadius:12, padding:"12px 14px", border:"1px solid rgba(251,191,36,0.18)" }}>
                   <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)", marginBottom:3 }}>{b.label}</div>
@@ -176,7 +176,7 @@ export default function LuckyNumber() {
                 onClick={handleShare} disabled={sharing}
                 style={{ flex:1, padding:"13px", border:"none", borderRadius:12, background:"linear-gradient(135deg,#b91c1c,#ea580c)", color:"#fff", fontWeight:800, fontSize:14, cursor:"pointer", fontFamily:"'Noto Sans Devanagari', serif" }}
               >
-                {sharing ? "⏳ Share हो रहा है..." : "📤 Card Share / Download"}
+                {sharing ? tx("⏳ Share हो रहा है...", "⏳ Sharing…") : tx("📤 Card Share / Download", "📤 Card Share / Download")}
               </button>
               <a
                 href={whatsappShareUrl(waText)} target="_blank" rel="noreferrer"
@@ -191,10 +191,10 @@ export default function LuckyNumber() {
         {/* How it works */}
         {!result && (
           <div style={{ marginTop:12, padding:16, background:"rgba(251,191,36,0.05)", borderRadius:12, border:"1px solid rgba(251,191,36,0.12)" }}>
-            <div className="hindi-title" style={{ fontSize:13, color:"#fbbf24", marginBottom:8 }}>🌟 कैसे काम करता है?</div>
+            <div className="hindi-title" style={{ fontSize:13, color:"#fbbf24", marginBottom:8 }}>🌟 {tx("कैसे काम करता है?", "How does it work?")}</div>
             <div className="hindi-body" style={{ fontSize:12, color:"rgba(251,191,36,0.7)", lineHeight:1.7 }}>
-              आपका जन्मांक (Life Path Number) और आज की तिथि को मिलाकर AI आपका दैनिक भाग्यांक निकालता है।
-              इसे WhatsApp Status और Instagram Story पर Share करें! 🙏
+              {tx("आपका जन्मांक (Life Path Number) और आज की तिथि को मिलाकर AI आपका दैनिक भाग्यांक निकालता है। इसे WhatsApp Status और Instagram Story पर Share करें! 🙏",
+                 "AI combines your Life Path Number with today's date to calculate your daily lucky number. Share it on WhatsApp Status and Instagram Story! 🙏")}
             </div>
           </div>
         )}
@@ -203,7 +203,7 @@ export default function LuckyNumber() {
           <SharePreviewModal
             imageUrl={sharePreviewUrl}
             blob={sharePreviewBlob}
-            cardTitle="आज का भाग्यांक"
+            cardTitle={tx("आज का भाग्यांक", "Today's Lucky Number")}
             fileName="lucky-number-sankatharan.png"
             aspectRatio="9 / 16"
             onClose={() => {

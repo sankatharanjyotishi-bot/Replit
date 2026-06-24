@@ -135,14 +135,14 @@ export default function Prediction2026() {
         <button onClick={() => navigate("/")} style={{ background:"rgba(251,191,36,0.12)", border:"none", borderRadius:10, padding:"6px 12px", color:"#fbbf24", fontSize:16, cursor:"pointer" }}>←</button>
         <div>
           <div className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#fbbf24" }}>🔮 2026 Prediction Poster</div>
-          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>Instagram Story बनाएं — Sankatharan watermark के साथ</div>
+          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>{tx("Instagram Story बनाएं — Sankatharan watermark के साथ", "Create Instagram Story — with Sankatharan watermark")}</div>
         </div>
       </div>
 
       <div style={{ padding:20 }}>
         {/* Rashi selector */}
         <div style={{ background:"rgba(251,191,36,0.08)", borderRadius:16, padding:20, marginBottom:16, border:"1px solid rgba(251,191,36,0.2)" }}>
-          <div className="hindi-body" style={{ fontSize:13, color:"#fbbf24", marginBottom:10, fontWeight:600 }}>अपनी राशि चुनें</div>
+          <div className="hindi-body" style={{ fontSize:13, color:"#fbbf24", marginBottom:10, fontWeight:600 }}>{tx("अपनी राशि चुनें", "Choose Your Zodiac Sign")}</div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8 }}>
             {RASHIS.map(r => (
               <button key={r.id} onClick={() => { setSelectedRashi(r.id); setShown(false); }}
@@ -156,7 +156,7 @@ export default function Prediction2026() {
             onClick={generate} disabled={!selectedRashi}
             style={{ width:"100%", marginTop:14, padding:"13px", border:"none", borderRadius:12, background: selectedRashi ? "linear-gradient(135deg,#b45309,#fbbf24)" : "rgba(251,191,36,0.15)", color: selectedRashi ? "#1c1917" : "#6b5a2a", fontWeight:800, fontSize:15, cursor: selectedRashi ? "pointer":"not-allowed", fontFamily:"'Noto Serif Devanagari', serif" }}
           >
-            {shown ? "🔄 नया Poster बनाएं" : "🔮 2026 Prediction Poster बनाएं"}
+            {shown ? tx("🔄 नया Poster बनाएं", "🔄 Create New Poster") : tx("🔮 2026 Prediction Poster बनाएं", "🔮 Create 2026 Prediction Poster")}
           </button>
         </div>
 
@@ -174,16 +174,16 @@ export default function Prediction2026() {
               <div className="hindi-body" style={{ fontSize:13, color:"rgba(254,243,199,0.9)", lineHeight:1.7, marginBottom:10 }}>{pred.summary}</div>
               <div style={{ display:"flex", gap:16, marginTop:8 }}>
                 <div style={{ flex:1, padding:"8px 10px", background:"rgba(251,191,36,0.1)", borderRadius:10, border:"1px solid rgba(251,191,36,0.2)" }}>
-                  <div className="hindi-body" style={{ fontSize:10, color:"#fbbf24", marginBottom:3 }}>💼 करियर</div>
+                  <div className="hindi-body" style={{ fontSize:10, color:"#fbbf24", marginBottom:3 }}>💼 {tx("करियर", "Career")}</div>
                   <div className="hindi-body" style={{ fontSize:11, color:"rgba(254,243,199,0.8)", lineHeight:1.5 }}>{pred.career.slice(0,60)}…</div>
                 </div>
                 <div style={{ flex:1, padding:"8px 10px", background:"rgba(251,191,36,0.1)", borderRadius:10, border:"1px solid rgba(251,191,36,0.2)" }}>
-                  <div className="hindi-body" style={{ fontSize:10, color:"#fbbf24", marginBottom:3 }}>💕 प्रेम</div>
+                  <div className="hindi-body" style={{ fontSize:10, color:"#fbbf24", marginBottom:3 }}>💕 {tx("प्रेम", "Love")}</div>
                   <div className="hindi-body" style={{ fontSize:11, color:"rgba(254,243,199,0.8)", lineHeight:1.5 }}>{pred.love.slice(0,60)}…</div>
                 </div>
               </div>
               <div className="hindi-body" style={{ fontSize:11, color:"#fbbf24", marginTop:10, textAlign:"center" }}>
-                🍀 भाग्यांक: {pred.lucky.num} &nbsp;·&nbsp; रंग: {pred.lucky.color} &nbsp;·&nbsp; माह: {pred.lucky.month}
+                🍀 {tx("भाग्यांक","Lucky No.")}: {pred.lucky.num} &nbsp;·&nbsp; {tx("रंग","Colour")}: {pred.lucky.color} &nbsp;·&nbsp; {tx("माह","Month")}: {pred.lucky.month}
               </div>
             </div>
 
@@ -194,7 +194,7 @@ export default function Prediction2026() {
 
             <div style={{ display:"flex", gap:10 }}>
               <button onClick={handleShare} disabled={sharing} style={{ flex:1, padding:"13px", border:"none", borderRadius:12, background:"linear-gradient(135deg,#b45309,#fbbf24)", color:"#1c1917", fontWeight:800, fontSize:14, cursor:"pointer" }}>
-                {sharing ? "⏳" : "📤"} Instagram / Download
+                {sharing ? "⏳" : "📤"} {tx("Instagram / Download", "Instagram / Download")}
               </button>
               <a href={whatsappShareUrl(waText)} target="_blank" rel="noreferrer"
                 style={{ display:"flex", alignItems:"center", padding:"13px 18px", borderRadius:12, background:"#25d366", color:"#fff", fontWeight:800, fontSize:13, textDecoration:"none" }}>
@@ -202,7 +202,7 @@ export default function Prediction2026() {
               </a>
             </div>
             <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.5)", textAlign:"center", marginTop:10 }}>
-              📸 Image में Sankatharan का watermark है — हर share = brand impression!
+              📸 {tx("Image में Sankatharan का watermark है — हर share = brand impression!", "Image includes Sankatharan watermark — every share = brand impression!")}
             </div>
           </>
         )}
@@ -211,7 +211,7 @@ export default function Prediction2026() {
           <SharePreviewModal
             imageUrl={sharePreviewUrl}
             blob={sharePreviewBlob}
-            cardTitle="राशिफल 2026"
+            cardTitle={tx("राशिफल 2026", "Horoscope 2026")}
             fileName="prediction-2026-sankatharan.png"
             aspectRatio="9 / 16"
             onClose={() => {

@@ -142,13 +142,13 @@ export default function BirthPersonality() {
         <button onClick={() => navigate("/")} style={{ background:"rgba(251,191,36,0.12)", border:"none", borderRadius:10, padding:"6px 12px", color:"#fbbf24", fontSize:16, cursor:"pointer" }}>←</button>
         <div>
           <div className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#fbbf24" }}>🧿 Birth Personality Card</div>
-          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>आपकी जन्म तारीख आपके बारे में क्या कहती है</div>
+          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>{tx("आपकी जन्म तारीख आपके बारे में क्या कहती है", "What your birth date says about you")}</div>
         </div>
       </div>
 
       <div style={{ padding:20 }}>
         <div style={{ background:"rgba(251,191,36,0.08)", borderRadius:16, padding:20, marginBottom:16, border:"1px solid rgba(251,191,36,0.2)" }}>
-          <div className="hindi-body" style={{ fontSize:13, color:"#fbbf24", marginBottom:8, fontWeight:600 }}>अपनी जन्म तिथि दर्ज करें</div>
+          <div className="hindi-body" style={{ fontSize:13, color:"#fbbf24", marginBottom:8, fontWeight:600 }}>{tx("अपनी जन्म तिथि दर्ज करें", "Enter your date of birth")}</div>
           <input
             type="date" value={dob} onChange={e => setDob(e.target.value)}
             max={new Date().toISOString().slice(0,10)}
@@ -158,7 +158,7 @@ export default function BirthPersonality() {
             onClick={generate} disabled={!dob}
             style={{ width:"100%", marginTop:12, padding:"13px", border:"none", borderRadius:12, background: dob ? "linear-gradient(135deg,#4338ca,#7c3aed)" : "rgba(251,191,36,0.15)", color: dob ? "#fff" : "#6b5a2a", fontWeight:800, fontSize:15, cursor: dob ? "pointer":"not-allowed", fontFamily:"'Noto Serif Devanagari', serif" }}
           >
-            {lp !== null ? "🔄 फिर से देखें" : "🧿 मेरा व्यक्तित्व जानें"}
+            {lp !== null ? tx("🔄 फिर से देखें", "🔄 View Again") : tx("🧿 मेरा व्यक्तित्व जानें", "🧿 Know My Personality")}
           </button>
         </div>
 
@@ -169,7 +169,7 @@ export default function BirthPersonality() {
               <div style={{ fontSize:44, marginBottom:6 }}>{p.symbol}</div>
               <div className="hindi-title" style={{ fontSize:28, color:"#fbbf24", fontWeight:900 }}>{lp}</div>
               <div className="hindi-title" style={{ fontSize:18, color:"#fef3c7", fontWeight:800, marginTop:4 }}>{p.title}</div>
-              <div className="hindi-body" style={{ fontSize:12, color:"rgba(255,255,255,0.55)", marginTop:4 }}>शासक ग्रह: {p.planet}</div>
+              <div className="hindi-body" style={{ fontSize:12, color:"rgba(255,255,255,0.55)", marginTop:4 }}>{tx("शासक ग्रह:", "Ruling Planet:")} {p.planet}</div>
             </div>
 
             {/* Traits */}
@@ -212,7 +212,7 @@ export default function BirthPersonality() {
           <SharePreviewModal
             imageUrl={sharePreviewUrl}
             blob={sharePreviewBlob}
-            cardTitle="जन्म व्यक्तित्व"
+            cardTitle={tx("जन्म व्यक्तित्व", "Birth Personality")}
             fileName="birth-personality-sankatharan.png"
             aspectRatio="9 / 16"
             onClose={() => {

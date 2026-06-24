@@ -244,6 +244,7 @@ export default function AiAcharyaVoice() {
     "/ai-acharya-voice"
   );
   const [, navigate]  = useLocation();
+  const { tx }        = useLang();
   const { token }     = useAuth();
 
   // ── shared mode ────────────────────────────────────────────────────────────
@@ -454,13 +455,13 @@ export default function AiAcharyaVoice() {
       <div style={{ fontSize:72, marginBottom:16, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
       <h2 className="hindi-title" style={{ color:"#fbbf24", fontSize:22, textAlign:"center", marginBottom:8 }}>AI आचार्य</h2>
       <p className="hindi-body" style={{ color:"#fca5a5", textAlign:"center", marginBottom:24, fontSize:14, lineHeight:1.8 }}>
-        वॉइस परामर्श के लिए<br/>पहले लॉगिन करें
+        {tx("वॉइस परामर्श के लिए पहले लॉगिन करें", "Please log in for voice consultation")}
       </p>
       <button onClick={() => navigate("/login")} style={{ background:"#fbbf24", color:"#7f1d1d", border:"none", borderRadius:14, padding:"13px 40px", fontWeight:700, fontSize:15, cursor:"pointer", fontFamily:"'Noto Serif Devanagari',serif" }}>
-        लॉगिन करें
+        {tx("लॉगिन करें", "Log In")}
       </button>
       <button onClick={() => setMode("home")} style={{ background:"transparent", color:"#9ca3af", border:"none", marginTop:16, cursor:"pointer", fontSize:13 }}>
-        ← वापस जाएं
+        {tx("← वापस जाएं", "← Go Back")}
       </button>
     </div>
   );
@@ -476,14 +477,14 @@ export default function AiAcharyaVoice() {
           <span style={{ fontSize:34, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</span>
           <div>
             <h1 className="hindi-title" style={{ color:"#fbbf24", fontSize:19, fontWeight:700, margin:0 }}>नित्यकर्म पूजा-प्रकाश</h1>
-            <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>AI आचार्य — वॉइस गाइड</p>
+            <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>{tx("AI आचार्य — वॉइस गाइड", "AI Acharya — Voice Guide")}</p>
           </div>
         </div>
       </div>
 
       <div style={{ flex:1, overflowY:"auto", padding:"14px 12px 24px" }}>
         <p className="hindi-body" style={{ color:"#a78bfa", fontSize:12, marginBottom:12, textAlign:"center" }}>
-          पूजा चुनें — AI आचार्य मंत्र बोलेंगे 🙏
+          {tx("पूजा चुनें — AI आचार्य मंत्र बोलेंगे 🙏", "Choose a puja — AI Acharya will chant the mantras 🙏")}
         </p>
 
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:10 }}>
@@ -503,8 +504,8 @@ export default function AiAcharyaVoice() {
             <div style={{ width:44, height:44, borderRadius:"50%", background:"linear-gradient(135deg,#5b21b6,#7c3aed)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:20, boxShadow:"0 4px 12px rgba(0,0,0,0.35)" }}>
               🤖
             </div>
-            <span className="hindi-title" style={{ color:"#c4b5fd", fontSize:10, fontWeight:700, lineHeight:1.3, textAlign:"center" }}>AI परामर्श</span>
-            <span style={{ color:"#6b7280", fontSize:9 }}>वॉइस चैट</span>
+            <span className="hindi-title" style={{ color:"#c4b5fd", fontSize:10, fontWeight:700, lineHeight:1.3, textAlign:"center" }}>{tx("AI परामर्श", "AI Consultation")}</span>
+            <span style={{ color:"#6b7280", fontSize:9 }}>{tx("वॉइस चैट", "Voice Chat")}</span>
           </button>
         </div>
       </div>
@@ -537,10 +538,10 @@ export default function AiAcharyaVoice() {
           {isDone ? (
             <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", minHeight:"60dvh", gap:16 }}>
               <div style={{ fontSize:64 }}>🙏</div>
-              <h3 className="hindi-title" style={{ color:"#fbbf24", fontSize:20, textAlign:"center", margin:0 }}>पूजा संपन्न</h3>
-              <p className="hindi-body" style={{ color:"#a78bfa", textAlign:"center", fontSize:14, margin:0 }}>{puja.name} पूर्ण हुई।<br/>हरि ॐ तत्सत्।</p>
+              <h3 className="hindi-title" style={{ color:"#fbbf24", fontSize:20, textAlign:"center", margin:0 }}>{tx("पूजा संपन्न", "Puja Complete")}</h3>
+              <p className="hindi-body" style={{ color:"#a78bfa", textAlign:"center", fontSize:14, margin:0 }}>{puja.name} {tx("पूर्ण हुई।", "completed.")}<br/>हरि ॐ तत्सत्।</p>
               <button onClick={exitPuja} style={{ background:puja.gradient, border:"none", borderRadius:14, padding:"12px 28px", color:"#fff", fontWeight:700, fontSize:14, cursor:"pointer", marginTop:8 }}>
-                मुख्य मेनू
+                {tx("मुख्य मेनू", "Main Menu")}
               </button>
             </div>
           ) : (
@@ -557,12 +558,12 @@ export default function AiAcharyaVoice() {
         {!isDone && (
           <div style={{ padding:"10px 16px 24px", flexShrink:0, background:"rgba(0,0,0,0.4)", backdropFilter:"blur(12px)", borderTop:"1px solid rgba(255,255,255,0.06)" }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:10, marginBottom:12 }}>
-              <span style={{ color:"#6b7280", fontSize:11 }}>स्वतः आगे बढ़ें</span>
+              <span style={{ color:"#6b7280", fontSize:11 }}>{tx("स्वतः आगे बढ़ें", "Auto-advance")}</span>
               <div onClick={toggleAutoAdv} style={{ width:40, height:22, borderRadius:11, background:autoAdv?"#7c3aed":"rgba(255,255,255,0.1)", cursor:"pointer", position:"relative", transition:"background 0.2s", flexShrink:0 }}>
                 <div style={{ width:16, height:16, borderRadius:"50%", background:"#fff", position:"absolute", top:3, left:autoAdv?21:3, transition:"left 0.2s" }} />
               </div>
               <span style={{ color:isPlaying?"#34d399":"#6b7280", fontSize:11 }}>
-                {isPlaying ? "🔊 बोल रहा है" : "⏸ रुका है"}
+                {isPlaying ? tx("🔊 बोल रहा है", "🔊 Speaking") : tx("⏸ रुका है", "⏸ Paused")}
               </span>
             </div>
 
@@ -597,12 +598,12 @@ export default function AiAcharyaVoice() {
     : chatStatus === "speaking"
     ? "0 0 0 12px rgba(180,83,9,0.2),0 6px 28px rgba(180,83,9,0.4)"
     : "0 0 0 10px rgba(124,58,237,0.18),0 6px 28px rgba(124,58,237,0.45)";
-  const statusText = chatStatus === "listening"  ? "🎙️ सुन रहा हूँ…"
-                   : chatStatus === "processing" ? "🤔 विचार कर रहा हूँ…"
-                   : chatStatus === "checking"   ? "🔍 तथ्य-जाँच हो रही है…"
-                   : chatStatus === "speaking"   ? "🔊 बोल रहा हूँ…"
-                   : chatStatus === "error"      ? "❌ Chrome में खोलें"
-                   : "माइक दबाएँ और बोलें";
+  const statusText = chatStatus === "listening"  ? tx("🎙️ सुन रहा हूँ…", "🎙️ Listening…")
+                   : chatStatus === "processing" ? tx("🤔 विचार कर रहा हूँ…", "🤔 Thinking…")
+                   : chatStatus === "checking"   ? tx("🔍 तथ्य-जाँच हो रही है…", "🔍 Fact-checking…")
+                   : chatStatus === "speaking"   ? tx("🔊 बोल रहा हूँ…", "🔊 Speaking…")
+                   : chatStatus === "error"      ? tx("❌ Chrome में खोलें", "❌ Open in Chrome")
+                   : tx("माइक दबाएँ और बोलें", "Press mic and speak");
 
   return (
     <div style={{ maxWidth:480, margin:"0 auto", height:"100dvh", background:"linear-gradient(180deg,#1e0a3c 0%,#4c0519 55%,#1c1917 100%)", display:"flex", flexDirection:"column" }}>
@@ -613,7 +614,7 @@ export default function AiAcharyaVoice() {
         </button>
         <div style={{ flex:1 }}>
           <h1 className="hindi-title" style={{ color:"#fbbf24", fontSize:17, fontWeight:700, margin:0 }}>AI आचार्य</h1>
-          <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>वॉइस ज्योतिष परामर्श • कुंडली-सचेत</p>
+          <p style={{ color:"#c084fc", fontSize:11, margin:0 }}>{tx("वॉइस ज्योतिष परामर्श • कुंडली-सचेत", "Voice Astrology Consultation • Kundli-aware")}</p>
         </div>
         {chatMsgs.length > 0 && (
           <button onClick={() => { window.speechSynthesis.cancel(); setChatMsgs([]); convIdRef.current = null; setCS("idle"); }}
@@ -628,7 +629,7 @@ export default function AiAcharyaVoice() {
           <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:16, paddingTop:24 }}>
             <div style={{ fontSize:64, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
             <p className="hindi-body" style={{ color:"#e9d5ff", fontSize:14, textAlign:"center", lineHeight:1.85, margin:0 }}>
-              नमस्ते! ज्योतिष, पूजा, मंत्र,<br/>उपाय — कुछ भी पूछें।
+              {tx("नमस्ते! ज्योतिष, पूजा, मंत्र, उपाय — कुछ भी पूछें।", "Namaste! Ask anything — astrology, puja, mantras, remedies.")}
             </p>
             {["आज का मेरा राशिफल","कौन सा उपाय करूँ?","शुभ मुहूर्त बताइए"].map(q => (
               <button key={q} onClick={() => sendText(q)}
@@ -653,7 +654,7 @@ export default function AiAcharyaVoice() {
             <div style={{ width:28, height:28, borderRadius:"50%", background:"linear-gradient(135deg,#7c3aed,#b91c1c)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13 }}>🕉</div>
             <div style={{ background:"rgba(255,255,255,0.07)", border:"1px solid rgba(124,58,237,0.28)", borderRadius:"18px 18px 18px 4px", padding:"12px 16px", display:"flex", gap:5, alignItems:"center" }}>
               {chatStatus === "checking"
-                ? <span style={{ color:"#a78bfa", fontSize:12 }}>🔍 तथ्य-जाँच…</span>
+                ? <span style={{ color:"#a78bfa", fontSize:12 }}>{tx("🔍 तथ्य-जाँच…", "🔍 Fact-checking…")}</span>
                 : [0,1,2].map(i => <div key={i} style={{ width:6, height:6, borderRadius:"50%", background:"#c4b5fd", animation:`typingBounce 1.2s ease-in-out ${i*0.2}s infinite` }} />)
               }
             </div>

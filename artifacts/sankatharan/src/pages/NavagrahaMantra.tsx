@@ -6,13 +6,13 @@ import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
 
-const NAV = [
-  { label: "होम",    icon: "🏠", href: "/" },
-  { label: "AI",     icon: "🤖", href: "/ai-acharya" },
-  { label: "कुंडली", icon: "♈", href: "/free-kundli" },
-  { label: "पंचांग", icon: "📅", href: "/panchang" },
-  { label: "उपाय",   icon: "🧿", href: "/upay" },
-  { label: "प्रोफाइल",icon: "👤", href: "/profile" },
+const NAV_BASE = [
+  { icon: "🏠", href: "/" },
+  { icon: "🤖", href: "/ai-acharya" },
+  { icon: "♈", href: "/free-kundli" },
+  { icon: "📅", href: "/panchang" },
+  { icon: "🧿", href: "/upay" },
+  { icon: "👤", href: "/profile" },
 ];
 
 const GRAHAS = [
@@ -102,6 +102,11 @@ export default function NavagrahaMantra() {
   const { tx } = useLang();
   const [selected, setSelected] = useState<number | null>(null);
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
+
+  const NAV = NAV_BASE.map((n, i) => ({
+    ...n,
+    label: ([ tx("होम","Home"), "AI", tx("कुंडली","Kundli"), tx("पंचांग","Panchang"), tx("उपाय","Remedy"), tx("प्रोफाइल","Profile") ])[i],
+  }));
 
   useMeta(
     "Navagraha Mantra Hindi — नवग्रह मंत्र | Nityakarm-Verified | 100% Free",
@@ -208,7 +213,7 @@ export default function NavagrahaMantra() {
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.benefits}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>सरल उपाय</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>{tx("सरल उपाय", "Simple Remedy")}</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.upay}</p>
               </div>
             </div>
@@ -218,7 +223,7 @@ export default function NavagrahaMantra() {
         {/* FAQ */}
         <div style={{ margin: "16px 16px 0", background: "#fff", borderRadius: 16, padding: "16px",
           border: "1px solid rgba(109,40,217,0.15)" }}>
-          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#6d28d9", margin: "0 0 12px" }}>❓ अक्सर पूछे जाने वाले सवाल</h2>
+          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#6d28d9", margin: "0 0 12px" }}>{tx("❓ अक्सर पूछे जाने वाले सवाल", "❓ Frequently Asked Questions")}</h2>
           {FAQS.map((f, i) => (
             <div key={i} style={{ marginBottom: 8, border: "1px solid rgba(109,40,217,0.12)", borderRadius: 12, overflow: "hidden" }}>
               <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
@@ -242,15 +247,15 @@ export default function NavagrahaMantra() {
         <div style={{ margin: "16px 16px 0", background: "linear-gradient(135deg,#6d28d9,#4c1d95)",
           borderRadius: 16, padding: "18px 20px", textAlign: "center" }}>
           <p className="hindi-title" style={{ color: "#fff", fontSize: 16, fontWeight: 900, margin: "0 0 6px" }}>
-            🔭 अपने ग्रहों का विश्लेषण करें
+            🔭 {tx("अपने ग्रहों का विश्लेषण करें", "Analyse Your Planets")}
           </p>
           <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, margin: "0 0 14px", lineHeight: 1.5 }}>
-            Free Kundli से जानें आपकी कुंडली में कौन-से ग्रह पीड़ित हैं और किस मंत्र का जप करें।
+            {tx("Free Kundli से जानें आपकी कुंडली में कौन-से ग्रह पीड़ित हैं और किस मंत्र का जप करें।", "Use Free Kundli to discover which planets are afflicted in your chart and which mantra to recite.")}
           </p>
           <button onClick={() => navigate("/free-kundli" as never)}
             style={{ background: "#fbbf24", color: "#4c1d95", border: "none", borderRadius: 20,
               padding: "10px 24px", fontFamily: "inherit", fontWeight: 800, fontSize: 13, cursor: "pointer" }}>
-            🔭 Free Kundli बनाएं
+            🔭 {tx("Free Kundli बनाएं", "Create Free Kundli")}
           </button>
         </div>
 
@@ -263,7 +268,7 @@ export default function NavagrahaMantra() {
               justifyContent: "center", gap: 8, boxShadow: "0 2px 12px rgba(37,211,102,0.3)" }}
           >
             <svg viewBox="0 0 24 24" width="18" height="18" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            <span className="hindi-body">WhatsApp पर शेयर करें</span>
+            <span className="hindi-body">{tx("WhatsApp पर शेयर करें", "Share on WhatsApp")}</span>
           </button>
         </div>
 
