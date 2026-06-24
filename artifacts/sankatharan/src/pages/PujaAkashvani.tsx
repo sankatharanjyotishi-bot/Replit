@@ -284,7 +284,7 @@ function ttsFallback(text: string, onEnd?: () => void) {
 async function acharyaSpeak(text: string, token: string, onEnd?: () => void) {
   ttsCancelCurrent();
   try {
-    const resp = await fetch(`${BASE}/api/openai/tts`, {
+    const resp = await fetch(`${BASE}/api/openai/puja-tts`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ text }),

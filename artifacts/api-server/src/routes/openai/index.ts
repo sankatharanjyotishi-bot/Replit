@@ -342,4 +342,53 @@ router.post("/tts", requireAuth, async (req, res) => {
   }
 });
 
+// ─── Puja TTS — Akashvani-quality Vedic Acharya voice ────────────────────────
+// Uses gpt-4o-mini-tts with explicit voice instructions for a deep, resonant,
+// devotional broadcaster tone distinct from the standard AI Acharya voice.
+
+const PUJA_VOICE_INSTRUCTIONS = `Generate a deep, resonant male voice with Akashvani-quality Hindi pronunciation. Use a rich tenor-baritone tone with strong vocal presence, warmth, authority, and expressive modulation. The voice should sound like a respected Vedic Acharya and spiritual broadcaster—capable of powerful announcements, devotional chanting, poetic narration, and compassionate guidance. Deliver every sentence with clear diction, confidence, wisdom, and emotional depth while maintaining a natural, human, premium-quality sound.`;
+
+router.post("/puja-tts", requireAuth, async (req, res) => {
+  const text: unknown = req.body?.text;
+  if (typeof text !== "string" || text.trim().length === 0 || text.length > 2000) {
+    res.status(400).json({ error: "Invalid request" });
+    return;
+  }
+
+  try {
+    const mp3 = await (openai.audio.speech.create as Function)({
+      model: "gpt-4o-mini-tts",
+      voice: "onyx",
+      input: text,
+      instructions: PUJA_VOICE_INSTRUCTIONS,
+      response_format: "mp3",
+      speed: 0.85,
+    });
+
+    const buffer = Buffer.from(await mp3.arrayBuffer());
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Content-Length", buffer.length);
+    res.setHeader("Cache-Control", "no-store");
+    res.end(buffer);
+  } catch {
+    // Fall back to standard tts-1 if gpt-4o-mini-tts is unavailable
+    try {
+      const mp3 = await openai.audio.speech.create({
+        model: "tts-1",
+        voice: "onyx",
+        input: text,
+        response_format: "mp3",
+        speed: 0.85,
+      });
+      const buffer = Buffer.from(await mp3.arrayBuffer());
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Content-Length", buffer.length);
+      res.setHeader("Cache-Control", "no-store");
+      res.end(buffer);
+    } catch {
+      res.status(502).json({ error: "TTS service unavailable" });
+    }
+  }
+});
+
 export default router;
