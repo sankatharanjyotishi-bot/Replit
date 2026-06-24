@@ -1,7 +1,10 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
+import { useAuth } from "@/context/AuthContext";
 import { ArrowLeft, Play, Pause, SkipForward, SkipBack, Volume2, VolumeX } from "lucide-react";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Category = "all" | "pratah" | "dev" | "vrat" | "sayam";
@@ -242,17 +245,33 @@ const CATS: { id: Category; label: string; emoji: string }[] = [
   { id: "sayam",  label: "सायंकाल",   emoji: "🌇" },
 ];
 
-// ─── TTS helper ───────────────────────────────────────────────────────────────
-function ttsSpeak(text: string, onEnd?: () => void) {
+// ─── TTS — same "onyx" male voice as AI Acharya ───────────────────────────────
+// Primary: OpenAI TTS (onyx — deep baritone, authoritative male)
+// Fallback: Web Speech API with lowered pitch if the API is unavailable
+
+let _currentAudio: HTMLAudioElement | null = null;
+
+function ttsCancelCurrent() {
+  if (_currentAudio) {
+    _currentAudio.pause();
+    _currentAudio.src = "";
+    _currentAudio = null;
+  }
+  window.speechSynthesis?.cancel();
+}
+
+function ttsFallback(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
-  utt.lang  = "hi-IN";
-  utt.rate  = 0.78;
-  utt.pitch = 1.0;
+  utt.lang   = "hi-IN";
+  utt.rate   = 0.75;
+  utt.pitch  = 0.85;
+  utt.volume = 1.0;
   const applyVoice = () => {
     const voices = synth.getVoices();
-    const hi = voices.find(v => v.lang.startsWith("hi")) ?? voices.find(v => v.lang.startsWith("en-IN"));
+    const hiMale = voices.find(v => v.lang.startsWith("hi") && /male|man|deepak|hemant|rajan/i.test(v.name));
+    const hi     = hiMale ?? voices.find(v => v.lang.startsWith("hi")) ?? voices.find(v => v.lang.startsWith("en-IN"));
     if (hi) utt.voice = hi;
   };
   applyVoice();
@@ -262,10 +281,40 @@ function ttsSpeak(text: string, onEnd?: () => void) {
   synth.speak(utt);
 }
 
+async function acharyaSpeak(text: string, token: string, onEnd?: () => void) {
+  ttsCancelCurrent();
+  try {
+    const resp = await fetch(`${BASE}/api/openai/tts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ text }),
+    });
+    if (!resp.ok) throw new Error("tts_api_fail");
+    const blob = await resp.blob();
+    const url  = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    _currentAudio = audio;
+    audio.onended = () => {
+      URL.revokeObjectURL(url);
+      _currentAudio = null;
+      onEnd?.();
+    };
+    audio.onerror = () => {
+      URL.revokeObjectURL(url);
+      _currentAudio = null;
+      ttsFallback(text, onEnd);
+    };
+    await audio.play();
+  } catch {
+    ttsFallback(text, onEnd);
+  }
+}
+
 // ─── Main ────────────────────────────────────────────────────────────────────
 export default function PujaAkashvani() {
   const [, navigate]  = useLocation();
   const { tx } = useLang();
+  const { token } = useAuth();
   const [cat, setCat] = useState<Category>("all");
   const [puja, setPuja]           = useState<PujaItem | null>(null);
   const [stepIdx, setStepIdx]     = useState(0);
@@ -287,7 +336,7 @@ export default function PujaAkashvani() {
     if (mutedRef.current) { setIsPlaying(false); return; }
     const s = pi.steps[idx];
     setIsPlaying(true);
-    ttsSpeak(`${s.title}। ${s.instruction} ${s.mantra}`, () => {
+    acharyaSpeak(`${s.title}। ${s.instruction} ${s.mantra}`, token ?? "", () => {
       setIsPlaying(false);
       if (autoAdvRef.current && !mutedRef.current) {
         if (idx < pi.steps.length - 1) {
@@ -300,10 +349,10 @@ export default function PujaAkashvani() {
         }
       }
     });
-  }, []);
+  }, [token]);
 
   const startPuja = useCallback((p: PujaItem) => {
-    window.speechSynthesis.cancel();
+    ttsCancelCurrent();
     pujaRef.current    = p;
     stepIdxRef.current = 0;
     setIsDone(false);
@@ -315,7 +364,7 @@ export default function PujaAkashvani() {
 
   const goToStep = (idx: number) => {
     if (!puja || idx < 0 || idx >= puja.steps.length) return;
-    window.speechSynthesis.cancel();
+    ttsCancelCurrent();
     stepIdxRef.current = idx;
     setStepIdx(idx);
     setIsDone(false);
@@ -324,17 +373,26 @@ export default function PujaAkashvani() {
   };
 
   const handlePlayPause = () => {
-    const synth = window.speechSynthesis;
-    if (isPlaying) { synth.pause(); setIsPlaying(false); }
-    else if (synth.paused) { synth.resume(); setIsPlaying(true); }
-    else if (puja) speakStep(puja, stepIdx);
+    if (isPlaying) {
+      if (_currentAudio) { _currentAudio.pause(); }
+      else { window.speechSynthesis.pause(); }
+      setIsPlaying(false);
+    } else if (_currentAudio && _currentAudio.paused) {
+      _currentAudio.play();
+      setIsPlaying(true);
+    } else if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      setIsPlaying(true);
+    } else if (puja) {
+      speakStep(puja, stepIdx);
+    }
   };
 
   const toggleMute = () => {
     const next = !mutedRef.current;
     mutedRef.current = next;
     setMuted(next);
-    if (next) { window.speechSynthesis.cancel(); setIsPlaying(false); }
+    if (next) { ttsCancelCurrent(); setIsPlaying(false); }
   };
 
   const toggleAutoAdv = () => {
@@ -344,7 +402,7 @@ export default function PujaAkashvani() {
   };
 
   const exitPuja = () => {
-    window.speechSynthesis.cancel();
+    ttsCancelCurrent();
     setIsPlaying(false);
     setPuja(null);
     setIsDone(false);
