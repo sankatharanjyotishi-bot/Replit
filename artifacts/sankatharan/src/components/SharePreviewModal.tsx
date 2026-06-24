@@ -410,6 +410,46 @@ export default function SharePreviewModal({
             </button>
 
             <button
+              onClick={triggerSave}
+              disabled={regenerating}
+              style={{
+                flex: 1.6,
+                padding: "13px 0",
+                borderRadius: 16,
+                border: "2px solid rgba(194,65,12,0.45)",
+                background: "#fff",
+                color: "#C2410C",
+                fontWeight: 700,
+                fontSize: 14,
+                fontFamily: "inherit",
+                cursor: regenerating ? "not-allowed" : "pointer",
+                opacity: regenerating ? 0.6 : 1,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+              className="hindi-title"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              फोटो सहेजें
+            </button>
+
+            <button
               onClick={handleShare}
               disabled={sharing}
               style={{
