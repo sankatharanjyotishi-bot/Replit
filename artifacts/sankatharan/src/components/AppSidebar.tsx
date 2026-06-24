@@ -362,6 +362,14 @@ export default function AppSidebar({ open, onClose }: Props) {
                 onClick={() => go("/festival-calendar")}
               />
 
+              {/* 7b. Jeevan Sahayak */}
+              <Row
+                icon={<span style={{ fontSize: 20 }}>🕉️</span>}
+                label="जीवन सहायक"
+                sublabel="गीता ज्ञान + ज्योतिष + सरल उपाय"
+                onClick={() => { onClose(); window.location.href = `${import.meta.env.BASE_URL}jeevan-sahayak.html`; }}
+              />
+
               {/* ── divider 1 ── */}
               <Divider />
 
