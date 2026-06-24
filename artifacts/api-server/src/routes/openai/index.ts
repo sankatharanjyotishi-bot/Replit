@@ -346,7 +346,31 @@ router.post("/tts", requireAuth, async (req, res) => {
 // Uses gpt-4o-mini-tts with explicit voice instructions for a deep, resonant,
 // devotional broadcaster tone distinct from the standard AI Acharya voice.
 
-const PUJA_VOICE_INSTRUCTIONS = `Generate a deep, resonant male voice with Akashvani-quality Hindi pronunciation. Use a rich tenor-baritone tone with strong vocal presence, warmth, authority, and expressive modulation. The voice should sound like a respected Vedic Acharya and spiritual broadcaster—capable of powerful announcements, devotional chanting, poetic narration, and compassionate guidance. Deliver every sentence with clear diction, confidence, wisdom, and emotional depth while maintaining a natural, human, premium-quality sound.`;
+const PUJA_VOICE_INSTRUCTIONS = `
+You are the sacred voice of Sankatharan Puja Akashvani — a revered Vedic Acharya and spiritual broadcaster in the tradition of All India Radio (Akashvani).
+
+VOICE CHARACTER:
+- Deep, resonant, well-projected tenor-baritone — chest voice, full body resonance
+- The iconic Akashvani broadcaster quality: impeccably clear Hindi diction, every syllable crisp and unhurried
+- Warm spiritual authority — the voice of a wise elder Pandit who has chanted these mantras thousands of times
+- Natural human breath and micro-pauses; never robotic, always alive and present
+
+DELIVERY RULES:
+- Puja instructions (करें, लें, अर्पित करें, आचमन करें, etc.): speak with calm, guiding warmth — like a Pandit gently leading a devotee step by step
+- Sanskrit mantras and shlokas: slow down significantly, pronounce with reverence and resonance — each syllable as a devotional offering; let the sound vibrate
+- Deity names (Shiva, Ganesha, Durga, Surya, etc.): emphasize with gentle vocal uplift and respect
+- Step titles (चरण 1, ऋषि स्मरण, आचमन, etc.): announce with clear, authoritative broadcaster tone
+- Commas and dashes: natural pause of 0.5–1 second; full stops: 1–1.5 second pause
+- Never rush. Speak as if every word is a prayer
+
+TONE ACROSS CONTENT:
+- Devotional chanting: resonant, meditative, powerful
+- Guidance text: warm, clear, compassionate
+- Announcements: confident, authoritative, broadcast-quality
+- Overall mood: sacred, grounded, deeply human
+
+Speak as though you are guiding millions of devoted listeners through their morning or evening puja — with the gravitas of a living tradition and the warmth of a trusted Guru.
+`.trim();
 
 router.post("/puja-tts", requireAuth, async (req, res) => {
   const text: unknown = req.body?.text;
@@ -362,7 +386,7 @@ router.post("/puja-tts", requireAuth, async (req, res) => {
       input: text,
       instructions: PUJA_VOICE_INSTRUCTIONS,
       response_format: "mp3",
-      speed: 0.85,
+      speed: 0.82,
     });
 
     const buffer = Buffer.from(await mp3.arrayBuffer());
@@ -371,14 +395,14 @@ router.post("/puja-tts", requireAuth, async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.end(buffer);
   } catch {
-    // Fall back to standard tts-1 if gpt-4o-mini-tts is unavailable
+    // Fall back to tts-1-hd (higher quality) if gpt-4o-mini-tts is unavailable
     try {
       const mp3 = await openai.audio.speech.create({
-        model: "tts-1",
+        model: "tts-1-hd",
         voice: "onyx",
         input: text,
         response_format: "mp3",
-        speed: 0.85,
+        speed: 0.82,
       });
       const buffer = Buffer.from(await mp3.arrayBuffer());
       res.setHeader("Content-Type", "audio/mpeg");
