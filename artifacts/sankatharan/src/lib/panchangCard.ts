@@ -397,8 +397,12 @@ export function downloadBlob(blob: Blob, filename = "panchang-sankatharan.png"):
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export async function shareFromBlob(blob: Blob, cardTitle: string): Promise<void> {
-  const file = new File([blob], "panchang-sankatharan.png", { type: "image/png" });
+export async function shareFromBlob(
+  blob: Blob,
+  cardTitle: string,
+  fileName = "panchang-sankatharan.png",
+): Promise<void> {
+  const file = new File([blob], fileName, { type: "image/png" });
 
   if (
     navigator.share &&
@@ -408,13 +412,13 @@ export async function shareFromBlob(blob: Blob, cardTitle: string): Promise<void
     await navigator.share({
       files: [file],
       title: `${cardTitle} — संकटहरण`,
-      text: `📅 ${cardTitle} — संकटहरण | www.sankatharan.in`,
+      text: `${cardTitle} — संकटहरण | www.sankatharan.in`,
     });
   } else {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "panchang-sankatharan.png";
+    a.download = fileName;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }

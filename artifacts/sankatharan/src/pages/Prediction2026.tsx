@@ -3,8 +3,9 @@ import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import {
   RASHIS, PREDICTIONS_2026,
-  drawCardBase, wrapText, ensureFonts, shareCanvas, whatsappShareUrl
+  drawCardBase, wrapText, ensureFonts, canvasToBlob, whatsappShareUrl
 } from "@/lib/viralUtils";
+import SharePreviewModal from "@/components/SharePreviewModal";
 
 const W = 1080, H = 1920;
 
@@ -95,6 +96,8 @@ export default function Prediction2026() {
   const [selectedRashi, setSelectedRashi] = useState<string>("");
   const [shown, setShown] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const generate = useCallback(async () => {
@@ -112,8 +115,13 @@ export default function Prediction2026() {
   async function handleShare() {
     if (!canvasRef.current) return;
     setSharing(true);
-    await shareCanvas(canvasRef.current, "prediction-2026-sankatharan");
-    setSharing(false);
+    try {
+      const blob = await canvasToBlob(canvasRef.current);
+      setSharePreviewBlob(blob);
+      setSharePreviewUrl(URL.createObjectURL(blob));
+    } finally {
+      setSharing(false);
+    }
   }
 
   const waText = rashi && pred
@@ -197,6 +205,21 @@ export default function Prediction2026() {
               📸 Image में Sankatharan का watermark है — हर share = brand impression!
             </div>
           </>
+        )}
+
+        {sharePreviewUrl && sharePreviewBlob && (
+          <SharePreviewModal
+            imageUrl={sharePreviewUrl}
+            blob={sharePreviewBlob}
+            cardTitle="राशिफल 2026"
+            fileName="prediction-2026-sankatharan.png"
+            aspectRatio="9 / 16"
+            onClose={() => {
+              URL.revokeObjectURL(sharePreviewUrl);
+              setSharePreviewUrl(null);
+              setSharePreviewBlob(null);
+            }}
+          />
         )}
       </div>
     </div>

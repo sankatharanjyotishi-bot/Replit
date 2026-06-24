@@ -3,8 +3,9 @@ import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import {
   lifePathNumber, PERSONALITY, reduceToDigit,
-  drawCardBase, ensureFonts, shareCanvas, whatsappShareUrl, wrapText
+  drawCardBase, ensureFonts, canvasToBlob, whatsappShareUrl, wrapText
 } from "@/lib/viralUtils";
+import SharePreviewModal from "@/components/SharePreviewModal";
 
 const W = 1080, H = 1920;
 
@@ -104,6 +105,8 @@ export default function BirthPersonality() {
   const [dob, setDob] = useState("");
   const [lp, setLp] = useState<number | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const generate = useCallback(async () => {
@@ -119,8 +122,13 @@ export default function BirthPersonality() {
   async function handleShare() {
     if (!canvasRef.current) return;
     setSharing(true);
-    await shareCanvas(canvasRef.current, "birth-personality-sankatharan");
-    setSharing(false);
+    try {
+      const blob = await canvasToBlob(canvasRef.current);
+      setSharePreviewBlob(blob);
+      setSharePreviewUrl(URL.createObjectURL(blob));
+    } finally {
+      setSharing(false);
+    }
   }
 
   const waText = lp !== null && p
@@ -198,6 +206,21 @@ export default function BirthPersonality() {
               </div>
             ))}
           </div>
+        )}
+
+        {sharePreviewUrl && sharePreviewBlob && (
+          <SharePreviewModal
+            imageUrl={sharePreviewUrl}
+            blob={sharePreviewBlob}
+            cardTitle="जन्म व्यक्तित्व"
+            fileName="birth-personality-sankatharan.png"
+            aspectRatio="9 / 16"
+            onClose={() => {
+              URL.revokeObjectURL(sharePreviewUrl);
+              setSharePreviewUrl(null);
+              setSharePreviewBlob(null);
+            }}
+          />
         )}
       </div>
     </div>

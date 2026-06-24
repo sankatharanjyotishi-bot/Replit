@@ -3,8 +3,9 @@ import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import {
   rashiFromDob, getCelebsByRashi, RASHIS,
-  drawCardBase, wrapText, ensureFonts, shareCanvas, whatsappShareUrl
+  drawCardBase, wrapText, ensureFonts, canvasToBlob, whatsappShareUrl
 } from "@/lib/viralUtils";
+import SharePreviewModal from "@/components/SharePreviewModal";
 
 const W = 1080, H = 1920;
 
@@ -85,6 +86,8 @@ export default function CelebrityKundli() {
   const [result, setResult] = useState<{ rashi: ReturnType<typeof rashiFromDob>; celebs: ReturnType<typeof getCelebsByRashi> } | null>(null);
   const [selectedCeleb, setSelectedCeleb] = useState(0);
   const [sharing, setSharing] = useState(false);
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const generate = useCallback(async () => {
@@ -114,8 +117,13 @@ export default function CelebrityKundli() {
   async function handleShare() {
     if (!canvasRef.current) return;
     setSharing(true);
-    await shareCanvas(canvasRef.current, "celebrity-kundli-sankatharan");
-    setSharing(false);
+    try {
+      const blob = await canvasToBlob(canvasRef.current);
+      setSharePreviewBlob(blob);
+      setSharePreviewUrl(URL.createObjectURL(blob));
+    } finally {
+      setSharing(false);
+    }
   }
 
   const celeb = result?.celebs[selectedCeleb];
@@ -210,6 +218,21 @@ export default function CelebrityKundli() {
               </div>
             ))}
           </div>
+        )}
+
+        {sharePreviewUrl && sharePreviewBlob && (
+          <SharePreviewModal
+            imageUrl={sharePreviewUrl}
+            blob={sharePreviewBlob}
+            cardTitle="सेलेब्रिटी कुंडली"
+            fileName="celebrity-kundli-sankatharan.png"
+            aspectRatio="9 / 16"
+            onClose={() => {
+              URL.revokeObjectURL(sharePreviewUrl);
+              setSharePreviewUrl(null);
+              setSharePreviewBlob(null);
+            }}
+          />
         )}
       </div>
     </div>

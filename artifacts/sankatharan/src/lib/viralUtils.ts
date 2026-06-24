@@ -273,6 +273,15 @@ export function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number,
 }
 
 // ── Share helper ──────────────────────────────────────────────────────────────
+export function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(new Error("Canvas toBlob returned null"));
+    }, "image/png");
+  });
+}
+
 export async function shareCanvas(canvas: HTMLCanvasElement, fileName: string): Promise<"shared"|"downloaded"> {
   return new Promise(resolve => {
     canvas.toBlob(async blob => {

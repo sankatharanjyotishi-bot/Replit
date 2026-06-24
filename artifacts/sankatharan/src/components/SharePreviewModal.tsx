@@ -7,21 +7,30 @@ interface SharePreviewModalProps {
   blob: Blob;
   cardTitle: string;
   onClose: () => void;
+  fileName?: string;
+  aspectRatio?: string;
 }
 
 const LONG_PRESS_MS = 600;
 
-export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }: SharePreviewModalProps) {
+export default function SharePreviewModal({
+  imageUrl,
+  blob,
+  cardTitle,
+  onClose,
+  fileName = "panchang-sankatharan.png",
+  aspectRatio = "3 / 4",
+}: SharePreviewModalProps) {
   const [sharing, setSharing] = useState(false);
   const [saved, setSaved] = useState(false);
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
 
   const triggerSave = useCallback(() => {
-    downloadBlob(blob);
+    downloadBlob(blob, fileName);
     setSaved(true);
     setTimeout(() => setSaved(false), 2200);
-  }, [blob]);
+  }, [blob, fileName]);
 
   const handleTouchStart = useCallback(() => {
     didLongPress.current = false;
@@ -49,7 +58,7 @@ export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }
   const handleShare = async () => {
     setSharing(true);
     try {
-      await shareFromBlob(blob, cardTitle);
+      await shareFromBlob(blob, cardTitle, fileName);
       onClose();
     } catch {
       // user cancelled share — stay open so they can try again or close
@@ -123,7 +132,7 @@ export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }
                 borderRadius: 14,
                 overflow: "hidden",
                 boxShadow: "0 8px 32px rgba(0,0,0,0.20)",
-                aspectRatio: "3 / 4",
+                aspectRatio,
                 width: "min(260px, 70vw)",
                 flexShrink: 0,
                 position: "relative",
@@ -138,7 +147,7 @@ export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }
             >
               <img
                 src={imageUrl}
-                alt="पंचांग कार्ड पूर्वावलोकन"
+                alt="कार्ड पूर्वावलोकन"
                 draggable={false}
                 style={{
                   width: "100%",
