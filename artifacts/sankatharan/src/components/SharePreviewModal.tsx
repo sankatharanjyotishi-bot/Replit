@@ -1,6 +1,13 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { shareFromBlob, downloadBlob } from "@/lib/panchangCard";
+import {
+  shareFromBlob,
+  downloadBlob,
+  generatePanchangCard,
+  CARD_THEMES,
+  DEFAULT_CARD_THEME_ID,
+  type PanchangCardData,
+} from "@/lib/panchangCard";
 
 interface SharePreviewModalProps {
   imageUrl: string;
@@ -9,6 +16,8 @@ interface SharePreviewModalProps {
   onClose: () => void;
   fileName?: string;
   aspectRatio?: string;
+  /** When provided, a theme picker is shown that regenerates the card. */
+  cardData?: PanchangCardData;
 }
 
 const LONG_PRESS_MS = 600;
@@ -20,17 +29,85 @@ export default function SharePreviewModal({
   onClose,
   fileName = "panchang-sankatharan.png",
   aspectRatio = "3 / 4",
+  cardData,
 }: SharePreviewModalProps) {
   const [sharing, setSharing] = useState(false);
   const [saved, setSaved] = useState(false);
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
 
+  // Theme picking — the default theme reuses the blob/url passed by the parent;
+  // other themes are generated on demand and cached for the modal's lifetime.
+  const [themeId, setThemeId] = useState(DEFAULT_CARD_THEME_ID);
+  const [regenerating, setRegenerating] = useState(false);
+  const [activeBlob, setActiveBlob] = useState(blob);
+  const [activeUrl, setActiveUrl] = useState(imageUrl);
+  const themeCacheRef = useRef<Map<string, { blob: Blob; url: string }>>(new Map());
+  const createdUrlsRef = useRef<string[]>([]);
+
+  // Keep the default preview in sync if the parent swaps the blob/url.
+  useEffect(() => {
+    if (themeId === DEFAULT_CARD_THEME_ID) {
+      setActiveBlob(blob);
+      setActiveUrl(imageUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blob, imageUrl]);
+
+  // Revoke any object URLs the modal created when it unmounts.
+  useEffect(() => {
+    const urls = createdUrlsRef.current;
+    return () => {
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, []);
+
+  const selectTheme = useCallback(
+    async (id: string) => {
+      if (id === themeId || regenerating) return;
+
+      if (id === DEFAULT_CARD_THEME_ID) {
+        setThemeId(id);
+        setActiveBlob(blob);
+        setActiveUrl(imageUrl);
+        return;
+      }
+
+      const cached = themeCacheRef.current.get(id);
+      if (cached) {
+        setThemeId(id);
+        setActiveBlob(cached.blob);
+        setActiveUrl(cached.url);
+        return;
+      }
+
+      if (!cardData) return;
+      setThemeId(id);
+      setRegenerating(true);
+      try {
+        const newBlob = await generatePanchangCard(cardData, id);
+        const url = URL.createObjectURL(newBlob);
+        createdUrlsRef.current.push(url);
+        themeCacheRef.current.set(id, { blob: newBlob, url });
+        setActiveBlob(newBlob);
+        setActiveUrl(url);
+      } catch {
+        // generation failed — revert selection to the current default preview
+        setThemeId(DEFAULT_CARD_THEME_ID);
+        setActiveBlob(blob);
+        setActiveUrl(imageUrl);
+      } finally {
+        setRegenerating(false);
+      }
+    },
+    [themeId, regenerating, blob, imageUrl, cardData],
+  );
+
   const triggerSave = useCallback(() => {
-    downloadBlob(blob, fileName);
+    downloadBlob(activeBlob, fileName);
     setSaved(true);
     setTimeout(() => setSaved(false), 2200);
-  }, [blob, fileName]);
+  }, [activeBlob, fileName]);
 
   const handleTouchStart = useCallback(() => {
     didLongPress.current = false;
@@ -58,7 +135,7 @@ export default function SharePreviewModal({
   const handleShare = async () => {
     setSharing(true);
     try {
-      await shareFromBlob(blob, cardTitle, fileName);
+      await shareFromBlob(activeBlob, cardTitle, fileName);
       onClose();
     } catch {
       // user cancelled share — stay open so they can try again or close
@@ -125,6 +202,67 @@ export default function SharePreviewModal({
             शेयर पूर्वावलोकन
           </p>
 
+          {/* Theme picker — only shown when card data is available to regenerate */}
+          {cardData && (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 14,
+              }}
+            >
+              {CARD_THEMES.map((th) => {
+                const selected = th.id === themeId;
+                return (
+                  <button
+                    key={th.id}
+                    type="button"
+                    onClick={() => selectTheme(th.id)}
+                    disabled={regenerating}
+                    aria-label={th.label}
+                    aria-pressed={selected}
+                    title={th.label}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      gap: 4,
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      cursor: regenerating ? "default" : "pointer",
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: "50%",
+                        background: th.swatch,
+                        boxShadow: selected
+                          ? "0 0 0 2px #fff, 0 0 0 4px #C2410C"
+                          : "0 0 0 1px rgba(0,0,0,0.12)",
+                        transition: "box-shadow 0.15s, transform 0.15s",
+                        transform: selected ? "scale(1.08)" : "scale(1)",
+                      }}
+                    />
+                    <span
+                      className="hindi-body"
+                      style={{
+                        fontSize: 10,
+                        color: selected ? "#C2410C" : "#9ca3af",
+                        fontWeight: selected ? 700 : 500,
+                      }}
+                    >
+                      {th.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Card preview — long-press or right-click to save */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
             <div
@@ -146,7 +284,7 @@ export default function SharePreviewModal({
               onContextMenu={handleContextMenu}
             >
               <img
-                src={imageUrl}
+                src={activeUrl}
                 alt="कार्ड पूर्वावलोकन"
                 draggable={false}
                 style={{
@@ -157,6 +295,40 @@ export default function SharePreviewModal({
                   pointerEvents: "none",
                 }}
               />
+
+              {/* Regenerating overlay while a new theme renders */}
+              <AnimatePresence>
+                {regenerating && (
+                  <motion.div
+                    key="regen-overlay"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "rgba(0,0,0,0.32)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <svg
+                      width="34"
+                      height="34"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="2.4"
+                      style={{ animation: "spin 1s linear infinite" }}
+                      aria-hidden="true"
+                    >
+                      <path d="M21 12a9 9 0 1 1-6.219-8.56" strokeLinecap="round" />
+                    </svg>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* "Saved" overlay */}
               <AnimatePresence>

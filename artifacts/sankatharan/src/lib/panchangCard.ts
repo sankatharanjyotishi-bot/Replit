@@ -19,6 +19,90 @@ export interface PanchangCardData {
 const W = 1080;
 const H = 1440;
 
+export interface CardTheme {
+  id: string;
+  /** Hindi display label shown under the swatch */
+  label: string;
+  /** CSS gradient string used to paint the picker swatch */
+  swatch: string;
+  /** Background gradient stops [offset, color] painted top→bottom */
+  bg: [number, string][];
+  /** Accent colour for the right-aligned values in the rows card */
+  rowValue: string;
+  /** Dark colour for the row labels in the rows card */
+  rowLabel: string;
+  /** Footer URL line colour */
+  url: string;
+}
+
+export const CARD_THEMES: CardTheme[] = [
+  {
+    id: "saffron",
+    label: "केसरिया",
+    swatch: "linear-gradient(135deg,#b91c1c,#ea580c)",
+    bg: [
+      [0, "#7b1010"],
+      [0.35, "#b91c1c"],
+      [0.55, "#ea580c"],
+      [1, "#c2410c"],
+    ],
+    rowValue: "#C2410C",
+    rowLabel: "#78350f",
+    url: "#fbbf24",
+  },
+  {
+    id: "indigo",
+    label: "नीलाम्बर",
+    swatch: "linear-gradient(135deg,#1e3a8a,#2563eb)",
+    bg: [
+      [0, "#0b1f4d"],
+      [0.35, "#1e3a8a"],
+      [0.6, "#1d4ed8"],
+      [1, "#1e40af"],
+    ],
+    rowValue: "#1d4ed8",
+    rowLabel: "#1e3a8a",
+    url: "#fcd34d",
+  },
+  {
+    id: "forest",
+    label: "वनश्री",
+    swatch: "linear-gradient(135deg,#14532d,#16a34a)",
+    bg: [
+      [0, "#052e16"],
+      [0.35, "#14532d"],
+      [0.6, "#15803d"],
+      [1, "#166534"],
+    ],
+    rowValue: "#15803d",
+    rowLabel: "#14532d",
+    url: "#fde047",
+  },
+  {
+    id: "royal",
+    label: "राजसी",
+    swatch: "linear-gradient(135deg,#581c87,#9333ea)",
+    bg: [
+      [0, "#3b0764"],
+      [0.4, "#581c87"],
+      [0.65, "#7e22ce"],
+      [1, "#6b21a8"],
+    ],
+    rowValue: "#7e22ce",
+    rowLabel: "#581c87",
+    url: "#fbbf24",
+  },
+];
+
+export const DEFAULT_CARD_THEME_ID = "saffron";
+
+function resolveTheme(themeId?: string): CardTheme {
+  return (
+    CARD_THEMES.find((t) => t.id === themeId) ??
+    CARD_THEMES[0]
+  );
+}
+
 function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number, y: number, w: number, h: number, r: number,
@@ -95,7 +179,11 @@ function renderOmToCanvas(size: number): HTMLCanvasElement {
   return offscreen;
 }
 
-export async function generatePanchangCard(data: PanchangCardData): Promise<Blob> {
+export async function generatePanchangCard(
+  data: PanchangCardData,
+  themeId?: string,
+): Promise<Blob> {
+  const theme = resolveTheme(themeId);
   await document.fonts.ready;
   const base = import.meta.env.BASE_URL as string;
   const [, , , , sunriseResult, sunsetResult, moonResult, planetResult, spiralResult] =
@@ -123,10 +211,9 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
 
   // ── Background ────────────────────────────────────────────────────────────
   const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#7b1010");
-  bg.addColorStop(0.35, "#b91c1c");
-  bg.addColorStop(0.55, "#ea580c");
-  bg.addColorStop(1, "#c2410c");
+  for (const [offset, color] of theme.bg) {
+    bg.addColorStop(offset, color);
+  }
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
@@ -235,7 +322,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
     drawText(ctx, row.label, 178, cy - 10, {
       font: "Noto Sans Devanagari",
       size: 30,
-      color: "#78350f",
+      color: theme.rowLabel,
       align: "left",
       baseline: "middle",
     });
@@ -244,7 +331,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
     drawText(ctx, row.value, W - 80, cy, {
       font: "Noto Serif Devanagari",
       size: 32,
-      color: "#C2410C",
+      color: theme.rowValue,
       align: "right",
       baseline: "middle",
       maxWidth: 580,
@@ -366,7 +453,7 @@ export async function generatePanchangCard(data: PanchangCardData): Promise<Blob
   drawText(ctx, "www.sankatharan.in", W / 2, footerTop + 144, {
     font: "'Calibri','Carlito'",
     size: 30,
-    color: "#fbbf24",
+    color: theme.url,
     align: "center",
     baseline: "middle",
   });

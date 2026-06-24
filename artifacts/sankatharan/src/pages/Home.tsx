@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
-import { generatePanchangCard } from "@/lib/panchangCard";
+import { generatePanchangCard, type PanchangCardData } from "@/lib/panchangCard";
 import SharePreviewModal from "@/components/SharePreviewModal";
 import { useAuth } from "@/context/AuthContext";
 import { useUserLocation } from "@/hooks/useUserLocation";
@@ -521,6 +521,7 @@ export default function Home() {
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
+  const [sharePreviewData, setSharePreviewData] = useState<PanchangCardData | null>(null);
   const shareCardCacheRef = useRef<{ fp: string; blob: Blob } | null>(null);
   const [showSticky, setShowSticky] = useState(false);
   const [onboarding] = useState<OnboardingData | null>(() => getOnboardingData());
@@ -1330,6 +1331,7 @@ export default function Home() {
                       if (cached && cached.fp === fp) {
                         setSharePreviewBlob(cached.blob);
                         setSharePreviewTitle("आज का पंचांग");
+                        setSharePreviewData(cardArgs);
                         setSharePreviewUrl(URL.createObjectURL(cached.blob));
                         return;
                       }
@@ -1340,6 +1342,7 @@ export default function Home() {
                         const url = URL.createObjectURL(blob);
                         setSharePreviewBlob(blob);
                         setSharePreviewTitle("आज का पंचांग");
+                        setSharePreviewData(cardArgs);
                         setSharePreviewUrl(url);
                       } catch {
                         // ignore
@@ -2149,10 +2152,12 @@ export default function Home() {
           imageUrl={sharePreviewUrl}
           blob={sharePreviewBlob}
           cardTitle={sharePreviewTitle}
+          cardData={sharePreviewData ?? undefined}
           onClose={() => {
             URL.revokeObjectURL(sharePreviewUrl);
             setSharePreviewUrl(null);
             setSharePreviewBlob(null);
+            setSharePreviewData(null);
           }}
         />
       )}

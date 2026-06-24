@@ -6,7 +6,7 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import { ArrowLeft, Share2 } from "lucide-react";
 import RelatedLinks from "@/components/RelatedLinks";
 import { useAuth } from "@/context/AuthContext";
-import { generatePanchangCard } from "@/lib/panchangCard";
+import { generatePanchangCard, type PanchangCardData } from "@/lib/panchangCard";
 import SharePreviewModal from "@/components/SharePreviewModal";
 
 // ── Festival Calendar 2025–2026 ────────────────────────────────────────────────
@@ -472,6 +472,7 @@ export default function Panchang() {
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [sharePreviewBlob, setSharePreviewBlob] = useState<Blob | null>(null);
   const [sharePreviewTitle, setSharePreviewTitle] = useState("आज का पंचांग");
+  const [sharePreviewData, setSharePreviewData] = useState<PanchangCardData | null>(null);
   const shareCardCacheRef = useRef<{ fp: string; blob: Blob } | null>(null);
   const [festFilter, setFestFilter] = useState<"all" | "major" | "ekadashi" | "purnima">("all");
   const { lat, lon, city: locationCity, isLocating } = useUserLocation();
@@ -1042,6 +1043,7 @@ export default function Panchang() {
                   if (cached && cached.fp === fp) {
                     setSharePreviewBlob(cached.blob);
                     setSharePreviewTitle(cardTitle);
+                    setSharePreviewData(cardArgs);
                     setSharePreviewUrl(URL.createObjectURL(cached.blob));
                     return;
                   }
@@ -1052,6 +1054,7 @@ export default function Panchang() {
                     const url = URL.createObjectURL(blob);
                     setSharePreviewBlob(blob);
                     setSharePreviewTitle(cardTitle);
+                    setSharePreviewData(cardArgs);
                     setSharePreviewUrl(url);
                   } catch {
                     // ignore
@@ -1354,10 +1357,12 @@ export default function Panchang() {
           imageUrl={sharePreviewUrl}
           blob={sharePreviewBlob}
           cardTitle={sharePreviewTitle}
+          cardData={sharePreviewData ?? undefined}
           onClose={() => {
             URL.revokeObjectURL(sharePreviewUrl);
             setSharePreviewUrl(null);
             setSharePreviewBlob(null);
+            setSharePreviewData(null);
           }}
         />
       )}
