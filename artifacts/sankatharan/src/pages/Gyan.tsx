@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -448,6 +449,7 @@ function ArticleReader({ article, onBack }: { article: Article; onBack: () => vo
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function Gyan() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [open, setOpen] = useState<Article | null>(null);
 
@@ -475,7 +477,7 @@ export default function Gyan() {
             </button>
             <div>
               <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>
-                {open ? open.title.substring(0, 28) + "…" : "ज्ञान केंद्र"}
+                {open ? open.title.substring(0, 28) + "…" : tx("ज्ञान केंद्र", "Knowledge Hub")}
               </div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", fontWeight: 600 }}>
                 {open ? `${open.time} पढ़ें` : "Articles & Guides"}

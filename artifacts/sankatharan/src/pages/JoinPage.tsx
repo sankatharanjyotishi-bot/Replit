@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { useParams, useLocation } from "wouter";
 import { motion } from "framer-motion";
+import { useLang } from "../hooks/useLang";
 
 export default function JoinPage() {
   const { code } = useParams<{ code: string }>();
   const [, navigate] = useLocation();
+  const { tx } = useLang();
 
   useEffect(() => {
     if (code) {
@@ -24,7 +26,7 @@ export default function JoinPage() {
       >
         <div style={{ fontSize: 60, marginBottom: 12 }}>🪔</div>
         <h1 className="hindi-title" style={{ fontSize: 24, color: "#7f1d1d", fontWeight: 900, marginBottom: 8 }}>
-          आपका स्वागत है!
+          {tx("आपका स्वागत है!", "Welcome!")}
         </h1>
         <p className="hindi-body" style={{ fontSize: 14, color: "#6b7280", lineHeight: 1.7, marginBottom: 20 }}>
           आपके दोस्त ने आपको संकटहरण पर<br />
@@ -46,7 +48,7 @@ export default function JoinPage() {
           className="hindi-title"
           style={{ width: "100%", padding: "14px 0", background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff", border: "none", borderRadius: 16, fontSize: 15, fontWeight: 700, cursor: "pointer" }}
         >
-          मुफ्त Join करें 🙏
+          {tx("मुफ्त Join करें 🙏", "Join Free 🙏")}
         </button>
 
         <p className="hindi-body" style={{ fontSize: 11, color: "#9ca3af", marginTop: 12 }}>

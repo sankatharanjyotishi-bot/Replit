@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ArrowLeft, Clock } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
+import { useLang } from "@/hooks/useLang";
 
 // ─── Muhurat categories ───────────────────────────────────────────────────────
 const MUHURAT_TYPES = [
@@ -94,6 +95,7 @@ export default function MuhuratFinder() {
     }
   });
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [selected, setSelected] = useState<string | null>(null);
   const [filterDate, setFilterDate] = useState("");
 
@@ -128,7 +130,7 @@ export default function MuhuratFinder() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>मुहूर्त खोजें</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("मुहूर्त खोजें", "Find Muhurat")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", fontWeight: 500, textTransform: "uppercase" }}>Shubh Muhurat Finder 2026</div>
             </div>
           </div>
@@ -140,17 +142,17 @@ export default function MuhuratFinder() {
           padding: "24px 20px 28px", textAlign: "center", position: "relative", overflow: "hidden" }}>
           <div style={{ fontSize: 40, marginBottom: 10 }}>🕉️ ⏰ 🌟</div>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 21, fontWeight: 900, marginBottom: 6 }}>
-            शुभ मुहूर्त 2026
+            {tx("शुभ मुहूर्त 2026", "Shubh Muhurat 2026")}
           </h1>
           <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, lineHeight: 1.6 }}>
-            हर शुभ कार्य के लिए सही समय चुनें — तिथि, नक्षत्र, योग सहित
+            {tx("हर शुभ कार्य के लिए सही समय चुनें — तिथि, नक्षत्र, योग सहित", "Find the right time for every auspicious occasion — with Tithi, Nakshatra & Yoga")}
           </p>
         </div>
 
         {/* Type grid */}
         <div style={{ padding: "16px 16px 0" }}>
           <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 10 }}>
-            कार्य चुनें
+            {tx("कार्य चुनें", "Select Occasion")}
           </h3>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {MUHURAT_TYPES.map(t => (
@@ -165,7 +167,7 @@ export default function MuhuratFinder() {
                 <span style={{ fontSize: 22 }}>{t.icon}</span>
                 <div style={{ textAlign: "left" }}>
                   <div className="hindi-body" style={{ fontSize: 13, fontWeight: 700,
-                    color: selected === t.id ? "#fff" : "#1a0a0a" }}>{t.label}</div>
+                    color: selected === t.id ? "#fff" : "#1a0a0a" }}>{tx(t.label, t.eng)}</div>
                   <div style={{ fontSize: 9, color: selected === t.id ? "rgba(255,255,255,0.75)" : "#9ca3af" }}>{t.eng}</div>
                 </div>
               </button>
@@ -179,7 +181,7 @@ export default function MuhuratFinder() {
             {/* Filter */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
               <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>
-                {selectedType.icon} {selectedType.label} मुहूर्त ({filtered.length})
+                {selectedType.icon} {tx(selectedType.label, selectedType.eng)} {tx("मुहूर्त", "Muhurat")} ({filtered.length})
               </h3>
               <input type="date" value={filterDate} onChange={e => setFilterDate(e.target.value)}
                 style={{ fontSize: 11, border: "1px solid rgba(185,28,28,0.2)", borderRadius: 8,
@@ -190,7 +192,7 @@ export default function MuhuratFinder() {
               <div style={{ background: "#fff", borderRadius: 16, padding: 20, textAlign: "center" }}>
                 <div style={{ fontSize: 28, marginBottom: 8 }}>🔍</div>
                 <p className="hindi-body" style={{ color: "#9ca3af", fontSize: 13 }}>
-                  चुनी तारीख के बाद कोई मुहूर्त नहीं मिला।
+                  {tx("चुनी तारीख के बाद कोई मुहूर्त नहीं मिला।", "No muhurat found after the selected date.")}
                 </p>
               </div>
             ) : (
@@ -218,10 +220,10 @@ export default function MuhuratFinder() {
                     {/* Details grid */}
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                       {[
-                        ["⏰ समय", m.time],
-                        ["📅 तिथि", m.tithi],
-                        ["⭐ नक्षत्र", m.nakshatra],
-                        ["🌀 योग", m.yoga],
+                        [tx("⏰ समय", "⏰ Time"), m.time],
+                        [tx("📅 तिथि", "📅 Tithi"), m.tithi],
+                        [tx("⭐ नक्षत्र", "⭐ Nakshatra"), m.nakshatra],
+                        [tx("🌀 योग", "🌀 Yoga"), m.yoga],
                       ].map(([k, v]) => (
                         <div key={k} style={{ background: "rgba(185,28,28,0.04)", borderRadius: 8, padding: "6px 10px" }}>
                           <div style={{ fontSize: 10, color: "#9ca3af" }}>{k}</div>
@@ -242,12 +244,13 @@ export default function MuhuratFinder() {
             <div style={{ background: "#fff", borderRadius: 16, padding: "14px 16px",
               boxShadow: "0 2px 12px rgba(185,28,28,0.06)" }}>
               <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
-                🌟 मुहूर्त क्यों जरूरी है?
+                🌟 {tx("मुहूर्त क्यों जरूरी है?", "Why is Muhurat important?")}
               </h3>
               <p className="hindi-body" style={{ fontSize: 12, color: "#6b7280", lineHeight: 1.7 }}>
-                वैदिक ज्योतिष में हर शुभ कार्य के लिए सही तिथि, नक्षत्र और योग देखा जाता है।
-                सही मुहूर्त में किया गया कार्य ग्रहों के अनुकूल होता है और सफलता मिलती है।
-                ऊपर से अपना कार्य चुनकर 2026 के शुभ मुहूर्त देखें।
+                {tx(
+                  "वैदिक ज्योतिष में हर शुभ कार्य के लिए सही तिथि, नक्षत्र और योग देखा जाता है। सही मुहूर्त में किया गया कार्य ग्रहों के अनुकूल होता है और सफलता मिलती है। ऊपर से अपना कार्य चुनकर 2026 के शुभ मुहूर्त देखें।",
+                  "In Vedic astrology, every auspicious task is timed by Tithi, Nakshatra and Yoga. Work done in the right Muhurat aligns with planetary energies and leads to success. Choose your occasion above to see 2026 Muhurats."
+                )}
               </p>
             </div>
           </div>

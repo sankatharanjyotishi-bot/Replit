@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { useSchema } from "@/hooks/useSchema";
+import { useLang } from "@/hooks/useLang";
 
 // ─── 2026 Hindu Festival Data ─────────────────────────────────────────────────
 const FESTIVALS_2026 = [
@@ -52,6 +53,7 @@ const TYPE_LABELS: Record<string, string> = {
 
 export default function FestivalCalendar() {
   const [, navigate] = useLocation();
+  const { tx, isHindi } = useLang();
   const [selectedMonth, setSelectedMonth] = useState<number | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -158,7 +160,7 @@ export default function FestivalCalendar() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>त्योहार कैलेंडर 2026</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("त्योहार कैलेंडर 2026", "Festival Calendar 2026")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", fontWeight: 500, textTransform: "uppercase" }}>Hindu Festival Calendar</div>
             </div>
           </div>
@@ -173,11 +175,11 @@ export default function FestivalCalendar() {
           </div>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 20, fontWeight: 900,
             textAlign: "center", marginBottom: 6 }}>
-            2026 के सभी हिंदू त्योहार
+            {tx("2026 के सभी हिंदू त्योहार", "All Hindu Festivals 2026")}
           </h1>
           <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12,
             textAlign: "center", lineHeight: 1.6 }}>
-            {FESTIVALS_2026.length} त्योहार • तिथि • विवरण • उल्टी गिनती
+            {FESTIVALS_2026.length} {tx("त्योहार • तिथि • विवरण • उल्टी गिनती", "festivals • dates • details • countdown")}
           </p>
         </div>
 
@@ -185,7 +187,7 @@ export default function FestivalCalendar() {
         {selectedMonth === null && upcoming.length > 0 && (
           <div style={{ padding: "16px 16px 0" }}>
             <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700, marginBottom: 10 }}>
-              ⏳ आने वाले त्योहार
+              ⏳ {tx("आने वाले त्योहार", "Upcoming Festivals")}
             </h3>
             <div style={{ display: "flex", gap: 10, overflowX: "auto", paddingBottom: 4 }}>
               {upcoming.map(f => (
@@ -194,7 +196,7 @@ export default function FestivalCalendar() {
                   border: "1px solid rgba(185,28,28,0.1)", textAlign: "center" }}>
                   <div style={{ fontSize: 28, marginBottom: 6 }}>{f.icon}</div>
                   <div className="hindi-body" style={{ fontSize: 12, fontWeight: 700, color: "#3b1a08", lineHeight: 1.3 }}>
-                    {f.name}
+                    {isHindi ? f.name : f.eng}
                   </div>
                   <div style={{ marginTop: 6, fontSize: 10, fontWeight: 700, color: TYPE_COLORS[f.type] }}>
                     {daysUntil(f.date)}
@@ -213,7 +215,7 @@ export default function FestivalCalendar() {
                 background: selectedMonth === null ? "#b91c1c" : "rgba(185,28,28,0.08)",
                 color: selectedMonth === null ? "#fff" : "#7f1d1d",
                 fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-              सभी
+              {tx("सभी", "All")}
             </button>
             {MONTHS.map((m, i) => {
               const hasEvents = FESTIVALS_2026.some(f => new Date(f.date).getMonth() === i);
@@ -256,7 +258,7 @@ export default function FestivalCalendar() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="hindi-body" style={{ fontWeight: 700, fontSize: 14, color: "#1a0a0a", marginBottom: 2 }}>
-                      {f.name}
+                      {isHindi ? f.name : f.eng}
                     </div>
                     <div style={{ fontSize: 11, color: "#9ca3af" }}>
                       {d.toLocaleDateString("hi-IN", { weekday: "long", day: "numeric", month: "long" })}

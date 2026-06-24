@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { useMeta } from "@/hooks/useMeta";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { ArrowLeft, Share2 } from "lucide-react";
@@ -457,6 +458,7 @@ export default function Panchang() {
     "Panchang today — nakshatra finder, aaj ka choghadiya, rahukaal today और शुभ मुहूर्त। आज की तिथि, नक्षत्र, योग, करण। Free Hindu daily panchang।"
   );
   const [, navigate] = useLocation();
+  const { tx, isHindi } = useLang();
   const { user } = useAuth();
   const [now, setNow] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(() => {
@@ -712,7 +714,7 @@ export default function Panchang() {
                 <span className="hindi-title text-white text-sm">ॐ</span>
               </div>
               <div>
-                <div className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>पंचांग</div>
+                <div className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>{tx("पंचांग", "Panchang")}</div>
                 <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#ea580c" }}>Daily Vedic Almanac</div>
               </div>
             </div>
@@ -769,7 +771,7 @@ export default function Panchang() {
               </label>
               {!isSelectedToday && (
                 <button onClick={() => { const d = new Date(); d.setHours(6,0,0,0); setSelectedDate(d); }} style={{ marginLeft: 6, background: "rgba(255,255,255,0.25)", border: "none", borderRadius: 12, padding: "3px 10px", color: "#fff", fontSize: 10, fontFamily: "'Calibri','Carlito'", cursor: "pointer", fontWeight: 700 }}>
-                  आज
+                  {tx("आज", "Today")}
                 </button>
               )}
             </div>
@@ -792,7 +794,7 @@ export default function Panchang() {
       {/* Tabs */}
       <div className="sticky z-30 bg-white border-b border-orange-100" style={{ top: "61px" }}>
         <div className="max-w-lg mx-auto flex">
-          {([["today", "📋 आज"], ["week", "🗓 सप्ताह"], ["festivals", "🪔 त्योहार"]] as const).map(([id, label]) => (
+          {([["today", tx("📋 आज", "📋 Today")], ["week", tx("🗓 सप्ताह", "🗓 Week")], ["festivals", tx("🪔 त्योहार", "🪔 Festivals")]] as const).map(([id, label]) => (
             <button
               key={id}
               onClick={() => setTab(id)}
@@ -818,7 +820,7 @@ export default function Panchang() {
             {/* Five elements */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>📋 पंचांग — पाँच अंग</h3>
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>📋 {tx("पंचांग — पाँच अंग", "Panchang — Five Elements")}</h3>
                 <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "linear-gradient(90deg,#EA580C,#F97316)", color: "#fff" }}>Auto-Updated</span>
               </div>
               <div className="divide-y divide-orange-50">
@@ -857,7 +859,7 @@ export default function Panchang() {
 
             {/* Shubh Muhurta */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>⏰ शुभ मुहूर्त व अशुभ काल</h3>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>⏰ {tx("शुभ मुहूर्त व अशुभ काल", "Auspicious & Inauspicious Times")}</h3>
               <div className="space-y-2.5">
                 {muhurtas.map(m => {
                   const active = isSelectedToday && nowH >= m.start && nowH < m.end;
@@ -888,7 +890,7 @@ export default function Panchang() {
 
             {/* Bhadra / Vishaghati */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>🔮 अशुभ योग — {isSelectedToday ? "आज" : selectedDate.getDate() + " " + ["जन","फर","मार","अप्र","मई","जून","जुल","अग","सित","अक्","नव","दिस"][selectedDate.getMonth()]}</h3>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>🔮 {tx("अशुभ योग", "Inauspicious Yogas")} — {isSelectedToday ? tx("आज", "Today") : selectedDate.getDate() + " " + ["जन","फर","मार","अप्र","मई","जून","जुल","अग","सित","अक्","नव","दिस"][selectedDate.getMonth()]}</h3>
               <div className="space-y-2">
                 {/* Bhadra */}
                 <div className="flex items-start gap-3 rounded-xl p-2.5 border" style={{ background: bhadraActive ? "#fff7ed" : "#f9fafb", borderColor: bhadraActive ? "#C2410C" : "#e5e7eb" }}>
@@ -926,9 +928,9 @@ export default function Panchang() {
             {/* Choghadiya */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>🕐 आज का चौघड़िया</h3>
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>🕐 {tx("आज का चौघड़िया", "Today's Choghadiya")}</h3>
                 <div className="flex gap-1.5">
-                  {[["दिन", true], ["रात", false]].map(([label, isDay]) => (
+                  {[[tx("दिन","Day"), true], [tx("रात","Night"), false]].map(([label, isDay]) => (
                     <button key={label as string} onClick={() => setChogDay(isDay as boolean)} className="text-[10px] px-2.5 py-1 rounded-full border font-semibold hindi-body transition-colors cursor-pointer" style={{ background: chogDay === isDay ? "#EA580C" : "#fff", color: chogDay === isDay ? "#fff" : "#C2410C", borderColor: chogDay === isDay ? "#EA580C" : "rgba(234,88,12,0.3)" }}>
                       {label as string}
                     </button>
@@ -1086,7 +1088,7 @@ export default function Panchang() {
             {/* Weekly Rahukaal table */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>⛔ सप्ताह का राहुकाल</h3>
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>⛔ {tx("सप्ताह का राहुकाल", "Week's Rahukaal")}</h3>
                 <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "#fff7ed", color: "#C2410C" }}>7 दिन</span>
               </div>
               <div className="space-y-2">
@@ -1142,7 +1144,7 @@ export default function Panchang() {
 
             {/* Weekly Shubh Muhurta summary */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>✅ सप्ताह का अभिजित मुहूर्त</h3>
+              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>✅ {tx("सप्ताह का अभिजित मुहूर्त", "Week's Abhijit Muhurta")}</h3>
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();

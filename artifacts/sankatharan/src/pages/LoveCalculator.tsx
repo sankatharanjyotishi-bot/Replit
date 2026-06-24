@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Heart, Share2 } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
@@ -90,6 +91,7 @@ export default function LoveCalculator() {
     }
   });
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [name1, setName1] = useState("");
   const [name2, setName2] = useState("");
   const [result, setResult] = useState<null | ReturnType<typeof calcScores> & {
@@ -127,7 +129,7 @@ export default function LoveCalculator() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>प्रेम कैलकुलेटर</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("प्रेम कैलकुलेटर", "Love Calculator")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", fontWeight: 500, textTransform: "uppercase" }}>Love Compatibility</div>
             </div>
           </div>

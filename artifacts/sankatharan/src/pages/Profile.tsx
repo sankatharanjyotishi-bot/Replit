@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, ChevronRight, Plus, Trash2, X, LogOut, Copy, Check, Share2 } from "lucide-react";
@@ -38,6 +39,7 @@ const FIELD_STYLE: React.CSSProperties = {
 export default function Profile() {
   const [, navigate] = useLocation();
   const { user, token, logout, setUser } = useAuth();
+  const { tx } = useLang();
 
   // ── Wallet balance (from localStorage) ──────────────────────────────────
   const [walletBal, setWalletBal] = useState<number>(() => {
@@ -200,14 +202,14 @@ Code: *${refCode}*
                 style={{ background:"none", border:"none", cursor:"pointer", color:"#7f1d1d", padding:0 }}>
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:16 }}>मेरी प्रोफाइल</div>
+              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:16 }}>{tx("मेरी प्रोफाइल", "My Profile")}</div>
             </div>
             <div style={{ display:"flex", gap:8, alignItems:"center" }}>
               <button onClick={saveProfile}
                 style={{ background:"linear-gradient(135deg,#7f1d1d,#ea580c)", border:"none", borderRadius:10,
                   color:"#fff", fontSize:12, padding:"6px 14px", cursor:"pointer",
                   fontFamily:"'Noto Serif Devanagari',serif", fontWeight:700 }}>
-                {saving ? "..." : saved ? "✅ सहेजा" : "सहेजें"}
+                {saving ? "..." : saved ? tx("✅ सहेजा", "✅ Saved") : tx("सहेजें", "Save")}
               </button>
             </div>
           </div>
@@ -229,7 +231,7 @@ Code: *${refCode}*
               {user.name ?? "अतिथि उपयोगकर्ता"}
             </div>
             <div style={{ fontSize:12, color:"#9ca3af", marginTop:4 }}>
-              📱 +91 {user.phone} &nbsp;·&nbsp; ♈ राशि: {displayRashi}
+              📱 +91 {user.phone} &nbsp;·&nbsp; ♈ {tx("राशि:", "Zodiac:")} {displayRashi}
             </div>
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginTop:16 }}>
               {[
@@ -254,32 +256,32 @@ Code: *${refCode}*
             boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:16 }}>
               <div style={{ width:4, height:20, background:"linear-gradient(180deg,#7f1d1d,#ea580c)", borderRadius:2 }} />
-              <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:14, fontWeight:700 }}>व्यक्तिगत जानकारी</h3>
+              <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:14, fontWeight:700 }}>{tx("व्यक्तिगत जानकारी", "Personal Info")}</h3>
             </div>
             <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
               <div>
-                <label htmlFor="profile-name" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>👤 पूरा नाम</label>
-                <input id="profile-name" style={FIELD_STYLE} type="text" placeholder="आपका नाम"
+                <label htmlFor="profile-name" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>👤 {tx("पूरा नाम", "Full Name")}</label>
+                <input id="profile-name" style={FIELD_STYLE} type="text" placeholder={tx("आपका नाम", "Your name")}
                   value={pName} onChange={e => setPName(e.target.value)} />
               </div>
               <div>
-                <label htmlFor="profile-phone" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📱 मोबाइल नंबर</label>
+                <label htmlFor="profile-phone" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📱 {tx("मोबाइल नंबर", "Mobile Number")}</label>
                 <input id="profile-phone" style={{ ...FIELD_STYLE, background:"#f3f4f6", color:"#9ca3af" }} type="tel"
-                  value={pPhone} readOnly placeholder="मोबाइल नंबर" aria-readonly="true" />
+                  value={pPhone} readOnly placeholder={tx("मोबाइल नंबर", "Mobile Number")} aria-readonly="true" />
               </div>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
                 <div>
-                  <label htmlFor="profile-dob" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📅 जन्म तिथि</label>
+                  <label htmlFor="profile-dob" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📅 {tx("जन्म तिथि", "Date of Birth")}</label>
                   <input id="profile-dob" style={FIELD_STYLE} type="date" value={pDob} onChange={e => setPDob(e.target.value)} />
                 </div>
                 <div>
-                  <label htmlFor="profile-time" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>⏰ जन्म समय</label>
+                  <label htmlFor="profile-time" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>⏰ {tx("जन्म समय", "Birth Time")}</label>
                   <input id="profile-time" style={FIELD_STYLE} type="time" value={pTime} onChange={e => setPTime(e.target.value)} />
                 </div>
               </div>
               <div>
-                <label htmlFor="profile-place" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📍 जन्म स्थान</label>
-                <input id="profile-place" style={FIELD_STYLE} type="text" placeholder="शहर का नाम"
+                <label htmlFor="profile-place" className="hindi-body" style={{ fontSize:12, color:"#7f1d1d", fontWeight:600, marginBottom:5, display:"block" }}>📍 {tx("जन्म स्थान", "Birth Place")}</label>
+                <input id="profile-place" style={FIELD_STYLE} type="text" placeholder={tx("शहर का नाम", "City name")}
                   value={pPlace} onChange={e => setPPlace(e.target.value)} />
               </div>
               <div>
@@ -294,7 +296,7 @@ Code: *${refCode}*
                 style={{ width:"100%", padding:13, border:"none", borderRadius:14,
                   background:"linear-gradient(135deg,#7f1d1d,#ea580c)", color:"#fff",
                   fontWeight:700, fontSize:14, cursor:"pointer" }}>
-                {saving ? "सहेज रहे हैं..." : saved ? "✅ प्रोफाइल सहेज ली गई!" : "💾 प्रोफाइल सहेजें"}
+                {saving ? tx("सहेज रहे हैं...", "Saving...") : saved ? tx("✅ प्रोफाइल सहेज ली गई!", "✅ Profile Saved!") : tx("💾 प्रोफाइल सहेजें", "💾 Save Profile")}
               </button>
             </div>
           </div>
@@ -303,13 +305,13 @@ Code: *${refCode}*
           <div style={{ background:"#fff", borderRadius:20, padding:16,
             boxShadow:"0 2px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:12 }}>
-              <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:14, fontWeight:700 }}>⭐ सहेजी गई कुंडलियाँ</h3>
+              <h3 className="hindi-title" style={{ color:"#7f1d1d", fontSize:14, fontWeight:700 }}>⭐ {tx("सहेजी गई कुंडलियाँ", "Saved Kundlis")}</h3>
               <button onClick={() => setShowAdd(true)}
                 className="hindi-body"
                 style={{ display:"flex", alignItems:"center", gap:4, fontSize:10, fontWeight:700,
                   padding:"6px 12px", borderRadius:10, border:"none", cursor:"pointer",
                   background:"linear-gradient(135deg,#7f1d1d,#ea580c)", color:"#fff" }}>
-                <Plus className="w-3 h-3" /> नई कुंडली
+                <Plus className="w-3 h-3" /> {tx("नई कुंडली", "New Kundli")}
               </button>
             </div>
 
@@ -318,12 +320,12 @@ Code: *${refCode}*
             ) : kundlis.length === 0 ? (
               <div style={{ textAlign:"center", padding:24 }}>
                 <div style={{ fontSize:36, marginBottom:8 }}>📜</div>
-                <div className="hindi-body" style={{ fontSize:13, color:"#9ca3af" }}>अभी कोई कुंडली नहीं</div>
+                <div className="hindi-body" style={{ fontSize:13, color:"#9ca3af" }}>{tx("अभी कोई कुंडली नहीं", "No kundlis yet")}</div>
                 <button onClick={() => setShowAdd(true)}
                   className="hindi-body"
                   style={{ marginTop:10, fontSize:12, padding:"8px 20px", borderRadius:10, border:"none",
                     cursor:"pointer", background:"#fff7ed", color:"#b91c1c", fontWeight:600 }}>
-                  + अभी जोड़ें
+                  + {tx("अभी जोड़ें", "Add Now")}
                 </button>
               </div>
             ) : (

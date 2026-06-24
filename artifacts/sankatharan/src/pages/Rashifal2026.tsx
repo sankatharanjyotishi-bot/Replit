@@ -5,6 +5,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
+import { useLang } from "../hooks/useLang";
 
 const RASHIS = [
   { hi: "मेष",     en: "Aries",       ico: "♈", color: "#dc2626", lord: "मंगल"  },
@@ -152,6 +153,7 @@ export default function Rashifal2026() {
   });
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [selected, setSelected] = useState<number | null>(null);
   const pred = selected !== null ? PREDS[selected] : null;
@@ -177,7 +179,7 @@ export default function Rashifal2026() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>राशिफल 2026</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("राशिफल 2026", "Horoscope 2026")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", fontWeight: 600 }}>Annual Horoscope 2026</div>
             </div>
           </div>

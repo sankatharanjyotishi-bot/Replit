@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import {
   luckyNumberToday, lifePathNumber, LUCKY_META, todayHindi,
   drawCardBase, wrapText, ensureFonts, shareCanvas, whatsappShareUrl
@@ -81,6 +82,7 @@ function drawLuckyCard(canvas: HTMLCanvasElement, num: number, lp: number, dob: 
 
 export default function LuckyNumber() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [dob, setDob] = useState("");
   const [result, setResult] = useState<{ num: number; lp: number } | null>(null);
   const [sharing, setSharing] = useState(false);

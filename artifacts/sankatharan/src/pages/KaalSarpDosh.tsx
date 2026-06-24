@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
@@ -48,6 +49,7 @@ const FAQS = [
 
 export default function KaalSarpDosh() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openType, setOpenType] = useState<number | null>(null);
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
@@ -89,7 +91,7 @@ export default function KaalSarpDosh() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#15803d", margin: 0, lineHeight: 1.2 }}>कालसर्प दोष</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#15803d", margin: 0, lineHeight: 1.2 }}>{tx("कालसर्प दोष", "Kaal Sarp Dosha")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>KAAL SARP DOSH NIVARAN</p>
           </div>
         </div>

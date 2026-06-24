@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
@@ -120,6 +121,7 @@ export default function Plans() {
   useMeta("संकटहरण Subscription Plans | ज्योतिष & AI आचार्य", "Sankatharan के Premium Plans — ₹99 Basic, ₹299 Premium, ₹999 Pro — AI chat, kundli, human astrologer consultations.");
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [selected, setSelected]     = useState<PlanKey>("premium");
   const [phase, setPhase]           = useState<"browse" | "pay">("browse");
   const [activePlan, setActivePlan] = useState<{ tier: PlanKey; expiry: number } | null>(null);
@@ -158,7 +160,7 @@ export default function Plans() {
             {PLANS.find(p => p.key === activePlan.tier)?.nameHi} Plan Active!
           </div>
           <div className="hindi-body" style={{ fontSize: 11, opacity: .85, marginTop: 2 }}>
-            {formatExpiry(activePlan.expiry)} तक valid
+            {formatExpiry(activePlan.expiry)} {tx("तक valid", "valid")}
           </div>
         </div>
       </div>
@@ -186,7 +188,7 @@ export default function Plans() {
                 background: plan.accent, color: "#fff", fontSize: 14, fontWeight: 700,
                 cursor: "pointer", fontFamily: "'Noto Serif Devanagari',serif" }}
             >
-              🏠 होम पर जाएं →
+              🏠 {tx("होम पर जाएं →", "Go to Home →")}
             </button>
             <button
               onClick={() => window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(`नमस्ते! मैंने ${plan.nameHi} Plan (₹${plan.price}/month) लिया है। Payment confirm करें।`)}`, "_blank")}
@@ -218,7 +220,7 @@ export default function Plans() {
                 border: "none", borderRadius: 8, color: "#fff", padding: "6px 12px",
                 cursor: "pointer", fontSize: 12 }}
             >
-              ← वापस
+              {tx("← वापस", "← Back")}
             </button>
             <div style={{ fontSize: 48, marginBottom: 8 }}>{plan.emoji}</div>
             <h1 className="hindi-title" style={{ fontSize: 20, fontWeight: 900, marginBottom: 4 }}>
@@ -234,7 +236,7 @@ export default function Plans() {
             <div style={{ background: "#fff", borderRadius: 16, padding: 16, marginBottom: 16,
               border: `1.5px solid ${plan.borderColor}22` }}>
               <p className="hindi-title" style={{ fontSize: 13, fontWeight: 800, color: "#111", marginBottom: 10 }}>
-                इस Plan में क्या मिलेगा:
+                {tx("इस Plan में क्या मिलेगा:", "What's included in this Plan:")}
               </p>
               {plan.features.map((f, i) => (
                 <p key={i} className="hindi-body" style={{ fontSize: 12, color: "#374151", marginBottom: 6, lineHeight: 1.5 }}>{f}</p>
@@ -245,7 +247,7 @@ export default function Plans() {
             <div style={{ background: "#fffbeb", borderRadius: 16, padding: "14px 16px", marginBottom: 16,
               border: "1px solid #fde68a" }}>
               <p className="hindi-body" style={{ fontSize: 11, color: "#92400e", marginBottom: 6 }}>
-                नीचे UPI ID पर ₹{plan.price} भेजें:
+                {tx(`नीचे UPI ID पर ₹${plan.price} भेजें:`, `Send ₹${plan.price} to the UPI ID below:`)}
               </p>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
                 background: "#fff", borderRadius: 10, padding: "10px 14px",

@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
+import { useLang } from "../hooks/useLang";
 
 const NAV = [
   { label: "होम",    icon: "🏠", href: "/" },
@@ -57,6 +58,7 @@ const FAQS = [
 
 export default function PradoshVrat2026() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
 
   useMeta(
     "Pradosh Vrat 2026 — प्रदोष व्रत 2026 Dates | 100% Free | Sankatharan",
@@ -94,7 +96,7 @@ export default function PradoshVrat2026() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#6d28d9", margin: 0, lineHeight: 1.2 }}>प्रदोष व्रत 2026</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#6d28d9", margin: 0, lineHeight: 1.2 }}>{tx("प्रदोष व्रत 2026", "Pradosh Vrat 2026")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>PRADOSH VRAT 2026 • ALL DATES</p>
           </div>
         </div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import {
   RASHIS, PREDICTIONS_2026,
   drawCardBase, wrapText, ensureFonts, shareCanvas, whatsappShareUrl
@@ -90,6 +91,7 @@ function drawPredictionCard(canvas: HTMLCanvasElement, rashiId: string) {
 
 export default function Prediction2026() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [selectedRashi, setSelectedRashi] = useState<string>("");
   const [shown, setShown] = useState(false);
   const [sharing, setSharing] = useState(false);

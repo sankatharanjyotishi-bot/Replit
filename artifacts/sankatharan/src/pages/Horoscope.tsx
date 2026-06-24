@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { useMeta } from "@/hooks/useMeta";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import RelatedLinks from "@/components/RelatedLinks";
@@ -649,6 +650,7 @@ export default function Horoscope() {
     "Horoscope in Hindi 2026 — Vedic birth chart से पूरा annual horoscope। Love, career, health और wealth prediction। AI-powered analysis, बिल्कुल मुफ्त।"
   );
   const [, navigate] = useLocation();
+  const { tx, isHindi } = useLang();
   const { user, token } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
   const [formStep, setFormStep] = useState(0); // progressive form: 0=name/gender 1=dob/tob 2=place
@@ -845,7 +847,7 @@ export default function Horoscope() {
                   <span className="hindi-title" style={{ color: "#fff", fontSize: 14 }}>ॐ</span>
                 </div>
                 <div>
-                  <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>जन्म कुंडली</div>
+                  <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("जन्म कुंडली", "Birth Kundli")}</div>
                   <div style={{ fontSize: 9, color: "#ea580c", fontWeight: 500, textTransform: "uppercase" }}>Vedic Birth Chart</div>
                 </div>
               </div>
@@ -883,9 +885,9 @@ export default function Horoscope() {
               background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", color: "#fff",
               fontSize: 9, fontWeight: 700, borderRadius: 99 }}>✨ Vedic Astrology</span>
             <h2 className="hindi-title" style={{ color: "#fff", fontSize: 22, fontWeight: 900,
-              lineHeight: 1.2, marginBottom: 6 }}>वैदिक जन्म कुंडली</h2>
+              lineHeight: 1.2, marginBottom: 6 }}>{tx("वैदिक जन्म कुंडली", "Vedic Birth Chart")}</h2>
             <p className="hindi-body" style={{ color: "rgba(255,255,255,0.8)", fontSize: 13, lineHeight: 1.6 }}>
-              जन्म तिथि, समय और स्थान दर्ज करें — AI पंडित जी पूरी कुंडली बनाएंगे
+              {tx("जन्म तिथि, समय और स्थान दर्ज करें — AI पंडित जी पूरी कुंडली बनाएंगे", "Enter birth date, time & place — AI Pandit Ji will create your full kundli")}
             </p>
             <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
               {[["🔯","12 भाव"],["🪐","9 ग्रह"],["📱","WhatsApp शेयर"]].map(([ic,lb]) => (

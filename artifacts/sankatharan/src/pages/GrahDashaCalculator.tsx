@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft } from "lucide-react";
 import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
@@ -91,6 +92,7 @@ export default function GrahDashaCalculator() {
   });
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [nakshatra, setNakshatra] = useState<number | null>(null);
   const [birthYear, setBirthYear] = useState<number>(1990);
@@ -122,7 +124,7 @@ export default function GrahDashaCalculator() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>ग्रह दशा कैलकुलेटर</div>
+              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>{tx("ग्रह दशा कैलकुलेटर", "Graha Dasha Calculator")}</div>
               <div style={{ fontSize:9, color:"#ea580c", textTransform:"uppercase", fontWeight:600 }}>Vimshottari Dasha Calculator</div>
             </div>
           </div>

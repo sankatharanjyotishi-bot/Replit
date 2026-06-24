@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useEffect } from "react";
 import Rashifal from "./Rashifal";
 import { useSchema } from "@/hooks/useSchema";

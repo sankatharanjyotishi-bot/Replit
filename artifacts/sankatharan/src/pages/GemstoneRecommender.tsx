@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Gem } from "lucide-react";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -31,6 +32,7 @@ const GEM_COLORS: Record<string, string> = {
 
 export default function GemstoneRecommender() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [selected, setSelected] = useState<number | null>(null);
   const [showDetails, setShowDetails] = useState(false);
 
@@ -49,7 +51,7 @@ export default function GemstoneRecommender() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>रत्न सुझावक</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("रत्न सुझावक", "Gemstone Recommender")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", fontWeight: 500, textTransform: "uppercase" }}>Gemstone Recommender</div>
             </div>
           </div>

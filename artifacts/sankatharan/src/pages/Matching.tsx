@@ -4,6 +4,7 @@ import { ArrowLeft, Heart, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
+import { useLang } from "@/hooks/useLang";
 
 const RASHIS = [
   { name: "मेष",    sym: "♈", lord: "मंगल",    elem: "अग्नि", nat: "चर" },
@@ -94,6 +95,7 @@ export default function Matching() {
   });
   const [, navigate] = useLocation();
   const { user } = useAuth();
+  const { tx } = useLang();
   const [boyRashi, setBoyRashi] = useState("");
   const [girlRashi, setGirlRashi] = useState("");
   const [result, setResult] = useState<ReturnType<typeof getCompatDetails> | null>(null);
@@ -127,7 +129,7 @@ export default function Matching() {
               <ArrowLeft size={20} />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>राशि मिलान</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("राशि मिलान", "Rashi Matching")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.05em" }}>Kundli Matching · Guna Milan</div>
             </div>
           </div>
@@ -139,16 +141,16 @@ export default function Matching() {
           <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#be185d)", borderRadius: 24, padding: "22px 20px", marginBottom: 16, textAlign: "center", position: "relative", overflow: "hidden" }}>
             <div style={{ position: "absolute", right: 16, top: 12, fontSize: 52, opacity: 0.1 }}>💑</div>
             <div style={{ fontSize: 44, marginBottom: 10 }}>💑</div>
-            <h1 className="hindi-title" style={{ color: "#fff", fontSize: 20, fontWeight: 900, marginBottom: 6 }}>राशि मिलान</h1>
+            <h1 className="hindi-title" style={{ color: "#fff", fontSize: 20, fontWeight: 900, marginBottom: 6 }}>{tx("राशि मिलान", "Rashi Matching")}</h1>
             <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, lineHeight: 1.7 }}>
-              अष्ट-कूट गुण मिलान से जानें<br />दो राशियों की वैवाहिक अनुकूलता
+              {tx("अष्ट-कूट गुण मिलान से जानें", "Check Vedic Ashta-Koota compatibility")}<br />{tx("दो राशियों की वैवाहिक अनुकूलता", "marriage harmony between two rashis")}
             </p>
             <div style={{ marginTop: 12, display: "flex", gap: 8, justifyContent: "center" }}>
               <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fbbf24", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
-                🔢 36 गुण मिलान
+                🔢 {tx("36 गुण मिलान", "36 Guna Milan")}
               </span>
               <span className="hindi-body" style={{ background: "rgba(255,255,255,0.15)", borderRadius: 99, padding: "4px 12px", color: "#fff", fontSize: 10, fontWeight: 600, border: "1px solid rgba(255,255,255,0.2)" }}>
-                ✅ निःशुल्क
+                ✅ {tx("निःशुल्क", "Free")}
               </span>
             </div>
           </div>
@@ -157,24 +159,24 @@ export default function Matching() {
           <div style={card}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
               <div style={{ width: 3, height: 18, background: "linear-gradient(#7f1d1d,#ea580c)", borderRadius: 2 }} />
-              <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>राशि चुनें</h2>
+              <h2 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>{tx("राशि चुनें", "Select Rashis")}</h2>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <div>
                 <label className="hindi-body" style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 6 }}>
-                  <span style={{ background: "#e0f2fe", borderRadius: 99, padding: "2px 8px", color: "#0369a1", fontWeight: 700 }}>♂ वर की राशि</span>
+                  <span style={{ background: "#e0f2fe", borderRadius: 99, padding: "2px 8px", color: "#0369a1", fontWeight: 700 }}>♂ {tx("वर की राशि", "Groom's Rashi")}</span>
                 </label>
                 <select value={boyRashi} onChange={e => { setBoyRashi(e.target.value); setResult(null); }} style={sel}>
-                  <option value="">चुनें</option>
+                  <option value="">{tx("चुनें", "Select")}</option>
                   {RASHIS.map(r => <option key={r.name} value={r.name}>{r.sym} {r.name}</option>)}
                 </select>
               </div>
               <div>
                 <label className="hindi-body" style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 6 }}>
-                  <span style={{ background: "#fce7f3", borderRadius: 99, padding: "2px 8px", color: "#be185d", fontWeight: 700 }}>♀ वधू की राशि</span>
+                  <span style={{ background: "#fce7f3", borderRadius: 99, padding: "2px 8px", color: "#be185d", fontWeight: 700 }}>♀ {tx("वधू की राशि", "Bride's Rashi")}</span>
                 </label>
                 <select value={girlRashi} onChange={e => { setGirlRashi(e.target.value); setResult(null); }} style={sel}>
-                  <option value="">चुनें</option>
+                  <option value="">{tx("चुनें", "Select")}</option>
                   {RASHIS.map(r => <option key={r.name} value={r.name}>{r.sym} {r.name}</option>)}
                 </select>
               </div>
@@ -184,7 +186,7 @@ export default function Matching() {
               className="hindi-title"
               style={{ width: "100%", marginTop: 16, padding: 14, border: "none", borderRadius: 14, background: (!boyRashi || !girlRashi) ? "#d1d5db" : "linear-gradient(135deg,#7f1d1d,#be185d)", color: "#fff", fontSize: 15, fontWeight: 900, cursor: (!boyRashi || !girlRashi) ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, boxShadow: (!boyRashi || !girlRashi) ? "none" : "0 4px 20px rgba(127,29,29,0.35)" }}>
               <Heart size={16} />
-              गुण मिलान करें
+              {tx("गुण मिलान करें", "Check Compatibility")}
             </button>
           </div>
 
@@ -197,13 +199,13 @@ export default function Matching() {
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 24 }}>{result.boyR.sym}</div>
                     <div className="hindi-body" style={{ fontSize: 12, color: "#0369a1", fontWeight: 700 }}>{result.boyR.name}</div>
-                    <div style={{ fontSize: 10, color: "#6b7280" }}>वर</div>
+                    <div style={{ fontSize: 10, color: "#6b7280" }}>{tx("वर", "Groom")}</div>
                   </div>
                   <div style={{ fontSize: 28 }}>💑</div>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 24 }}>{result.girlR.sym}</div>
                     <div className="hindi-body" style={{ fontSize: 12, color: "#be185d", fontWeight: 700 }}>{result.girlR.name}</div>
-                    <div style={{ fontSize: 10, color: "#6b7280" }}>वधू</div>
+                    <div style={{ fontSize: 10, color: "#6b7280" }}>{tx("वधू", "Bride")}</div>
                   </div>
                 </div>
 
@@ -219,7 +221,7 @@ export default function Matching() {
                   </svg>
                   <div style={{ position: "absolute", textAlign: "center" }}>
                     <div style={{ fontSize: 26, fontWeight: 900, color: result.grade.color }}>{result.score}%</div>
-                    <div style={{ fontSize: 10, color: "#6b7280" }}>अनुकूलता</div>
+                    <div style={{ fontSize: 10, color: "#6b7280" }}>{tx("अनुकूलता", "Compatibility")}</div>
                   </div>
                 </div>
 
@@ -227,7 +229,7 @@ export default function Matching() {
                   {result.grade.label}
                 </div>
                 <div className="hindi-body" style={{ fontSize: 13, color: "#6b7280" }}>
-                  गुण मिलान: <strong style={{ color: result.grade.color }}>{result.gunaMilan}/36</strong>
+                  {tx("गुण मिलान:", "Guna Milan:")} <strong style={{ color: result.grade.color }}>{result.gunaMilan}/36</strong>
                 </div>
               </div>
 
@@ -235,7 +237,7 @@ export default function Matching() {
               <div style={card}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
                   <Sparkles size={16} style={{ color: "#ea580c" }} />
-                  <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700 }}>विश्लेषण</h3>
+                  <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700 }}>{tx("विश्लेषण", "Analysis")}</h3>
                 </div>
                 <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
                   {result.highlights.map((h, i) => (
@@ -248,7 +250,7 @@ export default function Matching() {
 
               {/* Upay */}
               <div style={{ ...card, background: "#fffbf0", border: "1px solid #fde68a" }}>
-                <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🌿 विशेष उपाय</div>
+                <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 8 }}>🌿 {tx("विशेष उपाय", "Special Remedy")}</div>
                 <div className="hindi-body" style={{ fontSize: 13, color: "#374151", lineHeight: 1.8 }}>{result.upay}</div>
               </div>
 
@@ -257,15 +259,15 @@ export default function Matching() {
                 <button onClick={() => navigate("/personalized")}
                   style={{ flex: 1, padding: 13, border: "none", borderRadius: 14, background: "linear-gradient(135deg,#7f1d1d,#ea580c)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
                   className="hindi-body">
-                  🔯 विस्तृत कुंडली
+                  🔯 {tx("विस्तृत कुंडली", "Detailed Kundli")}
                 </button>
                 <button onClick={() => {
-                  const txt = `💑 *राशि मिलान — संकटहरण*\n\nवर: ${result!.boyR.sym} ${result!.boyR.name}\nवधू: ${result!.girlR.sym} ${result!.girlR.name}\n\n✨ अनुकूलता: ${result!.score}%\nगुण मिलान: ${result!.gunaMilan}/36\n${result!.grade.label}\n\n🔗 www.sankatharan.in`;
+                  const txt = `💑 *${tx("राशि मिलान — संकटहरण", "Rashi Matching — Sankatharan")}*\n\n${tx("वर", "Groom")}: ${result!.boyR.sym} ${result!.boyR.name}\n${tx("वधू", "Bride")}: ${result!.girlR.sym} ${result!.girlR.name}\n\n✨ ${tx("अनुकूलता", "Compatibility")}: ${result!.score}%\n${tx("गुण मिलान", "Guna Milan")}: ${result!.gunaMilan}/36\n${result!.grade.label}\n\n🔗 www.sankatharan.in`;
                   window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
                 }}
                   style={{ flex: 1, padding: 13, border: "none", borderRadius: 14, background: "linear-gradient(135deg,#25d366,#128c7e)", color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer" }}
                   className="hindi-body">
-                  📤 WhatsApp करें
+                  📤 {tx("WhatsApp करें", "Share on WhatsApp")}
                 </button>
               </div>
             </>
@@ -275,13 +277,15 @@ export default function Matching() {
           {!result && (
             <div style={{ ...card, background: "#f8fafc", textAlign: "center" }}>
               <div style={{ fontSize: 28, marginBottom: 10 }}>📖</div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>अष्ट-कूट मिलान क्या है?</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 6 }}>{tx("अष्ट-कूट मिलान क्या है?", "What is Ashta-Koota Milan?")}</div>
               <div className="hindi-body" style={{ fontSize: 12, color: "#6b7280", lineHeight: 1.8 }}>
-                वैदिक ज्योतिष में विवाह से पहले 8 कूटों — वर्ण, वश्य, तारा, योनि, ग्रह-मैत्री, गण, भकूट, नाड़ी — का मिलान किया जाता है।
-                कुल 36 में से अधिक अंक शुभ माने जाते हैं।
+                {tx(
+                  "वैदिक ज्योतिष में विवाह से पहले 8 कूटों — वर्ण, वश्य, तारा, योनि, ग्रह-मैत्री, गण, भकूट, नाड़ी — का मिलान किया जाता है। कुल 36 में से अधिक अंक शुभ माने जाते हैं।",
+                  "In Vedic astrology, marriage compatibility is checked across 8 Kootas — Varna, Vashya, Tara, Yoni, Graha-Maitri, Gana, Bhakoot, Nadi. Higher scores out of 36 are more auspicious."
+                )}
               </div>
               <div style={{ marginTop: 12, display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
-                {[["18+ उत्तम","#15803d"],["25+ श्रेष्ठ","#0891b2"],["36 सर्वोत्तम","#7f1d1d"]].map(([l,c]) => (
+                {[[tx("18+ उत्तम","18+ Good"),"#15803d"],[tx("25+ श्रेष्ठ","25+ Excellent"),"#0891b2"],[tx("36 सर्वोत्तम","36 Perfect"),"#7f1d1d"]].map(([l,c]) => (
                   <span key={l} style={{ background: "#fff", borderRadius: 99, padding: "4px 12px", fontSize: 11, fontWeight: 600, color: c, border: `1px solid ${c}33` }}>{l}</span>
                 ))}
               </div>

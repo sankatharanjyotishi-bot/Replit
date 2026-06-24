@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Phone, Shield, ChevronRight, RefreshCw } from "lucide-react";
@@ -19,6 +20,7 @@ async function apiPost(path: string, body: object) {
 export default function Login() {
   const [, navigate] = useLocation();
   const { login }    = useAuth();
+  const { tx } = useLang();
 
   const [step, setStep]           = useState<"phone" | "otp">("phone");
   const [phone, setPhone]         = useState("");
@@ -200,10 +202,10 @@ export default function Login() {
         {step === "phone" ? (
           <>
             <h1 className="hindi-title font-black text-2xl text-center mb-2" style={{ color: "#7f1d1d" }}>
-              लॉगिन करें
+              {tx("लॉगिन करें", "Sign In")}
             </h1>
             <p className="hindi-body text-sm text-center mb-8" style={{ color: "#9ca3af", lineHeight: 1.6 }}>
-              अपना मोबाइल नंबर दर्ज करें<br />OTP से सत्यापित करें
+              {tx("अपना मोबाइल नंबर दर्ज करें", "Enter your mobile number")}<br />{tx("OTP से सत्यापित करें", "Verify with OTP")}
             </p>
 
             <div className="w-full mb-4">
@@ -217,7 +219,7 @@ export default function Login() {
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="मोबाइल नंबर"
+                  placeholder={tx("मोबाइल नंबर", "Mobile Number")}
                   value={phone}
                   onChange={e => { setPhone(e.target.value.replace(/\D/g, "").slice(0, 10)); setError(""); }}
                   onKeyDown={e => e.key === "Enter" && handleSend()}
@@ -240,7 +242,7 @@ export default function Login() {
             >
               {loading
                 ? <RefreshCw className="w-5 h-5 animate-spin" />
-                : <><span>OTP भेजें</span><ChevronRight className="w-5 h-5" /></>}
+                : <><span>{tx("OTP भेजें", "Send OTP")}</span><ChevronRight className="w-5 h-5" /></>}
             </button>
 
             <p className="hindi-body text-xs text-center mt-4" style={{ color: "#d1d5db" }}>
@@ -250,17 +252,17 @@ export default function Login() {
         ) : (
           <>
             <h1 className="hindi-title font-black text-2xl text-center mb-2" style={{ color: "#7f1d1d" }}>
-              OTP दर्ज करें
+              {tx("OTP दर्ज करें", "Enter OTP")}
             </h1>
             <p className="hindi-body text-sm text-center mb-2" style={{ color: "#9ca3af", lineHeight: 1.6 }}>
-              +91 {phone} पर भेजा गया
+              +91 {phone} {tx("पर भेजा गया", "— OTP sent")}
             </p>
             <button
               onClick={() => { setStep("phone"); setOtp(["","","","","",""]); setError(""); }}
               className="hindi-body text-xs mb-8 cursor-pointer"
               style={{ color: "#ea580c" }}
             >
-              नंबर बदलें
+              {tx("नंबर बदलें", "Change Number")}
             </button>
 
             <div className="flex gap-3 mb-6">
@@ -288,7 +290,7 @@ export default function Login() {
               className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold hindi-title text-white text-base cursor-pointer disabled:opacity-50 mb-4"
               style={{ background: "linear-gradient(135deg,#7f1d1d,#ea580c)" }}
             >
-              {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : "सत्यापित करें"}
+              {loading ? <RefreshCw className="w-5 h-5 animate-spin" /> : tx("सत्यापित करें", "Verify")}
             </button>
 
             <button

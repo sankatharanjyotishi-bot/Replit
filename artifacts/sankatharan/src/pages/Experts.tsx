@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useLocation } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { ArrowLeft, Sparkles, Clock, Zap, MessageCircle, ChevronRight } from "lucide-react";
@@ -79,6 +80,7 @@ export default function Experts() {
     "AI पंडित जी से कुंडली, राशिफल, उपाय, वास्तु और पूजा — 24/7 हिंदी में, बिल्कुल मुफ्त। संकटहरण पर तुरंत परामर्श लें।"
   );
   const [, navigate] = useLocation();
+  const { tx } = useLang();
 
   function startChat(question: string) {
     navigate(`/?chat=1&q=${encodeURIComponent(question)}`);
@@ -99,7 +101,7 @@ export default function Experts() {
             </button>
             <div>
               <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>
-                AI पंडित जी
+                {tx("AI पंडित जी", "AI Pandit Ji")}
               </div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", fontWeight: 600, letterSpacing: "0.05em" }}>
                 24/7 Vedic Astrology AI · Free
@@ -110,7 +112,7 @@ export default function Experts() {
               padding: "4px 10px" }}>
               <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#22c55e",
                 boxShadow: "0 0 0 2px rgba(34,197,94,0.25)" }} />
-              <span style={{ fontSize: 10, color: "#15803d", fontWeight: 700 }}>अभी ऑनलाइन</span>
+              <span style={{ fontSize: 10, color: "#15803d", fontWeight: 700 }}>{tx("अभी ऑनलाइन", "Online Now")}</span>
             </div>
           </div>
         </header>
@@ -153,7 +155,7 @@ export default function Experts() {
                   display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}
                 className="hindi-title">
                 <MessageCircle size={16} />
-                AI पंडित जी से अभी पूछें — मुफ्त
+                {tx("AI पंडित जी से अभी पूछें — मुफ्त", "Ask AI Pandit Ji Now — Free")}
                 <ChevronRight size={16} />
               </button>
             </div>

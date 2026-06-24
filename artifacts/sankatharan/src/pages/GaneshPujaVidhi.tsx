@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
@@ -50,6 +51,7 @@ const FAQS = [
 
 export default function GaneshPujaVidhi() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openStep, setOpenStep] = useState<number | null>(0);
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
@@ -90,7 +92,7 @@ export default function GaneshPujaVidhi() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#7f1d1d", margin: 0, lineHeight: 1.2 }}>गणेश पूजा विधि</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#7f1d1d", margin: 0, lineHeight: 1.2 }}>{tx("गणेश पूजा विधि", "Ganesh Puja Vidhi")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>GANESH PUJA VIDHI • STEP BY STEP</p>
           </div>
         </div>
@@ -104,7 +106,7 @@ export default function GaneshPujaVidhi() {
             GANESH CHATURTHI • DAILY PUJA
           </p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
-            गणेश पूजा विधि<br />सम्पूर्ण मार्गदर्शन
+            {tx("गणेश पूजा विधि", "Ganesh Puja Vidhi")}<br />{tx("सम्पूर्ण मार्गदर्शन", "Complete Guide")}
           </h1>
           <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 1.6, margin: "0 0 16px" }}>
             विघ्नहर्ता श्री गणेश जी की पूजा करने से सभी कार्यों की बाधाएं दूर होती हैं।
@@ -124,7 +126,7 @@ export default function GaneshPujaVidhi() {
         <div style={{ margin: "16px 16px 0", background: "#fff", borderRadius: 16, padding: "16px",
           border: "1px solid rgba(249,115,22,0.2)" }}>
           <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#7f1d1d", margin: "0 0 12px" }}>
-            🛒 पूजा सामग्री सूची
+            🛒 {tx("पूजा सामग्री सूची", "Puja Items List")}
           </h2>
           {SAMAGRI.map((row, i) => (
             <div key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
@@ -142,7 +144,7 @@ export default function GaneshPujaVidhi() {
         <div style={{ margin: "16px 16px 0", background: "#fff", borderRadius: 16, padding: "16px",
           border: "1px solid rgba(249,115,22,0.2)" }}>
           <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#7f1d1d", margin: "0 0 12px" }}>
-            📋 पूजा विधि — 8 चरण
+            📋 {tx("पूजा विधि — 8 चरण", "Puja Vidhi — 8 Steps")}
           </h2>
           {STEPS.map((s, i) => (
             <div key={i} style={{ marginBottom: 6, border: "1px solid rgba(249,115,22,0.15)", borderRadius: 12, overflow: "hidden" }}>
@@ -152,7 +154,7 @@ export default function GaneshPujaVidhi() {
                 <div style={{ width: 32, height: 32, borderRadius: 10, background: "#f97316", display: "flex",
                   alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{s.icon}</div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: 10, color: "#f97316", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 1px" }}>चरण {s.step}</p>
+                  <p style={{ fontSize: 10, color: "#f97316", fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 1px" }}>{tx("चरण", "Step")} {s.step}</p>
                   <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: 0 }}>{s.title}</p>
                 </div>
                 {openStep === i ? <ChevronUp className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} />}

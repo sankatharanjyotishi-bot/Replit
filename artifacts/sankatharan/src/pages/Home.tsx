@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { generatePanchangCard } from "@/lib/panchangCard";
 import SharePreviewModal from "@/components/SharePreviewModal";
 import { useAuth } from "@/context/AuthContext";
@@ -476,6 +477,7 @@ async function* streamMessage(
 
 export default function Home() {
   const [, navigate] = useLocation();
+  const { tx, isHindi } = useLang();
   const { user, token } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("home");
@@ -1142,8 +1144,8 @@ export default function Home() {
             <div className="absolute right-3 top-3 text-4xl opacity-20 pointer-events-none select-none">💬</div>
             <div className="p-4 relative z-10">
               <span className="text-white text-[9px] font-bold px-2 py-0.5 rounded-full mb-2 inline-block" style={{ background: "#F97316" }}>AI Powered</span>
-              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>AI पंडित जी से चैट करें 💬</h4>
-              <p className="hindi-body text-xs text-gray-600 mb-3">पूजा, कुंडली, उपाय या ज्योतिष — कुछ भी पूछें, तुरंत जवाब पाएं</p>
+              <h4 className="hindi-title font-bold text-base leading-tight mb-1" style={{ color: "#C2410C" }}>{tx("AI पंडित जी से चैट करें 💬", "Chat with AI Pandit Ji 💬")}</h4>
+              <p className="hindi-body text-xs text-gray-600 mb-3">{tx("पूजा, कुंडली, उपाय या ज्योतिष — कुछ भी पूछें, तुरंत जवाब पाएं", "Puja, kundli, remedies or astrology — ask anything, get instant answers")}</p>
 
               {/* Quick topic chips */}
               <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:12 }}>
@@ -1602,7 +1604,7 @@ export default function Home() {
 
           <div style={{ fontSize: 24, marginBottom: 6 }}>🙏</div>
           <div className="hindi-title" style={{ color: "#C2410C", fontSize: 14, fontWeight: 700, marginBottom: 2 }}>संकटहरण</div>
-          <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginBottom: 14 }}>वैदिक ज्योतिष · AI पंडित जी · आध्यात्मिक मार्गदर्शन</div>
+          <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginBottom: 14 }}>{tx("वैदिक ज्योतिष · AI पंडित जी · आध्यात्मिक मार्गदर्शन", "Vedic Astrology · AI Pandit Ji · Spiritual Guidance")}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 0", justifyContent: "center", marginBottom: 14 }}>
             {[
               { l: "हमारे बारे में", p: "/about" },
@@ -1739,7 +1741,7 @@ export default function Home() {
                     👤
                   </div>
                   <div style={{ textAlign: "left" }}>
-                    <div className="hindi-body" style={{ fontSize: 14, color: "#1f2937", fontWeight: 700 }}>प्रोफाइल & सेटिंग्स</div>
+                    <div className="hindi-body" style={{ fontSize: 14, color: "#1f2937", fontWeight: 700 }}>{tx("प्रोफाइल & सेटिंग्स", "Profile & Settings")}</div>
                     <div style={{ fontSize: 11, color: "#6b7280", fontFamily: "'Calibri','Carlito',sans-serif" }}>Settings · Privacy · About</div>
                   </div>
                   <div style={{ marginLeft: "auto", color: "#F97316", fontSize: 18 }}>›</div>

@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import {
   rashiFromDob, getCelebsByRashi, RASHIS,
   drawCardBase, wrapText, ensureFonts, shareCanvas, whatsappShareUrl
@@ -79,6 +80,7 @@ function drawCelebCard(canvas: HTMLCanvasElement, rashiId: string, celebName: st
 
 export default function CelebrityKundli() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [dob, setDob] = useState("");
   const [result, setResult] = useState<{ rashi: ReturnType<typeof rashiFromDob>; celebs: ReturnType<typeof getCelebsByRashi> } | null>(null);
   const [selectedCeleb, setSelectedCeleb] = useState(0);
@@ -127,7 +129,7 @@ export default function CelebrityKundli() {
       <div style={{ display:"flex", alignItems:"center", gap:12, padding:"16px 16px 8px", borderBottom:"1px solid rgba(251,191,36,0.15)" }}>
         <button onClick={() => navigate("/")} style={{ background:"rgba(251,191,36,0.12)", border:"none", borderRadius:10, padding:"6px 12px", color:"#fbbf24", fontSize:16, cursor:"pointer" }}>←</button>
         <div>
-          <div className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#fbbf24" }}>🌟 Celebrity Kundli Match</div>
+          <div className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#fbbf24" }}>🌟 {tx("Celebrity Kundli Match", "Celebrity Kundli Match")}</div>
           <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>आपकी राशि किस celebrity जैसी है?</div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
+import { useLang } from "../hooks/useLang";
 
 const RASHIS = [
   "मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या",
@@ -83,6 +84,7 @@ export default function SadeSati2026() {
   });
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -114,7 +116,7 @@ export default function SadeSati2026() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>साढ़ेसाती 2026</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("साढ़ेसाती 2026", "Sade Sati 2026")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", fontWeight: 600 }}>Sade Sati Calculator 2026</div>
             </div>
           </div>

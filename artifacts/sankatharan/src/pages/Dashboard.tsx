@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, TrendingUp, Users, MessageCircle, Gift, Star, Zap } from "lucide-react";
 
 const VARA = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
@@ -48,6 +49,7 @@ const MAX_USERS = Math.max(...GROWTH_DATA.map(d => d.users));
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [stats, setStats] = useState<Stats>(loadStats());
   const [activeTab, setActiveTab] = useState<"overview"|"content"|"growth">("overview");
 
@@ -82,7 +84,7 @@ export default function Dashboard() {
               <ArrowLeft size={20} />
             </button>
             <div style={{ flex: 1 }}>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>डैशबोर्ड</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("डैशबोर्ड", "Dashboard")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.05em" }}>Analytics & KPIs</div>
             </div>
             <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", textAlign: "right" }}>

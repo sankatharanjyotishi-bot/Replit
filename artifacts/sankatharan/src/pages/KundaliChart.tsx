@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Share2, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLang } from "../hooks/useLang";
 
 /* ══════════════════════════════════════════════════════════════════════════
    CONSTANTS
@@ -388,6 +389,7 @@ interface Result   { data: ChartData; form: FormData; city: typeof CITIES[0] }
 
 export default function KundaliChart() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [form, setForm] = useState<FormData>({ name: "", date: "", time: "06:00", cityIdx: 0 });
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError]   = useState("");
@@ -460,7 +462,7 @@ export default function KundaliChart() {
               </div>
               <div>
                 <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>
-                  जन्म कुंडली
+                  {tx("जन्म कुंडली", "Birth Chart")}
                 </div>
                 <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>
                   NORTH INDIAN CHART

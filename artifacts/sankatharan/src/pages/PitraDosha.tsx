@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
+import { useLang } from "../hooks/useLang";
 
 const NAV = [
   { label: "होम",    icon: "🏠", href: "/" },
@@ -54,6 +55,7 @@ const FAQS = [
 
 export default function PitraDosha() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openUpay, setOpenUpay] = useState<number | null>(0);
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
@@ -93,7 +95,7 @@ export default function PitraDosha() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#92400e", margin: 0, lineHeight: 1.2 }}>पितृ दोष उपाय</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#92400e", margin: 0, lineHeight: 1.2 }}>{tx("पितृ दोष उपाय", "Pitra Dosha Remedies")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>PITRA DOSHA UPAY • NIVARAN</p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, RefreshCw, Share2 } from "lucide-react";
@@ -205,6 +206,7 @@ type Stage = "intro" | "grid" | "result";
 
 export default function RamShalaka() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [stage, setStage] = useState<Stage>("intro");
   const [selected, setSelected] = useState<number | null>(null);
   const [answer, setAnswer] = useState<typeof PRASHNA_ANSWERS[0] | null>(null);
@@ -293,14 +295,14 @@ export default function RamShalaka() {
                 <span className="text-white text-base" style={{ fontFamily: "'Noto Serif Devanagari', serif" }}>ॐ</span>
               </div>
               <div>
-                <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>राम शलाका प्रश्नावली</div>
+                <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>{tx("राम शलाका प्रश्नावली", "Ram Shalaka Oracle")}</div>
                 <div className="text-[9px] font-medium uppercase tracking-wide" style={{ color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>Ram Shalaka Prashnavali</div>
               </div>
             </div>
           </div>
           {stage === "result" && (
             <button onClick={reset} className="flex items-center gap-1 text-xs font-semibold border-none bg-transparent cursor-pointer" style={{ color: "#EA580C" }}>
-              <RefreshCw className="w-4 h-4" /> पुनः
+              <RefreshCw className="w-4 h-4" /> {tx("पुनः", "Again")}
             </button>
           )}
         </div>
@@ -327,7 +329,7 @@ export default function RamShalaka() {
               <div className="bg-white rounded-2xl p-4 mb-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-xl">📖</span>
-                  <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>राम शलाका क्या है?</div>
+                  <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>{tx("राम शलाका क्या है?", "What is Ram Shalaka?")}</div>
                 </div>
                 <p className="text-xs leading-relaxed mb-3" style={{ color: "#374151", fontFamily: "'Noto Sans Devanagari', sans-serif" }}>
                   गोस्वामी तुलसीदास जी द्वारा रचित <strong>रामचरितमानस</strong> पर आधारित यह प्राचीन प्रश्नावली पद्धति है।
@@ -345,7 +347,7 @@ export default function RamShalaka() {
               <div className="bg-white rounded-2xl p-4 mb-5 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
                 <div className="flex items-center gap-2 mb-3">
                   <span className="text-xl">🙏</span>
-                  <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>विधि (कैसे करें?)</div>
+                  <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Noto Serif Devanagari', serif" }}>{tx("विधि (कैसे करें?)", "Method (How to use?)")}</div>
                 </div>
                 {[
                   { n: "१", text: "मन में अपना प्रश्न सुनिश्चित करें।" },
@@ -366,7 +368,7 @@ export default function RamShalaka() {
                 className="w-full py-4 rounded-2xl font-bold text-white text-base border-none cursor-pointer"
                 style={{ background: "linear-gradient(135deg,#C2410C,#EA580C,#F97316)", fontFamily: "'Noto Serif Devanagari', serif", boxShadow: "0 6px 24px rgba(234,88,12,0.4)", letterSpacing: "0.02em" }}
               >
-                {countdown < 3 && !focusDone ? `श्रीराम... ${countdown}` : "🙏 प्रश्नावली आरंभ करें"}
+                {countdown < 3 && !focusDone ? `श्रीराम... ${countdown}` : tx("🙏 प्रश्नावली आरंभ करें", "🙏 Begin the Oracle")}
               </button>
               <p className="text-center text-[10px] mt-3 mb-6" style={{ color: "#9CA3AF", fontFamily: "'Calibri','Carlito'" }}>
                 Powered by Ramcharitmanas · Goswami Tulsidas

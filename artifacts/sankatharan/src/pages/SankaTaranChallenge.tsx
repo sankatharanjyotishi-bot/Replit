@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import {
   RASHIS, CHALLENGE_DESTINY,
   drawCardBase, ensureFonts, shareCanvas, whatsappShareUrl, wrapText
@@ -76,6 +77,7 @@ function drawChallengeCard(canvas: HTMLCanvasElement, rashiId: string, destiny: 
 
 export default function SankaTaranChallenge() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [selectedRashi, setSelectedRashi] = useState<string>("");
   const [shown, setShown] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -122,7 +124,7 @@ export default function SankaTaranChallenge() {
         <button onClick={() => navigate("/")} style={{ background:"rgba(251,191,36,0.12)", border:"none", borderRadius:10, padding:"6px 12px", color:"#fbbf24", fontSize:16, cursor:"pointer" }}>←</button>
         <div>
           <div className="hindi-title" style={{ fontSize:16, fontWeight:800, color:"#fbbf24" }}>🔥 #SankaTaranChallenge</div>
-          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>Tag 3 दोस्तों को → viral chain शुरू करें!</div>
+          <div className="hindi-body" style={{ fontSize:11, color:"rgba(251,191,36,0.6)" }}>{tx("Tag 3 दोस्तों को → viral chain शुरू करें!", "Tag 3 friends → start the viral chain!")}</div>
         </div>
       </div>
 

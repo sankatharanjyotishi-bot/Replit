@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { useMeta } from "@/hooks/useMeta";
 import { openRazorpay, verifyPayment } from "@/lib/razorpay";
 

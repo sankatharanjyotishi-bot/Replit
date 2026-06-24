@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Play, Pause, SkipForward, SkipBack, Volume2, VolumeX } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -264,6 +265,7 @@ function ttsSpeak(text: string, onEnd?: () => void) {
 // ─── Main ────────────────────────────────────────────────────────────────────
 export default function PujaAkashvani() {
   const [, navigate]  = useLocation();
+  const { tx } = useLang();
   const [cat, setCat] = useState<Category>("all");
   const [puja, setPuja]           = useState<PujaItem | null>(null);
   const [stepIdx, setStepIdx]     = useState(0);
@@ -588,7 +590,7 @@ export default function PujaAkashvani() {
             <ArrowLeft className="w-5 h-5" style={{ color: "#7f1d1d" }} />
           </button>
           <div>
-            <p className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🪔 पूजा आकाशवाणी</p>
+            <p className="hindi-title font-bold text-base" style={{ color: "#7f1d1d" }}>🪔 {tx("पूजा आकाशवाणी", "Puja Akashvani")}</p>
             <p className="hindi-body text-[10px] text-gray-400">नित्यकर्म-पूजाप्रकाश — {PUJAS.length} पूजाएं</p>
           </div>
         </div>

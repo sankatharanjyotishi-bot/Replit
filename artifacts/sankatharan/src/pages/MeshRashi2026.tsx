@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
+import { useLang } from "../hooks/useLang";
 
 const NAV = [
   { id: "home",    label: "होम",    icon: "🏠", href: "/" },
@@ -39,6 +40,7 @@ const FAQS = [
 
 export default function MeshRashi2026() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openMonth, setOpenMonth] = useState<number | null>(0);
   const [openFaq, setOpenFaq]     = useState<number | null>(null);
 
@@ -81,7 +83,7 @@ export default function MeshRashi2026() {
           </button>
           <div>
             <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#7f1d1d", margin: 0, lineHeight: 1.2 }}>
-              मेष राशि 2026
+              {tx("मेष राशि 2026", "Aries 2026")}
             </p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>
               MESH RASHI 2026 • ARIES HOROSCOPE

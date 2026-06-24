@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
@@ -98,6 +99,7 @@ const FAQS = [
 
 export default function NavagrahaMantra() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [selected, setSelected] = useState<number | null>(null);
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
@@ -137,7 +139,7 @@ export default function NavagrahaMantra() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#6d28d9", margin: 0, lineHeight: 1.2 }}>नवग्रह मंत्र</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#6d28d9", margin: 0, lineHeight: 1.2 }}>{tx("नवग्रह मंत्र", "Navagraha Mantras")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>NAVAGRAHA MANTRA • 9 PLANETS</p>
           </div>
         </div>
@@ -148,7 +150,7 @@ export default function NavagrahaMantra() {
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
             fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>VEDIC ASTROLOGY • BEEJ MANTRA</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
-            नवग्रह मंत्र<br />सभी 9 ग्रहों के मंत्र
+            {tx("नवग्रह मंत्र", "Navagraha Mantras")}<br />{tx("सभी 9 ग्रहों के मंत्र", "Mantras for All 9 Planets")}
           </h1>
           <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 1.6, margin: "0 0 14px" }}>
             Navagraha mantra in Hindi — नौ ग्रहों को अनुकूल करने के लिए बीज मंत्र, गायत्री मंत्र और प्रभावी उपाय।
@@ -184,25 +186,25 @@ export default function NavagrahaMantra() {
                 <div>
                   <p className="hindi-title" style={{ fontSize: 16, fontWeight: 900, color: g.color, margin: "0 0 2px" }}>{g.name} ({g.eng})</p>
                   <p style={{ fontSize: 11, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>
-                    शुभ दिन: {g.day} • रत्न: {g.ratan}
+                    {tx("शुभ दिन:", "Auspicious Day:")} {g.day} • {tx("रत्न:", "Gem:")} {g.ratan}
                   </p>
                 </div>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 4px" }}>मूल मंत्र</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 4px" }}>{tx("मूल मंत्र", "Root Mantra")}</p>
                 <p className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#1f2937", margin: "0 0 4px" }}>{g.mantra}</p>
-                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>जप संख्या: {g.jap}</p>
+                <p style={{ fontSize: 10, color: "#9ca3af", fontFamily: "'Calibri','Carlito',sans-serif", margin: 0 }}>{tx("जप संख्या:", "Recitation Count:")} {g.jap}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>बीज मंत्र</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>{tx("बीज मंत्र", "Beej Mantra")}</p>
                 <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: 0 }}>{g.beej}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>गायत्री मंत्र</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>{tx("गायत्री मंत्र", "Gayatri Mantra")}</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0, lineHeight: 1.5 }}>{g.gayatri}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", marginBottom: 8, border: `1px solid ${g.color}30` }}>
-                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>लाभ</p>
+                <p style={{ fontSize: 10, color: g.color, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 3px" }}>{tx("लाभ", "Benefits")}</p>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#374151", margin: 0 }}>{g.benefits}</p>
               </div>
               <div style={{ background: "#fff", borderRadius: 12, padding: "10px 12px", border: `1px solid ${g.color}30` }}>

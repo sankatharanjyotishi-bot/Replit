@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { ArrowLeft, Scale, ShieldCheck, AlertTriangle, Phone, Mail, MapPin, BookOpen, CreditCard, Lock, UserCheck, Gavel, HelpCircle } from "lucide-react";
+import { useLang } from "../hooks/useLang";
 
 const EFFECTIVE_DATE = "June 2026";
 const COMPANY_NAME = "Sankatharan Digital Services";
@@ -263,6 +264,7 @@ const sty = {
 
 export default function Terms() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
 
   const isWarningSection = (id: string) => id === "disclaimer";
 
@@ -277,7 +279,7 @@ export default function Terms() {
               <ArrowLeft size={20} />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>उपयोग की शर्तें व अस्वीकरण</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("उपयोग की शर्तें व अस्वीकरण", "Terms & Disclaimer")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.06em" }}>Terms of Use & Disclaimer · Indian Law</div>
             </div>
           </div>

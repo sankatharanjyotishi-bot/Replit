@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -32,6 +33,7 @@ function saveWallet(w: WalletData) {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Wallet() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [wallet, setWallet]       = useState<WalletData>(loadWallet);
   const [selected, setSelected]   = useState(1);
@@ -87,7 +89,7 @@ export default function Wallet() {
               style={{ background: "none", border: "none", cursor: "pointer", color: "#7f1d1d", padding: 0 }}>
               <ArrowLeft className="w-5 h-5" />
             </button>
-            <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 16 }}>मेरा वॉलेट</div>
+            <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 16 }}>{tx("मेरा वॉलेट", "My Wallet")}</div>
           </div>
         </header>
 

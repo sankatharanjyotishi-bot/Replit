@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Bell, BellOff, Check, Star, Calendar, Sparkles, BookOpen, Clock } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -59,6 +60,7 @@ const STATIC_ALERTS = [
 
 export default function Notifications() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [pushEnabled, setPushEnabled] = useState(false);
   const [pushRequested, setPushRequested] = useState(false);
@@ -130,7 +132,7 @@ export default function Notifications() {
         </button>
         <div style={{ flex: 1 }}>
           <div style={{ fontFamily: "'Noto Serif Devanagari', serif", fontWeight: 800, fontSize: 16, color: "#7f1d1d" }}>
-            सूचनाएं
+            {tx("सूचनाएं", "Notifications")}
           </div>
           <div style={{ fontSize: 11, color: "rgba(127,29,29,0.5)", marginTop: 1 }}>{todayStr}</div>
         </div>
@@ -151,7 +153,7 @@ export default function Notifications() {
             <div style={{ fontSize: 28, lineHeight: 1 }}>🔔</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontFamily: "'Noto Serif Devanagari', serif", fontWeight: 800, color: "#fde68a", fontSize: 15, marginBottom: 4 }}>
-                Daily सूचनाएं चालू करें
+                {tx("Daily सूचनाएं चालू करें", "Enable Daily Notifications")}
               </div>
               <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", lineHeight: 1.6, marginBottom: 12 }}>
                 राशिफल, पूजा अनुस्मारक और शुभ मुहूर्त की सूचनाएं पाएं — हर सुबह सीधे आपके फोन पर।
@@ -170,7 +172,7 @@ export default function Notifications() {
                     fontWeight: 700, fontSize: 13, cursor: "pointer",
                   }}
                 >
-                  सूचनाएं चालू करें
+                  {tx("सूचनाएं चालू करें", "Enable Notifications")}
                 </button>
               )}
             </div>

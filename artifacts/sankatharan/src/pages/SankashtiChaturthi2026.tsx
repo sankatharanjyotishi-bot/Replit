@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
+import { useLang } from "../hooks/useLang";
 
 const NAV = [
   { label: "होम",    icon: "🏠", href: "/" },
@@ -46,6 +47,7 @@ const FAQS = [
 
 export default function SankashtiChaturthi2026() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
 
   useMeta(
     "Sankashti Chaturthi 2026 — संकष्टी 2026 Dates | 100% Free | Sankatharan",
@@ -83,7 +85,7 @@ export default function SankashtiChaturthi2026() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#c2410c", margin: 0, lineHeight: 1.2 }}>संकष्टी चतुर्थी 2026</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#c2410c", margin: 0, lineHeight: 1.2 }}>{tx("संकष्टी चतुर्थी 2026", "Sankashti Chaturthi 2026")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>SANKASHTI CHATURTHI 2026 • DATES</p>
           </div>
         </div>

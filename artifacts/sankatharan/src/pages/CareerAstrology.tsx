@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Briefcase } from "lucide-react";
 import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
@@ -109,6 +110,7 @@ export default function CareerAstrology() {
   });
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [selected, setSelected] = useState<number | null>(null);
   const r = selected !== null ? RASHIS[selected] : null;
@@ -134,7 +136,7 @@ export default function CareerAstrology() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>करियर ज्योतिष</div>
+              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>{tx("करियर ज्योतिष", "Career Astrology")}</div>
               <div style={{ fontSize:9, color:"#ea580c", textTransform:"uppercase", fontWeight:600 }}>Career Astrology 2026</div>
             </div>
           </div>

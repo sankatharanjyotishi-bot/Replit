@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import {
   lifePathNumber, PERSONALITY, reduceToDigit,
   drawCardBase, ensureFonts, shareCanvas, whatsappShareUrl, wrapText
@@ -99,6 +100,7 @@ function drawPersonalityCard(canvas: HTMLCanvasElement, lp: number) {
 
 export default function BirthPersonality() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [dob, setDob] = useState("");
   const [lp, setLp] = useState<number | null>(null);
   const [sharing, setSharing] = useState(false);

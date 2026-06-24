@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft, ArrowRight, Sparkles, User, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -82,6 +83,7 @@ const STEPS = [
 
 export default function Personalized() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user, token } = useAuth();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormData>({ name: "", dob: "", tob: "", pob: "", rashi: "", gender: "" });
@@ -153,7 +155,7 @@ export default function Personalized() {
             </button>
             <div style={{ flex: 1 }}>
               <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>
-                व्यक्तिगत राशिफल
+                {tx("व्यक्तिगत राशिफल", "Personalized Horoscope")}
               </div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                 AI Personalized Horoscope

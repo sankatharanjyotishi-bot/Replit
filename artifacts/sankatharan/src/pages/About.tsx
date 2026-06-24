@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
+import { useLang } from "@/hooks/useLang";
 
 // ─── AI Pandit Ji capabilities ──────────────────────────────────────────────
 const AI_CAPABILITIES = [
@@ -23,6 +24,7 @@ const MILESTONES = [
 // ─── Component ─────────────────────────────────────────────────────────────
 export default function About() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const PROMISE = [
@@ -49,7 +51,7 @@ export default function About() {
               <ArrowLeft size={18} />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 800, fontSize: 15 }}>हमारे बारे में</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 800, fontSize: 15 }}>{tx("हमारे बारे में", "About Us")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.06em", fontFamily: "'Calibri','Carlito',sans-serif" }}>Our Story</div>
             </div>
           </div>

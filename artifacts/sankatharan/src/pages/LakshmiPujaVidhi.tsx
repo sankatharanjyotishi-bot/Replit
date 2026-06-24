@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
@@ -50,6 +51,7 @@ const FAQS = [
 
 export default function LakshmiPujaVidhi() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openStep, setOpenStep] = useState<number | null>(0);
   const [openFaq, setOpenFaq]   = useState<number | null>(null);
 
@@ -93,7 +95,7 @@ export default function LakshmiPujaVidhi() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: accent, margin: 0, lineHeight: 1.2 }}>लक्ष्मी पूजा विधि</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: accent, margin: 0, lineHeight: 1.2 }}>{tx("लक्ष्मी पूजा विधि", "Lakshmi Puja Vidhi")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>LAKSHMI PUJA VIDHI • STEP BY STEP</p>
           </div>
         </div>
@@ -104,7 +106,7 @@ export default function LakshmiPujaVidhi() {
           <p style={{ fontSize: 10, letterSpacing: "0.12em", color: "rgba(255,255,255,0.7)",
             fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 600, textTransform: "uppercase", margin: "0 0 8px" }}>DHAN LAKSHMI • DHANLABH PUJA</p>
           <h1 className="hindi-title" style={{ color: "#fff", fontSize: 24, fontWeight: 900, lineHeight: 1.25, margin: "0 0 10px" }}>
-            लक्ष्मी पूजा विधि<br />धन, सुख, समृद्धि
+            {tx("लक्ष्मी पूजा विधि", "Lakshmi Puja Vidhi")}<br />{tx("धन, सुख, समृद्धि", "Wealth, Joy, Prosperity")}
           </h1>
           <p className="hindi-body" style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, lineHeight: 1.6, margin: "0 0 16px" }}>
             माँ लक्ष्मी की विधिवत पूजा से घर में <strong>धन, सुख और समृद्धि</strong> आती है।
@@ -121,7 +123,7 @@ export default function LakshmiPujaVidhi() {
         </div>
 
         <div style={{ margin: "16px 16px 0", background: "#fff", borderRadius: 16, padding: "16px", border }}>
-          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#92400e", margin: "0 0 12px" }}>🛒 पूजा सामग्री</h2>
+          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#92400e", margin: "0 0 12px" }}>🛒 {tx("पूजा सामग्री", "Puja Items")}</h2>
           {SAMAGRI.map((row, i) => (
             <div key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
               {row.map(item => (
@@ -134,7 +136,7 @@ export default function LakshmiPujaVidhi() {
         </div>
 
         <div style={{ margin: "16px 16px 0", background: "#fff", borderRadius: 16, padding: "16px", border }}>
-          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#92400e", margin: "0 0 12px" }}>📋 पूजा विधि — 8 चरण</h2>
+          <h2 className="hindi-title" style={{ fontSize: 14, fontWeight: 800, color: "#92400e", margin: "0 0 12px" }}>📋 {tx("पूजा विधि — 8 चरण", "Puja Vidhi — 8 Steps")}</h2>
           {STEPS.map((s, i) => (
             <div key={i} style={{ marginBottom: 6, border, borderRadius: 12, overflow: "hidden" }}>
               <button onClick={() => setOpenStep(openStep === i ? null : i)}
@@ -143,7 +145,7 @@ export default function LakshmiPujaVidhi() {
                 <div style={{ width: 32, height: 32, borderRadius: 10, background: accent, display: "flex",
                   alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>{s.icon}</div>
                 <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: 10, color: accent, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 1px" }}>चरण {s.step}</p>
+                  <p style={{ fontSize: 10, color: accent, fontFamily: "'Calibri','Carlito',sans-serif", fontWeight: 700, margin: "0 0 1px" }}>{tx("चरण", "Step")} {s.step}</p>
                   <p className="hindi-title" style={{ fontSize: 13, fontWeight: 700, color: "#1f2937", margin: 0 }}>{s.title}</p>
                 </div>
                 {openStep === i ? <ChevronUp className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} /> : <ChevronDown className="w-4 h-4" style={{ color: "#9ca3af", flexShrink: 0 }} />}

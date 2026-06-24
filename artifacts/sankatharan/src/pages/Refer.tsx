@@ -1,3 +1,4 @@
+import { useLang } from "@/hooks/useLang";
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, Copy, Check } from "lucide-react";
@@ -124,6 +125,7 @@ function loadStats(): RefStats {
 
 export default function Refer() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [stats, setStats] = useState<RefStats>(loadStats);
   const [toast, setToast] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -213,7 +215,7 @@ export default function Refer() {
               <ArrowLeft size={20} />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>दोस्तों को बुलाएं</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("दोस्तों को बुलाएं", "Invite Friends")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.05em" }}>Refer &amp; Earn</div>
             </div>
           </div>

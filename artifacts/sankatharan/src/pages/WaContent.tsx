@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { waChatUrl } from "@/lib/whatsapp";
+import { useLang } from "../hooks/useLang";
 
 // ── Minimal Panchang engine (subset of Home.tsx) ─────────────────────────────
 const TITHI  = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा","प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","अमावस्या"];
@@ -96,6 +97,7 @@ function useCopy() {
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function WaContent() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const today  = new Date();
   const panch  = getPanchang(today);
   const rashis = getTodayRashifal(today);
@@ -183,7 +185,7 @@ sankatharan.in`;
           border: "1px solid #e5e7eb", boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
         }}>
           <div className="hindi-title" style={{ fontSize: 13, fontWeight: 800, color: "#374151", marginBottom: 12 }}>
-            📅 आज का पंचांग — {dateStr}
+            📅 {tx("आज का पंचांग", "Today's Panchang")} — {dateStr}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             {[

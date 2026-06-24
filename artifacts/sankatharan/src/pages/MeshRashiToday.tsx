@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
+import { useLang } from "../hooks/useLang";
 
 const NAV = [
   { label: "होम",    icon: "🏠", href: "/" },
@@ -24,6 +25,7 @@ const SECTIONS = [
 
 export default function MeshRashiToday() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const today = new Date();
   const dateStr = today.toLocaleDateString("hi-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
@@ -53,7 +55,7 @@ export default function MeshRashiToday() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#7f1d1d", margin: 0, lineHeight: 1.2 }}>आज का मेष राशिफल</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#7f1d1d", margin: 0, lineHeight: 1.2 }}>{tx("आज का मेष राशिफल", "Aries Today")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>MESH RASHI TODAY • ARIES</p>
           </div>
         </div>

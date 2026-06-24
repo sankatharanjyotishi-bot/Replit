@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import RelatedLinks from "@/components/RelatedLinks";
+import { useLang } from "../hooks/useLang";
 
 const NAV = [
   { label: "होम",    icon: "🏠", href: "/" },
@@ -60,6 +61,7 @@ const FAQS = [
 
 export default function Ekadashi2026() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const [openMonth, setOpenMonth] = useState<string | null>(null);
   const [openFaq, setOpenFaq]     = useState<number | null>(null);
   const months = [...new Set(EKADASHI_2026.map(e => e.month))];
@@ -114,7 +116,7 @@ export default function Ekadashi2026() {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#0369a1", margin: 0, lineHeight: 1.2 }}>एकादशी 2026</p>
+            <p className="hindi-title" style={{ fontSize: 15, fontWeight: 800, color: "#0369a1", margin: 0, lineHeight: 1.2 }}>{tx("एकादशी 2026", "Ekadashi 2026")}</p>
             <p className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", margin: 0, letterSpacing: "0.08em", textTransform: "uppercase" }}>EKADASHI 2026 • COMPLETE LIST</p>
           </div>
         </div>

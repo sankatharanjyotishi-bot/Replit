@@ -5,6 +5,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useAuth } from "@/context/AuthContext";
+import { useLang } from "../hooks/useLang";
 
 type MuhuratDate = {
   date: string; day: string; tithi: string; nakshatra: string; quality: "उत्तम"|"शुभ";
@@ -88,6 +89,7 @@ export default function MarriageMuhurat2026() {
   ]);
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [activeMonth, setActiveMonth] = useState(0);
 
@@ -115,7 +117,7 @@ export default function MarriageMuhurat2026() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>विवाह मुहूर्त 2026</div>
+              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>{tx("विवाह मुहूर्त 2026", "Marriage Muhurat 2026")}</div>
               <div style={{ fontSize:9, color:"#ea580c", textTransform:"uppercase", fontWeight:600 }}>Shubh Vivah Muhurat 2026</div>
             </div>
           </div>

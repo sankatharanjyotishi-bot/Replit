@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
+import { useLang } from "../hooks/useLang";
 import { ArrowLeft } from "lucide-react";
 import RelatedLinks from "@/components/RelatedLinks";
 import { useMeta } from "@/hooks/useMeta";
@@ -137,6 +138,7 @@ export default function BabyNames() {
   });
 
   const [, navigate] = useLocation();
+  const { tx } = useLang();
   const { user } = useAuth();
   const [selected, setSelected] = useState<number | null>(null);
   const [gender, setGender] = useState<"boy"|"girl">("boy");
@@ -174,7 +176,7 @@ export default function BabyNames() {
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div>
-              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>नक्षत्र अनुसार नाम</div>
+              <div className="hindi-title" style={{ color:"#7f1d1d", fontWeight:700, fontSize:15 }}>{tx("नक्षत्र अनुसार नाम", "Names by Nakshatra")}</div>
               <div style={{ fontSize:9, color:"#ea580c", textTransform:"uppercase", fontWeight:600 }}>Baby Names by Nakshatra</div>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
+import { useLang } from "../hooks/useLang";
 
 const SECTIONS = [
   {
@@ -76,6 +77,7 @@ const SECTIONS = [
 
 export default function Privacy() {
   const [, navigate] = useLocation();
+  const { tx } = useLang();
 
   const card: React.CSSProperties = {
     background: "#fff", borderRadius: 16, padding: "16px 18px",
@@ -93,7 +95,7 @@ export default function Privacy() {
               <ArrowLeft size={20} />
             </button>
             <div>
-              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>गोपनीयता नीति</div>
+              <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 15 }}>{tx("गोपनीयता नीति", "Privacy Policy")}</div>
               <div style={{ fontSize: 9, color: "#ea580c", textTransform: "uppercase", letterSpacing: "0.05em" }}>Privacy Policy</div>
             </div>
           </div>
