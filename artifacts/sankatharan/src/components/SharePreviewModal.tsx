@@ -82,6 +82,15 @@ export default function SharePreviewModal({ imageUrl, blob, cardTitle, onClose }
           animate={{ y: 0 }}
           exit={{ y: "100%" }}
           transition={{ type: "spring", damping: 32, stiffness: 320 }}
+          drag="y"
+          dragDirectionLock
+          dragConstraints={{ top: 0, bottom: 0 }}
+          dragElastic={{ top: 0, bottom: 0.7 }}
+          onDragEnd={(_, info) => {
+            if (info.offset.y > 120 || info.velocity.y > 700) {
+              onClose();
+            }
+          }}
           onClick={(e) => e.stopPropagation()}
           style={{
             background: "#fff",
