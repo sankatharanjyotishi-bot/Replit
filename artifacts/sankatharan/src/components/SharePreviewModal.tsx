@@ -33,6 +33,7 @@ export default function SharePreviewModal({
 }: SharePreviewModalProps) {
   const [sharing, setSharing] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [pressing, setPressing] = useState(false);
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
 
@@ -111,13 +112,16 @@ export default function SharePreviewModal({
 
   const handleTouchStart = useCallback(() => {
     didLongPress.current = false;
+    setPressing(true);
     longPressTimer.current = setTimeout(() => {
       didLongPress.current = true;
+      setPressing(false);
       triggerSave();
     }, LONG_PRESS_MS);
   }, [triggerSave]);
 
   const cancelLongPress = useCallback(() => {
+    setPressing(false);
     if (longPressTimer.current !== null) {
       clearTimeout(longPressTimer.current);
       longPressTimer.current = null;
@@ -295,6 +299,53 @@ export default function SharePreviewModal({
                   pointerEvents: "none",
                 }}
               />
+
+              {/* Press-ring that fills over the long-press hold */}
+              <AnimatePresence>
+                {pressing && (
+                  <motion.div
+                    key="press-ring"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.12 }}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "rgba(0,0,0,0.28)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      pointerEvents: "none",
+                    }}
+                  >
+                    <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
+                      <circle
+                        cx="36"
+                        cy="36"
+                        r="30"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.3)"
+                        strokeWidth="5"
+                      />
+                      <motion.circle
+                        cx="36"
+                        cy="36"
+                        r="30"
+                        fill="none"
+                        stroke="#fff"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                        transform="rotate(-90 36 36)"
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: 1 }}
+                        exit={{ pathLength: 0 }}
+                        transition={{ duration: LONG_PRESS_MS / 1000, ease: "linear" }}
+                      />
+                    </svg>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Regenerating overlay while a new theme renders */}
               <AnimatePresence>
