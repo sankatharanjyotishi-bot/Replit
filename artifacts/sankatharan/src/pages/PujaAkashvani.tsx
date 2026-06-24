@@ -1,10 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
-import { useAuth } from "@/context/AuthContext";
 import { ArrowLeft, Play, Pause, SkipForward, SkipBack, Volume2, VolumeX } from "lucide-react";
-
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Category = "all" | "pratah" | "dev" | "vrat" | "sayam";
@@ -245,28 +242,19 @@ const CATS: { id: Category; label: string; emoji: string }[] = [
   { id: "sayam",  label: "सायंकाल",   emoji: "🌇" },
 ];
 
-// ─── TTS — same "onyx" male voice as AI Acharya ───────────────────────────────
-// Primary: OpenAI TTS (onyx — deep baritone, authoritative male)
-// Fallback: Web Speech API with lowered pitch if the API is unavailable
-
-let _currentAudio: HTMLAudioElement | null = null;
+// ─── TTS — Web Speech with Akashvani-style deep voice settings ───────────────
 
 function ttsCancelCurrent() {
-  if (_currentAudio) {
-    _currentAudio.pause();
-    _currentAudio.src = "";
-    _currentAudio = null;
-  }
   window.speechSynthesis?.cancel();
 }
 
-function ttsFallback(text: string, onEnd?: () => void) {
+function ttsSpeak(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang   = "hi-IN";
-  utt.rate   = 0.75;
-  utt.pitch  = 0.85;
+  utt.rate   = 0.72;   // slow, deliberate — Akashvani broadcast pacing
+  utt.pitch  = 0.70;   // deep, resonant — closest to a male newsreader
   utt.volume = 1.0;
   const applyVoice = () => {
     const voices = synth.getVoices();
@@ -281,40 +269,10 @@ function ttsFallback(text: string, onEnd?: () => void) {
   synth.speak(utt);
 }
 
-async function acharyaSpeak(text: string, token: string, onEnd?: () => void) {
-  ttsCancelCurrent();
-  try {
-    const resp = await fetch(`${BASE}/api/openai/puja-tts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ text }),
-    });
-    if (!resp.ok) throw new Error("tts_api_fail");
-    const blob = await resp.blob();
-    const url  = URL.createObjectURL(blob);
-    const audio = new Audio(url);
-    _currentAudio = audio;
-    audio.onended = () => {
-      URL.revokeObjectURL(url);
-      _currentAudio = null;
-      onEnd?.();
-    };
-    audio.onerror = () => {
-      URL.revokeObjectURL(url);
-      _currentAudio = null;
-      ttsFallback(text, onEnd);
-    };
-    await audio.play();
-  } catch {
-    ttsFallback(text, onEnd);
-  }
-}
-
 // ─── Main ────────────────────────────────────────────────────────────────────
 export default function PujaAkashvani() {
   const [, navigate]  = useLocation();
   const { tx } = useLang();
-  const { token } = useAuth();
   const [cat, setCat] = useState<Category>("all");
   const [puja, setPuja]           = useState<PujaItem | null>(null);
   const [stepIdx, setStepIdx]     = useState(0);
@@ -336,7 +294,7 @@ export default function PujaAkashvani() {
     if (mutedRef.current) { setIsPlaying(false); return; }
     const s = pi.steps[idx];
     setIsPlaying(true);
-    acharyaSpeak(`${s.title}। ${s.instruction} ${s.mantra}`, token ?? "", () => {
+    ttsSpeak(`${s.title}। ${s.instruction} ${s.mantra}`, () => {
       setIsPlaying(false);
       if (autoAdvRef.current && !mutedRef.current) {
         if (idx < pi.steps.length - 1) {
@@ -349,7 +307,7 @@ export default function PujaAkashvani() {
         }
       }
     });
-  }, [token]);
+  }, []);
 
   const startPuja = useCallback((p: PujaItem) => {
     ttsCancelCurrent();
@@ -374,12 +332,8 @@ export default function PujaAkashvani() {
 
   const handlePlayPause = () => {
     if (isPlaying) {
-      if (_currentAudio) { _currentAudio.pause(); }
-      else { window.speechSynthesis.pause(); }
+      window.speechSynthesis.pause();
       setIsPlaying(false);
-    } else if (_currentAudio && _currentAudio.paused) {
-      _currentAudio.play();
-      setIsPlaying(true);
     } else if (window.speechSynthesis.paused) {
       window.speechSynthesis.resume();
       setIsPlaying(true);
