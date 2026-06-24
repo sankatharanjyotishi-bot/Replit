@@ -280,9 +280,71 @@ export async function generatePanchangCard(
     maxWidth: W - 140,
   });
 
+  // ── Nakshatra & Yoga band ─────────────────────────────────────────────────
+  // The two most-shared Panchang facts get a dedicated two-column highlight band.
+  const bandTop = 420;
+  const bandH = 150;
+  roundRect(ctx, 48, bandTop, W - 96, bandH, 28);
+  const gBand = ctx.createLinearGradient(48, bandTop, 48, bandTop + bandH);
+  gBand.addColorStop(0, "rgba(255,255,255,0.18)");
+  gBand.addColorStop(1, "rgba(255,255,255,0.10)");
+  ctx.fillStyle = gBand;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(253,224,71,0.45)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // centre divider
+  ctx.strokeStyle = "rgba(255,255,255,0.22)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2, bandTop + 28);
+  ctx.lineTo(W / 2, bandTop + bandH - 28);
+  ctx.stroke();
+
+  const bandCols: { img: HTMLImageElement | null; label: string; value: string }[] = [
+    { img: iconMoon,   label: "नक्षत्र", value: data.nakshatra },
+    { img: iconPlanet, label: "योग",     value: data.yoga },
+  ];
+  const halfW = (W - 96) / 2;
+  const labelY = bandTop + 52;
+  const valueY = bandTop + 108;
+  bandCols.forEach((col, i) => {
+    const colCenter = 48 + halfW / 2 + i * halfW;
+
+    // icon + label as a centred group
+    ctx.font = `30px "Noto Sans Devanagari", "Noto Serif Devanagari", sans-serif`;
+    const labelW = ctx.measureText(col.label).width;
+    const iconSize = 38;
+    const groupGap = 12;
+    const groupW = (col.img ? iconSize + groupGap : 0) + labelW;
+    let gx = colCenter - groupW / 2;
+    if (col.img) {
+      ctx.drawImage(col.img, gx, labelY - iconSize / 2, iconSize, iconSize);
+      gx += iconSize + groupGap;
+    }
+    drawText(ctx, col.label, gx, labelY, {
+      font: "Noto Sans Devanagari",
+      size: 30,
+      color: "#fde68a",
+      align: "left",
+      baseline: "middle",
+    });
+
+    // value — large serif, centred under the label
+    drawText(ctx, col.value, colCenter, valueY, {
+      font: "Noto Serif Devanagari",
+      size: 44,
+      color: "#fff7ed",
+      align: "center",
+      baseline: "middle",
+      maxWidth: halfW - 48,
+    });
+  });
+
   // ── Panchang rows card ────────────────────────────────────────────────────
-  const cardTop = 432;
-  const cardH = 560;
+  const cardTop = 586;
+  const cardH = 406;
   roundRect(ctx, 48, cardTop, W - 96, cardH, 32);
   ctx.fillStyle = "rgba(255,255,255,0.96)";
   ctx.fill();
@@ -290,8 +352,6 @@ export async function generatePanchangCard(
   const rows: { img: HTMLImageElement | null; label: string; value: string }[] = [
     { img: iconSunrise, label: "सूर्योदय", value: data.sunrise },
     { img: iconSunset,  label: "सूर्यास्त", value: data.sunset },
-    { img: iconMoon,    label: "नक्षत्र",   value: data.nakshatra },
-    { img: iconPlanet,  label: "योग",       value: data.yoga },
     { img: iconSpiral,  label: "करण",       value: data.karan },
   ];
 
