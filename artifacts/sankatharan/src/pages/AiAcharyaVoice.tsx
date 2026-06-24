@@ -190,14 +190,22 @@ function ttsFallback(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
-  utt.lang  = "hi-IN";
-  utt.rate  = 0.75;
-  utt.pitch = 0.85;
+  utt.lang   = "hi-IN";
+  utt.rate   = 0.78;
+  utt.pitch  = 0.45;   // aggressively low pitch → male-sounding regardless of voice
   utt.volume = 1.0;
   const applyVoice = () => {
     const voices = synth.getVoices();
-    const hiMale = voices.find(v => v.lang.startsWith("hi") && /male|man|deepak|hemant|rajan/i.test(v.name));
-    const hi     = hiMale ?? voices.find(v => v.lang.startsWith("hi")) ?? voices.find(v => v.lang.startsWith("en-IN"));
+    // prefer an explicitly male Hindi voice
+    const hiMale = voices.find(v =>
+      v.lang.startsWith("hi") && /male|man|deepak|hemant|rajan|kalpana/i.test(v.name)
+    );
+    // fall back to any Hindi, then en-IN, then en-US — pitch will still force bass
+    const hi = hiMale
+      ?? voices.find(v => v.lang.startsWith("hi"))
+      ?? voices.find(v => v.lang.startsWith("en-IN"))
+      ?? voices.find(v => v.lang.startsWith("en-US") && /male|man/i.test(v.name))
+      ?? voices.find(v => v.lang.startsWith("en"));
     if (hi) utt.voice = hi;
   };
   applyVoice();
@@ -207,12 +215,17 @@ function ttsFallback(text: string, onEnd?: () => void) {
   synth.speak(utt);
 }
 
-async function acharyaSpeak(text: string, token: string, onEnd?: () => void) {
+// Puja steps use the public /tts-puja endpoint (no auth needed, 400-char cap).
+// AI-chat responses use /tts which requires a bearer token.
+async function acharyaSpeak(text: string, token: string, onEnd?: () => void, pujaMode = false) {
   ttsCancelCurrent();
+  const endpoint = pujaMode ? `${BASE}/api/openai/tts-puja` : `${BASE}/api/openai/tts`;
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (!pujaMode && token) headers["Authorization"] = `Bearer ${token}`;
   try {
-    const resp = await fetch(`${BASE}/api/openai/tts`, {
+    const resp = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      headers,
       body: JSON.stringify({ text }),
     });
     if (!resp.ok) throw new Error("tts_api_fail");
@@ -302,7 +315,7 @@ export default function AiAcharyaVoice() {
           setIsDone(true);
         }
       }
-    });
+    }, true);   // pujaMode → uses public /tts-puja, no auth needed
   }, [token]);
 
   const startPuja = useCallback((p: PujaItem) => {
