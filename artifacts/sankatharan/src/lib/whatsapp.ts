@@ -3,7 +3,7 @@
 // Set VITE_WA_CHANNEL = your WhatsApp Channel link (from WhatsApp > Channels > Invite Link)
 
 export const WA_PHONE   = (import.meta.env.VITE_WA_NUMBER   as string | undefined) ?? "919129224225";
-export const WA_CHANNEL = (import.meta.env.VITE_WA_CHANNEL  as string | undefined) ?? "https://whatsapp.com/channel/0029VbDBsg6CXC3SFDv8Do3X";
+export const WA_CHANNEL = (import.meta.env.VITE_WA_CHANNEL  as string | undefined) ?? "https://whatsapp.com/channel/0029Vb8IPBD4o7qH3CVFHX1d";
 
 /** Returns a click-to-chat URL with a pre-filled message */
 export function waChatUrl(message: string): string {
