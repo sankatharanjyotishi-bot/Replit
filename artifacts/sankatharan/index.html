@@ -330,6 +330,39 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      SSR fallback for crawlers that do not execute JavaScript.
+      This content is visually hidden once React mounts (#root becomes non-empty).
+      Googlebot sees meaningful text even before JS renders.
+    -->
+    <noscript>
+      <main style="max-width:640px;margin:0 auto;padding:24px 16px;font-family:sans-serif;color:#1c1917">
+        <h1 style="font-size:22px;font-weight:900;color:#7f1d1d;margin-bottom:8px">
+          संकटहरण — Free कुंडली, आज का राशिफल, AI पंडित जी
+        </h1>
+        <p style="font-size:14px;line-height:1.7;margin-bottom:16px">
+          भारत का पहला AI ज्योतिष मंच। जन्म कुंडली, आज का राशिफल, पंचांग,
+          शुभ मुहूर्त, गुण मिलान, उपाय — सब हिंदी में। पहली AI चैट बिल्कुल मुफ्त।
+        </p>
+        <ul style="font-size:13px;line-height:2;list-style:disc;padding-left:20px;color:#44403c">
+          <li><a href="/free-kundli" style="color:#b91c1c">Free जन्म कुंडली बनाएं</a> — Vedic Kundli Online</li>
+          <li><a href="/rashifal" style="color:#b91c1c">आज का राशिफल</a> — 12 राशियाँ हिंदी में</li>
+          <li><a href="/panchang" style="color:#b91c1c">आज का पंचांग</a> — तिथि, नक्षत्र, राहुकाल, शुभ मुहूर्त</li>
+          <li><a href="/matching" style="color:#b91c1c">गुण मिलान</a> — अष्टकूट विवाह अनुकूलता</li>
+          <li><a href="/upay" style="color:#b91c1c">ज्योतिष उपाय</a> — धन, प्रेम, स्वास्थ्य, करियर</li>
+          <li><a href="/numerology" style="color:#b91c1c">अंकज्योतिष</a> — मूलांक और भाग्यांक</li>
+          <li><a href="/tarot" style="color:#b91c1c">टैरो रीडिंग</a> — Online Tarot हिंदी में</li>
+          <li><a href="/vastu" style="color:#b91c1c">वास्तु शास्त्र</a> — घर और ऑफिस वास्तु</li>
+          <li><a href="/navagraha-mantra" style="color:#b91c1c">नवग्रह मंत्र</a> — 9 ग्रहों के बीज मंत्र</li>
+          <li><a href="/puja-akashvani" style="color:#b91c1c">AI पूजा आकाशवाणी</a> — पूजा विधि हिंदी में</li>
+        </ul>
+        <p style="font-size:12px;color:#78716c;margin-top:16px">
+          sankatharan.in — ज्योतिष परामर्श, पूजा, मंत्र और उपाय।
+          कृपया JavaScript सक्षम करें या
+          <a href="https://www.sankatharan.in/" style="color:#b91c1c">यहाँ क्लिक करें</a>।
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

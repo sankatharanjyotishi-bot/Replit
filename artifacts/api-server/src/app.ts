@@ -8,6 +8,14 @@ import { logger } from "./lib/logger";
 
 const app: Express = express();
 
+// ─── Trust proxy ──────────────────────────────────────────────────────────────
+// Replit's reverse proxy forwards X-Forwarded-For / X-Forwarded-Host.
+// Without this setting, req.hostname returns the internal proxy host so:
+//   • the non-www → www canonical redirect never fires
+//   • express-rate-limit sees all traffic as the same IP
+// "1" means "trust the first hop in X-Forwarded-For".
+app.set("trust proxy", 1);
+
 // ─── Security headers via Helmet ─────────────────────────────────────────────
 app.use(
   helmet({

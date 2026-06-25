@@ -1,25 +1,24 @@
 User-agent: *
 Allow: /
 
-# Canonical duplicate — redirect handled server-side, disallow here too
+# ── Prevent indexing of duplicate shell URL ──────────────────────────────────
+# /index.html is 301-redirected to / server-side; block crawl as belt-and-suspenders
 Disallow: /index.html
 
-# Block private / utility routes
+# ── Block private / auth-only routes ────────────────────────────────────────
 Disallow: /login
 Disallow: /profile
 Disallow: /wallet
 Disallow: /refer
 Disallow: /dashboard
 Disallow: /content-calendar
+Disallow: /wa-content
+Disallow: /join/
+
+# ── Block API — backend should never be crawled ──────────────────────────────
 Disallow: /api/
 
-# Explicitly allow all public content
-Allow: /blog/
-Allow: /kundli.html
-Allow: /panchang.html
-Allow: /voice-agent.html
-
-# Throttle aggressive SEO crawlers
+# ── Throttle aggressive SEO crawlers (save crawl budget) ────────────────────
 User-agent: AhrefsBot
 Crawl-delay: 10
 
