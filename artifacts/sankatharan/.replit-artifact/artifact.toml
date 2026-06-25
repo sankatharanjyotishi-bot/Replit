@@ -22,6 +22,14 @@ build = [ "pnpm", "--filter", "@workspace/sankatharan", "run", "build" ]
 publicDir = "artifacts/sankatharan/dist/public"
 serve = "static"
 
+# Redirect /index.html → / (301) so Google never sees two identical URLs.
+# Must come before the wildcard rewrite below.
+[[services.production.redirects]]
+from = "/index.html"
+to = "/"
+status = 301
+
+# SPA fallback — serve index.html for all unmatched client-side routes.
 [[services.production.rewrites]]
 from = "/*"
 to = "/index.html"

@@ -22,6 +22,24 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // Dev-server redirect: /index.html → / (301)
+    // Prevents Google indexing two identical URLs in the development environment.
+    // Production equivalent is the [[services.production.redirects]] entry in artifact.toml.
+    {
+      name: "redirect-index-html",
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === "/index.html") {
+            // Upgrade to a proper Node ServerResponse redirect
+            const res = _res as import("node:http").ServerResponse;
+            res.writeHead(301, { Location: "/" });
+            res.end();
+            return;
+          }
+          next();
+        });
+      },
+    },
     // Replit-only plugins — skipped in Vercel / CI builds
     ...(process.env.REPL_ID !== undefined
       ? [
