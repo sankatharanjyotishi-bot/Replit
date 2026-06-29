@@ -7,6 +7,60 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
+// ─── Astronomical transit (Meeus-based, no external library) ─────────────────
+const _R = Math.PI / 180;
+const _m360 = (x: number) => ((x % 360) + 360) % 360;
+
+function toJD(d: Date): number {
+  const y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, day = d.getUTCDate();
+  const h = d.getUTCHours() + d.getUTCMinutes() / 60;
+  const a = Math.floor((14 - mo) / 12), Y = y + 4800 - a, M = mo + 12 * a - 3;
+  return day + Math.floor((153 * M + 2) / 5) + 365 * Y
+    + Math.floor(Y / 4) - Math.floor(Y / 100) + Math.floor(Y / 400)
+    - 32045 + (h - 12) / 24;
+}
+
+const RASHIS_TRANSIT = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+const NAKS_TRANSIT   = [
+  "अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा",
+  "मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा",
+  "मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती",
+];
+
+function calcTransit() {
+  const jd   = toJD(new Date());
+  const T    = (jd - 2451545) / 36525;
+  const D    = jd - 2451545;
+  const ayan = 23.85472 + T * (1.3966 - 0.000308 * T);
+
+  const sunG    = _m360(357.52911 + 0.98560028 * D);
+  const sunTrop = _m360(280.46646 + 0.98564736 * D
+    + 1.9146 * Math.sin(sunG * _R) + 0.0200 * Math.sin(2 * sunG * _R));
+  const sunSid  = _m360(sunTrop - ayan);
+
+  const mML     = _m360(218.3165 + 13.176396 * D);
+  const mMA     = _m360(134.9634 + 13.064993 * D);
+  const mOM     = _m360(125.045  -  1934.136 * T);
+  const mE      = _m360(mML - sunTrop);
+  const mF      = _m360(mML - mOM);
+  const moonTrop = _m360(mML
+    + 6.2886 * Math.sin(mMA * _R)
+    + 1.2740 * Math.sin((2 * mE - mMA) * _R)
+    + 0.6583 * Math.sin(2 * mE * _R)
+    + 0.2136 * Math.sin(2 * mMA * _R)
+    - 0.1851 * Math.sin(sunG * _R)
+    - 0.1143 * Math.sin(2 * mF * _R));
+  const moonSid = _m360(moonTrop - ayan);
+
+  return {
+    sunRashi:  RASHIS_TRANSIT[Math.floor(sunSid  / 30)],
+    moonRashi: RASHIS_TRANSIT[Math.floor(moonSid / 30)],
+    nakshatra: NAKS_TRANSIT  [Math.floor(moonSid / (360 / 27))],
+  };
+}
+
+const TRANSIT = calcTransit();
+
 // ─── Data ────────────────────────────────────────────────────────────────────
 const RASHIS = [
   { hi: "मेष",     en: "Aries",       ico: "♈", lord: "मंगल",  color: "#dc2626", num: 9, lcolor: "लाल",    day: "मंगलवार",  stone: "मूंगा"   },
@@ -243,9 +297,17 @@ ${preview}...
             </p>
             <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
               <div style={{ background: "rgba(255,255,255,0.18)", borderRadius: 99,
-                padding: "4px 12px", color: "#fff", fontSize: 11, fontWeight: 600 }}>🤖 AI Generated</div>
+                padding: "4px 12px", color: "#fff", fontSize: 11, fontWeight: 600 }}>
+                🔭 आधुनिक खगोलीय गणना
+              </div>
               <div style={{ background: "rgba(255,255,255,0.18)", borderRadius: 99,
-                padding: "4px 12px", color: "#fff", fontSize: 11, fontWeight: 600 }}>📱 WhatsApp शेयर</div>
+                padding: "4px 12px", color: "#fff", fontSize: 11, fontWeight: 600 }}>
+                ☀️ सूर्य: {TRANSIT.sunRashi}
+              </div>
+              <div style={{ background: "rgba(255,255,255,0.18)", borderRadius: 99,
+                padding: "4px 12px", color: "#fff", fontSize: 11, fontWeight: 600 }}>
+                🌙 चंद्र: {TRANSIT.moonRashi} · {TRANSIT.nakshatra}
+              </div>
             </div>
           </div>
         </div>
@@ -429,6 +491,16 @@ ${preview}...
                   </button>
                 </div>
               )}
+            </div>
+
+            {/* Mandatory disclosure */}
+            <div style={{ background: "#fffbeb", borderRadius: 14, padding: "10px 14px",
+              border: "1px solid rgba(234,88,12,0.2)", marginBottom: 14,
+              display: "flex", alignItems: "flex-start", gap: 8 }}>
+              <span style={{ fontSize: 14, flexShrink: 0, marginTop: 1 }}>🙏</span>
+              <p className="hindi-body" style={{ fontSize: 11, color: "#78350f", lineHeight: 1.7, margin: 0 }}>
+                <strong>ध्यान दें:</strong> यह सामान्य मार्गदर्शन है — व्यक्तिगत कुंडली विश्लेषण के लिए AI आचार्य से बात करें।
+              </p>
             </div>
 
             {/* Lucky box */}
