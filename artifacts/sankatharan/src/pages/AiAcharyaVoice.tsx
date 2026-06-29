@@ -66,6 +66,9 @@ interface LiveTimings {
   godStart: string; godEnd: string;
   tithiName: string;
   chog: ChogSlot[];
+  // 12-hour formatted versions for display strips
+  abStart12: string; abEnd12: string;
+  rahuStart12: string; rahuEnd12: string;
 }
 
 function computeLiveTimings(lat: number, lon: number): LiveTimings {
@@ -129,6 +132,8 @@ function computeLiveTimings(lat: number, lon: number): LiveTimings {
     godStart: fmt(set-0.4),  godEnd: fmt(set+0.4),
     tithiName: computeTithiName(now),
     chog,
+    abStart12: fmt12(aS),    abEnd12: fmt12(aE),
+    rahuStart12: fmt12(rS),  rahuEnd12: fmt12(rS+slot),
   };
 }
 
@@ -860,12 +865,12 @@ export default function AiAcharyaVoice() {
         {/* Muhurat strip */}
         <div style={{ width:"100%", maxWidth:480, background:"rgba(255,255,255,.04)", border:"1px solid rgba(201,160,50,.18)", borderRadius:14, padding:"10px 14px", margin:"8px auto 4px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:8, flexShrink:0 }}>
           <div style={{ textAlign:"center", flex:1 }}>
-            <div style={{ fontFamily:"'Noto Serif Devanagari',serif", fontSize:12, fontWeight:700, color:"#f5d97a" }}>{t.abStart}</div>
+            <div style={{ fontFamily:"'Noto Serif Devanagari',serif", fontSize:12, fontWeight:700, color:"#f5d97a" }}>{t.abStart12}</div>
             <div style={{ fontSize:8, color:"#5a5040", marginTop:2, letterSpacing:".04em" }}>अभिजित मुहूर्त</div>
           </div>
           <div style={{ width:1, height:24, background:"rgba(201,160,50,.18)" }} />
           <div style={{ textAlign:"center", flex:1 }}>
-            <div style={{ fontFamily:"'Noto Serif Devanagari',serif", fontSize:12, fontWeight:700, color:"#f87171" }}>{t.rahuStart}–{t.rahuEnd}</div>
+            <div style={{ fontFamily:"'Noto Serif Devanagari',serif", fontSize:12, fontWeight:700, color:"#f87171" }}>{t.rahuStart12}–{t.rahuEnd12}</div>
             <div style={{ fontSize:8, color:"#5a5040", marginTop:2, letterSpacing:".04em" }}>राहुकाल (अशुभ)</div>
           </div>
           <div style={{ width:1, height:24, background:"rgba(201,160,50,.18)" }} />
@@ -1084,8 +1089,8 @@ export default function AiAcharyaVoice() {
           {/* Muhurat card */}
           <div style={{ background:"rgba(255,255,255,.07)", border:"1px solid rgba(201,160,50,.18)", borderRadius:14, padding:"14px 16px", marginBottom:20, width:"100%", maxWidth:320 }}>
             {([
-              { icon:"✅", label:"अभिजित मुहूर्त", val:`${t.abStart}–${t.abEnd}`, red:false },
-              { icon:"⚠️", label:"राहुकाल (अशुभ)", val:`${t.rahuStart}–${t.rahuEnd}`, red:true },
+              { icon:"✅", label:"अभिजित मुहूर्त", val:`${t.abStart12}–${t.abEnd12}`, red:false },
+              { icon:"⚠️", label:"राहुकाल (अशुभ)", val:`${t.rahuStart12}–${t.rahuEnd12}`, red:true },
               { icon:"🌙", label:"आज की तिथि",      val:t.tithiName, red:false },
             ] as const).map((row, i) => (
               <div key={i} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"6px 0", fontSize:12, borderTop: i > 0 ? "1px solid rgba(201,160,50,.08)" : "none" }}>
