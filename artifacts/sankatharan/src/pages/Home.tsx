@@ -338,12 +338,14 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
   return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60), riseJD };
 }
 function _shubhMuhurat(vara: number, riseMin: number, setMin: number, tzDelta = 0) {
-  const noonBase = Math.floor((riseMin + setMin) / 2);
-  if (vara === 3) { // Wednesday — use Abhijit
-    return { time: `${_fmtRange((noonBase-24)/60, (noonBase+24)/60, tzDelta)}`, name: "अभिजित मुहूर्त" };
-  }
-  const amritStart = (riseMin + 105) / 60;
-  const amritEnd   = (riseMin + 195) / 60;
+  // Choghadiya day sequences — each weekday's first slot is ruled by its planet lord.
+  // Sun→उद्वेग(0) Mon→अमृत(3) Tue→रोग(6) Wed→लाभ(2) Thu→शुभ(5) Fri→चर(1) Sat→काल(4)
+  // Cycle: 0→1→2→3→4→5→6→0. Amrit=3 appears at these slot indices per vara:
+  const AMRIT_SLOT = [3, 0, 4, 1, 5, 2, 6]; // vara 0-6
+  const slotLen = (setMin - riseMin) / 8;
+  const slot    = AMRIT_SLOT[vara];
+  const amritStart = (riseMin + slot * slotLen) / 60;
+  const amritEnd   = (riseMin + (slot + 1) * slotLen) / 60;
   return { time: _fmtRange(amritStart, amritEnd, tzDelta), name: "अमृत काल" };
 }
 function _hindiDate(d: Date) {
