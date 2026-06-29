@@ -604,8 +604,9 @@ export default function Panchang() {
   type MT = "shubh" | "rahukaal" | "ashubh";
   const muhurtas: { name: string; icon: string; start: number; end: number; type: MT; desc: string }[] = [
     { name: "ब्रह्म मुहूर्त",  icon: "🌅", start: rise - 1.6,                  end: rise - 0.8,                    type: "shubh",    desc: "ध्यान, पूजा, अध्ययन" },
-    ...amritSlots.map(s => ({
-      name: "अमृत काल", icon: "🪔", start: s.start, end: s.end, type: "shubh" as MT, desc: "सर्वोत्तम शुभ काल — नया कार्य, दान, पूजा",
+    ...amritSlots.map((s, i) => ({
+      name: amritSlots.length > 1 ? `अमृत काल (${i === 0 ? "प्रातः" : "सायं"})` : "अमृत काल",
+      icon: "🪔", start: s.start, end: s.end, type: "shubh" as MT, desc: "सर्वोत्तम शुभ काल — नया कार्य, दान, पूजा",
     })),
     { name: p.vara === 3 ? "अभिजित — बुध वर्जित" : "अभिजित मुहूर्त",
                                icon: "☀️", start: noon - muhurtaLen / 2,        end: noon + muhurtaLen / 2,         type: p.vara === 3 ? "ashubh" : "shubh", desc: p.vara === 3 ? "बुधवार को अभिजित वर्जित है" : "नया कार्य, यात्रा, व्यापार आरंभ" },
@@ -919,7 +920,7 @@ export default function Panchang() {
                   const col = colorFor(m.type);
                   const bg = bgFor(m.type);
                   return (
-                    <div key={m.name} className="rounded-xl p-2.5" style={{ background: active ? bg : "#fff7ed", border: `1.5px solid ${active ? col : "rgba(185,28,28,0.08)"}` }}>
+                    <div key={`${m.name}-${m.start}`} className="rounded-xl p-2.5" style={{ background: active ? bg : "#fff7ed", border: `1.5px solid ${active ? col : "rgba(185,28,28,0.08)"}` }}>
                       <div className="flex items-center justify-between mb-1">
                         <div className="flex items-center gap-2">
                           <span className="text-sm">{m.icon}</span>
