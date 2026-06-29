@@ -131,10 +131,10 @@ const aiLimiter = rateLimit({
   message: { error: "AI request limit reached, please try again in a few minutes." },
 });
 
-// Horoscope AI reading: unauthenticated OpenAI cost endpoint — 5 per hour per IP
+// Horoscope AI reading: unauthenticated OpenAI cost endpoint — 30 per hour per IP
 const horoscopeReadingLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  max: 5,
+  max: 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "Horoscope reading limit reached. Please try again in an hour." },

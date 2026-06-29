@@ -187,6 +187,7 @@ export default function Rashifal() {
           try {
             const j = JSON.parse(ln.slice(6));
             if (j.content) { setReading(prev => prev + j.content); gotContent = true; }
+            if (j.error)   { setReading("⚠️ " + j.error); gotContent = true; }
             if (j.done)    setDone(true);
           } catch { /* skip */ }
         }
