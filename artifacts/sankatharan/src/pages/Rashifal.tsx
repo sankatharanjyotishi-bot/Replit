@@ -168,10 +168,15 @@ export default function Rashifal() {
           period: p, periodHindi: PERIOD_API[p],
         }),
       });
-      if (!res.body) return;
+      if (!res.ok || !res.body) {
+        setReading("⚠️ फलादेश लोड नहीं हो सका। पुनः प्रयास करें।");
+        setDone(true);
+        return;
+      }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let buf = "";
+      let gotContent = false;
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -181,13 +186,18 @@ export default function Rashifal() {
           if (!ln.startsWith("data: ")) continue;
           try {
             const j = JSON.parse(ln.slice(6));
-            if (j.content) setReading(prev => prev + j.content);
+            if (j.content) { setReading(prev => prev + j.content); gotContent = true; }
             if (j.done)    setDone(true);
           } catch { /* skip */ }
         }
       }
+      // If stream closed with no content (proxy swallowed it), show retry
+      if (!gotContent) {
+        setReading("⚠️ फलादेश लोड नहीं हो सका। पुनः प्रयास करें।");
+        setDone(true);
+      }
     } catch {
-      setReading("क्षमा करें, AI राशिफल लोड नहीं हो सका। पुनः प्रयास करें।");
+      setReading("⚠️ नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।");
       setDone(true);
     } finally {
       setLoadingR(false);
