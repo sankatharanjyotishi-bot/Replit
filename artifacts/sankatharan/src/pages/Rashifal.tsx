@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
-import RelatedLinks from "@/components/RelatedLinks";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
@@ -84,11 +83,6 @@ const PERIOD_API: Record<Period, string> = { daily: "आज का", weekly: "�
 const HINDI_MONTHS = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितम्बर","अक्टूबर","नवम्बर","दिसम्बर"];
 const HINDI_DAYS   = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 
-// Pseudo-random star score (1-5) seeded by rashi + area + today
-function starScore(rashiIdx: number, area: number) {
-  const seed = rashiIdx * 17 + area * 31 + new Date().getDate() * 7;
-  return ((seed * 13) % 5) + 1;
-}
 
 function todayHindi() {
   const d = new Date();
@@ -358,72 +352,24 @@ ${preview}...
           </div>
         </div>
 
-        {/* Rashi detail */}
+        {/* Rashi result — flows directly from the grid above */}
         {rashi && (
-          <div style={{ padding: "16px 16px 0" }}>
+          <div style={{ padding: "12px 16px 0" }}>
 
-            {/* Rashi header card */}
-            <div style={{ background: `linear-gradient(135deg,#7f1d1d,${rashi.color})`,
-              borderRadius: 20, padding: 18, marginBottom: 14, position: "relative", overflow: "hidden" }}>
-              <div style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)",
-                fontSize: 72, opacity: 0.12, color: "#fff" }}>{rashi.ico}</div>
-              <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative" }}>
-                <div style={{ width: 58, height: 58, borderRadius: "50%",
-                  background: "rgba(255,255,255,0.2)", border: "2px solid rgba(255,255,255,0.4)",
-                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30 }}>
-                  {rashi.ico}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div className="hindi-title" style={{ color: "#fff", fontSize: 20, fontWeight: 900 }}>{rashi.hi}</div>
-                  <div style={{ color: "rgba(255,255,255,0.75)", fontSize: 12 }}>
-                    {rashi.en} • {tx("स्वामी:", "Ruler:")} {rashi.lord}
-                  </div>
-                  <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-                    {[
-                      `🔢 अंक ${rashi.num}`,
-                      `🎨 ${rashi.lcolor}`,
-                      `💎 ${rashi.stone}`,
-                      `📅 ${rashi.day}`,
-                    ].map(t => (
-                      <span key={t} style={{ background: "rgba(255,255,255,0.18)", borderRadius: 99,
-                        padding: "2px 10px", fontSize: 10, color: "#fff", fontWeight: 600 }}>{t}</span>
-                    ))}
-                  </div>
-                </div>
+            {/* Slim rashi identity strip */}
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10,
+              padding: "10px 14px", borderRadius: 16,
+              background: `linear-gradient(135deg,#7f1d1d,${rashi.color})` }}>
+              <span style={{ fontSize: 26 }}>{rashi.ico}</span>
+              <div style={{ flex: 1 }}>
+                <span className="hindi-title" style={{ color: "#fff", fontWeight: 800, fontSize: 15 }}>{rashi.hi}</span>
+                <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginLeft: 8 }}>{rashi.en} · स्वामी: {rashi.lord}</span>
               </div>
-            </div>
-
-            {/* Life area stars */}
-            <div style={{ background: "#fff", borderRadius: 18, padding: "14px 16px",
-              boxShadow: "0 2px 14px rgba(180,60,0,0.09)", border: "1px solid rgba(185,28,28,0.08)",
-              marginBottom: 14 }}>
-              <h4 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
-                ✨ {tx("जीवन के क्षेत्र", "Life Areas")}
-              </h4>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                {[
-                  ["❤️",tx("प्रेम","Love")],["💼",tx("करियर","Career")],["🌿",tx("स्वास्थ्य","Health")],["💰",tx("धन","Wealth")]
-                ].map(([ico, label], ai) => {
-                  const score = starScore(selectedRashi, ai);
-                  return (
-                    <div key={label} style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 12px",
-                      border: "1px solid rgba(185,28,28,0.09)" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-                        <span style={{ fontSize: 16 }}>{ico}</span>
-                        <span className="hindi-body" style={{ fontSize: 12, color: "#374151", fontWeight: 600 }}>{label}</span>
-                      </div>
-                      <div style={{ display: "flex", gap: 3 }}>
-                        {Array.from({ length: 5 }, (_, si) => (
-                          <div key={si} style={{ flex: 1, height: 5, borderRadius: 3,
-                            background: si < score ? rashi.color : "rgba(185,28,28,0.12)" }} />
-                        ))}
-                      </div>
-                      <div style={{ fontSize: 10, color: "#9ca3af", marginTop: 4 }}>
-                        {score}/5 {score >= 4 ? "उत्तम" : score >= 3 ? "मध्यम" : "सामान्य"}
-                      </div>
-                    </div>
-                  );
-                })}
+              <div style={{ display: "flex", gap: 6 }}>
+                {[`🔢${rashi.num}`, `🎨${rashi.lcolor}`, `💎${rashi.stone}`].map(t => (
+                  <span key={t} style={{ background: "rgba(255,255,255,0.18)", borderRadius: 99,
+                    padding: "2px 8px", fontSize: 10, color: "#fff", fontWeight: 600, whiteSpace: "nowrap" }}>{t}</span>
+                ))}
               </div>
             </div>
 
@@ -432,18 +378,13 @@ ${preview}...
               boxShadow: "0 4px 20px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
               marginBottom: 14 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14,
-                paddingBottom: 14, borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
-                <div style={{ width: 44, height: 44, borderRadius: 14,
-                  background: `linear-gradient(135deg,#fff7ed,${rashi.color}22)`,
-                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>
-                  {rashi.ico}
-                </div>
+                paddingBottom: 12, borderBottom: "1px solid rgba(185,28,28,0.06)" }}>
                 <div style={{ flex: 1 }}>
-                  <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 14 }}>
-                    {rashi.hi} राशि — {PERIOD_API[period]} राशिफल
+                  <div className="hindi-body" style={{ color: "#ea580c", fontSize: 11, fontWeight: 600 }}>
+                    🔭 आधुनिक खगोलीय गणना · AI आचार्य
                   </div>
-                  <div className="hindi-body" style={{ color: "#ea580c", fontSize: 11, marginTop: 2 }}>
-                    🤖 AI आचार्य द्वारा
+                  <div className="hindi-title" style={{ color: "#7f1d1d", fontWeight: 700, fontSize: 13, marginTop: 2 }}>
+                    {PERIOD_API[period]} फलादेश
                   </div>
                 </div>
                 {readingDone && (
@@ -503,28 +444,24 @@ ${preview}...
               </p>
             </div>
 
-            {/* Lucky box */}
-            <div style={{ background: "#fff", borderRadius: 18, padding: 16,
-              boxShadow: "0 2px 14px rgba(180,60,0,0.09)", border: "1px solid rgba(185,28,28,0.08)",
-              marginBottom: 14 }}>
-              <h4 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
-                🍀 {tx("शुभ संकेत", "Lucky Signs")}
-              </h4>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-                {[
-                  ["🔢",tx("शुभ अंक","Lucky No."), String(rashi.num)],
-                  ["🎨",tx("शुभ रंग","Lucky Color"), rashi.lcolor],
-                  ["📅",tx("शुभ दिन","Lucky Day"), rashi.day],
-                  ["💎",tx("शुभ रत्न","Gemstone"), rashi.stone],
-                ].map(([ico, label, val]) => (
-                  <div key={label} style={{ background: "#fff7ed", borderRadius: 12, padding: "12px 14px",
-                    border: "1px solid rgba(185,28,28,0.09)", textAlign: "center" }}>
-                    <div style={{ fontSize: 20, marginBottom: 4 }}>{ico}</div>
-                    <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700 }}>{val}</div>
-                    <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", marginTop: 2 }}>{label}</div>
+            {/* Lucky chips row */}
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+              {[
+                ["🔢", tx("शुभ अंक","Lucky No."), String(rashi.num)],
+                ["🎨", tx("शुभ रंग","Lucky Color"), rashi.lcolor],
+                ["📅", tx("शुभ दिन","Lucky Day"), rashi.day],
+                ["💎", tx("रत्न","Gem"), rashi.stone],
+              ].map(([ico, label, val]) => (
+                <div key={label} style={{ background: "#fff7ed", borderRadius: 12, padding: "8px 14px",
+                  border: "1px solid rgba(185,28,28,0.09)",
+                  display: "flex", alignItems: "center", gap: 6 }}>
+                  <span style={{ fontSize: 14 }}>{ico}</span>
+                  <div>
+                    <div className="hindi-body" style={{ fontSize: 10, color: "#9ca3af", lineHeight: 1 }}>{label}</div>
+                    <div className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700, lineHeight: 1.3 }}>{val}</div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -542,7 +479,6 @@ ${preview}...
           </div>
         )}
 
-        <RelatedLinks category="rashifal" limit={10} heading="राशिफल और ज्योतिष टूल्स" />
 
         {/* WhatsApp FAB */}
         <a href="https://wa.me/919129224225?text=नमस्ते!%20मुझे%20राशिफल%20और%20ज्योतिष%20परामर्श%20चाहिए।"
