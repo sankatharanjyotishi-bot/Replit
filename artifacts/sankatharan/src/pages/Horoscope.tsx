@@ -514,29 +514,41 @@ function KundliChakraSVG({ result }: { result: KundliResult }) {
 }
 
 // ─── Dosha detection ─────────────────────────────────────────────────────────
-function detectDoshas(planets: PData[]) {
-  const marsHouse   = planets[2].house;
-  const moonSign    = planets[1].sign;
-  const saturnSign  = planets[6].sign;
-  const rahuLon     = planets[7].lon;
-  const ketuLon     = planets[8].lon;
+// transitSaturnSign: sidereal sign (0-11) of TRANSIT Saturn today — required
+//   for accurate Sade Sati (a transit phenomenon, not natal).
+function detectDoshas(planets: PData[], transitSaturnSign: number) {
+  const marsHouse  = planets[2].house;
+  const moonSign   = planets[1].sign;
+  const rahuLon    = planets[7].lon;
+  const ketuLon    = planets[8].lon;
 
+  // Mangal Dosha: Mars in houses 1,2,4,7,8,12 from Lagna
   const mangalDosha = [1, 2, 4, 7, 8, 12].includes(marsHouse);
 
+  // Kaal Sarp Dosha: all 7 inner planets hemmed in the Rahu→Ketu arc
   const inner = planets.slice(0, 7);
   const kaalsarpDosha = inner.every(p => {
     if (rahuLon < ketuLon) return p.lon > rahuLon && p.lon < ketuLon;
     return p.lon > rahuLon || p.lon < ketuLon;
   });
 
-  const diff = Math.abs(saturnSign - moonSign);
-  const sadesati = diff <= 1 || diff === 11;
+  // Sade Sati: TRANSIT Saturn in the 12th, 1st, or 2nd sign from natal Moon
+  // diff must be ≤1 in a modular (circular) sense over 12 signs
+  const rawDiff = Math.abs(transitSaturnSign - moonSign);
+  const sadesati = rawDiff <= 1 || rawDiff === 11;
 
-  const pitruDosha = planets[0].house === 9
+  // Pitru Dosha: Rahu or Ketu in 9th house (ancestors affliction),
+  //   OR Sun conjunct Rahu, OR Sun conjunct Ketu (same sign)
+  const pitruDosha = planets[7].house === 9
+    || planets[8].house === 9
     || planets[0].sign === planets[7].sign
     || planets[0].sign === planets[8].sign;
 
-  return { mangalDosha, kaalsarpDosha, sadesati, pitruDosha };
+  // Guru Chandal Dosha: Jupiter in the same sign as Rahu or Ketu
+  const guruChandalDosha = planets[4].sign === planets[7].sign
+    || planets[4].sign === planets[8].sign;
+
+  return { mangalDosha, kaalsarpDosha, sadesati, pitruDosha, guruChandalDosha };
 }
 
 // ─── WhatsApp share ───────────────────────────────────────────────────────────
@@ -828,7 +840,9 @@ export default function Horoscope() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, result]);
 
-  const doshas = result ? detectDoshas(result.planets) : null;
+  // Transit Saturn sign needed for accurate Sade Sati (transit phenomenon)
+  const transitSaturnSign = Math.floor(calcTransit().lons[6] / 30);
+  const doshas = result ? detectDoshas(result.planets, transitSaturnSign) : null;
 
   const NAV = [
     { id: "home",     label: "होम",      icon: "🏠", action: () => navigate("/") },
@@ -1849,16 +1863,28 @@ export default function Horoscope() {
                   {
                     name: "शनि साढ़े साती", present: doshas.sadesati,
                     desc: doshas.sadesati
-                      ? "शनि चंद्र के निकट है — धैर्य और श्रम से सफलता मिलेगी।"
-                      : "साढ़े साती का प्रभाव नहीं है।",
+                      ? `गोचर शनि (${RASHIS_HI[transitSaturnSign]}) आपकी जन्म राशि (${RASHIS_HI[result.planets[1].sign]}) के निकट है — साढ़े साती सक्रिय।`
+                      : `गोचर शनि (${RASHIS_HI[transitSaturnSign]}) — साढ़े साती का प्रभाव अभी नहीं है।`,
                     remedy: "शनिवार को तेल दान करें, शनि स्तोत्र पढ़ें।",
                   },
                   {
                     name: "पितृ दोष", present: doshas.pitruDosha,
                     desc: doshas.pitruDosha
-                      ? "पितरों का आशीर्वाद प्राप्त करने के लिए श्राद्ध आवश्यक है।"
+                      ? (() => {
+                          if (result.planets[7].house === 9) return `राहु नवम भाव में — पितृ दोष है।`;
+                          if (result.planets[8].house === 9) return `केतु नवम भाव में — पितृ दोष है।`;
+                          if (result.planets[0].sign === result.planets[7].sign) return `सूर्य-राहु एक ही राशि में — पितृ दोष है।`;
+                          return `सूर्य-केतु एक ही राशि में — पितृ दोष है।`;
+                        })()
                       : "पितृ दोष नहीं है।",
                     remedy: "अमावस्या पर पितरों को तर्पण अर्पित करें।",
+                  },
+                  {
+                    name: "गुरु चांडाल दोष", present: doshas.guruChandalDosha,
+                    desc: doshas.guruChandalDosha
+                      ? `गुरु ${result.planets[4].sign === result.planets[7].sign ? "राहु" : "केतु"} के साथ ${RASHIS_HI[result.planets[4].sign]} राशि में — ज्ञान व विवेक पर प्रभाव।`
+                      : "गुरु चांडाल दोष नहीं है।",
+                    remedy: "गुरुवार को पीले वस्त्र पहनें, गुरु स्तोत्र पढ़ें।",
                   },
                 ].map(({ name, present, desc, remedy }) => (
                   <div key={name} style={{ borderRadius: 14, padding: 16,

@@ -108,4 +108,23 @@ Sequence within each Mahadasha starts from the Mahadasha lord itself.
 - Dasha tab now shows remaining time text (`⏱ शेष: X वर्ष Y माह Z दिन`) and antardasha pills for the current dasha.
 - `d.fullYears` (not `d.years`) now shown on each dasha card so all cards show consistent full-period label.
 
+## Dosha detection — bugs fixed
+
+### Sade Sati (critical fix)
+Was using NATAL Saturn sign vs natal Moon sign. Sade Sati is a TRANSIT phenomenon.
+Fixed: `transitSaturnSign = Math.floor(calcTransit().lons[6] / 30)` computed at call site,
+passed as second arg to `detectDoshas(planets, transitSaturnSign)`.
+Display now shows current transit Saturn rashi explicitly.
+
+### Pitru Dosha (wrong first condition)
+`planets[0].house === 9` (Sun in 9th) is NOT Pitru Dosha.
+Correct: `planets[7].house === 9 || planets[8].house === 9` (Rahu or Ketu in 9th).
+Sun conjunct Rahu/Ketu conditions kept correct.
+
+### Guru Chandal Dosha (was missing)
+Added: `planets[4].sign === planets[7].sign || planets[4].sign === planets[8].sign`
+(Jupiter in same sign as Rahu or Ketu). Now shown as 5th card in dosha tab.
+
+**Verified correct:** Mangal Dosha ([1,2,4,7,8,12] from Lagna), Kaal Sarp Dosha (all 7 inner planets in Rahu→Ketu arc).
+
 **How to apply:** Any future update to planetary accuracy should build on `tropLons8()` which consolidates all 8 body calculations in one place. Always verify ayanamsha with the 1950 cross-check (should be ~23.16°, not ~23.85°). Both Horoscope.tsx and kundli-engine.ts must be kept in sync — any formula fix applies to both.
