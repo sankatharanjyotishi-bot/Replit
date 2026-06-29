@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Mic, MicOff, Volume2, Play, Pause, SkipForward, SkipBack, Trash2 } from "lucide-react";
@@ -36,33 +36,82 @@ function noaaSunTimes(lat: number, lon: number, date: Date): { rise: number; set
   return { rise: noon - H / 15, set: noon + H / 15 };
 }
 
-function buildPanchaangContext(lat: number, lon: number): string {
+interface LiveTimings {
+  varaName: string; dateStr: string;
+  riseStr: string;  setStr: string;
+  braStart: string; braEnd: string;
+  rahuStart: string; rahuEnd: string;
+  yamaStart: string; yamaEnd: string;
+  gulikStart: string; gulikEnd: string;
+  abStart: string; abEnd: string; abWed: boolean;
+  godStart: string; godEnd: string;
+}
+
+function computeLiveTimings(lat: number, lon: number): LiveTimings {
   const now  = new Date();
   const vara = now.getDay();
   const { rise, set } = noaaSunTimes(lat, lon, now);
   const dayLen = set - rise;
   const slot   = dayLen / 8;
-  const rahuSlots = [7, 1, 6, 4, 5, 3, 2];
-  const rs = rahuSlots[vara];
-  const rahuStart = rise + (rs - 1) * slot;
-  const muhurtaLen = dayLen / 15;
-  const noon   = (rise + set) / 2;
-  const abStart = noon - muhurtaLen / 2;
-  const abEnd   = noon + muhurtaLen / 2;
-  const varaNames = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
   const fmt = (h: number) => {
-    const hrs  = Math.floor(h);
-    const mins = Math.round((h - hrs) * 60);
-    return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+    const adj = ((h % 24) + 24) % 24;
+    const hh = Math.floor(adj), mm = Math.round((adj - hh) * 60);
+    return `${String(hh).padStart(2,"0")}:${String(mm >= 60 ? 59 : mm).padStart(2,"0")}`;
   };
-  const dateStr = now.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" });
-  const abNote = vara === 3 ? " (बुधवार — वर्जित)" : "";
+  const VARA   = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+  const RAHU   = [7,1,6,4,5,3,2];
+  const YAMA   = [5,4,3,2,1,7,6];
+  const GULIK  = [7,6,5,4,3,2,1];
+  const muhLen = dayLen / 15;
+  const noon   = (rise + set) / 2;
+  const rS = rise + (RAHU[vara]  - 1) * slot;
+  const yS = rise + (YAMA[vara]  - 1) * slot;
+  const gS = rise + (GULIK[vara] - 1) * slot;
+  const aS = noon - muhLen / 2;
+  const aE = noon + muhLen / 2;
+  return {
+    varaName: VARA[vara],
+    dateStr: now.toLocaleDateString("hi-IN", { day:"numeric", month:"long", year:"numeric" }),
+    riseStr: fmt(rise),      setStr: fmt(set),
+    braStart: fmt(rise-1.6), braEnd: fmt(rise-0.8),
+    rahuStart: fmt(rS),      rahuEnd: fmt(rS+slot),
+    yamaStart: fmt(yS),      yamaEnd: fmt(yS+slot),
+    gulikStart: fmt(gS),     gulikEnd: fmt(gS+slot),
+    abStart: fmt(aS),        abEnd: fmt(aE), abWed: vara===3,
+    godStart: fmt(set-0.4),  godEnd: fmt(set+0.4),
+  };
+}
+
+function buildPanchaangContext(lat: number, lon: number): string {
+  const t = computeLiveTimings(lat, lon);
   return [
-    `तिथि: ${dateStr} (${varaNames[vara]})`,
-    `सूर्योदय: ${fmt(rise)} | सूर्यास्त: ${fmt(set)}`,
-    `राहुकाल: ${fmt(rahuStart)}–${fmt(rahuStart + slot)}`,
-    `अभिजित मुहूर्त: ${fmt(abStart)}–${fmt(abEnd)}${abNote}`,
+    `तिथि: ${t.dateStr} (${t.varaName})`,
+    `सूर्योदय: ${t.riseStr} | सूर्यास्त: ${t.setStr}`,
+    `ब्रह्म मुहूर्त: ${t.braStart}–${t.braEnd}`,
+    `राहुकाल: ${t.rahuStart}–${t.rahuEnd}`,
+    `यमघंट काल: ${t.yamaStart}–${t.yamaEnd}`,
+    `गुलिक काल: ${t.gulikStart}–${t.gulikEnd}`,
+    `अभिजित मुहूर्त: ${t.abStart}–${t.abEnd}${t.abWed ? " (बुधवार — वर्जित)" : ""}`,
+    `गोधूलि मुहूर्त: ${t.godStart}–${t.godEnd}`,
   ].join("\n");
+}
+
+function getDemoResponse(q: string, t: LiveTimings): string | null {
+  if (q.includes("विवाह"))
+    return `🙏 आज ${t.varaName} को विवाह मुहूर्त के लिए — अभिजित मुहूर्त (${t.abStart}–${t.abEnd}${t.abWed ? ", किन्तु बुधवार होने के कारण आज यह वर्जित है" : ""}) सर्वोत्तम है। ब्रह्म मुहूर्त (${t.braStart}–${t.braEnd}) भी अत्यंत पवित्र है। राहुकाल (${t.rahuStart}–${t.rahuEnd}) और यमघंट (${t.yamaStart}–${t.yamaEnd}) में कोई भी शुभ कार्य न करें। विवाह की तिथि और लग्न का अंतिम निर्धारण दोनों पक्षों की जन्म-कुंडली मिलान के बाद ही करें — कुंडली मिलान के लिए अपनी जन्म-जानकारी दर्ज करें। 🌸`;
+  if (q.includes("गृह प्रवेश"))
+    return `🏡 आज ${t.varaName} को गृह प्रवेश के लिए — अभिजित मुहूर्त (${t.abStart}–${t.abEnd}) और गोधूलि बेला (${t.godStart}–${t.godEnd}) अत्यंत शुभ हैं। राहुकाल (${t.rahuStart}–${t.rahuEnd}) और गुलिक काल (${t.gulikStart}–${t.gulikEnd}) में प्रवेश सर्वथा वर्जित है। द्वार पर गणपति वंदन, गोमूत्र से शुद्धिकरण और मंगल-कलश स्थापना अवश्य करें। "ॐ गं गणपतये नमः" का 108 बार जप करने से गृह में सुख-समृद्धि आती है। 🙏`;
+  if (q.includes("व्यापार"))
+    return `💼 आज ${t.varaName} को व्यापार आरंभ के लिए — अभिजित मुहूर्त (${t.abStart}–${t.abEnd}${t.abWed ? " — परंतु बुधवार को यह वर्जित है" : ""}) सबसे उत्तम है, क्योंकि यह सूर्य का उच्च-काल है। ब्रह्म मुहूर्त (${t.braStart}–${t.braEnd}) में संकल्प लेना भी फलदायी है। राहुकाल (${t.rahuStart}–${t.rahuEnd}) और यमघंट (${t.yamaStart}–${t.yamaEnd}) में कोई भी नया कार्य न प्रारंभ करें। श्री गणेशजी को नारियल और मोदक चढ़ाकर, "श्री गणेशाय नमः" से आरंभ करें — धन-लाभ और व्यापार-वृद्धि होगी। 🙏`;
+  if (q.includes("यात्रा"))
+    return `🚗 आज ${t.varaName} को यात्रा के लिए — अभिजित मुहूर्त (${t.abStart}–${t.abEnd}) में प्रस्थान सबसे शुभ है। सूर्योदय (${t.riseStr}) के बाद और गोधूलि (${t.godStart}) से पहले का समय भी उत्तम है। राहुकाल (${t.rahuStart}–${t.rahuEnd}) और गुलिक काल (${t.gulikStart}–${t.gulikEnd}) में यात्रा न करें। प्रस्थान से पहले श्री हनुमानजी का स्मरण करें और "ॐ नमो भगवते वासुदेवाय" का 7 बार जप करें — यात्रा निर्विघ्न होगी। 🙏`;
+  if (q.includes("वाहन"))
+    return `🚙 आज ${t.varaName} को वाहन खरीद के लिए — अभिजित मुहूर्त (${t.abStart}–${t.abEnd}${t.abWed ? " — बुधवार को यह वर्जित है" : ""}) सर्वश्रेष्ठ है। ब्रह्म मुहूर्त (${t.braStart}–${t.braEnd}) में संकल्प करना भी फलदायी है। राहुकाल (${t.rahuStart}–${t.rahuEnd}) में चाबी न लें, यमघंट (${t.yamaStart}–${t.yamaEnd}) में वाहन न चलाएं। वाहन की पूजा में नारियल, पुष्प और "ॐ गं गणपतये नमः" का जप अवश्य करें — वाहन सदैव सुरक्षित रहेगा। 🙏`;
+  if (q.includes("नामकरण"))
+    return `👶 आज ${t.varaName} को नामकरण संस्कार के लिए — अभिजित मुहूर्त (${t.abStart}–${t.abEnd}) और गोधूलि बेला (${t.godStart}–${t.godEnd}) सर्वश्रेष्ठ हैं। ब्रह्म मुहूर्त (${t.braStart}–${t.braEnd}) में जप-ध्यान कर शुभारंभ करें। राहुकाल (${t.rahuStart}–${t.rahuEnd}), यमघंट (${t.yamaStart}–${t.yamaEnd}) और गुलिक काल (${t.gulikStart}–${t.gulikEnd}) में संस्कार सर्वथा वर्जित है। पिता पहले शिशु के दाहिने कान में नाम का उच्चारण करें, फिर ब्राह्मण से जप और आशीर्वाद कराएं। 🌸`;
+  if (q.includes("राहुकाल"))
+    return `⛔ आज ${t.varaName} को राहुकाल ${t.rahuStart}–${t.rahuEnd} बजे तक है। इस समय विवाह, व्यापार, यात्रा, गृह-प्रवेश जैसे कोई भी नए शुभ कार्य आरंभ न करें। यमघंट काल (${t.yamaStart}–${t.yamaEnd}) और गुलिक काल (${t.gulikStart}–${t.gulikEnd}) भी अशुभ हैं। राहुकाल में भगवान शिव का ध्यान और "ॐ नमः शिवाय" का जप राहु के दुष्प्रभाव को शांत करता है। शुभ कार्य के लिए अभिजित मुहूर्त (${t.abStart}–${t.abEnd}) का उपयोग करें। 🙏`;
+  return null;
 }
 
 // ─── Puja Library (नित्यकर्म-पूजाप्रकाश) ─────────────────────────────────────
@@ -285,13 +334,20 @@ export default function AiAcharyaVoice() {
 
   // ── geolocation (for panchang context) ────────────────────────────────────
   const locRef = useRef<{ lat: number; lon: number }>({ lat: 28.6139, lon: 77.209 }); // Delhi default
+  const [coords, setCoords] = useState({ lat: 28.6139, lon: 77.209 });
 
   useEffect(() => {
     navigator.geolocation?.getCurrentPosition(
-      (pos) => { locRef.current = { lat: pos.coords.latitude, lon: pos.coords.longitude }; },
-      () => { /* keep Delhi default */ }
+      (pos) => {
+        const c = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+        locRef.current = c;
+        setCoords(c);
+      },
+      () => {}
     );
   }, []);
+
+  const liveTimings = useMemo(() => computeLiveTimings(coords.lat, coords.lon), [coords]);
 
   function setCS(s: VoiceStatus) { chatStatusRef.current = s; setChatStatus(s); }
 
@@ -427,8 +483,15 @@ export default function AiAcharyaVoice() {
       setCS("speaking");
       acharyaSpeak(reply, token ?? "", () => setCS("idle"));
     } catch {
-      setChatMsgs(prev => [...prev, { role: "assistant", text: "सेवा उपलब्ध नहीं। पुनः प्रयास करें।" }]);
-      setCS("idle");
+      const demo = getDemoResponse(text, computeLiveTimings(locRef.current.lat, locRef.current.lon));
+      if (demo) {
+        setChatMsgs(prev => [...prev, { role: "assistant", text: demo }]);
+        setCS("speaking");
+        acharyaSpeak(demo, token ?? "", () => setCS("idle"));
+      } else {
+        setChatMsgs(prev => [...prev, { role: "assistant", text: "सेवा उपलब्ध नहीं। पुनः प्रयास करें।" }]);
+        setCS("idle");
+      }
     }
   }, [ensureConv, token]);
 
@@ -639,17 +702,52 @@ export default function AiAcharyaVoice() {
 
       <div ref={chatScrollRef} style={{ flex:1, overflowY:"auto", padding:"12px 14px", display:"flex", flexDirection:"column", gap:12 }}>
         {chatMsgs.length === 0 && (
-          <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:16, paddingTop:24 }}>
-            <div style={{ fontSize:64, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
+          <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:14, paddingTop:16 }}>
+
+            {/* ── Today's muhurat strip ───────────────────────────────────── */}
+            <div style={{ width:"100%", background:"rgba(0,0,0,0.35)", border:"1px solid rgba(251,191,36,0.22)", borderRadius:16, padding:"10px 14px" }}>
+              <p style={{ color:"#fbbf24", fontSize:10, fontWeight:700, margin:"0 0 9px", fontFamily:"'Noto Serif Devanagari',serif", letterSpacing:0.4 }}>
+                🗓 आज का मुहूर्त — {liveTimings.varaName}
+              </p>
+              <div style={{ display:"flex", gap:12, overflowX:"auto", paddingBottom:2, scrollbarWidth:"none" }}>
+                {([
+                  { icon:"🌅", label:"ब्रह्म मुहूर्त", time:`${liveTimings.braStart}–${liveTimings.braEnd}`, color:"#a78bfa" },
+                  { icon:"✦",  label:"अभिजित",          time:`${liveTimings.abStart}–${liveTimings.abEnd}${liveTimings.abWed?" ✗":""}`, color: liveTimings.abWed ? "#fb923c" : "#34d399" },
+                  { icon:"⛔", label:"राहुकाल",          time:`${liveTimings.rahuStart}–${liveTimings.rahuEnd}`, color:"#f87171" },
+                  { icon:"⚠️", label:"यमघंट",            time:`${liveTimings.yamaStart}–${liveTimings.yamaEnd}`, color:"#fb923c" },
+                  { icon:"🌇", label:"गोधूलि",           time:`${liveTimings.godStart}–${liveTimings.godEnd}`, color:"#fbbf24" },
+                ] as const).map(item => (
+                  <div key={item.label} style={{ flexShrink:0, textAlign:"center", minWidth:68 }}>
+                    <div style={{ fontSize:15 }}>{item.icon}</div>
+                    <div style={{ color:item.color, fontSize:9, fontFamily:"'Noto Sans Devanagari',sans-serif", marginTop:2, whiteSpace:"nowrap" }}>{item.label}</div>
+                    <div style={{ color:"#f3f4f6", fontSize:10, fontWeight:700, fontFamily:"'Noto Sans Devanagari',sans-serif", marginTop:1, whiteSpace:"nowrap" }}>{item.time}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ fontSize:58, animation:"omFloat 4s ease-in-out infinite" }}>🕉️</div>
             <p className="hindi-body" style={{ color:"#e9d5ff", fontSize:14, textAlign:"center", lineHeight:1.85, margin:0 }}>
-              {tx("नमस्ते! ज्योतिष, पूजा, मंत्र, उपाय — कुछ भी पूछें।", "Namaste! Ask anything — astrology, puja, mantras, remedies.")}
+              {tx("नमस्ते! मुहूर्त, ज्योतिष, मंत्र — कुछ भी पूछें।", "Namaste! Ask about muhurat, astrology, mantras.")}
             </p>
-            {["आज का मेरा राशिफल","कौन सा उपाय करूँ?","शुभ मुहूर्त बताइए"].map(q => (
-              <button key={q} onClick={() => sendText(q)}
-                style={{ background:"rgba(124,58,237,0.12)", border:"1px solid rgba(124,58,237,0.3)", borderRadius:12, padding:"10px 14px", color:"#c4b5fd", fontSize:13, cursor:"pointer", textAlign:"left", fontFamily:"'Noto Sans Devanagari',sans-serif", width:"100%" }}>
-                💬 {q}
-              </button>
-            ))}
+
+            {/* ── 7 muhurat chips ─────────────────────────────────────────── */}
+            <div style={{ width:"100%", display:"flex", flexWrap:"wrap", gap:8, justifyContent:"center" }}>
+              {([
+                { icon:"💍", label:"विवाह मुहूर्त",   q:"आज विवाह मुहूर्त कब है?" },
+                { icon:"🏡", label:"गृह प्रवेश",       q:"आज गृह प्रवेश का मुहूर्त बताइए" },
+                { icon:"💼", label:"व्यापार शुरुआत",   q:"व्यापार शुरुआत का मुहूर्त" },
+                { icon:"🚗", label:"यात्रा",            q:"आज यात्रा के लिए शुभ मुहूर्त" },
+                { icon:"🚙", label:"वाहन खरीद",        q:"वाहन खरीद का शुभ समय" },
+                { icon:"👶", label:"नामकरण",            q:"नामकरण संस्कार का मुहूर्त" },
+                { icon:"⛔", label:"आज राहुकाल",       q:"आज राहुकाल कब है?" },
+              ] as const).map(({ icon, label, q }) => (
+                <button key={label} onClick={() => sendText(q)}
+                  style={{ background:"rgba(124,58,237,0.13)", border:"1px solid rgba(124,58,237,0.32)", borderRadius:20, padding:"7px 13px", color:"#c4b5fd", fontSize:12, cursor:"pointer", fontFamily:"'Noto Sans Devanagari',sans-serif", display:"flex", alignItems:"center", gap:5, whiteSpace:"nowrap" }}>
+                  {icon} {label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {chatMsgs.map((msg, i) => (
