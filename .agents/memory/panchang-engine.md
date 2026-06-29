@@ -70,6 +70,24 @@ Two-pass iteration: refine rise and set each using their actual solar declinatio
 Default location: Delhi (28.6139°N, 77.209°E).
 **Do NOT use lookup tables** — they ignore location and have ±5-10 min error in summer.
 
+## Choghadiya sequences — CRITICAL: the original sequences were all wrong
+
+Day Choghadiya rule: each weekday starts with the Choghadiya of its ruling planet.
+- Sun→उद्वेग(0)  Mon→अमृत(3)  Tue→रोग(6)  Wed→लाभ(2)  Thu→शुभ(5)  Fri→चर(1)  Sat→काल(4)
+- Cycle order: 0→1→2→3→4→5→6→0 (उद्वेग→चर→लाभ→अमृत→काल→शुभ→रोग)
+
+Night Choghadiya rule: starts 4 slots ahead, first slot per day:
+- Sun→शुभ(5)  Mon→चर(1)  Tue→काल(4)  Wed→उद्वेग(0)  Thu→अमृत(3)  Fri→लाभ(2)  Sat→रोग(6)
+- Night cycle order follows the same 7-step rotation
+
+**Why this was critical:** All seven day sequences and all seven night sequences were wrong
+(off by different amounts each day). For Monday, this placed Amrit at slot 5 (midday)
+instead of slots 0 (morning, ~sunrise to +1.75h) and 7 (evening, ~sunset−1.75h to sunset).
+
+**Verified against:** Drik Panchang / Google (Lucknow, Mon June 29 2026):
+- Google Amrit Kaal: 5:23 PM – 7:10 PM → slot 7 ✓
+- Google Amrit Choghadiya: 5:27 AM – 6:58 AM → slot 0 ✓
+
 ## Rahukaal — Drik Panchang slot order
 `offsets = [8, 2, 7, 5, 6, 4, 3]` for Sun–Sat (1-indexed slot out of 8 equal day divisions).
 `rahuStart = rise + (offsets[vara] - 1) * slot` where `slot = (set - rise) / 8`.
