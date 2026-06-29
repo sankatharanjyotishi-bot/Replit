@@ -47,12 +47,40 @@ const xx = -(Math.sin(RAMC)*Math.cos(E) + Math.tan(lat)*Math.sin(E));
 - **Mars Jupiter perturbation**: added `−0.1144·sin(2·L_J − L_Mars) + 0.0652·cos(2·L_J − L_Mars)`.
 - **Venus perihelion rate**: was `0.0010`°/cy → corrected to `0.00480`°/cy.
 - **Venus Earth perturbation**: added `+0.00313·sin(2·(L_Venus − L_Earth))`.
+- **Jupiter perihelion rate**: was `0.27525`°/cy → corrected to `1.61268`°/cy (Meeus Table 31.a).
+- **Saturn perihelion rate**: was `0.57650`°/cy → corrected to `1.96380`°/cy (Meeus Table 31.a).
+
+## Moon formula: argument of latitude bug fixed
+
+**Bug:** The `-0.1143·sin(2F)` term (where F = Moon's argument of latitude = L' − Ω) was using the wrong argument `2*(D−M')` instead of `2*F`.
+**Fix:** Added `mOM = m360(125.045 - 1934.136 * T)` and `mF = m360(mML - mOM)`, replaced `2*(mE-mMA)` with `2*mF`.
+
+Also fixed: `+0.0572·sin(2D+M')` was missing the `−Ms` term → corrected to `+0.0572·sin(2D+M'−Ms)`.
+
+Six additional terms added (Meeus Table 47.a):
+- `+0.0533·sin(2D+M')`, `+0.0458·sin(2D−Ms)`, `−0.0409·sin(Ms−M')`
+- `−0.0347·sin(D)` (parallactic inequality), `+0.0323·sin(2D+2M')`, `−0.0248·sin(2D−Ms−M')`
+
+**Why:** Old formula had ~0.3° Moon error near nakshatra boundaries → could give wrong nakshatra → wrong Vimshottari dasha lord. New formula accuracy ~0.1°.
+
+## Transit time zone bug fixed
+
+`calcTransit()` was using `now.getHours() + now.getMinutes()/60 - 5.5` (assumed browser = IST).
+Fixed to use UTC methods: `now.getUTCHours() + now.getUTCMinutes() / 60` with `toJD(getUTCFullYear, getUTCMonth+1, getUTCDate, ...)`.
+
+**Why:** Non-IST users (diaspora) would get transit positions shifted by up to 5.5 hours.
+
+## Combustion detection — retrograde orbs
+
+`COMBUST_ORB = [0, 12, 17, 14, 11, 10, 15, ∞, ∞]` — degrees from Sun per planet (direct).
+Retrograde override (Parashara Hora Shastra 3.20):
+- Mercury retrograde: 12° (vs 14° direct)
+- Venus retrograde: 8° (vs 10° direct)
+
+Both `calcKundli()` (frontend) and `computeKundli()` (server) now apply this.
 
 ## Retrograde detection
 `velRetro(lon0, lon1)` — velocity from positions at jd and jd+1. Sun/Moon hardcoded false; Rahu/Ketu hardcoded true.
-
-## Combustion detection
-`COMBUST_ORB = [0, 12, 17, 14, 11, 10, 15, ∞, ∞]` — degrees from Sun per planet.
 
 ## Navamsa (D-9) formula
 `NAVAMSA_START = [0,9,6,3,0,9,6,3,0,9,6,3]` — fire/earth/air/water sign starting Navamsa. `part = floor((lon%30) / (30/9))`.
@@ -60,4 +88,4 @@ const xx = -(Math.sin(RAMC)*Math.cos(E) + Math.tan(lat)*Math.sin(E));
 ## D-10 (Dashamsha)
 Odd signs start from Aries (0); even from Capricorn (9). Part = `floor((lon%30)/3)`.
 
-**How to apply:** Any future update to planetary accuracy should build on `tropLons8()` which consolidates all 8 body calculations in one place. Always verify ayanamsha with the 1950 cross-check (should be ~23.16°, not ~23.85°).
+**How to apply:** Any future update to planetary accuracy should build on `tropLons8()` which consolidates all 8 body calculations in one place. Always verify ayanamsha with the 1950 cross-check (should be ~23.16°, not ~23.85°). Both Horoscope.tsx and kundli-engine.ts must be kept in sync — any formula fix applies to both.

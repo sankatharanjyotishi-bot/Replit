@@ -102,18 +102,24 @@ function tropLons8(jd: number): number[] {
   const mML = m360(218.3165 + 13.176396 * D);
   const mMA = m360(134.9634 + 13.064993 * D);
   const mE  = m360(mML - sun);
+  // Moon's argument of latitude F = mean longitude − mean ascending node Ω
+  const mOM = m360(125.045 - 1934.136 * T);
+  const mF  = m360(mML - mOM);
   const moon = m360(mML
     + 6.2886*Math.sin(mMA*R) + 1.2740*Math.sin((2*mE-mMA)*R)
     + 0.6583*Math.sin(2*mE*R) + 0.2136*Math.sin(2*mMA*R)
-    - 0.1851*Math.sin(sunM*R) - 0.1143*Math.sin(2*(mE-mMA)*R)
-    + 0.0588*Math.sin((2*mE-2*mMA)*R) + 0.0572*Math.sin((2*mE+mMA)*R));
+    - 0.1851*Math.sin(sunM*R) - 0.1143*Math.sin(2*mF*R)        // FIX: 2F not 2*(D-M')
+    + 0.0588*Math.sin((2*mE-2*mMA)*R) + 0.0572*Math.sin((2*mE+mMA-sunM)*R) // FIX: -sunM
+    + 0.0533*Math.sin((2*mE+mMA)*R) + 0.0458*Math.sin((2*mE-sunM)*R)
+    - 0.0409*Math.sin((sunM-mMA)*R) - 0.0347*Math.sin(mE*R)
+    + 0.0323*Math.sin((2*mE+2*mMA)*R) - 0.0248*Math.sin((2*mE-sunM-mMA)*R));
 
   const jupL  = m360(34.35151  + 3034.9056606 * T);
-  const jupOm = m360(14.33131  +    0.27525   * T);
+  const jupOm = m360(14.33131  +    1.61268   * T);  // FIX: 1.6126352°/cy (Meeus Table 31.a)
   const jup   = m360(jupL + eoc(m360(jupL-jupOm), 0.048386 + 0.000163 * T));
 
   const satL  = m360(50.07744  + 1222.11379 * T);
-  const satOm = m360(93.05713  +    0.57650 * T);
+  const satOm = m360(93.05713  +    1.96380 * T);   // FIX: 1.9637613°/cy (Meeus Table 31.a)
   const sat   = m360(satL + eoc(m360(satL-satOm), 0.055491 - 0.000346 * T));
 
   const marsL  = m360(355.43300 + 19141.6964746 * T);
@@ -183,7 +189,10 @@ export function computeKundli(dob: string, tob: string, pob: string): KundliComp
     const sunSid = sid0[0];
     const combusts = allLons.map((lon, i) => {
       if (i===0||i===7||i===8) return false;
-      const orb = COMBUST_ORB[i] ?? Infinity;
+      let orb = COMBUST_ORB[i] ?? Infinity;
+      // Retrograde planets have tighter combustion orbs (Parashara Hora Shastra 3.20)
+      if (i===3 && retrogrades[3]) orb = 12;  // Mercury retro: 12° (vs 14° direct)
+      if (i===5 && retrogrades[5]) orb = 8;   // Venus retro:   8° (vs 10° direct)
       let diff = Math.abs(lon - sunSid);
       if (diff > 180) diff = 360 - diff;
       return diff <= orb;
