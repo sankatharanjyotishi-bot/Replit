@@ -601,25 +601,6 @@ export default function Panchang() {
   const dayChogFull = getChoghadiya(p.vara, rise, set, true);
   const amritSlots  = dayChogFull.filter(c => c.name === "अमृत");
 
-  type MT = "shubh" | "rahukaal" | "ashubh";
-  const muhurtas: { name: string; icon: string; start: number; end: number; type: MT; desc: string }[] = [
-    { name: "ब्रह्म मुहूर्त",  icon: "🌅", start: rise - 1.6,                  end: rise - 0.8,                    type: "shubh",    desc: "ध्यान, पूजा, अध्ययन" },
-    ...amritSlots.map((s, i) => ({
-      name: amritSlots.length > 1 ? `अमृत काल (${i === 0 ? "प्रातः" : "सायं"})` : "अमृत काल",
-      icon: "🪔", start: s.start, end: s.end, type: "shubh" as MT, desc: "सर्वोत्तम शुभ काल — नया कार्य, दान, पूजा",
-    })),
-    { name: p.vara === 3 ? "अभिजित — बुध वर्जित" : "अभिजित मुहूर्त",
-                               icon: "☀️", start: noon - muhurtaLen / 2,        end: noon + muhurtaLen / 2,         type: p.vara === 3 ? "ashubh" : "shubh", desc: p.vara === 3 ? "बुधवार को अभिजित वर्जित है" : "नया कार्य, यात्रा, व्यापार आरंभ" },
-    { name: "विजय मुहूर्त",   icon: "⚡", start: set - 2 * muhurtaLen,          end: set - muhurtaLen,              type: "shubh",    desc: "शत्रु जय, महत्वपूर्ण कार्य" },
-    { name: "गोधूलि मुहूर्त", icon: "🌇", start: set - 0.4,                    end: set + 0.4,                     type: "shubh",    desc: "पूजा, संगीत, विवाह" },
-    { name: "राहुकाल",        icon: "⛔", start: rahukaal.start,           end: rahukaal.end,          type: "rahukaal", desc: "नया कार्य न करें" },
-    { name: "यमघंट काल",      icon: "⚠️", start: yamaghanta.start,         end: yamaghanta.end,        type: "ashubh",   desc: "शुभ कार्य वर्जित" },
-    { name: "गुलिक काल",      icon: "⚠️", start: gulikStart.start,         end: gulikStart.end,        type: "ashubh",   desc: "विवाद, यात्रा न करें" },
-    ...durSlots.map((t, i) => ({
-      name: `दुर्मुहूर्त${durSlots.length > 1 ? ` (${i + 1})` : ""}`,
-      icon: "🚫", start: t.start, end: t.end, type: "ashubh" as MT, desc: "शुभ कार्य आरंभ न करें",
-    })),
-  ];
 
   // Format end-time as IST clock string — computed from sunrise so it's correct for any date
   function endClock(hoursFromSunrise: number) {
@@ -651,13 +632,6 @@ export default function Panchang() {
     }
   }, [_yogaIdx]);
 
-  const pancha = [
-    { icon: "🌙", label: "तिथि",   value: _tithiName(p.tithiIdx),  sub: endClock(p.tithiEndH), badge: (p.tithiIdx === 29 || p.tithiIdx === 14) ? "#EA580C" : (p.tithiIdx % 15 === 10) ? "#16a34a" : "#C2410C" },
-    { icon: "⭐", label: "नक्षत्र", value: NAKSHATRA[_nkIdx],        sub: liveP ? <>{fmtTime(liveP.nkEndAbsH   % 24)} तक · शेष <PanchangCountdown endMs={liveP.nkEndMs} bare /></>   : _nkSub,    badge: "#EA580C" },
-    { icon: "🔯", label: "योग",    value: YOGA[_yogaIdx],            sub: liveP ? <>{fmtTime(liveP.yogaEndAbsH % 24)} तक · शेष <PanchangCountdown endMs={liveP.yogaEndMs} bare /></> : _yogaSub, badge: "#F97316" },
-    { icon: "⚡", label: "करण",    value: _karana,                   sub: liveP ? <>{fmtTime(liveP.karanEndAbsH % 24)} तक · शेष <PanchangCountdown endMs={liveP.karanEndMs} bare /></> : "अर्ध तिथि", badge: "#EA580C" },
-    { icon: "🌞", label: "वार",    value: VARA[p.vara],              sub: `स्वामी: ${VARA_LORD[p.vara]}`, badge: "#C2410C" },
-  ];
 
   const paksha = p.tithiIdx < 15 ? "शुक्ल" : "कृष्ण";
   const lunarMonth = LUNAR_MONTHS[p.sunRashi];
@@ -678,9 +652,9 @@ export default function Panchang() {
     const nakshatra = NAKSHATRA[_nkIdx];
     const yoga = YOGA[_yogaIdx];
     const karan = _karana;
-    const shubh = muhurtas.find(m => m.type === "shubh");
+    const shubh = amritSlots[0];
     const shubhStr = shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—";
-    const shubhName = shubh?.name ?? "—";
+    const shubhName = shubh ? (amritSlots.length > 1 ? "अमृत काल (प्रातः)" : "अमृत काल") : "—";
     const day = selectedDate.getDate();
     const monEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][selectedDate.getMonth()];
     const dateLabel = isSelectedToday ? "आज का पंचांग" : `${day} ${monEn} ${selectedDate.getFullYear()} का पंचांग`;
@@ -706,13 +680,6 @@ export default function Panchang() {
 🙏 *संकटहरण — AI पंडित जी से अभी बात करें — हिंदी में, मुफ्त, 24/7*
 🔗 www.sankatharan.in`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-  }
-
-  function colorFor(type: "shubh" | "rahukaal" | "ashubh") {
-    return type === "shubh" ? "#16a34a" : type === "rahukaal" ? "#C2410C" : "#f97316";
-  }
-  function bgFor(type: "shubh" | "rahukaal" | "ashubh") {
-    return type === "shubh" ? "#dcfce7" : type === "rahukaal" ? "#fee2e2" : "#ffedd5";
   }
 
   // Weekly data
@@ -875,84 +842,227 @@ export default function Panchang() {
 
         {/* ══ TAB: TODAY ═══════════════════════════════════════════════════════ */}
         {tab === "today" && (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
 
-            {/* Five elements */}
+            {/* ── 1. Sunrise / Sunset progress bar ── */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>📋 {tx("पंचांग — पाँच अंग", "Panchang — Five Elements")}</h3>
-                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full" style={{ background: "linear-gradient(90deg,#EA580C,#F97316)", color: "#fff" }}>Auto-Updated</span>
+                <div className="text-center">
+                  <div className="text-[10px] hindi-body" style={{ color: "#9ca3af" }}>🌅 सूर्योदय</div>
+                  <div className="font-bold text-sm" style={{ color: "#EA580C", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(rise, _tzDeltaH)} {_localTzLabel}</div>
+                </div>
+                <div className="flex-1 mx-3 relative h-2.5">
+                  <div className="h-2.5 rounded-full w-full" style={{ background: "linear-gradient(90deg,#fb923c,#fbbf24,#f97316,#9a3412)" }} />
+                  {isSelectedToday && nowH >= rise && nowH <= set && (
+                    <div
+                      className="absolute w-4 h-4 rounded-full border-2 border-white"
+                      style={{
+                        left: `${Math.max(0, Math.min(100, ((nowH - rise) / (set - rise)) * 100))}%`,
+                        top: "50%",
+                        transform: "translate(-50%,-50%)",
+                        background: "#C2410C",
+                        boxShadow: "0 0 8px rgba(194,65,12,0.7)",
+                      }}
+                    />
+                  )}
+                </div>
+                <div className="text-center">
+                  <div className="text-[10px] hindi-body" style={{ color: "#9ca3af" }}>🌇 सूर्यास्त</div>
+                  <div className="font-bold text-sm" style={{ color: "#C2410C", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(set, _tzDeltaH)} {_localTzLabel}</div>
+                </div>
               </div>
-              <div className="divide-y divide-orange-50">
-                {pancha.map(e => (
-                  <div key={`${e.label}-${rowFlash[e.label] ?? 0}`} className={`flex items-center py-2.5${rowFlash[e.label] ? " panchang-row-flash" : ""}`}>
-                    <span className="text-xl w-8 flex-shrink-0">{e.icon}</span>
-                    <div className="flex-1 mx-2.5">
-                      <div className="text-[10px] hindi-body" style={{ color: "#9ca3af" }}>{e.label}</div>
-                      <div className="hindi-title font-bold text-sm mt-0.5" style={{ color: "#3b1a08" }}>{e.value}</div>
-                      <div className="text-[10px] hindi-body mt-0.5" style={{ color: "#9ca3af" }}>{e.sub}</div>
-                    </div>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white flex-shrink-0" style={{ background: e.badge }}>{e.label}</span>
-                  </div>
-                ))}
+              <div className="flex justify-between text-[10px] pt-2 border-t border-orange-50">
+                <span className="hindi-body" style={{ color: "#9ca3af" }}>☀️ सूर्य: <span className="font-semibold hindi-title" style={{ color: "#EA580C" }}>{RASHI_HI[p.sunRashi]}</span></span>
+                <span className="hindi-body" style={{ color: "#9ca3af" }}>🌙 चन्द्र: <span className="font-semibold hindi-title" style={{ color: "#EA580C" }}>{RASHI_HI[p.moonRashi]}</span></span>
               </div>
             </div>
 
-            {/* Sun / Moon */}
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { icon: "☀️", title: "सूर्य", rise: `${fmtTime(rise, _tzDeltaH)} ${_localTzLabel}`, set: `${fmtTime(set, _tzDeltaH)} ${_localTzLabel}`, rashi: RASHI_HI[p.sunRashi] },
-                { icon: p.moonIcon, title: "चंद्र", rise: `${fmtTime((rise + p.elongation / 360 * 24.8) % 24, _tzDeltaH)} ${_localTzLabel}`, set: `${fmtTime((set + p.elongation / 360 * 24.8) % 24, _tzDeltaH)} ${_localTzLabel}`, rashi: RASHI_HI[p.moonRashi] },
-              ].map(s => (
-                <div key={s.title} className="bg-white rounded-2xl p-3.5 text-center border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-                  <div className="text-3xl mb-1.5">{s.icon}</div>
-                  <div className="hindi-title font-bold text-xs mb-2.5" style={{ color: "#C2410C" }}>{s.title}</div>
-                  {[["उदय", s.rise], ["अस्त", s.set], ["राशि", s.rashi]].map(([l, v]) => (
-                    <div key={l as string} className="flex justify-between text-[11px] mb-1">
-                      <span className="hindi-body" style={{ color: "#9ca3af" }}>{l}</span>
-                      <span className="font-semibold hindi-title" style={{ color: l === "राशि" ? "#EA580C" : "#3b1a08" }}>{v}</span>
-                    </div>
-                  ))}
+            {/* ── 2. पंचांग तालिका ── */}
+            <div className="bg-white rounded-2xl border border-orange-100 overflow-hidden" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <div className="px-4 py-3" style={{ background: "linear-gradient(135deg,#C2410C,#EA580C)" }}>
+                <h3 className="hindi-title font-bold text-sm text-white">📋 पंचांग तालिका</h3>
+                <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.75)" }}>{lunarMonth} मास · {paksha} पक्ष</p>
+              </div>
+
+              {/* Tithi */}
+              <div className="flex items-center px-4 py-2.5" style={{ background: "#fffbf7", borderBottom: "1px solid rgba(251,146,60,0.1)" }}>
+                <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>तिथि</span>
+                <div className="flex-1">
+                  <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{_tithiName(p.tithiIdx)}</span>
+                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>{endClock(p.tithiEndH)}</span>
+                </div>
+              </div>
+
+              {/* Vara */}
+              <div className="flex items-center px-4 py-2.5" style={{ background: "#fff", borderBottom: "1px solid rgba(251,146,60,0.1)" }}>
+                <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>वार</span>
+                <div className="flex-1">
+                  <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{VARA[p.vara]}</span>
+                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>स्वामी: {VARA_LORD[p.vara]}</span>
+                </div>
+              </div>
+
+              {/* Nakshatra — live */}
+              <div key={`नक्षत्र-${rowFlash["नक्षत्र"] ?? 0}`} className={`flex items-center px-4 py-2.5${rowFlash["नक्षत्र"] ? " panchang-row-flash" : ""}`} style={{ background: "#fffbf7", borderBottom: "1px solid rgba(251,146,60,0.1)" }}>
+                <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>नक्षत्र</span>
+                <div className="flex-1">
+                  <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{NAKSHATRA[_nkIdx]}</span>
+                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>
+                    {liveP
+                      ? <>{fmtTime(liveP.nkEndAbsH % 24)} तक · <PanchangCountdown endMs={liveP.nkEndMs} bare /></>
+                      : _nkSub}
+                  </span>
+                </div>
+                {liveP && isSelectedToday && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "#EA580C", color: "#fff" }}>Live</span>}
+              </div>
+
+              {/* Yoga — live */}
+              <div key={`योग-${rowFlash["योग"] ?? 0}`} className={`flex items-center px-4 py-2.5${rowFlash["योग"] ? " panchang-row-flash" : ""}`} style={{ background: "#fff", borderBottom: "1px solid rgba(251,146,60,0.1)" }}>
+                <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>योग</span>
+                <div className="flex-1">
+                  <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{YOGA[_yogaIdx]}</span>
+                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>
+                    {liveP
+                      ? <>{fmtTime(liveP.yogaEndAbsH % 24)} तक · <PanchangCountdown endMs={liveP.yogaEndMs} bare /></>
+                      : _yogaSub}
+                  </span>
+                </div>
+                {liveP && isSelectedToday && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "#EA580C", color: "#fff" }}>Live</span>}
+              </div>
+
+              {/* Karan — live */}
+              <div key={`करण-${rowFlash["करण"] ?? 0}`} className={`flex items-center px-4 py-2.5${rowFlash["करण"] ? " panchang-row-flash" : ""}`} style={{ background: "#fffbf7", borderBottom: "1px solid rgba(251,146,60,0.1)" }}>
+                <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>करण</span>
+                <div className="flex-1">
+                  <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{_karana}</span>
+                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>
+                    {liveP
+                      ? <>{fmtTime(liveP.karanEndAbsH % 24)} तक · <PanchangCountdown endMs={liveP.karanEndMs} bare /></>
+                      : "अर्ध तिथि"}
+                  </span>
+                </div>
+                {liveP && isSelectedToday && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0" style={{ background: "#EA580C", color: "#fff" }}>Live</span>}
+              </div>
+
+              {/* Static rows: पक्ष, मास, अयन, ऋतु, विक्रम संवत, शक संवत */}
+              {([
+                { label: "पक्ष",           value: paksha + " पक्ष" },
+                { label: "मास",            value: lunarMonth + " मास" },
+                { label: "अयन",           value: ayana },
+                { label: "ऋतु",            value: ritu },
+                { label: "विक्रम संवत",  value: String(_vikramSamvat(selectedDate)) },
+                { label: "शक संवत",       value: String(_shakaSamvat(selectedDate)) },
+              ] as { label: string; value: string }[]).map((row, i) => (
+                <div key={row.label} className="flex items-center px-4 py-2.5" style={{ background: i % 2 === 0 ? "#fff" : "#fffbf7", borderBottom: i < 5 ? "1px solid rgba(251,146,60,0.1)" : "none" }}>
+                  <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>{row.label}</span>
+                  <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{row.value}</span>
                 </div>
               ))}
             </div>
 
-            {/* Shubh Muhurta */}
-            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>⏰ {tx("शुभ मुहूर्त व अशुभ काल", "Auspicious & Inauspicious Times")}</h3>
-              <div className="space-y-2.5">
-                {muhurtas.map(m => {
-                  const active = isSelectedToday && nowH >= m.start && nowH < m.end;
-                  const pct = Math.max(0, Math.min(100, ((nowH - m.start) / (m.end - m.start)) * 100));
-                  const col = colorFor(m.type);
-                  const bg = bgFor(m.type);
-                  return (
-                    <div key={`${m.name}-${m.start}`} className="rounded-xl p-2.5" style={{ background: active ? bg : "#fff7ed", border: `1.5px solid ${active ? col : "rgba(185,28,28,0.08)"}` }}>
-                      <div className="flex items-center justify-between mb-1">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm">{m.icon}</span>
-                          <span className="hindi-title font-bold text-xs" style={{ color: col }}>{m.name}</span>
-                          {active && <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full text-white" style={{ background: col }}>अभी</span>}
-                        </div>
-                        <span className="text-[10px] font-semibold" style={{ color: "#6b7280", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(m.start)}–{fmtTime(m.end)}</span>
-                      </div>
-                      <div className="hindi-body text-[11px] mb-1" style={{ color: "#6b7280" }}>{m.desc}</div>
-                      {active && (
-                        <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden">
-                          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: col }} />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+            {/* ── 3. अशुभ काल ── */}
+            <div className="bg-white rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(220,38,38,0.18)", boxShadow: "0 3px 20px rgba(220,38,38,0.07)" }}>
+              <div className="px-4 py-3" style={{ background: "linear-gradient(135deg,#7f1d1d,#991b1b)" }}>
+                <h3 className="hindi-title font-bold text-sm text-white">⛔ अशुभ काल</h3>
+                <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.72)" }}>इस समय शुभ कार्य आरंभ न करें</p>
               </div>
+              {([
+                { label: "राहुकाल",       start: rahukaal.start,    end: rahukaal.end },
+                { label: "यमघंटकाल",      start: yamaghanta.start,  end: yamaghanta.end },
+                { label: "गुलिक काल",      start: gulikStart.start,  end: gulikStart.end },
+                ...durSlots.map((d, i) => ({ label: `दुर्मुहूर्त${durSlots.length > 1 ? ` (${i + 1})` : ""}`, start: d.start, end: d.end })),
+              ] as { label: string; start: number; end: number }[]).map((row, i, arr) => {
+                const active = isSelectedToday && nowH >= row.start && nowH < row.end;
+                return (
+                  <div key={row.label} className="flex items-center px-4 py-2.5" style={{ borderBottom: i < arr.length - 1 ? "1px solid rgba(220,38,38,0.07)" : "none", background: active ? "#fee2e2" : i % 2 === 0 ? "#fff5f5" : "#fff" }}>
+                    <div className="w-28 flex-shrink-0">
+                      <span className="hindi-body text-[11px]" style={{ color: "#9ca3af" }}>{row.label}</span>
+                      {active && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full text-white ml-1" style={{ background: "#C2410C" }}>अभी</span>}
+                    </div>
+                    <span className="font-bold text-xs" style={{ color: active ? "#991b1b" : "#C2410C", fontFamily: "'Calibri','Carlito'" }}>
+                      {fmtTime(row.start, _tzDeltaH)} – {fmtTime(row.end, _tzDeltaH)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Bhadra / Vishaghati */}
+            {/* ── 4. शुभ मुहूर्त ── */}
+            <div className="bg-white rounded-2xl border overflow-hidden" style={{ borderColor: "rgba(22,163,74,0.18)", boxShadow: "0 3px 20px rgba(22,163,74,0.07)" }}>
+              <div className="px-4 py-3" style={{ background: "linear-gradient(135deg,#14532d,#166534)" }}>
+                <h3 className="hindi-title font-bold text-sm text-white">✨ शुभ मुहूर्त</h3>
+                <p className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.72)" }}>इस समय शुभ कार्य आरंभ करें</p>
+              </div>
+              {([
+                { label: "ब्रह्म मुहूर्त",  start: rise - 1.6,             end: rise - 0.8 },
+                ...amritSlots.map((s, i) => ({
+                  label: amritSlots.length > 1 ? `अमृत काल (${i === 0 ? "प्रातः" : "सायं"})` : "अमृत काल",
+                  start: s.start, end: s.end,
+                })),
+                ...(p.vara === 3 ? [] : [{ label: "अभिजित मुहूर्त", start: noon - muhurtaLen / 2, end: noon + muhurtaLen / 2 }]),
+                { label: "विजय मुहूर्त",   start: set - 2 * muhurtaLen,   end: set - muhurtaLen },
+                { label: "गोधूलि मुहूर्त", start: set - 0.4,              end: set + 0.4 },
+              ] as { label: string; start: number; end: number }[]).map((row, i, arr) => {
+                const active = isSelectedToday && nowH >= row.start && nowH < row.end;
+                return (
+                  <div key={`shubh-${row.label}`} className="flex items-center px-4 py-2.5" style={{ borderBottom: i < arr.length - 1 ? "1px solid rgba(22,163,74,0.07)" : "none", background: active ? "#dcfce7" : i % 2 === 0 ? "#f0fdf4" : "#fff" }}>
+                    <div className="w-28 flex-shrink-0">
+                      <span className="hindi-body text-[11px]" style={{ color: "#9ca3af" }}>{row.label}</span>
+                      {active && <span className="text-[8px] font-bold px-1.5 py-0.5 rounded-full text-white ml-1" style={{ background: "#16a34a" }}>अभी</span>}
+                    </div>
+                    <span className="font-bold text-xs" style={{ color: active ? "#14532d" : "#15803d", fontFamily: "'Calibri','Carlito'" }}>
+                      {fmtTime(row.start, _tzDeltaH)} – {fmtTime(row.end, _tzDeltaH)}
+                    </span>
+                  </div>
+                );
+              })}
+              {p.vara === 3 && (
+                <div className="flex items-center px-4 py-2.5" style={{ borderTop: "1px solid rgba(22,163,74,0.07)", background: "#fefce8" }}>
+                  <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>अभिजित</span>
+                  <span className="hindi-body font-bold text-xs" style={{ color: "#a16207" }}>बुधवार — वर्जित है</span>
+                </div>
+              )}
+            </div>
+
+            {/* ── 5. चौघड़िया ── */}
+            <div className="bg-white rounded-2xl border border-orange-100 overflow-hidden" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
+              <div className="px-4 py-3 flex items-center justify-between" style={{ background: "linear-gradient(135deg,#fff7ed,#fef3c7)", borderBottom: "1px solid rgba(251,146,60,0.12)" }}>
+                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>🕐 चौघड़िया</h3>
+                <div className="flex gap-1.5">
+                  {([[tx("दिन","Day"), true], [tx("रात","Night"), false]] as const).map(([label, isDay]) => (
+                    <button key={label} onClick={() => setChogDay(isDay)} className="text-[10px] px-2.5 py-1 rounded-full border font-semibold hindi-body cursor-pointer" style={{ background: chogDay === isDay ? "#EA580C" : "#fff", color: chogDay === isDay ? "#fff" : "#C2410C", borderColor: chogDay === isDay ? "#EA580C" : "rgba(234,88,12,0.3)" }}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-3 px-4 py-1.5" style={{ borderBottom: "1px solid rgba(251,146,60,0.1)", background: "#fff7ed" }}>
+                <span className="hindi-body text-[10px] font-semibold" style={{ color: "#9ca3af" }}>चौघड़िया</span>
+                <span className="hindi-body text-[10px] font-semibold" style={{ color: "#9ca3af" }}>समय</span>
+                <span className="hindi-body text-[10px] font-semibold" style={{ color: "#9ca3af" }}>प्रकृति</span>
+              </div>
+              {chog.map((c, i) => {
+                const active = isSelectedToday && nowH >= c.start && nowH < c.end;
+                return (
+                  <div key={i} className="flex items-stretch" style={{ borderBottom: i < chog.length - 1 ? "1px solid rgba(251,146,60,0.07)" : "none", background: active ? `${c.color}18` : i % 2 === 0 ? "#fffbf7" : "#fff" }}>
+                    <div className="w-1.5 flex-shrink-0" style={{ background: c.color }} />
+                    <div className="grid grid-cols-3 flex-1 px-3 py-2 items-center">
+                      <div>
+                        <div className="hindi-title font-bold text-[11px]" style={{ color: c.color }}>{c.name}</div>
+                        {active && <div className="text-[8px] font-bold" style={{ color: c.color }}>▶ अभी</div>}
+                      </div>
+                      <span className="text-[10px]" style={{ color: "#374151", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(c.start)} – {fmtTime(c.end)}</span>
+                      <span className="hindi-body text-[10px]" style={{ color: "#9ca3af" }}>{c.type}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* ── 6. अशुभ योग ── */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>🔮 {tx("अशुभ योग", "Inauspicious Yogas")} — {isSelectedToday ? tx("आज", "Today") : selectedDate.getDate() + " " + ["जन","फर","मार","अप्र","मई","जून","जुल","अग","सित","अक्","नव","दिस"][selectedDate.getMonth()]}</h3>
               <div className="space-y-2">
-                {/* Bhadra */}
                 <div className="flex items-start gap-3 rounded-xl p-2.5 border" style={{ background: bhadraActive ? "#fff7ed" : "#f9fafb", borderColor: bhadraActive ? "#C2410C" : "#e5e7eb" }}>
                   <span className="text-lg mt-0.5">🐾</span>
                   <div className="flex-1">
@@ -967,7 +1077,6 @@ export default function Panchang() {
                     </div>
                   </div>
                 </div>
-                {/* Vishaghati */}
                 <div className="flex items-start gap-3 rounded-xl p-2.5 border" style={{ background: vishaghatiActive ? "#fff7ed" : "#f9fafb", borderColor: vishaghatiActive ? "#f97316" : "#e5e7eb" }}>
                   <span className="text-lg mt-0.5">⚡</span>
                   <div className="flex-1">
@@ -985,34 +1094,7 @@ export default function Panchang() {
               </div>
             </div>
 
-            {/* Choghadiya */}
-            <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="hindi-title font-bold text-sm" style={{ color: "#C2410C" }}>🕐 {tx("आज का चौघड़िया", "Today's Choghadiya")}</h3>
-                <div className="flex gap-1.5">
-                  {[[tx("दिन","Day"), true], [tx("रात","Night"), false]].map(([label, isDay]) => (
-                    <button key={label as string} onClick={() => setChogDay(isDay as boolean)} className="text-[10px] px-2.5 py-1 rounded-full border font-semibold hindi-body transition-colors cursor-pointer" style={{ background: chogDay === isDay ? "#EA580C" : "#fff", color: chogDay === isDay ? "#fff" : "#C2410C", borderColor: chogDay === isDay ? "#EA580C" : "rgba(234,88,12,0.3)" }}>
-                      {label as string}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid grid-cols-4 gap-2">
-                {chog.map((c, i) => {
-                  const active = isSelectedToday && nowH >= c.start && nowH < c.end;
-                  return (
-                    <div key={i} className="rounded-xl p-2 text-center border" style={{ background: active ? `${c.color}22` : "#fff7ed", borderColor: active ? c.color : "rgba(185,28,28,0.08)" }}>
-                      <div className="hindi-title font-bold text-[11px]" style={{ color: c.color }}>{c.name}</div>
-                      <div className="hindi-body text-[9px] mt-0.5" style={{ color: "#9ca3af" }}>{c.type}</div>
-                      <div className="text-[9px] mt-0.5" style={{ color: "#6b7280", fontFamily: "'Calibri','Carlito'" }}>{fmtTime(c.start)}</div>
-                      {active && <div className="text-[8px] font-bold mt-0.5" style={{ color: c.color }}>▶ अभी</div>}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Vrat */}
+            {/* ── 7. आज का व्रत ── */}
             <div className="bg-white rounded-2xl p-4 border border-orange-100" style={{ boxShadow: "0 3px 20px rgba(180,60,0,0.09)" }}>
               <h3 className="hindi-title font-bold text-sm mb-3" style={{ color: "#C2410C" }}>🪔 आज का व्रत</h3>
               {(VRAT_DB[p.vara] || []).map((v, i) => (
@@ -1023,7 +1105,7 @@ export default function Panchang() {
               ))}
             </div>
 
-            {/* Mantra */}
+            {/* ── 8. आज का मंत्र ── */}
             <div className="rounded-2xl p-4 relative overflow-hidden" style={{ background: "linear-gradient(135deg,#C2410C,#EA580C,#F97316)" }}>
               <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[52px] pointer-events-none select-none" style={{ opacity: 0.12, fontFamily: "'Noto Serif Devanagari',serif" }}>ॐ</div>
               <div className="relative z-10">
@@ -1033,15 +1115,14 @@ export default function Panchang() {
               </div>
             </div>
 
-            {/* Share buttons */}
+            {/* ── 9. Share buttons ── */}
             <div style={{ display: "flex", gap: "10px" }}>
-              {/* Image card share */}
               <button
                 data-testid="panchang-image-share"
                 disabled={panchangShareLoading}
                 onClick={async () => {
                   const _MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-                  const shubh = muhurtas.find(m => m.type === "shubh");
+                  const shubh = amritSlots[0];
                   const _dateLabel = `${selectedDate.getDate()} ${_MON[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
                   const cardTitle = isSelectedToday ? "आज का पंचांग" : `${_dateLabel} का पंचांग`;
                   const cardArgs = {
@@ -1054,7 +1135,7 @@ export default function Panchang() {
                     yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
                     karan: _karana,
                     shubhTime: shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—",
-                    shubhName: shubh?.name ?? "—",
+                    shubhName: shubh ? (amritSlots.length > 1 ? "अमृत काल (प्रातः)" : "अमृत काल") : "—",
                     rahuStart: fmtTime(rahukaal.start),
                     rahuEnd: fmtTime(rahukaal.end),
                     title: isSelectedToday ? undefined : cardTitle,
@@ -1125,7 +1206,6 @@ export default function Panchang() {
                 )}
               </button>
 
-              {/* WhatsApp Share */}
               <button onClick={shareWA}
                 style={{
                   flex: 1,

@@ -337,15 +337,22 @@ function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
   const riseJD = jd0 + (rise - 12) / 24;
   return { rise, set, riseMin: Math.round(rise * 60), setMin: Math.round(set * 60), riseJD };
 }
-function _shubhMuhurat(vara: number, riseMin: number, setMin: number, tzDelta = 0) {
-  // Choghadiya day sequences — each weekday's first slot is ruled by its planet lord.
-  // Sun→उद्वेग(0) Mon→अमृत(3) Tue→रोग(6) Wed→लाभ(2) Thu→शुभ(5) Fri→चर(1) Sat→काल(4)
-  // Cycle: 0→1→2→3→4→5→6→0. Amrit=3 appears at these slot indices per vara:
-  const AMRIT_SLOT = [3, 0, 4, 1, 5, 2, 6]; // vara 0-6
-  const slotLen = (setMin - riseMin) / 8;
-  const slot    = AMRIT_SLOT[vara];
-  const amritStart = (riseMin + slot * slotLen) / 60;
-  const amritEnd   = (riseMin + (slot + 1) * slotLen) / 60;
+function _shubhMuhurat(vara: number, rise: number, set: number, tzDelta = 0) {
+  // Day Choghadiya sequences — must stay identical to Panchang.tsx getChoghadiya daySeq.
+  // Type indices: 0=उद्वेग, 1=चर, 2=लाभ, 3=अमृत, 4=काल, 5=शुभ, 6=रोग
+  const daySeq: Record<number, number[]> = {
+    0: [0,1,2,3,4,5,6,0], // Sun: उद्वेग→चर→लाभ→अमृत→काल→शुभ→रोग→उद्वेग
+    1: [3,4,5,6,0,1,2,3], // Mon: अमृत→काल→शुभ→रोग→उद्वेग→चर→लाभ→अमृत
+    2: [6,0,1,2,3,4,5,6], // Tue: रोग→उद्वेग→चर→लाभ→अमृत→काल→शुभ→रोग
+    3: [2,3,4,5,6,0,1,2], // Wed: लाभ→अमृत→काल→शुभ→रोग→उद्वेग→चर→लाभ
+    4: [5,6,0,1,2,3,4,5], // Thu: शुभ→रोग→उद्वेग→चर→लाभ→अमृत→काल→शुभ
+    5: [1,2,3,4,5,6,0,1], // Fri: चर→लाभ→अमृत→काल→शुभ→रोग→उद्वेग→चर
+    6: [4,5,6,0,1,2,3,4], // Sat: काल→शुभ→रोग→उद्वेग→चर→लाभ→अमृत→काल
+  };
+  const slotLen = (set - rise) / 8;
+  const amritIdx = (daySeq[vara] ?? daySeq[0]).findIndex(t => t === 3); // 3 = अमृत
+  const amritStart = rise + amritIdx * slotLen;
+  const amritEnd   = amritStart + slotLen;
   return { time: _fmtRange(amritStart, amritEnd, tzDelta), name: "अमृत काल" };
 }
 function _hindiDate(d: Date) {
@@ -647,7 +654,7 @@ export default function Home() {
     const sun    = _sunTimes(today, userLat, userLon);
     // Use riseJD directly — bypasses UTC/IST timezone ambiguity completely
     const p      = _calcPanchang(sun.riseJD, today);
-    const shubh  = _shubhMuhurat(p.vara, sun.riseMin, sun.setMin, _tzDeltaH);
+    const shubh  = _shubhMuhurat(p.vara, sun.rise, sun.set, _tzDeltaH);
     // Dynamic rahukaal from actual sunrise/sunset (Drik Panchang slot order: Sun–Sat)
     const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
     const rahuSlot  = (sun.set - sun.rise) / 8;
