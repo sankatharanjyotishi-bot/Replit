@@ -618,14 +618,6 @@ function calcTransit(): { lons: number[]; retros: boolean[] } {
   return { lons, retros };
 }
 
-function formatDashaBalance(yrs: number): string {
-  const y  = Math.floor(yrs);
-  const m  = Math.floor((yrs - y) * 12);
-  const d  = Math.round(((yrs - y) * 12 - m) * 30.44);
-  return `${DASHA_SEQ.find(ds => ds.years === Math.round(yrs / (1 - (yrs - Math.floor(yrs))))
-    )?.hi ?? ""} ${y} वर्ष ${m} माह ${d} दिन`;
-}
-
 // ─── Nakshatra + Dasha helpers ─────────────────────────────────────────────────
 function getNakshatra(sidLon: number): { idx: number; pada: number; frac: number } {
   const idx  = Math.floor(sidLon / NAK_SPAN) % 27;
@@ -634,23 +626,60 @@ function getNakshatra(sidLon: number): { idx: number; pada: number; frac: number
   return { idx, pada, frac };
 }
 
-interface DashaEntry { hi: string; startDate: Date; endDate: Date; years: number; current: boolean; }
+// fullYears = full mahadasha duration (for antardasha calc)
+// actualStart = actual mahadasha start, may be before birth for balance dasha
+interface DashaEntry { hi: string; startDate: Date; endDate: Date; years: number; fullYears: number; actualStart: Date; current: boolean; }
 function calcDasha(moonSidLon: number, dob: string): DashaEntry[] {
   const { idx, frac } = getNakshatra(moonSidLon);
   const seqStart      = DASHA_SEQ.findIndex(d => d.pi === NAK_RULER[idx]);
   const [yr, mo, da]  = dob.split("-").map(Number);
   const MS             = 365.25 * 86400 * 1000;
-  let cursor           = new Date(yr, mo - 1, da).getTime();
+  const birthMs        = new Date(yr, mo - 1, da).getTime();
+  let cursor           = birthMs;
   const now            = Date.now();
   return Array.from({length: 9}, (_, i) => {
-    const seq   = DASHA_SEQ[(seqStart + i) % 9];
-    const yrs   = i === 0 ? (1 - frac) * seq.years : seq.years;
+    const seq        = DASHA_SEQ[(seqStart + i) % 9];
+    const fullYears  = seq.years;
+    const yrs        = i === 0 ? (1 - frac) * seq.years : seq.years;
+    // actual mahadasha start: for the balance dasha it began frac*years before birth
+    const actualStart = i === 0
+      ? new Date(birthMs - frac * seq.years * MS)
+      : new Date(cursor);
     const endMs = cursor + yrs * MS;
-    const entry: DashaEntry = { hi: seq.hi, startDate: new Date(cursor),
-      endDate: new Date(endMs), years: yrs, current: now >= cursor && now < endMs };
+    const entry: DashaEntry = {
+      hi: seq.hi, startDate: new Date(cursor), endDate: new Date(endMs),
+      years: yrs, fullYears, actualStart,
+      current: now >= cursor && now < endMs,
+    };
     cursor = endMs;
     return entry;
   });
+}
+
+interface AntarEntry { hi: string; startDate: Date; endDate: Date; yrs: number; current: boolean; }
+function calcAntardasha(maha: DashaEntry): AntarEntry[] {
+  const si   = DASHA_SEQ.findIndex(d => d.hi === maha.hi);
+  const MS   = 365.25 * 86400 * 1000;
+  let cursor = maha.actualStart.getTime(); // use real dasha start, not birth
+  const now  = Date.now();
+  return Array.from({length: 9}, (_, i) => {
+    const seq  = DASHA_SEQ[(si + i) % 9];
+    const yrs  = (maha.fullYears * seq.years) / 120;
+    const endMs = cursor + yrs * MS;
+    const entry: AntarEntry = {
+      hi: seq.hi, startDate: new Date(cursor), endDate: new Date(endMs),
+      yrs, current: now >= cursor && now < endMs,
+    };
+    cursor = endMs;
+    return entry;
+  });
+}
+
+function fmtYMD(yrs: number): string {
+  const y = Math.floor(yrs);
+  const m = Math.floor((yrs - y) * 12);
+  const d = Math.round(((yrs - y) * 12 - m) * 30.44);
+  return `${y} वर्ष ${m} माह ${d} दिन`;
 }
 
 function fmtDate(d: Date): string {
@@ -1340,12 +1369,7 @@ export default function Horoscope() {
                           {kv("गण", GANA_HI[GANA_N[moonNak.idx]])}
                           {kv("वश्य", VASYA_HI[result.planets[1].sign])}
                           {kv("नाड़ी", NADI_HI[NADI_N[moonNak.idx]])}
-                          {kv("दशा शेष", (() => {
-                            const y = Math.floor(dashas[0].years);
-                            const m = Math.floor((dashas[0].years - y) * 12);
-                            const d = Math.round(((dashas[0].years - y) * 12 - m) * 30.44);
-                            return `${dashas[0].hi} ${y}Y ${m}M ${d}D`;
-                          })())}
+                          {kv("दशा शेष", `${dashas[0].hi} ${fmtYMD(dashas[0].years)}`)}
                           {kv("लग्न", RASHIS_HI[result.lagnaSign])}
                           {kv("लग्न स्वामी", LAGNA_LORD_HI[result.lagnaSign])}
                         </div>
@@ -1749,18 +1773,51 @@ export default function Horoscope() {
                               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                 <span className="hindi-title" style={{ fontSize: 14, fontWeight: 700,
                                   color: d.current ? "#7f1d1d" : "#374151" }}>{d.hi} महादशा</span>
-                                <span style={{ fontSize: 10, color: "#9ca3af" }}>{d.years.toFixed(1)} वर्ष</span>
+                                <span style={{ fontSize: 10, color: "#9ca3af" }}>{d.fullYears} वर्ष</span>
                               </div>
                               <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginTop: 2 }}>
                                 {fmtDate(d.startDate)} — {fmtDate(d.endDate)}
                               </div>
-                              {d.current && curIdx >= 0 && (
-                                <div style={{ marginTop: 6, height: 4, borderRadius: 99, background: "rgba(185,28,28,0.1)" }}>
-                                  <div style={{ height: "100%", borderRadius: 99,
-                                    background: "linear-gradient(90deg,#7f1d1d,#ea580c)",
-                                    width: `${Math.min(100, ((Date.now() - d.startDate.getTime()) / (d.endDate.getTime() - d.startDate.getTime())) * 100).toFixed(1)}%` }} />
-                                </div>
-                              )}
+                              {d.current && curIdx >= 0 && (() => {
+                                const antarDashas = calcAntardasha(d);
+                                const curAntar    = antarDashas.find(a => a.current);
+                                const remMs  = d.endDate.getTime() - Date.now();
+                                const remYrs = remMs / (365.25 * 86400 * 1000);
+                                return (
+                                  <>
+                                    {/* Progress bar */}
+                                    <div style={{ marginTop: 6, height: 4, borderRadius: 99, background: "rgba(185,28,28,0.1)" }}>
+                                      <div style={{ height: "100%", borderRadius: 99,
+                                        background: "linear-gradient(90deg,#7f1d1d,#ea580c)",
+                                        width: `${Math.min(100, ((Date.now() - d.startDate.getTime()) / (d.endDate.getTime() - d.startDate.getTime())) * 100).toFixed(1)}%` }} />
+                                    </div>
+                                    {/* Remaining time */}
+                                    <div className="hindi-body" style={{ marginTop: 4, fontSize: 10, color: "#b91c1c", fontWeight: 600 }}>
+                                      ⏱ शेष: {fmtYMD(remYrs)}
+                                    </div>
+                                    {/* Antardasha */}
+                                    <div style={{ marginTop: 8, padding: "8px 10px", background: "rgba(127,29,29,0.04)",
+                                      borderRadius: 10, border: "1px solid rgba(185,28,28,0.12)" }}>
+                                      <div style={{ fontSize: 10, color: "#9ca3af", marginBottom: 4 }}>अंतर्दशा (भुक्ति)</div>
+                                      {curAntar && (
+                                        <div className="hindi-title" style={{ fontSize: 12, color: "#7f1d1d", fontWeight: 700, marginBottom: 4 }}>
+                                          {d.hi}–{curAntar.hi} · शेष {fmtYMD((curAntar.endDate.getTime() - Date.now()) / (365.25 * 86400 * 1000))}
+                                        </div>
+                                      )}
+                                      <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                                        {antarDashas.map((a, ai) => (
+                                          <span key={ai} className="hindi-body" style={{
+                                            fontSize: 10, padding: "2px 7px", borderRadius: 99,
+                                            background: a.current ? "#b91c1c" : "rgba(185,28,28,0.08)",
+                                            color: a.current ? "#fff" : "#7f1d1d",
+                                            fontWeight: a.current ? 700 : 400,
+                                          }}>{a.hi}</span>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </>
+                                );
+                              })()}
                             </div>
                           </div>
                         </div>

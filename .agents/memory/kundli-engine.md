@@ -88,4 +88,24 @@ Both `calcKundli()` (frontend) and `computeKundli()` (server) now apply this.
 ## D-10 (Dashamsha)
 Odd signs start from Aries (0); even from Capricorn (9). Part = `floor((lon%30)/3)`.
 
+## Vimshottari Dasha — verified correct, antardasha added
+
+DASHA_SEQ and NAK_RULER arrays verified correct across all 4 implementations (Horoscope.tsx, kundli-engine.ts, KundliReport.tsx, GrahDashaCalculator.tsx).
+
+### DashaEntry now carries `fullYears` and `actualStart`
+- `fullYears`: total mahadasha duration (7/20/6/10/7/18/16/19/17) — used for antardasha calc.
+- `actualStart`: real mahadasha start date — may be BEFORE birth for the balance (first) dasha.
+  Formula: `birthMs - frac * seq.years * MS`.
+
+### Antardasha (Bhukti) formula
+`duration_ij = (maha_i_years × antar_j_years) / 120`
+Sequence within each Mahadasha starts from the Mahadasha lord itself.
+`calcAntardasha(maha: DashaEntry)` uses `maha.actualStart` so sub-periods are correct even for the birth-balance dasha.
+
+### Bugs fixed in this session
+- Removed dead `formatDashaBalance()` — formula was `yrs / (1-frac)` which gives the full dasha years (a useless reverse-lookup). Never called.
+- "दशा शेष" Avkahada label was using English `Y/M/D` units → fixed to `वर्ष/माह/दिन`.
+- Dasha tab now shows remaining time text (`⏱ शेष: X वर्ष Y माह Z दिन`) and antardasha pills for the current dasha.
+- `d.fullYears` (not `d.years`) now shown on each dasha card so all cards show consistent full-period label.
+
 **How to apply:** Any future update to planetary accuracy should build on `tropLons8()` which consolidates all 8 body calculations in one place. Always verify ayanamsha with the 1950 cross-check (should be ~23.16°, not ~23.85°). Both Horoscope.tsx and kundli-engine.ts must be kept in sync — any formula fix applies to both.
