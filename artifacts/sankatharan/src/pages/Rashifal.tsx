@@ -150,6 +150,7 @@ export default function Rashifal() {
   const [readingDone, setDone]        = useState(false);
   const [loadingReading, setLoadingR] = useState(false);
   const readingRef = useRef<HTMLDivElement>(null);
+  const resultRef  = useRef<HTMLDivElement>(null);
   const prevKeyRef = useRef("");
 
   const fetchReading = async (rashiIdx: number, p: Period) => {
@@ -198,15 +199,14 @@ export default function Rashifal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedRashi, period]);
 
-  useEffect(() => {
-    if (reading && readingRef.current)
-      readingRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [reading]);
-
   const handleSelect = (idx: number) => {
     if (idx === selectedRashi) return;
     prevKeyRef.current = "";
     setSelected(idx);
+    // Scroll to result section immediately — don't wait for text to arrive
+    setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
   };
 
   const handlePeriod = (p: Period) => {
@@ -354,7 +354,7 @@ ${preview}...
 
         {/* Rashi result — flows directly from the grid above */}
         {rashi && (
-          <div style={{ padding: "12px 16px 0" }}>
+          <div ref={resultRef} style={{ padding: "12px 16px 0" }}>
 
             {/* Slim rashi identity strip */}
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10,
