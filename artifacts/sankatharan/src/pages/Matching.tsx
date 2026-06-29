@@ -211,7 +211,7 @@ function calcNadi(bN: number, gN: number): KootaRow {
 
 // ─── Full Milan Result ────────────────────────────────────────────────────────
 
-interface PersonResult { name: string; nak: NakInfo; jd: number; }
+interface PersonResult { name: string; place: string; nak: NakInfo; jd: number; }
 interface MilanResult {
   boy: PersonResult; girl: PersonResult;
   kootas: KootaRow[];
@@ -222,8 +222,8 @@ interface MilanResult {
 }
 
 function computeMilan(
-  boyName:string, boyDate:string, boyTime:string, boyTz:number,
-  girlName:string, girlDate:string, girlTime:string, girlTz:number,
+  boyName:string, boyPlace:string, boyDate:string, boyTime:string, boyTz:number,
+  girlName:string, girlPlace:string, girlDate:string, girlTime:string, girlTz:number,
 ): MilanResult {
   const bjd = formToJD(boyDate, boyTime, boyTz);
   const gjd = formToJD(girlDate, girlTime, girlTz);
@@ -256,8 +256,8 @@ function computeMilan(
     : `दोनों की राशि के स्वामी ग्रहों — ${RASHI_LORD[bR]} और ${RASHI_LORD[gR]} — की शांति करवाएं। पंडितजी से विस्तृत परामर्श लें।`;
 
   return {
-    boy:  { name:boyName||"वर",   nak:bNak, jd:bjd },
-    girl: { name:girlName||"वधू", nak:gNak, jd:gjd },
+    boy:  { name:boyName||"वर",   place:boyPlace,  nak:bNak, jd:bjd },
+    girl: { name:girlName||"वधू", place:girlPlace, nak:gNak, jd:gjd },
     kootas, total, maxTotal:36, doshas, grade, upay,
   };
 }
@@ -265,9 +265,9 @@ function computeMilan(
 // ─── Component ────────────────────────────────────────────────────────────────
 
 interface PersonForm {
-  name: string; date: string; time: string; timeUnknown: boolean; tz: number;
+  name: string; place: string; date: string; time: string; timeUnknown: boolean; tz: number;
 }
-const emptyPerson = (): PersonForm => ({ name:"", date:"", time:"", timeUnknown:false, tz:5.5 });
+const emptyPerson = (): PersonForm => ({ name:"", place:"", date:"", time:"", timeUnknown:false, tz:5.5 });
 
 const TZ_OPTIONS = [
   {label:"IST (UTC+5:30)",  value:5.5},
@@ -306,8 +306,8 @@ export default function Matching() {
     if (!boy.date || !girl.date) { setError("कृपया दोनों की जन्म तिथि भरें।"); return; }
     try {
       const res = computeMilan(
-        boy.name,  boy.date,  boy.timeUnknown  ? "" : boy.time,  boy.tz,
-        girl.name, girl.date, girl.timeUnknown ? "" : girl.time, girl.tz,
+        boy.name,  boy.place,  boy.date,  boy.timeUnknown  ? "" : boy.time,  boy.tz,
+        girl.name, girl.place, girl.date, girl.timeUnknown ? "" : girl.time, girl.tz,
       );
       setResult(res);
       setError("");
@@ -342,14 +342,25 @@ export default function Matching() {
         <span style={{ fontFamily:"'Noto Serif Devanagari',serif", fontWeight:700, fontSize:14, color:genderColor }}>{label}</span>
       </div>
 
-      <div style={{ marginBottom:10 }}>
-        <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>नाम (वैकल्पिक)</label>
-        <input
-          value={data.name}
-          onChange={e => patch({ name: e.target.value })}
-          placeholder="नाम लिखें..."
-          style={inputStyle}
-        />
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+        <div>
+          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>नाम (वैकल्पिक)</label>
+          <input
+            value={data.name}
+            onChange={e => patch({ name: e.target.value })}
+            placeholder="नाम लिखें..."
+            style={inputStyle}
+          />
+        </div>
+        <div>
+          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>जन्म स्थान</label>
+          <input
+            value={data.place}
+            onChange={e => patch({ place: e.target.value })}
+            placeholder="शहर / गाँव..."
+            style={inputStyle}
+          />
+        </div>
       </div>
 
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
@@ -467,7 +478,8 @@ export default function Matching() {
                   { p:result.girl, color:"#be185d", bg:"#fdf2f8", label:"♀ वधू" },
                 ] as const).map(({ p, color, bg, label }) => (
                   <div key={label} style={{ background:bg, borderRadius:16, padding:14, border:`1.5px solid ${color}33`, textAlign:"center" }}>
-                    <div style={{ fontSize:11, fontWeight:700, color, marginBottom:6 }}>{label} — {p.name}</div>
+                    <div style={{ fontSize:11, fontWeight:700, color, marginBottom:2 }}>{label} — {p.name}</div>
+                    {p.place && <div style={{ fontSize:10, color:"#9ca3af", marginBottom:4 }}>📍 {p.place}</div>}
                     <div style={{ fontSize:11, color:"#374151", marginBottom:2 }}>
                       {RASHI_SYM[p.nak.rashiIdx]} <strong style={{ fontFamily:"'Noto Serif Devanagari',serif" }}>{RASHI_NAMES[p.nak.rashiIdx]}</strong>
                     </div>
@@ -599,7 +611,7 @@ export default function Matching() {
                 </button>
                 <button onClick={() => {
                   const b = result.boy, g = result.girl;
-                  const txt = `💑 *कुंडली मिलान — संकटहरण*\n\n♂ ${b.name}: ${NAK_NAMES[b.nak.nakIdx]}, ${RASHI_NAMES[b.nak.rashiIdx]}\n♀ ${g.name}: ${NAK_NAMES[g.nak.nakIdx]}, ${RASHI_NAMES[g.nak.rashiIdx]}\n\n✨ गुण मिलान: ${result.total.toFixed(1)}/36\n${result.grade.label}\n\n🔗 www.sankatharan.in/matching`;
+                  const txt = `💑 *कुंडली मिलान — संकटहरण*\n\n♂ ${b.name}${b.place?` (${b.place})`:""}: ${NAK_NAMES[b.nak.nakIdx]}, ${RASHI_NAMES[b.nak.rashiIdx]}\n♀ ${g.name}${g.place?` (${g.place})`:""}: ${NAK_NAMES[g.nak.nakIdx]}, ${RASHI_NAMES[g.nak.rashiIdx]}\n\n✨ गुण मिलान: ${result.total.toFixed(1)}/36\n${result.grade.label}\n\n🔗 www.sankatharan.in/matching`;
                   window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,"_blank");
                 }}
                   style={{ flex:1, padding:13, border:"none", borderRadius:14, background:"linear-gradient(135deg,#25d366,#128c7e)", color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}
