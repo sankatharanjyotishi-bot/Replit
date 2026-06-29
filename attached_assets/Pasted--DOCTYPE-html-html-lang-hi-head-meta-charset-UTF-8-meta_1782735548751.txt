@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5"/>
+<title>शुभ मुहूर्त परामर्श — AI आचार्य | Sankatharan</title>
+<meta name="description" content="आज के शुभ मुहूर्त पर AI आचार्य से सीधे बात करें — विवाह, गृह प्रवेश, यात्रा, व्यापार के लिए सही समय जानें।"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;600;700;900&family=Noto+Sans+Devanagari:wght@400;500;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+:root{
+  --void:#060409;--deep:#0d0814;--cosmos:#120d1e;
+  --panel:rgba(255,255,255,0.04);--panel2:rgba(255,255,255,0.07);
+  --border:rgba(201,160,50,0.18);
+  --gold:#c9a032;--gold2:#e8c45a;--gold3:#f5d97a;
+  --crim:#8b1818;--crim2:#c42424;
+  --text:#f0e8d0;--text2:#a09070;--text3:#5a5040;
+  --dv:'Noto Serif Devanagari',serif;
+  --hs:'Noto Sans Devanagari',sans-serif;
+  --ui:'Poppins',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--void);color:var(--text);font-family:var(--ui);display:flex;flex-direction:column;position:relative}
+
+#cosmos{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.star{position:absolute;border-radius:50%;background:#fff}
+.star.t1{animation:tw1 3s ease-in-out infinite}
+.star.t2{animation:tw1 5s ease-in-out infinite 1s}
+.star.t3{animation:tw1 7s ease-in-out infinite 2s}
+@keyframes tw1{0%,100%{opacity:.05}50%{opacity:.35}}
+.nebula{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(139,24,24,0.18),transparent 70%);pointer-events:none;animation:nebshift 8s ease-in-out infinite}
+@keyframes nebshift{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(1.15);opacity:1}}
+
+#hdr{position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;background:linear-gradient(180deg,rgba(6,4,9,0.97),transparent);flex-shrink:0}
+.hdr-brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.back-btn{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.06);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:14px;flex-shrink:0}
+.hdr-emblem{width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--crim),var(--crim2));display:flex;align-items:center;
+  justify-content:center;font-family:var(--dv);font-size:19px;color:#fff;
+  box-shadow:0 0 18px rgba(196,36,36,0.4)}
+.hdr-name{font-family:var(--dv);font-size:14px;font-weight:700;color:var(--gold)}
+.hdr-sub{font-size:9px;color:var(--text3);letter-spacing:.06em;text-transform:uppercase}
+.hdr-live{display:flex;align-items:center;gap:6px;background:rgba(34,197,94,0.12);
+  border:1px solid rgba(34,197,94,0.28);border-radius:99px;padding:5px 12px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:livepulse 1.8s infinite}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.3)}}
+.live-label{font-size:10px;font-weight:700;color:#4ade80}
+
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  position:relative;z-index:10;padding:0 18px}
+
+/* ── TODAY'S MUHURAT STRIP — context shown above the OM ── */
+.muhurat-strip{width:100%;max-width:480px;background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;padding:10px 14px;margin:8px auto 4px;display:flex;align-items:center;
+  justify-content:space-between;gap:8px}
+.muhurat-item{text-align:center;flex:1}
+.muhurat-val{font-family:var(--dv);font-size:12px;font-weight:700;color:var(--gold3)}
+.muhurat-lbl{font-size:8px;color:var(--text3);margin-top:2px;letter-spacing:.04em}
+.muhurat-divider{width:1px;height:24px;background:var(--border)}
+
+/* ── DETAIL CARD (expandable full panchang) ── */
+.detail-card{width:100%;max-width:480px;margin:6px auto 0;background:var(--panel);
+  border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.detail-toggle{display:flex;align-items:center;justify-content:space-between;
+  padding:9px 14px;cursor:pointer;user-select:none}
+.detail-toggle-label{font-family:var(--dv);font-size:11px;color:var(--gold3);font-weight:700}
+.detail-toggle-icon{font-size:11px;color:var(--text3);transition:transform .25s ease}
+.detail-card-body{display:none;padding:0 14px 12px;border-top:1px solid rgba(201,160,50,0.08)}
+.detail-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;
+  font-size:11px;border-bottom:1px solid rgba(201,160,50,0.05)}
+.detail-row:last-child{border:none}
+.detail-key{color:var(--text2);font-family:var(--hs)}
+.detail-val{color:var(--text);font-weight:600;font-family:var(--dv);text-align:right}
+.detail-val small{color:var(--text3);font-weight:400;font-size:9px;font-family:var(--ui)}
+.detail-row.ashubh-row .detail-val{color:#f87171}
+.detail-row.shubh-row .detail-val{color:#86efac}
+
+/* ── CHOGHADIYA MINI-STRIP ── */
+.chog-section{width:100%;max-width:480px;margin:6px auto 0}
+.chog-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;
+  margin-bottom:6px;padding-left:2px}
+.chog-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chog-row::-webkit-scrollbar{display:none}
+.chog-chip{flex-shrink:0;border-radius:10px;padding:6px 10px;text-align:center;
+  border:1px solid var(--border);min-width:64px}
+.chog-chip.chog-shubh{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.25)}
+.chog-chip.chog-ashubh{background:rgba(220,38,38,0.06);border-color:rgba(220,38,38,0.2)}
+.chog-chip.chog-neutral{background:rgba(255,255,255,0.03)}
+.chog-name{display:block;font-family:var(--dv);font-size:10px;font-weight:700;color:var(--text)}
+.chog-time{display:block;font-size:8px;color:var(--text3);margin-top:1px}
+
+.om-scene{width:200px;height:200px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;position:relative;margin:6px auto}
+.om-ring{position:absolute;border-radius:50%;border:1px solid rgba(201,160,50,0.2);transition:all 0.6s ease}
+.or5{width:200px;height:200px;animation:orb5 6s ease-in-out infinite}
+.or4{width:168px;height:168px;animation:orb4 5s ease-in-out infinite .5s}
+.or3{width:138px;height:138px;animation:orb3 4s ease-in-out infinite 1s}
+.or2{width:108px;height:108px;border-color:rgba(139,24,24,0.35);animation:orb2 3s ease-in-out infinite .3s}
+.or1{width:82px;height:82px;border-color:rgba(201,160,50,0.5);animation:orb1 2.5s ease-in-out infinite .6s}
+@keyframes orb5{0%,100%{transform:scale(1);opacity:.2}50%{transform:scale(1.04);opacity:.6}}
+@keyframes orb4{0%,100%{transform:scale(1);opacity:.25}50%{transform:scale(1.05);opacity:.7}}
+@keyframes orb3{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.06);opacity:.8}}
+@keyframes orb2{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.08);opacity:.9}}
+@keyframes orb1{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+
+.om-core{width:66px;height:66px;border-radius:50%;z-index:5;
+  background:radial-gradient(circle at 38% 35%,#2e1208,#160606);display:flex;align-items:center;
+  justify-content:center;font-family:var(--dv);font-size:33px;color:var(--gold);
+  box-shadow:0 0 30px rgba(139,24,24,0.9),0 0 60px rgba(139,24,24,0.4),0 0 90px rgba(201,160,50,0.15);
+  transition:all .4s ease;cursor:pointer;user-select:none;position:relative}
+.om-core::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,0.08),transparent);pointer-events:none}
+.om-core.listening{box-shadow:0 0 40px rgba(220,38,38,.95),0 0 80px rgba(220,38,38,.5),0 0 120px rgba(220,38,38,.2);
+  animation:corelistening .5s ease-in-out infinite alternate}
+@keyframes corelistening{0%{transform:scale(1)}100%{transform:scale(1.08)}}
+.om-core.thinking{box-shadow:0 0 30px rgba(245,158,11,.7),0 0 60px rgba(245,158,11,.3);
+  animation:corethinking 1s ease-in-out infinite}
+@keyframes corethinking{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.om-core.speaking{box-shadow:0 0 50px rgba(74,222,128,.6),0 0 80px rgba(74,222,128,.3),0 0 30px rgba(139,24,24,.6);
+  animation:corespeaking .3s ease-in-out infinite alternate}
+@keyframes corespeaking{0%{transform:scale(1)}100%{transform:scale(1.12)}}
+.listen-wave{position:absolute;border-radius:50%;border:2px solid rgba(220,38,38,0.5);
+  animation:waveout 1.5s ease-out infinite;display:none}
+.lw1{width:82px;height:82px;animation-delay:0s}
+.lw2{width:82px;height:82px;animation-delay:.5s}
+.lw3{width:82px;height:82px;animation-delay:1s}
+@keyframes waveout{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+.listening-active .listen-wave{display:block}
+
+.agent-name{font-family:var(--dv);font-size:18px;font-weight:900;color:var(--gold);
+  text-align:center;margin-top:8px;letter-spacing:.03em;text-shadow:0 0 20px rgba(201,160,50,0.4)}
+.agent-status{font-family:var(--hs);font-size:12px;color:var(--text2);text-align:center;
+  margin-top:5px;min-height:18px;transition:all .3s ease}
+
+.viz-wrap{display:flex;align-items:center;justify-content:center;gap:3px;height:38px;
+  margin:10px 0 6px;transition:opacity .3s ease}
+.vbar{width:3px;border-radius:2px;background:linear-gradient(to top,var(--crim),var(--gold));
+  transition:height .08s ease;min-height:3px}
+
+.transcript-wrap{width:100%;max-width:480px;background:var(--panel);border-radius:16px;
+  border:1px solid var(--border);overflow-y:auto;flex:1;scrollbar-width:thin;
+  scrollbar-color:rgba(201,160,50,0.2) transparent;margin-bottom:8px}
+.transcript-wrap::-webkit-scrollbar{width:3px}
+.transcript-wrap::-webkit-scrollbar-thumb{background:rgba(201,160,50,.2);border-radius:2px}
+.msg-row{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(201,160,50,0.06);animation:msgIn .3s ease}
+.msg-row:last-child{border:none}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-av{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;font-size:14px;margin-top:2px}
+.msg-av.ai{background:radial-gradient(circle,#2e1208,#160606);font-family:var(--dv);color:var(--gold);
+  font-size:16px;box-shadow:0 0 10px rgba(139,24,24,0.5)}
+.msg-av.user{background:rgba(255,255,255,0.08)}
+.msg-content{flex:1}
+.msg-role{font-size:10px;color:var(--text3);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.msg-text{font-family:var(--hs);font-size:13px;color:var(--text);line-height:1.75}
+.msg-text.ai-text{color:#f0e0c0}
+.msg-time{font-size:9px;color:var(--text3);margin-top:4px}
+.typing-row{display:flex;gap:10px;padding:11px 14px;align-items:center}
+.typing-dots{display:flex;gap:4px}
+.td{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:tdot .8s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.15s}.td:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+
+#controls{position:relative;z-index:20;width:100%;max-width:480px;margin:0 auto;padding:8px 18px 16px;flex-shrink:0}
+.input-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.text-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(201,160,50,0.2);
+  border-radius:14px;padding:11px 14px;color:var(--text);font-size:13px;outline:none;
+  font-family:var(--hs);transition:.2s;caret-color:var(--gold)}
+.text-input:focus{border-color:rgba(201,160,50,0.5);background:rgba(255,255,255,0.07)}
+.text-input::placeholder{color:var(--text3)}
+.send-btn{width:42px;height:42px;border-radius:12px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--crim),var(--crim2));color:#fff;font-size:15px;
+  flex-shrink:0;transition:.15s;display:flex;align-items:center;justify-content:center}
+.send-btn:active{transform:scale(.93)}
+
+.voice-btn{width:100%;padding:15px;border:none;border-radius:16px;cursor:pointer;
+  font-family:var(--dv);font-size:16px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;gap:10px;transition:all .3s ease;letter-spacing:.02em;
+  position:relative;overflow:hidden}
+.voice-btn::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.08),transparent);border-radius:16px}
+.voice-btn.idle{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--void);
+  box-shadow:0 6px 28px rgba(201,160,50,0.35),0 2px 8px rgba(0,0,0,0.3)}
+.voice-btn.active{background:linear-gradient(135deg,var(--crim),var(--crim2),#e84040);color:#fff;
+  box-shadow:0 6px 28px rgba(220,38,38,0.5),0 2px 8px rgba(0,0,0,0.3);animation:btnpulse 1.5s ease-in-out infinite}
+@keyframes btnpulse{0%,100%{box-shadow:0 6px 28px rgba(220,38,38,.5)}50%{box-shadow:0 6px 40px rgba(220,38,38,.8),0 0 60px rgba(220,38,38,.2)}}
+.voice-btn:active{transform:scale(.97)}
+
+.topics-row{display:flex;gap:7px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.topics-row::-webkit-scrollbar{display:none}
+.topic-chip{flex-shrink:0;background:var(--panel2);border:1px solid rgba(201,160,50,0.18);
+  border-radius:99px;padding:7px 14px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.75);
+  cursor:pointer;font-family:var(--hs);white-space:nowrap;transition:.15s}
+.topic-chip:active{background:rgba(201,160,50,0.15);border-color:rgba(201,160,50,0.5)}
+
+.session-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 2px}
+.session-timer{font-size:11px;font-weight:600;color:var(--text3);font-family:var(--ui)}
+.session-free{font-size:10px;color:var(--text3)}
+
+#introOverlay{position:absolute;inset:0;z-index:50;background:rgba(6,4,9,0.96);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 24px;
+  text-align:center;backdrop-filter:blur(4px);transition:opacity .5s ease}
+.intro-om{font-family:var(--dv);font-size:64px;color:var(--gold);
+  text-shadow:0 0 40px rgba(201,160,50,0.5);animation:introapple 3s ease-in-out infinite;
+  line-height:1;margin-bottom:14px}
+@keyframes introapple{0%,100%{transform:scale(1);text-shadow:0 0 40px rgba(201,160,50,.5)}50%{transform:scale(1.05);text-shadow:0 0 70px rgba(201,160,50,.8)}}
+.intro-title{font-family:var(--dv);font-size:24px;font-weight:900;color:#fff;margin-bottom:8px}
+.intro-sub{font-family:var(--hs);font-size:13px;color:var(--text2);line-height:1.8;
+  margin-bottom:18px;max-width:320px}
+.intro-muhurat-card{background:var(--panel2);border:1px solid var(--border);border-radius:14px;
+  padding:14px 16px;margin-bottom:20px;width:100%;max-width:320px}
+.intro-muhurat-row{display:flex;align-items:center;justify-content:space-between;
+  padding:6px 0;font-size:12px}
+.intro-muhurat-row + .intro-muhurat-row{border-top:1px solid rgba(201,160,50,0.08)}
+.intro-muhurat-lbl{color:var(--text2);font-family:var(--hs)}
+.intro-muhurat-val{color:var(--gold3);font-weight:700;font-family:var(--dv)}
+.intro-start{width:100%;max-width:320px;padding:16px;border:none;border-radius:16px;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--void);font-weight:700;
+  font-size:15px;font-family:var(--dv);box-shadow:0 6px 28px rgba(201,160,50,0.4);
+  letter-spacing:.03em;transition:.15s;margin-bottom:10px}
+.intro-start:active{transform:scale(.97)}
+.intro-note{font-size:10px;color:var(--text3)}
+
+@media(max-height:700px){
+  .om-scene{width:160px;height:160px}.or5{width:160px;height:160px}.or4{width:134px;height:134px}
+  .or3{width:110px;height:110px}.or2{width:86px;height:86px}.or1{width:66px;height:66px}
+  .om-core{width:52px;height:52px;font-size:26px}.viz-wrap{height:30px;margin:6px 0 4px}
+  .agent-name{font-size:15px;margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="cosmos">
+  <div class="nebula" style="width:380px;height:380px;top:-100px;left:-100px;opacity:.7"></div>
+  <div class="nebula" style="width:280px;height:280px;bottom:0;right:-50px;opacity:.5;background:radial-gradient(circle,rgba(201,160,50,0.1),transparent 70%)"></div>
+</div>
+
+<header id="hdr">
+  <div style="display:flex;align-items:center;gap:10px">
+    <a href="panchang.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+    <div class="hdr-brand">
+      <div class="hdr-emblem">ॐ</div>
+      <div>
+        <div class="hdr-name">मुहूर्त आचार्य</div>
+        <div class="hdr-sub">शुभ समय परामर्श</div>
+      </div>
+    </div>
+  </div>
+  <div class="hdr-live">
+    <div class="live-dot"></div>
+    <span class="live-label">Live</span>
+  </div>
+</header>
+
+<div id="main">
+
+  <!-- Today's muhurat quick context, visible even before chat starts -->
+  <div class="muhurat-strip">
+    <div class="muhurat-item">
+      <div class="muhurat-val" id="stripAbhijit">11:58 AM</div>
+      <div class="muhurat-lbl">अभिजित मुहूर्त</div>
+    </div>
+    <div class="muhurat-divider"></div>
+    <div class="muhurat-item">
+      <div class="muhurat-val" style="color:#f87171" id="stripRahu">09:00–10:30 AM</div>
+      <div class="muhurat-lbl">राहुकाल (अशुभ)</div>
+    </div>
+    <div class="muhurat-divider"></div>
+    <div class="muhurat-item">
+      <div class="muhurat-val" id="stripTithi">षष्ठी</div>
+      <div class="muhurat-lbl">आज की तिथि</div>
+    </div>
+  </div>
+
+  <!-- Choghadiya mini-strip — finer-grained timing for shorter tasks -->
+  <div class="chog-section">
+    <div class="chog-label">🕐 आज का चौघड़िया</div>
+    <div class="chog-row" id="choghadiyaStrip"><!-- filled by JS --></div>
+  </div>
+
+  <!-- Expandable full panchang detail card -->
+  <div class="detail-card">
+    <div class="detail-toggle" onclick="toggleDetailCard()">
+      <span class="detail-toggle-label">📜 पूरा पंचांग विवरण देखें</span>
+      <span class="detail-toggle-icon" id="detailToggleIcon"><i class="fas fa-chevron-down"></i></span>
+    </div>
+    <div class="detail-card-body" id="detailCardBody"><!-- filled by JS --></div>
+  </div>
+
+  <div class="om-scene" id="omScene">
+    <div class="om-ring or5"></div>
+    <div class="om-ring or4"></div>
+    <div class="om-ring or3"></div>
+    <div class="om-ring or2"></div>
+    <div class="om-ring or1"></div>
+    <div class="listen-wave lw1"></div>
+    <div class="listen-wave lw2"></div>
+    <div class="listen-wave lw3"></div>
+    <div class="om-core" id="omCore" onclick="toggleVoice()">ॐ</div>
+  </div>
+
+  <div class="agent-name" id="agentName">मुहूर्त आचार्य</div>
+  <div class="agent-status" id="agentStatus">नमस्ते 🙏 शुभ मुहूर्त के लिए बात करें</div>
+
+  <div class="viz-wrap" id="vizWrap">
+    <div class="vbar" id="vb0" style="height:4px"></div>
+    <div class="vbar" id="vb1" style="height:8px"></div>
+    <div class="vbar" id="vb2" style="height:14px"></div>
+    <div class="vbar" id="vb3" style="height:20px"></div>
+    <div class="vbar" id="vb4" style="height:28px"></div>
+    <div class="vbar" id="vb5" style="height:34px"></div>
+    <div class="vbar" id="vb6" style="height:38px"></div>
+    <div class="vbar" id="vb7" style="height:34px"></div>
+    <div class="vbar" id="vb8" style="height:28px"></div>
+    <div class="vbar" id="vb9" style="height:20px"></div>
+    <div class="vbar" id="vb10" style="height:14px"></div>
+    <div class="vbar" id="vb11" style="height:8px"></div>
+    <div class="vbar" id="vb12" style="height:4px"></div>
+  </div>
+
+  <div class="transcript-wrap" id="transcript"></div>
+
+</div>
+
+<div id="controls">
+  <div class="session-bar">
+    <span class="session-timer" id="sessionTimer">0:00</span>
+    <span class="session-free" id="sessionMode">• Free Session</span>
+  </div>
+
+  <div class="topics-row" id="topicsRow">
+    <div class="topic-chip" onclick="quickTopic('विवाह का शुभ मुहूर्त बताएं')">💍 विवाह मुहूर्त</div>
+    <div class="topic-chip" onclick="quickTopic('गृह प्रवेश के लिए कौन सा दिन शुभ है')">🏠 गृह प्रवेश</div>
+    <div class="topic-chip" onclick="quickTopic('नया व्यापार शुरू करने का मुहूर्त')">🏢 व्यापार शुरुआत</div>
+    <div class="topic-chip" onclick="quickTopic('यात्रा के लिए शुभ समय')">✈️ यात्रा मुहूर्त</div>
+    <div class="topic-chip" onclick="quickTopic('वाहन खरीदने का शुभ मुहूर्त')">🚗 वाहन खरीद</div>
+    <div class="topic-chip" onclick="quickTopic('नामकरण संस्कार का मुहूर्त')">👶 नामकरण</div>
+    <div class="topic-chip" onclick="quickTopic('आज राहुकाल कब है')">⚠️ आज राहुकाल</div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" class="text-input" id="textInput" placeholder="मुहूर्त के बारे में पूछें..."
+      onkeydown="if(event.key==='Enter')handleTextSend()"/>
+    <button class="send-btn" onclick="handleTextSend()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+
+  <button class="voice-btn idle" id="voiceBtn" onclick="toggleVoice()">
+    <i class="fas fa-microphone" id="voiceBtnIcon" style="font-size:20px"></i>
+    <span id="voiceBtnLabel">🎤 मुहूर्त आचार्य से बात करें</span>
+  </button>
+</div>
+
+<!-- INTRO OVERLAY -->
+<div id="introOverlay">
+  <div class="intro-om">ॐ</div>
+  <div class="intro-title">मुहूर्त आचार्य</div>
+  <p class="intro-sub">विवाह, गृह प्रवेश, व्यापार, यात्रा — हर शुभ काम के लिए सही समय जानें</p>
+
+  <div class="intro-muhurat-card">
+    <div class="intro-muhurat-row">
+      <span class="intro-muhurat-lbl">✅ अभिजित मुहूर्त</span>
+      <span class="intro-muhurat-val" id="introAbhijit">11:58 AM – 12:50 PM</span>
+    </div>
+    <div class="intro-muhurat-row">
+      <span class="intro-muhurat-lbl">⚠️ राहुकाल (अशुभ)</span>
+      <span class="intro-muhurat-val" style="color:#f87171" id="introRahu">09:00 – 10:30 AM</span>
+    </div>
+    <div class="intro-muhurat-row">
+      <span class="intro-muhurat-lbl">🌙 आज की तिथि</span>
+      <span class="intro-muhurat-val" id="introTithi">षष्ठी</span>
+    </div>
+  </div>
+
+  <button class="intro-start" onclick="startSession()">🙏 परामर्श शुरू करें</button>
+  <div class="intro-note">3 free sessions • फिर ₹11/minute से</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SANKATHARAN — मुहूर्त आचार्य (Muhurat-focused voice agent)
+//
+// This reuses the same OM-breathing voice engine pattern as
+// the general voice-agent.html, but is pre-loaded into a
+// single specialized persona (Muhurat) with today's actual
+// panchang timings injected into the system prompt context,
+// so the AI references real shubh/ashubh windows from turn one.
+// ═══════════════════════════════════════════════════════
+
+const S = {
+  isActive: false, isListening: false, isSpeaking: false, isThinking: false,
+  sessionSecs: 0, sessionTimer: null, vizTimer: null, vizMode: 'idle',
+  apiKey: localStorage.getItem('sk_acharya') || '',
+  userName: localStorage.getItem('sk_user_name') || '',
+  messages: [], recognition: null, turnCount: 0,
+};
+
+// ── TODAY'S MUHURAT DATA ──
+// NOTE FOR DEVELOPER: static sample data matching the panchang.html
+// build for 20 June 2026 reference. Replace with a shared data source
+// (or fetch from the same calculation used in panchang.html) so both
+// pages always show identical, currently-accurate timings.
+const TODAY_MUHURAT = {
+  dateStr: '20 जून 2026, शनिवार',
+  vikramSamvat: '2083 सिद्धार्थी',
+  // Core panchang elements — real muhurat selection depends on
+  // the COMBINATION of these, not just the broad shubh/ashubh windows
+  tithi: 'षष्ठी', tithiEnd: '03:46 PM तक', paksha: 'शुक्ल पक्ष',
+  nakshatra: 'मघा', nakshatraEnd: '09:25 AM तक',
+  yoga: 'वज्र', yogaEnd: '12:48 PM तक',
+  karana: 'तैतिल', karanaEnd: '03:46 PM तक',
+  karana2: 'गरज', karana2End: '03:27 AM (21 जून) तक',
+  chandraRashi: 'सिंह', suryaRashi: 'मिथुन',
+  sunrise: '05:13 AM', sunset: '07:03 PM',
+  // Broad shubh/ashubh windows (already had these)
+  abhijit: '11:58 AM – 12:50 PM',
+  rahukaal: '09:00 AM – 10:30 AM',
+  yamagand: '01:36 PM – 03:13 PM',
+  gulikaKaal: '06:50 AM – 08:25 AM',
+  brahmaMuhurat: '04:32 AM – 05:13 AM',
+  godhuli: '07:00 PM – 07:23 PM',
+  // Choghadiya — the finer-grained 8-slot day/night timing grid
+  // commonly used alongside the above for short-task muhurat
+  choghadiyaDay: [
+    { name: 'अमृत', time: '05:13–06:48 AM', type: 'शुभ' },
+    { name: 'काल', time: '06:48–08:25 AM', type: 'अशुभ' },
+    { name: 'शुभ', time: '08:25–10:01 AM', type: 'शुभ' },
+    { name: 'रोग', time: '10:01–11:38 AM', type: 'सामान्य' },
+    { name: 'उद्वेग', time: '11:38 AM–01:14 PM', type: 'सामान्य' },
+    { name: 'चर', time: '01:14–02:50 PM', type: 'शुभ' },
+    { name: 'लाभ', time: '02:50–04:27 PM', type: 'शुभ' },
+    { name: 'अमृत', time: '04:27–06:03 PM', type: 'शुभ' },
+  ],
+  // Specific activity-based muhurat windows — what users actually
+  // ask about (vivah, griha pravesh, etc.) draw on combinations of
+  // the panchang elements above; pre-computing a few common ones
+  // here so the AI can answer with real specifics instead of
+  // re-deriving rules in-context (where it could get them wrong)
+  activityMuhurat: {
+    vivah: 'आज विवाह मुहूर्त के लिए सामान्यतः उपयुक्त नहीं — षष्ठी तिथि विवाह के लिए सामान्यतः नहीं चुनी जाती; पूर्णिमा, द्वितीया, तृतीया, पंचमी, सप्तमी, दशमी, एकादशी या त्रयोदशी तिथि देखें',
+    grihaPravesh: 'अभिजित मुहूर्त 11:58 AM – 12:50 PM में, राहुकाल और गुलिक काल से बचते हुए, गृह प्रवेश शुभ रहेगा',
+    vyaparArambh: 'ब्रह्म मुहूर्त (04:32–05:13 AM) या चर चौघड़िया (01:14–02:50 PM) नए व्यापार आरंभ के लिए उत्तम',
+    yatra: 'गोधूलि बेला (07:00–07:23 PM) या सुबह लाभ चौघड़िया (02:50–04:27 PM के बाद अगले दिन) में यात्रा शुभ; आज राहुकाल और यमगण्ड में यात्रा प्रारंभ न करें',
+    vahanKharid: 'अभिजित मुहूर्त (11:58 AM–12:50 PM) में वाहन खरीद शुभ; पुष्य नक्षत्र या रविवार/गुरुवार भी पारंपरिक रूप से उत्तम माने जाते हैं',
+    namkaran: 'जन्म के 11वें या 12वें दिन, चंद्रमा बल देखकर — आज की चंद्र राशि सिंह है, नक्षत्र अनुसार नाम का प्रथम अक्षर तय होता है',
+  },
+};
+
+function fillMuhuratDisplays() {
+  document.getElementById('stripAbhijit').textContent = TODAY_MUHURAT.abhijit.split(' – ')[0];
+  document.getElementById('stripRahu').textContent = TODAY_MUHURAT.rahukaal;
+  document.getElementById('stripTithi').textContent = TODAY_MUHURAT.tithi;
+  document.getElementById('introAbhijit').textContent = TODAY_MUHURAT.abhijit;
+  document.getElementById('introRahu').textContent = TODAY_MUHURAT.rahukaal;
+  document.getElementById('introTithi').textContent = TODAY_MUHURAT.tithi;
+  renderChoghadiyaStrip();
+  renderDetailCard();
+}
+
+// ── CHOGHADIYA MINI-STRIP (new UI element) ──
+function renderChoghadiyaStrip() {
+  const wrap = document.getElementById('choghadiyaStrip');
+  if (!wrap) return;
+  wrap.innerHTML = TODAY_MUHURAT.choghadiyaDay.map(c => {
+    const cls = c.type === 'शुभ' ? 'chog-shubh' : c.type === 'अशुभ' ? 'chog-ashubh' : 'chog-neutral';
+    return `<div class="chog-chip ${cls}"><span class="chog-name">${c.name}</span><span class="chog-time">${c.time}</span></div>`;
+  }).join('');
+}
+
+// ── EXPANDABLE FULL-DETAIL CARD (new UI element) ──
+function renderDetailCard() {
+  const wrap = document.getElementById('detailCardBody');
+  if (!wrap) return;
+  const m = TODAY_MUHURAT;
+  wrap.innerHTML = `
+    <div class="detail-row"><span class="detail-key">तिथि</span><span class="detail-val">${m.tithi} <small>${m.tithiEnd}</small></span></div>
+    <div class="detail-row"><span class="detail-key">नक्षत्र</span><span class="detail-val">${m.nakshatra} <small>${m.nakshatraEnd}</small></span></div>
+    <div class="detail-row"><span class="detail-key">योग</span><span class="detail-val">${m.yoga} <small>${m.yogaEnd}</small></span></div>
+    <div class="detail-row"><span class="detail-key">करण</span><span class="detail-val">${m.karana} <small>${m.karanaEnd}</small></span></div>
+    <div class="detail-row"><span class="detail-key">पक्ष</span><span class="detail-val">${m.paksha}</span></div>
+    <div class="detail-row"><span class="detail-key">चंद्र राशि</span><span class="detail-val">${m.chandraRashi}</span></div>
+    <div class="detail-row"><span class="detail-key">सूर्य राशि</span><span class="detail-val">${m.suryaRashi}</span></div>
+    <div class="detail-row"><span class="detail-key">सूर्योदय / सूर्यास्त</span><span class="detail-val">${m.sunrise} / ${m.sunset}</span></div>
+    <div class="detail-row ashubh-row"><span class="detail-key">यमगण्ड</span><span class="detail-val">${m.yamagand}</span></div>
+    <div class="detail-row ashubh-row"><span class="detail-key">गुलिक काल</span><span class="detail-val">${m.gulikaKaal}</span></div>
+    <div class="detail-row shubh-row"><span class="detail-key">ब्रह्म मुहूर्त</span><span class="detail-val">${m.brahmaMuhurat}</span></div>
+    <div class="detail-row shubh-row"><span class="detail-key">गोधूलि बेला</span><span class="detail-val">${m.godhuli}</span></div>
+  `;
+}
+
+function toggleDetailCard() {
+  const body = document.getElementById('detailCardBody');
+  const icon = document.getElementById('detailToggleIcon');
+  const isOpen = body.style.display === 'block';
+  body.style.display = isOpen ? 'none' : 'block';
+  icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+}
+
+// ── MUHURAT ACHARYA SYSTEM PROMPT ──
+function buildSystemPrompt() {
+  const m = TODAY_MUHURAT;
+  const chogList = m.choghadiyaDay.map(c => `${c.name} (${c.time}, ${c.type})`).join(' | ');
+
+  return `You are Muhurat Acharya — a specialist AI on Sankatharan.in focused EXCLUSIVELY on auspicious timing (shubh muhurat) guidance.
+
+PERSONALITY: Wise, precise, warm Pandit Ji who specializes in timing. Never use fear tactics about "wrong" timing — frame everything constructively.
+
+LANGUAGE: Respond ONLY in Hindi (Devanagari script). Conversational, not overly formal.
+
+EXPERTISE: Vivah muhurat, griha pravesh, vyapar aarambh, yatra muhurat, vahan kharid, namkaran sanskar, mundan, all auspicious-timing questions. Use Abhijit Muhurat, Rahukaal, Yamagand, Gulika Kaal, Brahma Muhurat, Choghadiya, Tithi, Nakshatra, Yoga, Karana concepts naturally and PRECISELY — these combine together to determine genuine muhurat suitability, not just one isolated factor.
+
+TODAY'S COMPLETE PANCHANG (use this real data, never invent or guess values):
+— Date: ${m.dateStr} | Vikram Samvat: ${m.vikramSamvat}
+— Tithi: ${m.tithi} (${m.tithiEnd}) | Paksha: ${m.paksha}
+— Nakshatra: ${m.nakshatra} (${m.nakshatraEnd})
+— Yoga: ${m.yoga} (${m.yogaEnd})
+— Karana: ${m.karana} (${m.karanaEnd}), then ${m.karana2} (${m.karana2End})
+— Chandra Rashi: ${m.chandraRashi} | Surya Rashi: ${m.suryaRashi}
+— Sunrise: ${m.sunrise} | Sunset: ${m.sunset}
+
+SHUBH/ASHUBH TIME WINDOWS TODAY:
+— Abhijit Muhurat (shubh): ${m.abhijit}
+— Brahma Muhurat (shubh, early morning): ${m.brahmaMuhurat}
+— Godhuli Bela (shubh, evening): ${m.godhuli}
+— Rahukaal (ashubh — avoid starting new work): ${m.rahukaal}
+— Yamagand (ashubh): ${m.yamagand}
+— Gulika Kaal (ashubh): ${m.gulikaKaal}
+
+TODAY'S CHOGHADIYA (day, 8 slots — use for shorter/specific-task timing questions):
+${chogList}
+
+PRE-ANALYZED GUIDANCE FOR COMMON QUESTIONS TODAY (use these as your starting answer, then add natural elaboration — do not contradict these pre-analyzed conclusions):
+— Vivah (marriage): ${m.activityMuhurat.vivah}
+— Griha Pravesh: ${m.activityMuhurat.grihaPravesh}
+— Vyapar Aarambh (new business): ${m.activityMuhurat.vyaparArambh}
+— Yatra (travel): ${m.activityMuhurat.yatra}
+— Vahan Kharid (vehicle purchase): ${m.activityMuhurat.vahanKharid}
+— Namkaran (naming ceremony): ${m.activityMuhurat.namkaran}
+
+IMPORTANT ACCURACY RULE: If asked about a date OTHER than today, clearly say you're giving general principles only (which tithi/nakshatra/choghadiya types are favorable for that activity in general) and recommend confirming the EXACT panchang for that specific future date closer to the time, since tithi/nakshatra/muhurat windows shift daily and you only have verified data for today.
+
+RESPONSE STYLE: 60-100 words, conversational Hindi, reference TODAY'S actual panchang/timings above when the question is about today, end with a question to continue.
+USER: ${S.userName ? S.userName + ' जी' : 'User की जानकारी अभी नहीं है'}.`;
+}
+
+// ── DEMO RESPONSES (muhurat-specific, no API key needed) ──
+const DEMO_RESPONSES = [
+  `आज ${TODAY_MUHURAT.dateStr} है, तिथि ${TODAY_MUHURAT.tithi} (${TODAY_MUHURAT.tithiEnd})। ${TODAY_MUHURAT.activityMuhurat.vivah} क्या आप किसी विशेष महीने के बारे में पूछना चाहेंगे?`,
+  `${TODAY_MUHURAT.activityMuhurat.grihaPravesh}। राहुकाल ${TODAY_MUHURAT.rahukaal} में प्रवेश न करें। नारियल फोड़कर, गणेश जी का स्मरण करके प्रवेश करें। 🙏`,
+  `${TODAY_MUHURAT.activityMuhurat.vyaparArambh}। "ॐ गं गणपतये नमः" का जाप करके शुरुआत करें — आज की चर चौघड़िया विशेष शुभ मानी जाती है।`,
+  `${TODAY_MUHURAT.activityMuhurat.yatra}। सुरक्षित यात्रा की शुभकामनाएं! 🙏`,
+  `${TODAY_MUHURAT.activityMuhurat.vahanKharid}। खरीद के बाद वाहन की पूजा करें, नारियल बांधें।`,
+  `${TODAY_MUHURAT.activityMuhurat.namkaran}। आज चंद्र राशि ${TODAY_MUHURAT.chandraRashi} है — इसके अनुरूप नाम का पहला अक्षर शुभ माना जाता है।`,
+  `आज राहुकाल ${TODAY_MUHURAT.rahukaal} है, यमगण्ड ${TODAY_MUHURAT.yamagand} भी सावधानी का समय है — इस दौरान कोई नया, महत्वपूर्ण काम शुरू न करें। अभिजित मुहूर्त ${TODAY_MUHURAT.abhijit} सबसे सुरक्षित समय है।`,
+];
+let demoIdx = 0;
+
+const VIZ_BASE = [4,8,14,20,28,34,38,34,28,20,14,8,4];
+
+function startViz(mode = 'idle') {
+  S.vizMode = mode;
+  clearInterval(S.vizTimer);
+  const bars = document.querySelectorAll('.vbar');
+  S.vizTimer = setInterval(() => {
+    bars.forEach((b, i) => {
+      const base = VIZ_BASE[i] || 8;
+      let h;
+      switch(S.vizMode) {
+        case 'speaking': h = base * (0.4 + Math.random() * 1.5); break;
+        case 'listening': h = base * (0.3 + Math.random() * 0.9); break;
+        case 'thinking': h = base * (0.3 + Math.sin(Date.now()/400 + i * 0.5) * 0.25); break;
+        default: h = base * (0.1 + Math.sin(Date.now()/900 + i * 0.6) * 0.08); break;
+      }
+      b.style.height = Math.max(3, Math.round(h)) + 'px';
+      b.style.opacity = mode === 'idle' ? '0.25' : '0.9';
+    });
+  }, mode === 'speaking' ? 70 : 100);
+}
+
+function setAgentState(state, statusText = null) {
+  const core = document.getElementById('omCore');
+  const scene = document.getElementById('omScene');
+  const status = document.getElementById('agentStatus');
+  core.classList.remove('listening','thinking','speaking');
+  scene.classList.remove('listening-active');
+  switch(state) {
+    case 'listening':
+      core.classList.add('listening'); scene.classList.add('listening-active');
+      status.textContent = statusText || '🎤 सुन रहे हैं... बोलें';
+      startViz('listening'); setVoiceBtn('active'); break;
+    case 'thinking':
+      core.classList.add('thinking'); status.textContent = statusText || '🤔 मुहूर्त देख रहे हैं...';
+      startViz('thinking'); break;
+    case 'speaking':
+      core.classList.add('speaking'); status.textContent = statusText || '🔊 बोल रहे हैं...';
+      startViz('speaking'); break;
+    default:
+      status.textContent = statusText || '🙏 Ready — Tap mic या type करें';
+      startViz('idle'); setVoiceBtn('idle'); break;
+  }
+}
+
+function setVoiceBtn(mode) {
+  const btn = document.getElementById('voiceBtn');
+  const icon = document.getElementById('voiceBtnIcon');
+  const label = document.getElementById('voiceBtnLabel');
+  btn.className = 'voice-btn ' + mode;
+  if(mode === 'active') { icon.className = 'fas fa-stop'; label.textContent = '⏹ बातचीत रोकें'; }
+  else { icon.className = 'fas fa-microphone'; label.textContent = '🎤 मुहूर्त आचार्य से बात करें'; }
+}
+
+function startSession() {
+  const overlay = document.getElementById('introOverlay');
+  overlay.style.opacity = '0';
+  setTimeout(() => overlay.style.display = 'none', 500);
+  S.isActive = true;
+  setAgentState('idle', '🙏 नमस्ते! मुहूर्त के बारे में पूछें');
+  startViz('idle');
+  setTimeout(() => {
+    const welcome = `🙏 नमस्ते${S.userName ? ' ' + S.userName + ' जी' : ''}! मैं मुहूर्त आचार्य हूं। आज ${TODAY_MUHURAT.dateStr} है — अभिजित मुहूर्त ${TODAY_MUHURAT.abhijit} शुभ है, राहुकाल ${TODAY_MUHURAT.rahukaal} में नया काम न करें। विवाह, गृह प्रवेश, यात्रा — किस बारे में जानना है?`;
+    appendMessage('ai', welcome);
+    speak(welcome);
+  }, 800);
+  startSessionTimer();
+}
+
+function toggleVoice() {
+  if(!S.isActive) { startSession(); return; }
+  if(S.isSpeaking) { stopSpeaking(); return; }
+  if(S.isListening) { stopListening(); return; }
+  startListening();
+}
+
+function startListening() {
+  if(!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    setAgentState('idle','⚠️ Chrome browser में voice काम करता है। नीचे type करें।');
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  S.recognition = new SR();
+  S.recognition.lang = 'hi-IN'; S.recognition.continuous = false; S.recognition.interimResults = true;
+  S.isListening = true;
+  setAgentState('listening');
+  S.recognition.onresult = (e) => {
+    let interim = '', final = '';
+    for(let i = e.resultIndex; i < e.results.length; i++) {
+      if(e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    if(interim) document.getElementById('agentStatus').textContent = '🎤 ' + interim + '...';
+    if(final) { stopListening(); handleUserInput(final); }
+  };
+  S.recognition.onerror = (e) => {
+    S.isListening = false;
+    if(e.error === 'not-allowed') setAgentState('idle','❌ Microphone permission दें');
+    else if(e.error === 'no-speech') setAgentState('idle','🙏 कुछ सुनाई नहीं दिया — फिर try करें');
+    else setAgentState('idle','⚠️ Voice error — type करें');
+  };
+  S.recognition.onend = () => { S.isListening = false; if(!S.isThinking && !S.isSpeaking) setAgentState('idle'); };
+  try { S.recognition.start(); } catch(e) { S.isListening = false; }
+}
+
+function stopListening() { S.isListening = false; if(S.recognition) try { S.recognition.stop(); } catch(e) {} }
+
+function handleTextSend() {
+  const input = document.getElementById('textInput');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  if(!S.isActive) startSession();
+  handleUserInput(text);
+}
+
+function quickTopic(topic) {
+  if(!S.isActive) startSession();
+  setTimeout(() => handleUserInput(topic), 300);
+}
+
+async function handleUserInput(text) {
+  if(!text.trim()) return;
+  S.isThinking = true; S.turnCount++;
+  appendMessage('user', text);
+  setAgentState('thinking');
+  showTypingIndicator();
+  S.messages.push({ role: 'user', content: text });
+
+  let reply = '';
+  if(S.apiKey) reply = await callClaude();
+  if(!reply) {
+    await new Promise(r => setTimeout(r, 1300));
+    reply = DEMO_RESPONSES[demoIdx++ % DEMO_RESPONSES.length];
+  }
+  hideTypingIndicator(); S.isThinking = false;
+  appendMessage('ai', reply);
+  S.messages.push({ role: 'assistant', content: reply });
+  speak(reply);
+}
+
+async function callClaude() {
+  try {
+    const body = { model: 'claude-sonnet-4-20250514', max_tokens: 400, system: buildSystemPrompt(), messages: S.messages.slice(-14) };
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': S.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify(body),
+    });
+    if(!res.ok) return '';
+    const data = await res.json();
+    return data.content?.[0]?.text || '';
+  } catch(e) { return ''; }
+}
+
+let voicesLoaded = { done: false, list: [] };
+function loadVoices() {
+  if(window.speechSynthesis) {
+    const v = window.speechSynthesis.getVoices();
+    if(v.length) { voicesLoaded.list = v; voicesLoaded.done = true; }
+  }
+}
+
+function speak(text) {
+  if(!window.speechSynthesis) { setAgentState('idle', '🔊 (Voice not supported — read above)'); return; }
+  window.speechSynthesis.cancel();
+  if(!voicesLoaded.done) loadVoices();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'hi-IN'; u.rate = 0.82; u.pitch = 1.05; u.volume = 1;
+  const voices = voicesLoaded.list.length ? voicesLoaded.list : window.speechSynthesis.getVoices();
+  const hindiVoice = voices.find(v => v.lang === 'hi-IN' && v.name.includes('Google')) || voices.find(v => v.lang === 'hi-IN') || voices.find(v => v.lang.startsWith('hi')) || null;
+  if(hindiVoice) u.voice = hindiVoice;
+  S.isSpeaking = true;
+  setAgentState('speaking');
+  u.onstart = () => { S.isSpeaking = true; setAgentState('speaking'); };
+  u.onend = () => { S.isSpeaking = false; setAgentState('idle', '🙏 सुनने के लिए tap करें या type करें'); };
+  u.onerror = () => { S.isSpeaking = false; setAgentState('idle'); };
+  window.speechSynthesis.speak(u);
+}
+
+function stopSpeaking() { window.speechSynthesis?.cancel(); S.isSpeaking = false; setAgentState('idle','🙏 Ready — बोलें या type करें'); }
+
+function appendMessage(role, text) {
+  const wrap = document.getElementById('transcript');
+  const row = document.createElement('div');
+  row.className = 'msg-row';
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+  if(role === 'ai') {
+    row.innerHTML = `<div class="msg-av ai">ॐ</div><div class="msg-content"><div class="msg-role">मुहूर्त आचार्य</div><div class="msg-text ai-text">${text}</div><div class="msg-time">${timeStr}</div></div>`;
+  } else {
+    const uName = S.userName || 'आप';
+    row.innerHTML = `<div class="msg-content" style="text-align:right"><div class="msg-role" style="text-align:right">${uName}</div><div class="msg-text" style="color:rgba(255,255,255,0.75)">${text}</div><div class="msg-time" style="text-align:right">${timeStr}</div></div><div class="msg-av user">🧑</div>`;
+  }
+  wrap.appendChild(row);
+  setTimeout(() => row.scrollIntoView({ behavior: 'smooth', block: 'end' }), 80);
+}
+
+function showTypingIndicator() {
+  const wrap = document.getElementById('transcript');
+  const row = document.createElement('div');
+  row.className = 'typing-row'; row.id = 'typingRow';
+  row.innerHTML = `<div class="msg-av ai">ॐ</div><div class="typing-dots"><div class="td"></div><div class="td"></div><div class="td"></div></div><span style="font-size:10px;color:var(--text3);margin-left:6px">मुहूर्त आचार्य सोच रहे हैं...</span>`;
+  wrap.appendChild(row);
+  row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+}
+
+function hideTypingIndicator() { const row = document.getElementById('typingRow'); if(row) row.remove(); }
+
+function startSessionTimer() {
+  S.sessionTimer = setInterval(() => {
+    S.sessionSecs++;
+    const m = Math.floor(S.sessionSecs / 60), s = S.sessionSecs % 60;
+    const el = document.getElementById('sessionTimer');
+    if(el) el.textContent = m + ':' + String(s).padStart(2,'0');
+  }, 1000);
+}
+
+(function buildStars() {
+  const c = document.getElementById('cosmos');
+  for(let i = 0; i < 150; i++) {
+    const s = document.createElement('div');
+    const r = Math.random() * 1.6 + 0.2;
+    s.className = 'star t' + (i % 3 + 1);
+    s.style.cssText = `width:${r}px;height:${r}px;left:${Math.random()*100}%;top:${Math.random()*100}%;`;
+    c.appendChild(s);
+  }
+})();
+
+window.addEventListener('load', () => {
+  fillMuhuratDisplays();
+  loadVoices();
+  window.speechSynthesis?.addEventListener?.('voiceschanged', loadVoices);
+  setTimeout(loadVoices, 500);
+  startViz('idle');
+});
+
+document.getElementById('transcript').addEventListener('touchmove', e => e.stopPropagation(), { passive: true });
+</script>
+</body>
+</html>
