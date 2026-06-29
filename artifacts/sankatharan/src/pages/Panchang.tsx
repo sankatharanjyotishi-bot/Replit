@@ -662,6 +662,13 @@ export default function Panchang() {
   const paksha = p.tithiIdx < 15 ? "शुक्ल" : "कृष्ण";
   const lunarMonth = LUNAR_MONTHS[p.sunRashi];
 
+  // Ayana: Uttarayana when Sun sidereal < 90° or >= 270°
+  const ayana = (p.sunV >= 90 && p.sunV < 270) ? "दक्षिणायन" : "उत्तरायण";
+  // Ritu (6 seasons): each covers 60° of sidereal solar motion
+  // sunV 330–30 → Vasant, 30–90 → Grishma, 90–150 → Varsha, 150–210 → Sharad, 210–270 → Hemanta, 270–330 → Shishir
+  const RITU_NAMES = ["वसंत","ग्रीष्म","वर्षा","शरद","हेमंत","शिशिर"];
+  const ritu = RITU_NAMES[Math.floor(((p.sunV + 30) % 360) / 60)];
+
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
   const ss = String(now.getSeconds()).padStart(2, "0");
