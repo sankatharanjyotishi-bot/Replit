@@ -242,19 +242,26 @@ const CATS: { id: Category; label: string; emoji: string }[] = [
   { id: "sayam",  label: "सायंकाल",   emoji: "🌇" },
 ];
 
-// ─── TTS — Web Speech with Akashvani-style deep voice settings ───────────────
+// ─── TTS — "onyx" male voice via API (browser speech fallback) ───────────────
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+let _currentAudio: HTMLAudioElement | null = null;
 
 function ttsCancelCurrent() {
+  if (_currentAudio) {
+    _currentAudio.pause();
+    _currentAudio.src = "";
+    _currentAudio = null;
+  }
   window.speechSynthesis?.cancel();
 }
 
-function ttsSpeak(text: string, onEnd?: () => void) {
+function ttsFallback(text: string, onEnd?: () => void) {
   const synth = window.speechSynthesis;
   synth.cancel();
   const utt = new SpeechSynthesisUtterance(text);
   utt.lang   = "hi-IN";
-  utt.rate   = 0.72;   // slow, deliberate — Akashvani broadcast pacing
-  utt.pitch  = 0.70;   // deep, resonant — closest to a male newsreader
+  utt.rate   = 0.72;
+  utt.pitch  = 0.70;
   utt.volume = 1.0;
   const applyVoice = () => {
     const voices = synth.getVoices();
@@ -267,6 +274,27 @@ function ttsSpeak(text: string, onEnd?: () => void) {
   utt.onend   = onEnd ?? null;
   utt.onerror = (e: SpeechSynthesisErrorEvent) => { if (e.error !== "interrupted" && onEnd) onEnd(); };
   synth.speak(utt);
+}
+
+async function ttsSpeak(text: string, onEnd?: () => void) {
+  ttsCancelCurrent();
+  try {
+    const resp = await fetch(`${BASE}/api/openai/tts-puja`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!resp.ok) throw new Error("tts_api_fail");
+    const blob  = await resp.blob();
+    const url   = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    _currentAudio = audio;
+    audio.onended = () => { URL.revokeObjectURL(url); _currentAudio = null; onEnd?.(); };
+    audio.onerror = () => { URL.revokeObjectURL(url); _currentAudio = null; ttsFallback(text, onEnd); };
+    await audio.play();
+  } catch {
+    ttsFallback(text, onEnd);
+  }
 }
 
 // ─── Main ────────────────────────────────────────────────────────────────────
@@ -332,9 +360,13 @@ export default function PujaAkashvani() {
 
   const handlePlayPause = () => {
     if (isPlaying) {
-      window.speechSynthesis.pause();
+      if (_currentAudio) _currentAudio.pause();
+      else window.speechSynthesis?.pause();
       setIsPlaying(false);
-    } else if (window.speechSynthesis.paused) {
+    } else if (_currentAudio && _currentAudio.paused && _currentAudio.currentSrc) {
+      void _currentAudio.play();
+      setIsPlaying(true);
+    } else if (window.speechSynthesis?.paused) {
       window.speechSynthesis.resume();
       setIsPlaying(true);
     } else if (puja) {
@@ -636,7 +668,7 @@ export default function PujaAkashvani() {
           <div className="text-3xl">🔊</div>
           <div>
             <p className="hindi-title font-bold text-white text-sm">आकाशवाणी — वाणी मार्गदर्शन</p>
-            <p className="hindi-body text-xs text-orange-100">पूजा चुनें → हिंदी वाणी चरण-दर-चरण बताएगी</p>
+            <p className="hindi-body text-xs text-orange-100">पूजा चुनें → AI पंडित जी चरण-दर-चरण बताएंगे</p>
           </div>
         </div>
 
