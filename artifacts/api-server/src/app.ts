@@ -28,8 +28,8 @@ app.use(
 const ALLOWED_ORIGINS = [
   "https://www.sankatharan.in",
   "https://sankatharan.in",
-  /^https:\/\/[a-z0-9-]+\.replit\.dev$/,
-  /^https:\/\/[a-z0-9-]+\.repl\.co$/,
+  /^https:\/\/[a-z0-9][a-z0-9.-]*\.replit\.dev$/,
+  /^https:\/\/[a-z0-9][a-z0-9.-]*\.repl\.co$/,
   /^http:\/\/localhost(:\d+)?$/,
   /^http:\/\/127\.0\.0\.1(:\d+)?$/,
 ];
