@@ -10,58 +10,9 @@ import { generatePanchangCard, type PanchangCardData } from "@/lib/panchangCard"
 import SharePreviewModal from "@/components/SharePreviewModal";
 
 // ── Festival Calendar 2025–2026 ────────────────────────────────────────────────
-const FESTIVALS: { date: string; name: string; icon: string; type: "major" | "vrat" | "ekadashi" | "purnima" | "amavasya" }[] = [
-  // 2025
-  { date: "2025-01-13", name: "लोहड़ी", icon: "🔥", type: "major" },
-  { date: "2025-01-14", name: "मकर संक्रांति", icon: "🌞", type: "major" },
-  { date: "2025-01-29", name: "मौनी अमावस्या", icon: "🌑", type: "amavasya" },
-  { date: "2025-02-03", name: "बसंत पंचमी — सरस्वती पूजा", icon: "🌸", type: "major" },
-  { date: "2025-02-12", name: "माघी पूर्णिमा", icon: "🌕", type: "purnima" },
-  { date: "2025-02-26", name: "महाशिवरात्रि", icon: "🔱", type: "major" },
-  { date: "2025-03-13", name: "होलिका दहन", icon: "🔥", type: "major" },
-  { date: "2025-03-14", name: "होली", icon: "🎨", type: "major" },
-  { date: "2025-03-30", name: "रामनवमी", icon: "🏹", type: "major" },
-  { date: "2025-04-06", name: "हनुमान जयंती", icon: "🙏", type: "major" },
-  { date: "2025-04-14", name: "बैसाखी", icon: "🌾", type: "major" },
-  { date: "2025-04-29", name: "अक्षय तृतीया", icon: "✨", type: "major" },
-  { date: "2025-05-12", name: "बुद्ध पूर्णिमा", icon: "🌕", type: "purnima" },
-  { date: "2025-06-11", name: "निर्जला एकादशी", icon: "💧", type: "ekadashi" },
-  { date: "2025-07-10", name: "गुरु पूर्णिमा", icon: "🌕", type: "purnima" },
-  { date: "2025-07-27", name: "हरियाली तीज", icon: "🌿", type: "vrat" },
-  { date: "2025-08-09", name: "नाग पंचमी", icon: "🐍", type: "major" },
-  { date: "2025-08-09", name: "श्रावण पूर्णिमा / रक्षाबंधन", icon: "🧵", type: "major" },
-  { date: "2025-08-16", name: "रक्षाबंधन", icon: "🧵", type: "major" },
-  { date: "2025-08-27", name: "जन्माष्टमी", icon: "🦚", type: "major" },
-  { date: "2025-09-02", name: "हरतालिका तीज", icon: "🌿", type: "vrat" },
-  { date: "2025-09-03", name: "गणेश चतुर्थी", icon: "🐘", type: "major" },
-  { date: "2025-10-02", name: "शारदीय नवरात्रि आरंभ", icon: "🪔", type: "major" },
-  { date: "2025-10-12", name: "महा नवमी", icon: "⚔️", type: "major" },
-  { date: "2025-10-13", name: "विजयादशमी — दशहरा", icon: "🏹", type: "major" },
-  { date: "2025-10-20", name: "करवा चौथ", icon: "🌙", type: "vrat" },
-  { date: "2025-10-28", name: "धनतेरस", icon: "💰", type: "major" },
-  { date: "2025-10-29", name: "नरक चतुर्दशी", icon: "🪔", type: "major" },
-  { date: "2025-10-30", name: "दीपावली", icon: "🎆", type: "major" },
-  { date: "2025-11-01", name: "भाई दूज", icon: "🤝", type: "major" },
-  { date: "2025-11-05", name: "छठ पूजा", icon: "🌅", type: "major" },
-  { date: "2025-11-27", name: "देव उठनी एकादशी", icon: "🙏", type: "ekadashi" },
-  { date: "2025-12-24", name: "क्रिसमस की पूर्व संध्या", icon: "⭐", type: "major" },
-  // 2026
-  { date: "2026-01-14", name: "मकर संक्रांति", icon: "🌞", type: "major" },
-  { date: "2026-02-17", name: "महाशिवरात्रि", icon: "🔱", type: "major" },
-  { date: "2026-03-02", name: "होलिका दहन", icon: "🔥", type: "major" },
-  { date: "2026-03-03", name: "होली", icon: "🎨", type: "major" },
-  { date: "2026-03-25", name: "अक्षय तृतीया", icon: "✨", type: "major" },
-  { date: "2026-03-30", name: "नवरात्रि आरंभ", icon: "🪔", type: "major" },
-  { date: "2026-04-06", name: "रामनवमी", icon: "🏹", type: "major" },
-  { date: "2026-05-01", name: "बुद्ध पूर्णिमा", icon: "🌕", type: "purnima" },
-  { date: "2026-07-29", name: "गुरु पूर्णिमा", icon: "🌕", type: "purnima" },
-  { date: "2026-08-05", name: "रक्षाबंधन", icon: "🧵", type: "major" },
-  { date: "2026-08-12", name: "जन्माष्टमी", icon: "🦚", type: "major" },
-  { date: "2026-08-23", name: "गणेश चतुर्थी", icon: "🐘", type: "major" },
-  { date: "2026-10-20", name: "शारदीय नवरात्रि आरंभ", icon: "🪔", type: "major" },
-  { date: "2026-10-30", name: "दशहरा", icon: "🏹", type: "major" },
-  { date: "2026-11-18", name: "दीपावली", icon: "🎆", type: "major" },
-];
+// Festivals imported from shared source of truth — verified by Drik Siddhanta engine
+import { FESTIVALS as _FESTIVALS_SRC, VARA_HI as _VARA_HI_SRC } from "@/lib/festivals";
+const FESTIVALS = _FESTIVALS_SRC;
 
 const MONTHS_HI = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
 const LUNAR_MONTHS = ["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
@@ -702,10 +653,10 @@ export default function Panchang() {
   }
 
   const festTypeColor: Record<string, string> = {
-    major: "#C2410C", vrat: "#F97316", ekadashi: "#16a34a", purnima: "#2563eb", amavasya: "#374151"
+    major: "#C2410C", vrat: "#F97316", ekadashi: "#16a34a", purnima: "#2563eb", amavasya: "#374151", national: "#0891b2"
   };
   const festTypeBg: Record<string, string> = {
-    major: "#fff7ed", vrat: "#fff7ed", ekadashi: "#dcfce7", purnima: "#dbeafe", amavasya: "#f3f4f6"
+    major: "#fff7ed", vrat: "#fff7ed", ekadashi: "#dcfce7", purnima: "#dbeafe", amavasya: "#f3f4f6", national: "#ecfeff"
   };
 
   return (

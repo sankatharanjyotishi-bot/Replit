@@ -3,53 +3,14 @@ import { useLocation } from "wouter";
 import { ArrowLeft, CalendarDays } from "lucide-react";
 import { useSchema } from "@/hooks/useSchema";
 import { useLang } from "@/hooks/useLang";
+import { FESTIVALS, MONTHS_HI, FEST_TYPE_COLOR, FEST_TYPE_LABEL } from "@/lib/festivals";
 
-// ─── 2026 Hindu Festival Data ─────────────────────────────────────────────────
-const FESTIVALS_2026 = [
-  { date: "2026-01-14", name: "मकर संक्रांति",      eng: "Makar Sankranti",    icon: "🪁", type: "major",  desc: "सूर्य मकर राशि में प्रवेश। पतंगबाजी, तिल-गुड़ का पर्व।",          tit: "पौष कृष्ण एकादशी" },
-  { date: "2026-01-26", name: "बसंत पंचमी",          eng: "Basant Panchami",    icon: "🌼", type: "major",  desc: "माँ सरस्वती पूजन। विद्यारंभ के लिए शुभ दिन।",                   tit: "माघ शुक्ल पंचमी" },
-  { date: "2026-02-11", name: "महाशिवरात्रि",         eng: "Mahashivaratri",     icon: "🕉️", type: "major",  desc: "भगवान शिव और माता पार्वती का विवाह उत्सव। व्रत, जागरण।",        tit: "फाल्गुन कृष्ण चतुर्दशी" },
-  { date: "2026-03-03", name: "होलिका दहन",           eng: "Holika Dahan",       icon: "🔥", type: "major",  desc: "बुराई पर अच्छाई की जीत का प्रतीक। होलिका जलाई जाती है।",        tit: "फाल्गुन पूर्णिमा" },
-  { date: "2026-03-04", name: "होली",                 eng: "Holi",               icon: "🎨", type: "major",  desc: "रंगों का त्योहार! प्रेम, मैत्री और खुशी का पर्व।",               tit: "चैत्र कृष्ण प्रतिपदा" },
-  { date: "2026-03-20", name: "चैत्र नवरात्रि आरंभ",  eng: "Chaitra Navratri",   icon: "🌺", type: "major",  desc: "माँ दुर्गा के नौ रूपों की नौ दिवसीय आराधना।",                   tit: "चैत्र शुक्ल प्रतिपदा" },
-  { date: "2026-03-29", name: "राम नवमी",             eng: "Ram Navami",         icon: "🏹", type: "major",  desc: "भगवान श्रीराम का जन्मोत्सव। व्रत और रामायण पाठ।",               tit: "चैत्र शुक्ल नवमी" },
-  { date: "2026-04-04", name: "हनुमान जयंती",          eng: "Hanuman Jayanti",    icon: "🐒", type: "major",  desc: "संकटमोचन हनुमान जी का जन्मोत्सव। सुंदरकांड पाठ।",              tit: "चैत्र पूर्णिमा" },
-  { date: "2026-04-14", name: "बैसाखी / विशु",        eng: "Baisakhi / Vishu",   icon: "🌾", type: "major",  desc: "नया कृषि वर्ष। पंजाब, केरल और दक्षिण भारत में विशेष पर्व।",     tit: "वैशाख शुक्ल प्रतिपदा" },
-  { date: "2026-05-07", name: "बुद्ध पूर्णिमा",        eng: "Buddha Purnima",     icon: "☸️", type: "major",  desc: "महात्मा बुद्ध का जन्म, ज्ञान और महापरिनिर्वाण दिवस।",           tit: "वैशाख पूर्णिमा" },
-  { date: "2026-06-24", name: "योगिनी एकादशी",         eng: "Yogini Ekadashi",    icon: "🙏", type: "ekadashi",desc: "इस व्रत से 88 हजार ब्राह्मणों को भोजन कराने का फल।",           tit: "आषाढ़ कृष्ण एकादशी" },
-  { date: "2026-07-01", name: "आषाढ़ी एकादशी / देवशयनी",eng: "Devshayani Ekadashi",icon: "🛌", type: "ekadashi",desc: "भगवान विष्णु चार माह की योगनिद्रा में जाते हैं।",               tit: "आषाढ़ शुक्ल एकादशी" },
-  { date: "2026-07-10", name: "गुरु पूर्णिमा",          eng: "Guru Purnima",       icon: "🎓", type: "major",  desc: "गुरु को समर्पित पर्व। महर्षि वेदव्यास जयंती।",                  tit: "आषाढ़ पूर्णिमा" },
-  { date: "2026-08-09", name: "नाग पंचमी",             eng: "Nag Panchami",       icon: "🐍", type: "major",  desc: "नाग देवता की पूजा। सर्पदंश से रक्षा हेतु व्रत।",                tit: "श्रावण शुक्ल पंचमी" },
-  { date: "2026-08-19", name: "रक्षाबंधन",             eng: "Raksha Bandhan",     icon: "🪢", type: "major",  desc: "भाई-बहन के प्रेम का पर्व। राखी बाँधने की परंपरा।",              tit: "श्रावण पूर्णिमा" },
-  { date: "2026-08-26", name: "जन्माष्टमी",             eng: "Janmashtami",        icon: "🦚", type: "major",  desc: "भगवान श्रीकृष्ण का जन्मोत्सव। मटकी फोड़, भजन, जागरण।",         tit: "भाद्रपद कृष्ण अष्टमी" },
-  { date: "2026-09-06", name: "गणेश चतुर्थी",           eng: "Ganesh Chaturthi",   icon: "🐘", type: "major",  desc: "दस दिवसीय गणपति उत्सव का आरंभ। मोदक प्रसाद।",                  tit: "भाद्रपद शुक्ल चतुर्थी" },
-  { date: "2026-09-16", name: "गणेश विसर्जन",           eng: "Ganesh Visarjan",    icon: "🫧", type: "major",  desc: "दस दिन की उत्सव यात्रा का समापन। गणपति बाप्पा मोरया!",          tit: "भाद्रपद शुक्ल चतुर्दशी" },
-  { date: "2026-09-28", name: "शारदीय नवरात्रि आरंभ",   eng: "Shardiya Navratri",  icon: "🌙", type: "major",  desc: "माँ दुर्गा की शारदीय पूजा। नौ दिन नौ रूप।",                     tit: "आश्विन शुक्ल प्रतिपदा" },
-  { date: "2026-10-02", name: "दुर्गा पंचमी",            eng: "Durga Panchami",     icon: "⚔️", type: "major",  desc: "माँ स्कंदमाता और कात्यायनी पूजन।",                              tit: "आश्विन शुक्ल पंचमी" },
-  { date: "2026-10-05", name: "दुर्गाष्टमी / महाष्टमी",  eng: "Durga Ashtami",      icon: "🔱", type: "major",  desc: "कन्या पूजन, चंडी पाठ, माँ महागौरी की आराधना।",                  tit: "आश्विन शुक्ल अष्टमी" },
-  { date: "2026-10-06", name: "महानवमी",                 eng: "Maha Navami",        icon: "🗡️", type: "major",  desc: "माँ सिद्धिदात्री पूजन। हवन, कन्या भोज।",                        tit: "आश्विन शुक्ल नवमी" },
-  { date: "2026-10-07", name: "दशहरा / विजयदशमी",        eng: "Dussehra",           icon: "🏹", type: "major",  desc: "भगवान राम की रावण पर विजय। बुराई के नाश का महोत्सव।",           tit: "आश्विन शुक्ल दशमी" },
-  { date: "2026-10-20", name: "शरद पूर्णिमा",            eng: "Sharad Purnima",     icon: "🌕", type: "major",  desc: "कोजागरी पूर्णिमा। माँ लक्ष्मी रात्रि भ्रमण करती हैं।",          tit: "आश्विन पूर्णिमा" },
-  { date: "2026-10-29", name: "धनतेरस",                  eng: "Dhanteras",          icon: "🪙", type: "major",  desc: "धनवंतरि जयंती। सोना, चाँदी, बर्तन खरीदना शुभ।",                tit: "कार्तिक कृष्ण त्रयोदशी" },
-  { date: "2026-10-30", name: "नरक चतुर्दशी / छोटी दीपावली",eng: "Choti Diwali",  icon: "🕯️", type: "major",  desc: "14 दीपक जलाएं। भगवान कृष्ण की नरकासुर पर विजय।",               tit: "कार्तिक कृष्ण चतुर्दशी" },
-  { date: "2026-10-31", name: "दीपावली",                  eng: "Diwali",             icon: "🪔", type: "major",  desc: "प्रकाश का महापर्व! माँ लक्ष्मी और श्री गणेश पूजन।",            tit: "कार्तिक अमावस्या" },
-  { date: "2026-11-02", name: "भाई दूज",                  eng: "Bhai Dooj",          icon: "🤝", type: "major",  desc: "भाई-बहन का पर्व। यमद्वितीया — भाई की लंबी उम्र हेतु।",         tit: "कार्तिक शुक्ल द्वितीया" },
-  { date: "2026-11-06", name: "छठ पूजा",                  eng: "Chhath Puja",        icon: "🌅", type: "major",  desc: "सूर्य देव और छठी मैया की उपासना। अर्घ्य प्रदान।",              tit: "कार्तिक शुक्ल षष्ठी" },
-  { date: "2026-11-27", name: "देव उठनी एकादशी",          eng: "Dev Uthani Ekadashi",icon: "⛅", type: "ekadashi",desc: "भगवान विष्णु की योगनिद्रा समाप्त। विवाह मुहूर्त आरंभ।",        tit: "कार्तिक शुक्ल एकादशी" },
-  { date: "2026-12-25", name: "क्रिसमस",                  eng: "Christmas",          icon: "🎄", type: "national",desc: "ईसा मसीह का जन्मदिन। राष्ट्रीय अवकाश।",                         tit: "पौष शुक्ल पंचमी" },
-];
+// 2026 only — filter from the shared source of truth
+const FESTIVALS_2026 = FESTIVALS.filter(f => f.date.startsWith("2026"));
 
-const MONTHS = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
-const TYPE_COLORS: Record<string, string> = {
-  major:    "#b91c1c",
-  ekadashi: "#7c3aed",
-  national: "#0891b2",
-};
-const TYPE_LABELS: Record<string, string> = {
-  major:    "मुख्य पर्व",
-  ekadashi: "एकादशी",
-  national: "राष्ट्रीय",
-};
+const MONTHS = MONTHS_HI;
+const TYPE_COLORS = FEST_TYPE_COLOR;
+const TYPE_LABELS = FEST_TYPE_LABEL;
 
 export default function FestivalCalendar() {
   const [, navigate] = useLocation();
@@ -70,9 +31,9 @@ export default function FestivalCalendar() {
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "2026 में होली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में होली 4 मार्च (बुधवार) को है। होलिका दहन 3 मार्च को होगा।" } },
-        { "@type": "Question", "name": "2026 में दिवाली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में दिवाली 31 अक्टूबर (शनिवार) को है।" } },
-        { "@type": "Question", "name": "2026 में महाशिवरात्रि कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में महाशिवरात्रि 11 फरवरी (बुधवार) को है।" } }
+        { "@type": "Question", "name": "2026 में होली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में होलिका दहन 3 मार्च (मंगलवार) को और होली 4 मार्च (बुधवार) को है।" } },
+        { "@type": "Question", "name": "2026 में दिवाली कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में दिवाली 9 नवंबर (सोमवार) को है। धनतेरस 7 नवंबर और नरक चतुर्दशी 8 नवंबर को है।" } },
+        { "@type": "Question", "name": "2026 में महाशिवरात्रि कब है?", "acceptedAnswer": { "@type": "Answer", "text": "2026 में महाशिवरात्रि 17 फरवरी (मंगलवार) को है। फाल्गुन कृष्ण चतुर्दशी।" } }
       ]
     },
     {
