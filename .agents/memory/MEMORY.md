@@ -2,4 +2,4 @@
 - [react-i18next provider required](i18n-provider.md) — react-i18next v17+ needs explicit `<I18nextProvider i18n={i18n}>` wrapper in App.tsx; relying solely on the global i18next instance silently fails with React 19.
 - [Kundli engine accuracy](kundli-engine.md) — mean motion, perturbation, retrograde, combustion, Navamsa formulas and what was fixed.
 - [Panchang engine](panchang-engine.md) — NOAA sunrise/sunset, muhurta formulas, inauspicious yogas implementation.
-- [Replit OpenAI proxy — no audio/speech](replit-openai-proxy-limits.md) — Replit AI Integration proxy returns 400 for POST /audio/speech; TTS is impossible through it.
+- [Replit OpenAI proxy audio](replit-openai-proxy-limits.md) — /audio/speech blocked (400/502); use model "gpt-audio" via chat.completions with modalities audio instead.

@@ -314,6 +314,31 @@ router.post("/conversations/:id/messages", requireAuth, async (req, res) => {
   res.end();
 });
 
+// ─── TTS helpers — use chat/completions audio (proxy supports it; /audio/speech blocked) ──
+
+async function generateSpeech(text: string, speed = 1.0): Promise<Buffer> {
+  // "gpt-audio" is the Replit proxy alias for chat-based audio (uses /v1/chat/completions)
+  // openai.audio.speech.create() uses /v1/audio/speech which the Replit proxy blocks → 502
+  const resp = await openai.chat.completions.create({
+    model: "gpt-audio",
+    modalities: ["text", "audio"],
+    audio: { voice: "onyx", format: "mp3" },
+    messages: [
+      {
+        role: "system",
+        content: `You are a text-to-speech assistant. Read the given text aloud clearly at a calm, measured pace (speed ${speed}). Do not add commentary.`,
+      },
+      { role: "user", content: text },
+    ],
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } as any) as any;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const audioData: string | undefined = (resp.choices[0]?.message as any)?.audio?.data;
+  if (!audioData) throw new Error("no audio data in response");
+  return Buffer.from(audioData, "base64");
+}
+
 // ─── TTS — AI Acharya "onyx" male voice ──────────────────────────────────────
 
 // Auth-required endpoint for AI chat (long responses)
@@ -325,15 +350,7 @@ router.post("/tts", requireAuth, async (req, res) => {
   }
 
   try {
-    const mp3 = await openai.audio.speech.create({
-      model: "tts-1",
-      voice: "onyx",        // deep, authoritative male baritone
-      input: text,
-      response_format: "mp3",
-      speed: 0.9,           // deliberate, measured pace
-    });
-
-    const buffer = Buffer.from(await mp3.arrayBuffer());
+    const buffer = await generateSpeech(text, 0.9);
     res.setHeader("Content-Type", "audio/mpeg");
     res.setHeader("Content-Length", buffer.length);
     res.setHeader("Cache-Control", "no-store");
@@ -344,7 +361,6 @@ router.post("/tts", requireAuth, async (req, res) => {
 });
 
 // Public endpoint for puja guide steps — no auth required, strict 400-char cap
-// Puja step text (title + instruction + short mantra) is always well under this limit.
 router.post("/tts-puja", async (req, res) => {
   const text: unknown = req.body?.text;
   if (typeof text !== "string" || text.trim().length === 0 || text.length > 400) {
@@ -353,15 +369,7 @@ router.post("/tts-puja", async (req, res) => {
   }
 
   try {
-    const mp3 = await openai.audio.speech.create({
-      model: "tts-1",
-      voice: "onyx",        // deep, authoritative male baritone
-      input: text,
-      response_format: "mp3",
-      speed: 0.85,          // slightly slower for ritual clarity
-    });
-
-    const buffer = Buffer.from(await mp3.arrayBuffer());
+    const buffer = await generateSpeech(text, 0.85);
     res.setHeader("Content-Type", "audio/mpeg");
     res.setHeader("Content-Length", buffer.length);
     res.setHeader("Cache-Control", "no-store");
