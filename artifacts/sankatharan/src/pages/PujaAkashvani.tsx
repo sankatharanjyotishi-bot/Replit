@@ -244,13 +244,25 @@ const CATS: { id: Category; label: string; emoji: string }[] = [
 
 // ─── TTS — "onyx" male voice via API (browser speech fallback) ───────────────
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
-let _currentAudio: HTMLAudioElement | null = null;
+
+// Web Audio API context — unlocked synchronously during user gesture so audio
+// plays even after a slow network fetch (HTMLAudioElement.play() would be blocked
+// by the browser autoplay policy once the gesture context expires after ~1 second).
+let _audioCtx: AudioContext | null = null;
+let _currentSource: AudioBufferSourceNode | null = null;
+
+function ensureAudioCtx(): AudioContext {
+  if (!_audioCtx) {
+    _audioCtx = new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+  }
+  if (_audioCtx.state === "suspended") void _audioCtx.resume();
+  return _audioCtx;
+}
 
 function ttsCancelCurrent() {
-  if (_currentAudio) {
-    _currentAudio.pause();
-    _currentAudio.src = "";
-    _currentAudio = null;
+  if (_currentSource) {
+    try { _currentSource.stop(); } catch { /* already ended */ }
+    _currentSource = null;
   }
   window.speechSynthesis?.cancel();
 }
@@ -278,6 +290,9 @@ function ttsFallback(text: string, onEnd?: () => void) {
 
 async function ttsSpeak(text: string, onEnd?: () => void) {
   ttsCancelCurrent();
+  // Unlock AudioContext immediately during the user gesture (synchronous).
+  // This persists even while we await the slow network fetch below.
+  const ctx = ensureAudioCtx();
   try {
     const resp = await fetch(`${BASE}/api/openai/tts-puja`, {
       method: "POST",
@@ -285,13 +300,14 @@ async function ttsSpeak(text: string, onEnd?: () => void) {
       body: JSON.stringify({ text }),
     });
     if (!resp.ok) throw new Error("tts_api_fail");
-    const blob  = await resp.blob();
-    const url   = URL.createObjectURL(blob);
-    const audio = new Audio(url);
-    _currentAudio = audio;
-    audio.onended = () => { URL.revokeObjectURL(url); _currentAudio = null; onEnd?.(); };
-    audio.onerror = () => { URL.revokeObjectURL(url); _currentAudio = null; ttsFallback(text, onEnd); };
-    await audio.play();
+    const arrayBuf = await resp.arrayBuffer();
+    const decoded  = await ctx.decodeAudioData(arrayBuf);
+    const src      = ctx.createBufferSource();
+    src.buffer     = decoded;
+    src.connect(ctx.destination);
+    _currentSource = src;
+    src.onended    = () => { _currentSource = null; onEnd?.(); };
+    src.start(0);
   } catch {
     ttsFallback(text, onEnd);
   }
@@ -360,16 +376,14 @@ export default function PujaAkashvani() {
 
   const handlePlayPause = () => {
     if (isPlaying) {
-      if (_currentAudio) _currentAudio.pause();
-      else window.speechSynthesis?.pause();
+      // Stop Web Audio source or browser speech
+      ttsCancelCurrent();
       setIsPlaying(false);
-    } else if (_currentAudio && _currentAudio.paused && _currentAudio.currentSrc) {
-      void _currentAudio.play();
-      setIsPlaying(true);
     } else if (window.speechSynthesis?.paused) {
       window.speechSynthesis.resume();
       setIsPlaying(true);
     } else if (puja) {
+      // Restart current step (AudioBufferSourceNode is one-shot, can't resume mid-play)
       speakStep(puja, stepIdx);
     }
   };
