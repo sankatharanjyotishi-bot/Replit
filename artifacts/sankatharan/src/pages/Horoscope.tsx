@@ -6,6 +6,7 @@ import { useDarkMode } from "@/hooks/useDarkMode";
 import RelatedLinks from "@/components/RelatedLinks";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import LocationAutocomplete from "../components/LocationAutocomplete";
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 const RASHIS_HI = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
@@ -329,7 +330,7 @@ function tropLons8(jd: number): number[] {
   return [sun, moon, mars, merc, jup, ven, sat, rahu];
 }
 
-function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
+function calcKundli(dob: string, tob: string, pob = "", coordLat?: number, coordLon?: number): KundliResult {
   const [yr, mo, da] = dob.split("-").map(Number);
   const [hh, mm] = (tob || "12:00").split(":").map(Number);
   const ut  = hh + mm / 60 - 5.5;
@@ -371,7 +372,7 @@ function calcKundli(dob: string, tob: string, pob = ""): KundliResult {
   });
 
   // ── Lagna ─────────────────────────────────────────────────────────────────
-  const [birthLat, birthLon] = getCityCoords(pob);
+  const [birthLat, birthLon] = (coordLat !== undefined && coordLon !== undefined) ? [coordLat, coordLon] : getCityCoords(pob);
   const GMST  = m360(280.46061837 + 360.98564736629 * D);
   const LST   = m360(GMST + birthLon);
   const eps   = 23.439 - 0.013 * T;
@@ -708,6 +709,7 @@ export default function Horoscope() {
   const { tx, isHindi } = useLang();
   const { user, token } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
+  const [loc, setLoc] = useState<{ lat: number | null; lon: number | null; verified: boolean }>({ lat: null, lon: null, verified: false });
   const [formStep, setFormStep] = useState(0); // progressive form: 0=name/gender 1=dob/tob 2=place
   const [result, setResult] = useState<KundliResult | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("chart");
@@ -754,12 +756,14 @@ export default function Horoscope() {
     if (!profilePreset) return;
     setForm({ name: profilePreset.name, dob: profilePreset.dob,
               tob: profilePreset.tob, pob: profilePreset.pob, gender: "पुरुष" });
+    setLoc({ lat: null, lon: null, verified: false });
     setFormStep(2);
     setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
   }
 
   function fillFromSavedKundli(k: SavedKundli) {
     setForm({ name: k.name, dob: k.dob, tob: k.birthTime, pob: k.birthPlace, gender: "पुरुष" });
+    setLoc({ lat: null, lon: null, verified: false });
     setShowKundliPicker(false);
     setFormStep(2);
     setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
@@ -770,6 +774,7 @@ export default function Horoscope() {
 
   const fillSample = (name: string, dob: string, tob: string, pob: string) => {
     setForm({ name, dob, tob, pob, gender: "पुरुष" });
+    setLoc({ lat: null, lon: null, verified: false });
     setFormStep(2); // jump to final step — all fields pre-filled
     setResult(null); setReading(""); setReadingDone(false); setReadingStarted(false);
   };
@@ -784,7 +789,7 @@ export default function Horoscope() {
     await new Promise(r => setTimeout(r, 800));   // Stage 2: planets & houses
     setLoadingStage(2);
     await new Promise(r => setTimeout(r, 700));   // Stage 3: AI analysis
-    const r = calcKundli(form.dob, form.tob, form.pob);
+    const r = calcKundli(form.dob, form.tob, form.pob, loc.lat ?? undefined, loc.lon ?? undefined);
     setResult(r);
     setActiveTab("chart");
     setLoading(false);
@@ -1160,15 +1165,28 @@ export default function Horoscope() {
               {/* ── Step 2: Place + Generate ── */}
               {formStep === 2 && <>
                 <div>
-                  <label htmlFor="kundli-pob" className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
+                  <label className="hindi-body" style={{ fontSize: 12, fontWeight: 600, color: "#7f1d1d",
                     marginBottom: 6, display: "block" }}>📍 जन्म स्थान</label>
-                  <input id="kundli-pob" type="text" placeholder="जैसे: Delhi, Mumbai, Varanasi"
-                    value={form.pob} onChange={e => setForm(f => ({ ...f, pob: e.target.value }))}
-                    data-testid="input-pob"
-                    className="kundli-input"
-                    style={{ width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
-                      padding: "12px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
-                      background: "#fff7ed", boxSizing: "border-box" }} />
+                  <div data-testid="input-pob">
+                    <LocationAutocomplete
+                      value={form.pob}
+                      isVerified={loc.verified}
+                      onSelect={place => {
+                        setForm(f => ({ ...f, pob: place.name }));
+                        setLoc({ lat: place.lat, lon: place.lon, verified: true });
+                      }}
+                      onTextChange={text => {
+                        setForm(f => ({ ...f, pob: text }));
+                        setLoc({ lat: null, lon: null, verified: false });
+                      }}
+                      placeholder="शहर / जिला / गाँव खोजें…"
+                      inputStyle={{
+                        width: "100%", border: "1.5px solid rgba(185,28,28,0.2)", borderRadius: 12,
+                        padding: "12px 14px", fontSize: 13, outline: "none", color: "#3b1a08",
+                        background: "#fff7ed", boxSizing: "border-box",
+                      }}
+                    />
+                  </div>
                 </div>
 
                 {/* Summary of entered data */}
