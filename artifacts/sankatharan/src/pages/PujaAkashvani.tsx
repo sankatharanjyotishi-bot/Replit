@@ -302,11 +302,16 @@ async function ttsSpeak(text: string, onEnd?: () => void) {
     if (!resp.ok) throw new Error("tts_api_fail");
     const arrayBuf = await resp.arrayBuffer();
     const decoded  = await ctx.decodeAudioData(arrayBuf);
-    const src      = ctx.createBufferSource();
-    src.buffer     = decoded;
+    const src = ctx.createBufferSource();
+    src.buffer = decoded;
     src.connect(ctx.destination);
+    // Stop any source that started while fetch was in-flight (race condition fix)
+    if (_currentSource) {
+      try { _currentSource.stop(); } catch { /* already ended */ }
+      _currentSource = null;
+    }
     _currentSource = src;
-    src.onended    = () => { _currentSource = null; onEnd?.(); };
+    src.onended = () => { _currentSource = null; onEnd?.(); };
     src.start(0);
   } catch {
     ttsFallback(text, onEnd);

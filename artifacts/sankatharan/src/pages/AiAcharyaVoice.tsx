@@ -287,14 +287,21 @@ const PUJAS: PujaItem[] = [
 ];
 
 // ─── TTS — AI Acharya "onyx" male voice ──────────────────────────────────────
-let _currentAudio: HTMLAudioElement | null = null;
+const AUDIO_STATE: { instance: HTMLAudioElement | null } = { instance: null };
+
+function destroyCurrentAudio() {
+  const audio = AUDIO_STATE.instance;
+  if (!audio) return;
+  audio.pause();                   // 1. stop immediately
+  audio.onended = null;            // 2. remove all event listeners (prevent stale callbacks + leaks)
+  audio.onerror = null;
+  audio.src     = "";              // 3. release the media resource
+  audio.load();                    // 4. force browser to acknowledge the cleared src
+  AUDIO_STATE.instance = null;     // 5. allow garbage collection
+}
 
 function ttsCancelCurrent() {
-  if (_currentAudio) {
-    _currentAudio.pause();
-    _currentAudio.src = "";
-    _currentAudio = null;
-  }
+  destroyCurrentAudio();
   window.speechSynthesis?.cancel();
 }
 
@@ -322,7 +329,7 @@ function ttsFallback(text: string, onEnd?: () => void) {
 }
 
 async function acharyaSpeak(text: string, token: string, onEnd?: () => void, pujaMode = false) {
-  ttsCancelCurrent();
+  destroyCurrentAudio(); // always first — no exceptions
   const endpoint = pujaMode ? `${BASE}/api/openai/tts-puja` : `${BASE}/api/openai/tts`;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (!pujaMode && token) headers["Authorization"] = `Bearer ${token}`;
@@ -331,10 +338,13 @@ async function acharyaSpeak(text: string, token: string, onEnd?: () => void, puj
     if (!resp.ok) throw new Error("tts_api_fail");
     const blob = await resp.blob();
     const url  = URL.createObjectURL(blob);
+    // Destroy again right before new Audio() — closes the async race window
+    // where a concurrent call may have created audio while fetch was in-flight.
+    destroyCurrentAudio();
     const audio = new Audio(url);
-    _currentAudio = audio;
-    audio.onended = () => { URL.revokeObjectURL(url); _currentAudio = null; onEnd?.(); };
-    audio.onerror = () => { URL.revokeObjectURL(url); _currentAudio = null; ttsFallback(text, onEnd); };
+    AUDIO_STATE.instance = audio;
+    audio.onended = () => { URL.revokeObjectURL(url); AUDIO_STATE.instance = null; onEnd?.(); };
+    audio.onerror = () => { URL.revokeObjectURL(url); AUDIO_STATE.instance = null; ttsFallback(text, onEnd); };
     await audio.play();
   } catch {
     ttsFallback(text, onEnd);
