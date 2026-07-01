@@ -996,7 +996,6 @@ export default function Home() {
                 { icon:"🃏", label:t("qs.tarot"),        action:()=>navigate("/tarot") },
                 { icon:"🔢", label:t("qs.numerology"),   action:()=>navigate("/numerology") },
                 { icon:"🏹", label:t("qs.ram_shalaka"),  action:()=>navigate("/ram-shalaka") },
-                { icon:"🏠", label:t("qs.vastu"),        action:()=>navigate("/vastu") },
                 { icon:"🖐️", label:t("qs.palmistry"),   action:()=>navigate("/palmistry") },
                 { icon:"🕐", label:t("qs.muhurat"),      action:()=>navigate("/muhurat") },
               ].map((s,i) => (
