@@ -9,6 +9,7 @@ interface PujaStep { title: string; instruction: string; mantra: string; }
 interface PujaItem {
   id: string; emoji: string; name: string; desc: string;
   duration: string; gradient: string; category: Category; steps: PujaStep[];
+  src?: string;
 }
 
 // ─── Puja Library — Nitya Karm Prakash ───────────────────────────────────────
@@ -64,6 +65,7 @@ const PUJAS: PujaItem[] = [
   // ── देव पूजन ─────────────────────────────────────────────────────────────────
   {
     id: "ganesh", emoji: "🐘", name: "गणेश पूजन", desc: "षोडशोपचार गणेश पूजा",
+    src: "https://cdn.sankatharan.in/audio/ganesh-puja.mp3",
     duration: "20 मि", category: "dev",
     gradient: "linear-gradient(135deg,#d97706,#fbbf24)",
     steps: [
@@ -318,6 +320,34 @@ async function ttsSpeak(text: string, onEnd?: () => void) {
   }
 }
 
+// ─── CDN / pre-recorded MP3 playback ─────────────────────────────────────────
+let _cdnAudio: HTMLAudioElement | null = null;
+
+function destroyCdnAudio() {
+  if (!_cdnAudio) return;
+  _cdnAudio.pause();
+  _cdnAudio.onended = null;
+  _cdnAudio.onerror = null;
+  _cdnAudio.src     = "";
+  _cdnAudio.load();
+  _cdnAudio         = null;
+}
+
+function playCdnAudio(url: string, onEnd?: () => void) {
+  destroyCdnAudio();
+  const a = new Audio(url);
+  _cdnAudio = a;
+  a.onended = () => { _cdnAudio = null; onEnd?.(); };
+  a.onerror = () => { _cdnAudio = null; onEnd?.(); };
+  void a.play();
+}
+
+/** Stop everything — both AudioContext/TTS path AND CDN HTMLAudioElement. */
+function cancelAll() {
+  ttsCancelCurrent();
+  destroyCdnAudio();
+}
+
 // ─── Main ────────────────────────────────────────────────────────────────────
 export default function PujaAkashvani() {
   const [, navigate]  = useLocation();
@@ -340,18 +370,19 @@ export default function PujaAkashvani() {
 
   // ── Layer 1 helper — call before every navigate() ──────────────────────────
   const handlePageLeave = useCallback((dest: string) => {
-    ttsCancelCurrent();
+    cancelAll();
     navigate(dest);
   }, [navigate]);
 
   // ── Layers 2, 3 & 4 — browser-level navigation + tab visibility ────────────
   useEffect(() => {
-    const destroy = () => ttsCancelCurrent();
-    // AudioBufferSourceNode cannot be paused/resumed — stop it fully on hide.
+    const destroy = () => cancelAll();
+    // CDN HTMLAudioElement: pause (can resume). AudioContext/TTS: stop (one-shot).
     // setIsPlaying setter is stable (React guarantee) so safe in empty-dep effect.
     const pauseOnHide = () => {
       if (document.visibilityState === "hidden") {
-        ttsCancelCurrent();
+        _cdnAudio?.pause();   // keep alive so user can resume on return
+        ttsCancelCurrent();   // AudioBufferSourceNode is one-shot — must stop
         setIsPlaying(false);
       }
     };
@@ -370,8 +401,16 @@ export default function PujaAkashvani() {
   // ── TTS chain ───────────────────────────────────────────────────────────────
   const speakStep = useCallback((pi: PujaItem, idx: number) => {
     if (mutedRef.current) { setIsPlaying(false); return; }
-    const s = pi.steps[idx];
     setIsPlaying(true);
+    if (pi.src) {
+      // CDN audio: start the full MP3 only on step 0.
+      // Navigating to later steps keeps the same audio playing — no restart.
+      if (idx === 0) {
+        playCdnAudio(pi.src, () => { setIsPlaying(false); setIsDone(true); });
+      }
+      return;
+    }
+    const s = pi.steps[idx];
     ttsSpeak(`${s.title}। ${s.instruction} ${s.mantra}`, () => {
       setIsPlaying(false);
       if (autoAdvRef.current && !mutedRef.current) {
@@ -388,7 +427,7 @@ export default function PujaAkashvani() {
   }, []);
 
   const startPuja = useCallback((p: PujaItem) => {
-    ttsCancelCurrent();
+    cancelAll();
     pujaRef.current    = p;
     stepIdxRef.current = 0;
     setIsDone(false);
@@ -400,15 +439,29 @@ export default function PujaAkashvani() {
 
   const goToStep = (idx: number) => {
     if (!puja || idx < 0 || idx >= puja.steps.length) return;
-    ttsCancelCurrent();
+    // CDN items: let the full-MP3 keep playing while the user browses steps
+    if (!puja.src) ttsCancelCurrent();
     stepIdxRef.current = idx;
     setStepIdx(idx);
     setIsDone(false);
-    if (autoAdvRef.current && !mutedRef.current) speakStep(puja, idx);
-    else setIsPlaying(false);
+    if (!puja.src && autoAdvRef.current && !mutedRef.current) speakStep(puja, idx);
+    else if (!puja.src) setIsPlaying(false);
   };
 
   const handlePlayPause = () => {
+    if (puja?.src) {
+      // CDN HTMLAudioElement supports pause/resume
+      if (isPlaying) {
+        _cdnAudio?.pause();
+        setIsPlaying(false);
+      } else if (_cdnAudio) {
+        void _cdnAudio.play();
+        setIsPlaying(true);
+      } else {
+        speakStep(puja, 0); // no instance yet — (re)start from beginning
+      }
+      return;
+    }
     if (isPlaying) {
       // Stop Web Audio source or browser speech
       ttsCancelCurrent();
@@ -426,7 +479,7 @@ export default function PujaAkashvani() {
     const next = !mutedRef.current;
     mutedRef.current = next;
     setMuted(next);
-    if (next) { ttsCancelCurrent(); setIsPlaying(false); }
+    if (next) { cancelAll(); setIsPlaying(false); }
   };
 
   const toggleAutoAdv = () => {
@@ -436,7 +489,7 @@ export default function PujaAkashvani() {
   };
 
   const exitPuja = () => {
-    ttsCancelCurrent();
+    cancelAll();
     setIsPlaying(false);
     setPuja(null);
     setIsDone(false);
