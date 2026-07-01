@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import { ArrowLeft, Play, Pause, SkipForward, SkipBack, Volume2, VolumeX } from "lucide-react";
@@ -333,6 +333,25 @@ export default function PujaAkashvani() {
 
   const filtered = cat === "all" ? PUJAS : PUJAS.filter(p => p.category === cat);
 
+  // ── Layer 1 helper — call before every navigate() ──────────────────────────
+  const handlePageLeave = useCallback((dest: string) => {
+    ttsCancelCurrent();
+    navigate(dest);
+  }, [navigate]);
+
+  // ── Layer 2 & 3 — browser-level navigation (swipe back, tab close, reload) ─
+  useEffect(() => {
+    const destroy = () => ttsCancelCurrent();
+    window.addEventListener("pagehide",     destroy);
+    window.addEventListener("beforeunload", destroy);
+    return () => {
+      window.removeEventListener("pagehide",     destroy);
+      window.removeEventListener("beforeunload", destroy);
+      // Also cancel on React unmount (SPA route change)
+      destroy();
+    };
+  }, []);
+
   // ── TTS chain ───────────────────────────────────────────────────────────────
   const speakStep = useCallback((pi: PujaItem, idx: number) => {
     if (mutedRef.current) { setIsPlaying(false); return; }
@@ -644,7 +663,7 @@ export default function PujaAkashvani() {
       {/* Header */}
       <div className="sticky top-0 z-30 bg-white border-b border-orange-100" style={{ boxShadow: "0 2px 10px rgba(180,60,0,0.08)" }}>
         <div className="max-w-lg mx-auto px-4 py-3 flex items-center gap-3">
-          <button onClick={() => navigate("/")} aria-label="होम पर वापस जाएं" className="p-1.5 rounded-lg" style={{ background: "rgba(185,28,28,0.07)" }}>
+          <button onClick={() => handlePageLeave("/")} aria-label="होम पर वापस जाएं" className="p-1.5 rounded-lg" style={{ background: "rgba(185,28,28,0.07)" }}>
             <ArrowLeft className="w-5 h-5" style={{ color: "#7f1d1d" }} />
           </button>
           <div>

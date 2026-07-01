@@ -450,10 +450,30 @@ export default function AiAcharyaVoice() {
     else                                                                   startViz("idle");
   }, [chatStatus, mode, startViz]);
 
+  // ── Layer 1 helper — call before every navigate() ─────────────────────────
+  const handlePageLeave = useCallback((dest: string) => {
+    ttsCancelCurrent();
+    if (sessionTimerRef.current) clearInterval(sessionTimerRef.current);
+    navigate(dest);
+  }, [navigate]);
+
   // Cleanup timers on unmount
   useEffect(() => () => {
     if (vizTimerRef.current)     clearInterval(vizTimerRef.current);
     if (sessionTimerRef.current) clearInterval(sessionTimerRef.current);
+  }, []);
+
+  // ── Layer 2 & 3 — browser-level navigation (swipe back, tab close, reload) ─
+  useEffect(() => {
+    const destroy = () => ttsCancelCurrent();
+    window.addEventListener("pagehide",     destroy);
+    window.addEventListener("beforeunload", destroy);
+    return () => {
+      window.removeEventListener("pagehide",     destroy);
+      window.removeEventListener("beforeunload", destroy);
+      // Also cancel on React unmount (SPA route change via wouter)
+      destroy();
+    };
   }, []);
 
   // Stop viz when leaving AI chat mode
@@ -704,7 +724,7 @@ export default function AiAcharyaVoice() {
   if (mode === "home") return (
     <div style={{ maxWidth:480, margin:"0 auto", minHeight:"100dvh", background:"linear-gradient(180deg,#1e0a3c 0%,#2d1b47 100%)", display:"flex", flexDirection:"column" }}>
       <div style={{ padding:"18px 16px 12px", background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(255,255,255,0.06)", flexShrink:0 }}>
-        <button onClick={() => navigate("/")} aria-label="होम पर वापस जाएं" style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", marginBottom:10 }}>
+        <button onClick={() => handlePageLeave("/")} aria-label="होम पर वापस जाएं" style={{ background:"rgba(255,255,255,0.1)", border:"none", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", marginBottom:10 }}>
           <ArrowLeft size={16} />
         </button>
         <div style={{ display:"flex", alignItems:"center", gap:12 }}>
