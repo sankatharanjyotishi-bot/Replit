@@ -420,8 +420,8 @@ function PanchangCountdown({ endMs, bare = false }: { endMs: number; bare?: bool
 // ── Component ─────────────────────────────────────────────────────────────────
 export default function Panchang() {
   useMeta(
-    "Panchang Today | Aaj Ka Choghadiya | Rahukaal Today — Sankatharan",
-    "Panchang today — nakshatra finder, aaj ka choghadiya, rahukaal today और शुभ मुहूर्त। आज की तिथि, नक्षत्र, योग, करण। Free Hindu daily panchang।"
+    "आज का पंचांग 2026 — शुभ मुहूर्त, राहुकाल, तिथि, नक्षत्र | Sankatharan",
+    "आज का पंचांग — तिथि, नक्षत्र, योग, करण, राहुकाल और शुभ मुहूर्त हिंदी में। Aaj ka choghadiya, panchang today और Hindu calendar 2026। बिल्कुल मुफ्त।"
   );
   const [, navigate] = useLocation();
   const { tx, isHindi } = useLang();

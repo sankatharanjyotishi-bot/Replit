@@ -81,8 +81,8 @@ async function getAIReading(cards: DrawnCard[], token: string): Promise<string> 
 
 export default function Tarot() {
   useMeta(
-    "Tarot Reading Online Free — टैरो कार्ड रीडिंग | Sankatharan",
-    "Tarot reading online free — AI-powered Tarot card reading in Hindi। Love, career, health टैरो रीडिंग। Major Arcana cards। मुफ्त, 24/7।"
+    "टैरो कार्ड रीडिंग फ्री ऑनलाइन — Tarot Card Reading in Hindi | Sankatharan",
+    "टैरो कार्ड रीडिंग फ्री — AI Tarot Reading Online in Hindi। प्रेम, करियर, स्वास्थ्य का भविष्य जानें। 78 Major & Minor Arcana। अभी शुरू करें — बिल्कुल मुफ्त।"
   );
   const [, navigate] = useLocation();
   const { token } = useAuth();

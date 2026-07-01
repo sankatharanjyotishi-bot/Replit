@@ -44,8 +44,8 @@ function calcNamank(name: string): number {
 
 export default function Numerology() {
   useMeta(
-    "Numerology in Hindi — अंकज्योतिष | मूलांक | भाग्यांक | Sankatharan",
-    "Numerology in Hindi — जन्म तिथि से मूलांक, भाग्यांक और नामांक निकालें। Vedic अंकज्योतिष से करियर, प्रेम और भाग्य जानें। Free।"
+    "अंकज्योतिष फ्री — Numerology in Hindi | मूलांक भाग्यांक | Sankatharan",
+    "अंकज्योतिष फ्री — जन्म तिथि और नाम से मूलांक, भाग्यांक और नामांक जानें। Vedic Numerology in Hindi — करियर, प्रेम और भाग्य। Free online calculator।"
   );
   const [, navigate] = useLocation();
   const { tx } = useLang();

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { getRouteMeta, getCanonical } from "@/lib/pageMeta";
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
@@ -252,6 +252,7 @@ function Router() {
         <Route path="/consult" component={Consult} />
         <Route path="/experts" component={Experts} />
         <Route path="/tarot" component={Tarot} />
+        <Route path="/Tarot"><Redirect to="/tarot" /></Route>
         <Route path="/palmistry" component={Palmistry} />
         <Route path="/vastu" component={Vastu} />
         <Route path="/free-kundli" component={FreeKundli} />

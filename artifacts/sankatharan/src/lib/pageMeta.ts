@@ -18,24 +18,24 @@ export const PAGE_META: Record<string, RouteMeta> = {
     description: "जन्म तिथि, समय और स्थान से Vedic कुंडली बनाएं — 9 ग्रह, 12 भाव, दोष विश्लेषण, और AI पंडित जी का फलादेश। बिल्कुल मुफ्त।",
   },
   "/rashifal": {
-    title: "आज का राशिफल — 12 राशियाँ हिंदी में | Sankatharan",
-    description: "आज का राशिफल सभी 12 राशियों के लिए — मेष से मीन तक। प्रेम, करियर, धन और स्वास्थ्य भविष्यफल। AI पंडित जी द्वारा।",
+    title: "आज का राशिफल 2026 हिंदी में — 12 राशियाँ Daily Horoscope | Sankatharan",
+    description: "आज का राशिफल — 12 राशियों का दैनिक राशिफल हिंदी में। मेष से मीन — प्रेम, करियर, स्वास्थ्य और धन भविष्यफल। Free Vedic horoscope in Hindi, 24/7।",
   },
   "/aaj-ka-rashifal": {
     title: "आज का राशिफल — सभी 12 राशियाँ | Sankatharan",
     description: "आज का राशिफल हिंदी में — तिथि, नक्षत्र और ग्रह स्थिति के आधार पर। Sankatharan.in पर 24/7 Free।",
   },
   "/panchang": {
-    title: "आज का पंचांग — शुभ मुहूर्त, तिथि, नक्षत्र | Sankatharan",
-    description: "आज का पंचांग — तिथि, नक्षत्र, योग, करण, राहुकाल, शुभ मुहूर्त और चौघड़िया। Daily पंचांग Sankatharan.in पर।",
+    title: "आज का पंचांग 2026 — शुभ मुहूर्त, राहुकाल, तिथि, नक्षत्र | Sankatharan",
+    description: "आज का पंचांग — तिथि, नक्षत्र, योग, करण, राहुकाल और शुभ मुहूर्त हिंदी में। Aaj ka choghadiya, panchang today और Hindu calendar 2026। बिल्कुल मुफ्त।",
   },
   "/horoscope": {
-    title: "Horoscope — राशिफल हिंदी में | Sankatharan",
-    description: "Vedic ज्योतिष पर आधारित राशिफल — ग्रह गोचर, दशा और मुहूर्त के साथ। AI पंडित जी का विश्लेषण।",
+    title: "जन्म कुंडली होरोस्कोप 2026 — Vedic Birth Chart Hindi | Sankatharan",
+    description: "जन्म कुंडली होरोस्कोप — Vedic birth chart से 2026 का सम्पूर्ण वार्षिक राशिफल। प्रेम, करियर, स्वास्थ्य और धन भविष्यफल। AI-powered — बिल्कुल मुफ्त।",
   },
   "/matching": {
-    title: "गुण मिलान — विवाह अनुकूलता | Kundli Milan | Sankatharan",
-    description: "अष्टकूट गुण मिलान — 36 में से कितने गुण मिलते हैं? मंगल दोष, नाड़ी दोष और AI विश्लेषण। Free Kundli Milan।",
+    title: "कुंडली मिलान फ्री ऑनलाइन — Kundli Milan | 36 Gun Milan | Sankatharan",
+    description: "कुंडली मिलान ऑनलाइन फ्री — जन्म तिथि से वर-वधू का अष्टकूट 36 गुण मिलान। नक्षत्र, राशि, मंगल दोष, नाड़ी दोष जाँच। Free Kundli Milan Vedic — बिल्कुल मुफ्त।",
   },
   "/kundali-milaan": {
     title: "कुंडली मिलान — Marriage Compatibility | Sankatharan",
@@ -46,12 +46,12 @@ export const PAGE_META: Record<string, RouteMeta> = {
     description: "नाम और जन्म तिथि से प्रेम अनुकूलता जानें। Vedic ज्योतिष पर आधारित Love Compatibility Calculator।",
   },
   "/numerology": {
-    title: "अंकज्योतिष — अपना मूलांक और भाग्यांक जानें | Sankatharan",
-    description: "जन्म तिथि से मूलांक, भाग्यांक और नामांक जानें। अंकज्योतिष से शुभ रंग, रत्न और दिशा का पता लगाएं।",
+    title: "अंकज्योतिष फ्री — Numerology in Hindi | मूलांक भाग्यांक | Sankatharan",
+    description: "अंकज्योतिष फ्री — जन्म तिथि और नाम से मूलांक, भाग्यांक और नामांक जानें। Vedic Numerology in Hindi — करियर, प्रेम और भाग्य। Free online calculator।",
   },
   "/tarot": {
-    title: "टैरो रीडिंग हिंदी में — Online Tarot | Sankatharan",
-    description: "Online टैरो कार्ड रीडिंग हिंदी में। प्रेम, करियर, धन और भविष्य के सवालों के जवाब टैरो से पाएं।",
+    title: "टैरो कार्ड रीडिंग फ्री ऑनलाइन — Tarot Card Reading in Hindi | Sankatharan",
+    description: "टैरो कार्ड रीडिंग फ्री — AI Tarot Reading Online in Hindi। प्रेम, करियर, स्वास्थ्य का भविष्य जानें। 78 Major & Minor Arcana। अभी शुरू करें — बिल्कुल मुफ्त।",
   },
   "/palmistry": {
     title: "हस्तरेखा विज्ञान — हाथ की रेखाएं | Sankatharan",

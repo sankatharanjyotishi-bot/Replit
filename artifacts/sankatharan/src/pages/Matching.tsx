@@ -375,8 +375,8 @@ function PersonCard({ data, patch, label, genderColor, icon }: {
 
 export default function Matching() {
   useMeta(
-    "कुंडली मिलान — जन्म विवरण से नक्षत्र व गुण मिलान | Sankatharan",
-    "जन्म तिथि, समय और स्थान से वर-वधू का सटीक नक्षत्र, चरण और राशि जानें। अष्टकूट 36 गुण मिलान — मंगल दोष, नाड़ी दोष। Free Kundli Milan — Vedic।"
+    "कुंडली मिलान फ्री ऑनलाइन — Kundli Milan | 36 Gun Milan | Sankatharan",
+    "कुंडली मिलान ऑनलाइन फ्री — जन्म तिथि से वर-वधू का अष्टकूट 36 गुण मिलान। नक्षत्र, राशि, मंगल दोष, नाड़ी दोष जाँच। Free Kundli Milan Vedic — बिल्कुल मुफ्त।"
   );
   useSchema({
     "@context":"https://schema.org","@type":"WebPage",

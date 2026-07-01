@@ -702,8 +702,8 @@ function fmtDate(d: Date): string {
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function Horoscope() {
   useMeta(
-    "Horoscope in Hindi 2026 — Vedic राशिफल | Free | Sankatharan",
-    "Horoscope in Hindi 2026 — Vedic birth chart से पूरा annual horoscope। Love, career, health और wealth prediction। AI-powered analysis, बिल्कुल मुफ्त।"
+    "जन्म कुंडली होरोस्कोप 2026 — Vedic Birth Chart Hindi | Sankatharan",
+    "जन्म कुंडली होरोस्कोप — Vedic birth chart से 2026 का सम्पूर्ण वार्षिक राशिफल। प्रेम, करियर, स्वास्थ्य और धन भविष्यफल। AI-powered — बिल्कुल मुफ्त।"
   );
   const [, navigate] = useLocation();
   const { tx, isHindi } = useLang();
