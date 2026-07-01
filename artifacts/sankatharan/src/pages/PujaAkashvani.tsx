@@ -344,18 +344,28 @@ export default function PujaAkashvani() {
     navigate(dest);
   }, [navigate]);
 
-  // ── Layer 2 & 3 — browser-level navigation (swipe back, tab close, reload) ─
+  // ── Layers 2, 3 & 4 — browser-level navigation + tab visibility ────────────
   useEffect(() => {
     const destroy = () => ttsCancelCurrent();
-    window.addEventListener("pagehide",     destroy);
-    window.addEventListener("beforeunload", destroy);
+    // AudioBufferSourceNode cannot be paused/resumed — stop it fully on hide.
+    // setIsPlaying setter is stable (React guarantee) so safe in empty-dep effect.
+    const pauseOnHide = () => {
+      if (document.visibilityState === "hidden") {
+        ttsCancelCurrent();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener("pagehide",           destroy);
+    window.addEventListener("beforeunload",       destroy);
+    document.addEventListener("visibilitychange", pauseOnHide);
     return () => {
-      window.removeEventListener("pagehide",     destroy);
-      window.removeEventListener("beforeunload", destroy);
+      window.removeEventListener("pagehide",           destroy);
+      window.removeEventListener("beforeunload",       destroy);
+      document.removeEventListener("visibilitychange", pauseOnHide);
       // Also cancel on React unmount (SPA route change)
       destroy();
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── TTS chain ───────────────────────────────────────────────────────────────
   const speakStep = useCallback((pi: PujaItem, idx: number) => {

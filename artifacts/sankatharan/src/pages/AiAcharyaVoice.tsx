@@ -473,14 +473,22 @@ export default function AiAcharyaVoice() {
     if (sessionTimerRef.current) clearInterval(sessionTimerRef.current);
   }, []);
 
-  // ── Layer 2 & 3 — browser-level navigation (swipe back, tab close, reload) ─
+  // ── Layers 2, 3 & 4 — browser-level navigation + tab visibility ────────────
   useEffect(() => {
-    const destroy = () => ttsCancelCurrent();
-    window.addEventListener("pagehide",     destroy);
-    window.addEventListener("beforeunload", destroy);
+    const destroy     = () => ttsCancelCurrent();
+    // Pause (not destroy) on tab hide — user must tap Play to resume, so
+    // there is never unexpected background audio. HTMLAudioElement supports
+    // pause/resume so we keep the instance alive.
+    const pauseOnHide = () => {
+      if (document.visibilityState === "hidden") AUDIO_STATE.instance?.pause();
+    };
+    window.addEventListener("pagehide",           destroy);
+    window.addEventListener("beforeunload",       destroy);
+    document.addEventListener("visibilitychange", pauseOnHide);
     return () => {
-      window.removeEventListener("pagehide",     destroy);
-      window.removeEventListener("beforeunload", destroy);
+      window.removeEventListener("pagehide",           destroy);
+      window.removeEventListener("beforeunload",       destroy);
+      document.removeEventListener("visibilitychange", pauseOnHide);
       // Also cancel on React unmount (SPA route change via wouter)
       destroy();
     };
