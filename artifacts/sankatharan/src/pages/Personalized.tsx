@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import { ArrowLeft, ArrowRight, Sparkles, User, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import LocationAutocomplete from "../components/LocationAutocomplete";
 
 const RASHIS = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"];
 
@@ -87,6 +88,7 @@ export default function Personalized() {
   const { user, token } = useAuth();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormData>({ name: "", dob: "", tob: "", pob: "", rashi: "", gender: "" });
+  const [pobVerified, setPobVerified] = useState(false);
   const [result, setResult] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -313,12 +315,13 @@ export default function Personalized() {
                   <label className="hindi-body" style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 5 }}>
                     📍 जन्म स्थान <span style={{ color: "#9ca3af" }}>(वैकल्पिक)</span>
                   </label>
-                  <input
+                  <LocationAutocomplete
                     value={form.pob}
-                    onChange={set("pob")}
-                    placeholder="शहर, राज्य (जैसे: दिल्ली, UP)"
-                    style={inputStyle}
-                    className="kundli-input"
+                    isVerified={pobVerified}
+                    onSelect={place => { setForm(f => ({ ...f, pob: place.name })); setPobVerified(true); }}
+                    onTextChange={text => { setForm(f => ({ ...f, pob: text })); setPobVerified(false); }}
+                    placeholder="शहर / जिला / गाँव खोजें…"
+                    inputStyle={inputStyle}
                   />
                 </div>
                 <div>
@@ -526,7 +529,7 @@ export default function Personalized() {
                     WhatsApp पर शेयर करें
                   </button>
                   <button
-                    onClick={() => { setResult(""); setStep(0); setForm({ name: "", dob: "", tob: "", pob: "", rashi: "", gender: "" }); }}
+                    onClick={() => { setResult(""); setStep(0); setForm({ name: "", dob: "", tob: "", pob: "", rashi: "", gender: "" }); setPobVerified(false); }}
                     className="hindi-body"
                     style={{
                       width: "100%", marginTop: 8, padding: "10px",

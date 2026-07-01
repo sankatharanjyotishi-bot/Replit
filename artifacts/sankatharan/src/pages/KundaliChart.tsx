@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ArrowLeft, Share2, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLang } from "../hooks/useLang";
+import LocationAutocomplete, { GeoPlace } from "../components/LocationAutocomplete";
 
 /* ══════════════════════════════════════════════════════════════════════════
    CONSTANTS
@@ -39,33 +40,8 @@ function dignity(planet: Planet, sign: number): string {
   return "सामान्य";
 }
 
-const CITIES = [
-  { name: "दिल्ली (Delhi)", lat: 28.6139, lon: 77.2090 },
-  { name: "मुंबई (Mumbai)", lat: 19.0760, lon: 72.8777 },
-  { name: "बेंगलुरु (Bengaluru)", lat: 12.9716, lon: 77.5946 },
-  { name: "कोलकाता (Kolkata)", lat: 22.5726, lon: 88.3639 },
-  { name: "चेन्नई (Chennai)", lat: 13.0827, lon: 80.2707 },
-  { name: "हैदराबाद (Hyderabad)", lat: 17.3850, lon: 78.4867 },
-  { name: "लखनऊ (Lucknow)", lat: 26.8467, lon: 80.9462 },
-  { name: "जयपुर (Jaipur)", lat: 26.9124, lon: 75.7873 },
-  { name: "पटना (Patna)", lat: 25.5941, lon: 85.1376 },
-  { name: "भोपाल (Bhopal)", lat: 23.2599, lon: 77.4126 },
-  { name: "अहमदाबाद (Ahmedabad)", lat: 23.0225, lon: 72.5714 },
-  { name: "पुणे (Pune)", lat: 18.5204, lon: 73.8567 },
-  { name: "वाराणसी (Varanasi)", lat: 25.3176, lon: 82.9739 },
-  { name: "नागपुर (Nagpur)", lat: 21.1458, lon: 79.0882 },
-  { name: "इंदौर (Indore)", lat: 22.7196, lon: 75.8577 },
-  { name: "चंडीगढ़ (Chandigarh)", lat: 30.7333, lon: 76.7794 },
-  { name: "सूरत (Surat)", lat: 21.1702, lon: 72.8311 },
-  { name: "आगरा (Agra)", lat: 27.1767, lon: 78.0081 },
-  { name: "कानपुर (Kanpur)", lat: 26.4499, lon: 80.3319 },
-  { name: "गुवाहाटी (Guwahati)", lat: 26.1445, lon: 91.7362 },
-  { name: "झाँसी (Jhansi)", lat: 25.4484, lon: 78.5685 },
-  { name: "जोधपुर (Jodhpur)", lat: 26.2389, lon: 73.0243 },
-  { name: "उदयपुर (Udaipur)", lat: 24.5854, lon: 73.7125 },
-  { name: "कोझिकोड (Kozhikode)", lat: 11.2588, lon: 75.7804 },
-  { name: "विशाखापट्नम (Visakhapatnam)", lat: 17.6868, lon: 83.2185 },
-];
+// Demo location (Jhansi) — used for the ?demo=1 URL mode
+const DEMO_LOC: GeoPlace = { name: "Jhansi", fullName: "Jhansi, Uttar Pradesh, India", lat: 25.4484, lon: 78.5685 };
 
 /* ══════════════════════════════════════════════════════════════════════════
    ASTRONOMY ENGINE (Vedic — Lahiri Ayanamsa)
@@ -384,29 +360,27 @@ function PlanetTable({ data }: { data: ChartData }) {
 /* ══════════════════════════════════════════════════════════════════════════
    MAIN PAGE
 ══════════════════════════════════════════════════════════════════════════ */
-interface FormData { name: string; date: string; time: string; cityIdx: number }
-interface Result   { data: ChartData; form: FormData; city: typeof CITIES[0] }
+interface FormData { name: string; date: string; time: string; location: GeoPlace | null; locationText: string; }
+interface Result   { data: ChartData; form: FormData; }
 
 export default function KundaliChart() {
   const [, navigate] = useLocation();
   const { tx } = useLang();
-  const [form, setForm] = useState<FormData>({ name: "", date: "", time: "06:00", cityIdx: 0 });
+  const [form, setForm] = useState<FormData>({ name: "", date: "", time: "06:00", location: null, locationText: "" });
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError]   = useState("");
 
   // Auto-calculate demo chart when ?demo=1 is in URL
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("demo") === "1") {
-      const jhansiIdx = CITIES.findIndex(c => c.name.includes("Jhansi"));
-      const demoForm: FormData = { name: "संजीव पाठक", date: "1977-06-23", time: "06:30", cityIdx: jhansiIdx >= 0 ? jhansiIdx : 0 };
+      const demoForm: FormData = { name: "संजीव पाठक", date: "1977-06-23", time: "06:30", location: DEMO_LOC, locationText: DEMO_LOC.name };
       const [yr, mo, dy] = demoForm.date.split("-").map(Number);
       const [hh, mm]     = demoForm.time.split(":").map(Number);
-      const city         = CITIES[demoForm.cityIdx];
       const utHour       = hh + mm / 60 - 5.5;
       const jd           = getJD(yr, mo, dy, utHour);
-      const { lagna, planets } = calcAllPlanets(jd, city.lat, city.lon);
+      const { lagna, planets } = calcAllPlanets(jd, DEMO_LOC.lat, DEMO_LOC.lon);
       setForm(demoForm);
-      setResult({ data: { lagna, planets }, form: demoForm, city });
+      setResult({ data: { lagna, planets }, form: demoForm });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -415,15 +389,15 @@ export default function KundaliChart() {
     if (!form.name.trim()) { setError("कृपया नाम भरें"); return; }
     if (!form.date)         { setError("कृपया जन्म तिथि भरें"); return; }
     if (!form.time)         { setError("कृपया जन्म समय भरें"); return; }
+    if (!form.location)     { setError("कृपया सूची से जन्म स्थान चुनें"); return; }
 
     try {
       const [yr, mo, dy] = form.date.split("-").map(Number);
       const [hh, mm]     = form.time.split(":").map(Number);
-      const city         = CITIES[form.cityIdx];
       const utHour       = hh + mm / 60 - 5.5; // IST → UT
       const jd           = getJD(yr, mo, dy, utHour);
-      const { lagna, planets } = calcAllPlanets(jd, city.lat, city.lon);
-      setResult({ data: { lagna, planets }, form, city });
+      const { lagna, planets } = calcAllPlanets(jd, form.location.lat, form.location.lon);
+      setResult({ data: { lagna, planets }, form });
       setError("");
     } catch {
       setError("गणना में त्रुटि। कृपया पुनः प्रयास करें।");
@@ -438,9 +412,9 @@ export default function KundaliChart() {
 
   function shareChart() {
     if (!result) return;
-    const { form: f, city } = result;
+    const { form: f } = result;
     const lagnaSign = Math.floor(result.data.lagna / 30);
-    const text = `🔯 ${f.name} की जन्म कुंडली\n📅 ${f.date} · ⏰ ${f.time}\n📍 ${city.name}\n\nलग्न: ${RASHI_HI[lagnaSign]} (${RASHI_EN[lagnaSign]})\n\nसंकटहरण पर बनाई`;
+    const text = `🔯 ${f.name} की जन्म कुंडली\n📅 ${f.date} · ⏰ ${f.time}\n📍 ${f.location?.name ?? ""}\n\nलग्न: ${RASHI_HI[lagnaSign]} (${RASHI_EN[lagnaSign]})\n\nसंकटहरण पर बनाई`;
     if (navigator.share) navigator.share({ title: "जन्म कुंडली", text }).catch(() => {});
     else navigator.clipboard.writeText(text);
   }
@@ -529,12 +503,23 @@ export default function KundaliChart() {
                   </div>
                 </div>
 
-                {/* City */}
+                {/* City — async geocoding autocomplete */}
                 <div className="mb-4">
                   <label className="block text-xs font-semibold mb-1" style={{ color: "#6b7280", fontFamily: "'Noto Sans Devanagari', sans-serif" }}>जन्म स्थान</label>
-                  <select style={{ ...inputStyle, appearance: "none", WebkitAppearance: "none" }} value={form.cityIdx} onChange={e => setForm(f => ({ ...f, cityIdx: Number(e.target.value) }))}>
-                    {CITIES.map((c, i) => <option key={i} value={i}>{c.name}</option>)}
-                  </select>
+                  <LocationAutocomplete
+                    value={form.locationText}
+                    isVerified={form.location !== null}
+                    onSelect={place => setForm(f => ({ ...f, location: place, locationText: place.name }))}
+                    onTextChange={text => setForm(f => ({ ...f, location: null, locationText: text }))}
+                    placeholder="शहर / जिला / गाँव खोजें…"
+                    inputStyle={inputStyle}
+                    required
+                  />
+                  {form.locationText && !form.location && (
+                    <div className="text-[10px] mt-1.5" style={{ color: "#d97706", fontFamily: "'Calibri','Carlito',sans-serif" }}>
+                      ⚠️ कृपया नीचे सूची में से एक स्थान चुनें
+                    </div>
+                  )}
                 </div>
 
                 {error && (
@@ -552,8 +537,7 @@ export default function KundaliChart() {
                 </button>
                 <button
                   onClick={() => {
-                    const jhansiIdx = CITIES.findIndex(c => c.name.includes("Jhansi"));
-                    setForm({ name: "संजीव पाठक", date: "1977-06-23", time: "06:30", cityIdx: jhansiIdx >= 0 ? jhansiIdx : 0 });
+                    setForm({ name: "संजीव पाठक", date: "1977-06-23", time: "06:30", location: DEMO_LOC, locationText: DEMO_LOC.name });
                     setError("");
                   }}
                   className="w-full py-2 rounded-xl font-medium text-sm border-none cursor-pointer mt-2"
@@ -589,7 +573,7 @@ export default function KundaliChart() {
                 <div className="relative z-10">
                   <div className="font-bold text-white text-base" style={{ fontFamily: "'Noto Serif Devanagari', serif" }}>{result.form.name}</div>
                   <div className="text-[10px] mt-0.5" style={{ color: "rgba(255,255,255,0.8)", fontFamily: "'Calibri','Carlito'" }}>
-                    {result.form.date} · {result.form.time} IST · {result.city.name}
+                    {result.form.date} · {result.form.time} IST · {result.form.location?.name ?? ""}
                   </div>
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
                     <span className="text-[9px] font-bold px-2 py-0.5 rounded-full text-white" style={{ background: "rgba(255,255,255,0.2)" }}>
