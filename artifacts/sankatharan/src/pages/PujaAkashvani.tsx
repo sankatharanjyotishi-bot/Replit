@@ -261,11 +261,17 @@ function ensureAudioCtx(): AudioContext {
   return _audioCtx;
 }
 
+let _ttsAbort: AbortController | null = null;
+
 function ttsCancelCurrent() {
   if (_currentSource) {
+    _currentSource.onended = null; // prevent stale onEnd firing auto-advance
     try { _currentSource.stop(); } catch { /* already ended */ }
     _currentSource = null;
   }
+  // Abort any in-flight TTS fetch so it never returns and tries to play
+  _ttsAbort?.abort();
+  _ttsAbort = null;
   window.speechSynthesis?.cancel();
 }
 
@@ -291,15 +297,21 @@ function ttsFallback(text: string, onEnd?: () => void) {
 }
 
 async function ttsSpeak(text: string, onEnd?: () => void) {
+  // ttsCancelCurrent() already aborts any previous _ttsAbort and nulls onended
   ttsCancelCurrent();
   // Unlock AudioContext immediately during the user gesture (synchronous).
   // This persists even while we await the slow network fetch below.
   const ctx = ensureAudioCtx();
+  // Fresh abort controller for THIS request — stored so ttsCancelCurrent() can
+  // kill it if the user navigates or taps a new step before it returns.
+  const abort = new AbortController();
+  _ttsAbort = abort;
   try {
     const resp = await fetch(`${BASE}/api/openai/tts-puja`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
+      signal: abort.signal,
     });
     if (!resp.ok) throw new Error("tts_api_fail");
     const arrayBuf = await resp.arrayBuffer();
@@ -307,15 +319,19 @@ async function ttsSpeak(text: string, onEnd?: () => void) {
     const src = ctx.createBufferSource();
     src.buffer = decoded;
     src.connect(ctx.destination);
-    // Stop any source that started while fetch was in-flight (race condition fix)
+    // Stop any source that won its own race while this fetch was in-flight.
+    // Null onended FIRST so its auto-advance callback does not fire.
     if (_currentSource) {
+      _currentSource.onended = null;
       try { _currentSource.stop(); } catch { /* already ended */ }
       _currentSource = null;
     }
     _currentSource = src;
     src.onended = () => { _currentSource = null; onEnd?.(); };
     src.start(0);
-  } catch {
+  } catch (e) {
+    // AbortError = intentionally cancelled — do not fall back, do not call onEnd
+    if ((e as { name?: string }).name === "AbortError") return;
     ttsFallback(text, onEnd);
   }
 }
