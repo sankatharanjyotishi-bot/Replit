@@ -4,6 +4,7 @@ import { ArrowLeft, Heart, Sparkles, RefreshCw, ChevronDown, ChevronUp } from "l
 import { useMeta } from "@/hooks/useMeta";
 import { useSchema } from "@/hooks/useSchema";
 import { useLang } from "@/hooks/useLang";
+import LocationAutocomplete from "../components/LocationAutocomplete";
 
 // ─── Astronomical Engine ──────────────────────────────────────────────────────
 
@@ -265,9 +266,10 @@ function computeMilan(
 // ─── Component ────────────────────────────────────────────────────────────────
 
 interface PersonForm {
-  name: string; place: string; date: string; time: string; timeUnknown: boolean; tz: number;
+  name: string; place: string; lat: number | null; lon: number | null;
+  date: string; time: string; timeUnknown: boolean; tz: number;
 }
-const emptyPerson = (): PersonForm => ({ name:"", place:"", date:"", time:"", timeUnknown:false, tz:5.5 });
+const emptyPerson = (): PersonForm => ({ name:"", place:"", lat:null, lon:null, date:"", time:"", timeUnknown:false, tz:5.5 });
 
 const TZ_OPTIONS = [
   {label:"IST (UTC+5:30)",  value:5.5},
@@ -276,6 +278,100 @@ const TZ_OPTIONS = [
   {label:"UK (UTC+1:00)",   value:1},
   {label:"USA EST (UTC-5)", value:-5},
 ];
+
+// ─── Module-level style constant (never recreated on render) ─────────────────
+const inputStyle: React.CSSProperties = {
+  width:"100%", padding:"10px 12px", borderRadius:10,
+  border:"1.5px solid rgba(185,28,28,0.2)", fontSize:13,
+  background:"#fff", color:"#1f2937", outline:"none",
+  fontFamily:"'Noto Sans Devanagari',sans-serif", boxSizing:"border-box",
+};
+
+// ─── PersonCard defined OUTSIDE Matching so React never unmounts it on re-render
+// (inline component definitions inside a parent cause keyboard-dismiss on every keystroke)
+function PersonCard({ data, patch, label, genderColor, icon }: {
+  data: PersonForm;
+  patch: (p: Partial<PersonForm>) => void;
+  label: string;
+  genderColor: string;
+  icon: string;
+}) {
+  return (
+    <div style={{ background:"#fff", borderRadius:16, padding:16, border:`1.5px solid ${genderColor}22`, marginBottom:12 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
+        <span style={{ fontSize:20 }}>{icon}</span>
+        <span style={{ fontFamily:"'Noto Serif Devanagari',serif", fontWeight:700, fontSize:14, color:genderColor }}>{label}</span>
+      </div>
+
+      {/* Name + Place row */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+        <div>
+          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>नाम (वैकल्पिक)</label>
+          <input
+            value={data.name}
+            onChange={e => patch({ name: e.target.value })}
+            placeholder="नाम लिखें..."
+            style={inputStyle}
+          />
+        </div>
+        <div>
+          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>जन्म स्थान</label>
+          <LocationAutocomplete
+            value={data.place}
+            isVerified={data.lat !== null}
+            onSelect={p => patch({ place: p.name, lat: p.lat, lon: p.lon })}
+            onTextChange={text => patch({ place: text, lat: null, lon: null })}
+            placeholder="शहर / गाँव खोजें…"
+            inputStyle={inputStyle}
+          />
+        </div>
+      </div>
+
+      {/* Date + Time row */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+        <div>
+          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>जन्म तिथि *</label>
+          <input
+            type="date"
+            value={data.date}
+            onChange={e => patch({ date: e.target.value })}
+            max={new Date().toISOString().split("T")[0]}
+            style={inputStyle}
+          />
+        </div>
+        <div>
+          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>
+            जन्म समय {data.timeUnknown && <span style={{ color:"#9ca3af" }}>(12:00 मान लिया)</span>}
+          </label>
+          <input
+            type="time"
+            value={data.time}
+            onChange={e => patch({ time: e.target.value })}
+            disabled={data.timeUnknown}
+            style={{ ...inputStyle, opacity: data.timeUnknown ? 0.45 : 1 }}
+          />
+        </div>
+      </div>
+
+      {/* Time unknown toggle + Timezone */}
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
+        <label style={{ display:"flex", alignItems:"center", gap:6, cursor:"pointer" }}>
+          <input type="checkbox" checked={data.timeUnknown} onChange={e => patch({ timeUnknown: e.target.checked })} />
+          <span className="hindi-body" style={{ fontSize:11, color:"#6b7280" }}>समय अज्ञात</span>
+        </label>
+        <div>
+          <select
+            value={data.tz}
+            onChange={e => patch({ tz: Number(e.target.value) })}
+            style={{ ...inputStyle, padding:"6px 8px", fontSize:11, width:"auto" }}
+          >
+            {TZ_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Matching() {
   useMeta(
@@ -321,90 +417,6 @@ export default function Matching() {
     border:"1px solid rgba(185,28,28,0.08)",
     boxShadow:"0 2px 16px rgba(180,60,0,0.07)", marginBottom:14,
   };
-
-  const inputStyle: React.CSSProperties = {
-    width:"100%", padding:"10px 12px", borderRadius:10,
-    border:"1.5px solid rgba(185,28,28,0.2)", fontSize:13,
-    background:"#fff", color:"#1f2937", outline:"none",
-    fontFamily:"'Noto Sans Devanagari',sans-serif", boxSizing:"border-box",
-  };
-
-  const PersonCard = ({ data, patch, label, genderColor, icon }: {
-    data: PersonForm;
-    patch: (p: Partial<PersonForm>) => void;
-    label: string;
-    genderColor: string;
-    icon: string;
-  }) => (
-    <div style={{ background:"#fff", borderRadius:16, padding:16, border:`1.5px solid ${genderColor}22`, marginBottom:12 }}>
-      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
-        <span style={{ fontSize:20 }}>{icon}</span>
-        <span style={{ fontFamily:"'Noto Serif Devanagari',serif", fontWeight:700, fontSize:14, color:genderColor }}>{label}</span>
-      </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
-        <div>
-          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>नाम (वैकल्पिक)</label>
-          <input
-            value={data.name}
-            onChange={e => patch({ name: e.target.value })}
-            placeholder="नाम लिखें..."
-            style={inputStyle}
-          />
-        </div>
-        <div>
-          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>जन्म स्थान</label>
-          <input
-            value={data.place}
-            onChange={e => patch({ place: e.target.value })}
-            placeholder="शहर / गाँव..."
-            style={inputStyle}
-          />
-        </div>
-      </div>
-
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
-        <div>
-          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>जन्म तिथि *</label>
-          <input
-            type="date"
-            value={data.date}
-            onChange={e => patch({ date: e.target.value })}
-            max={new Date().toISOString().split("T")[0]}
-            style={inputStyle}
-          />
-        </div>
-        <div>
-          <label className="hindi-body" style={{ fontSize:11, color:"#6b7280", display:"block", marginBottom:4 }}>
-            जन्म समय {data.timeUnknown && <span style={{ color:"#9ca3af" }}>(12:00 मान लिया)</span>}
-          </label>
-          <input
-            type="time"
-            value={data.time}
-            onChange={e => patch({ time: e.target.value })}
-            disabled={data.timeUnknown}
-            style={{ ...inputStyle, opacity: data.timeUnknown ? 0.45 : 1 }}
-          />
-        </div>
-      </div>
-
-      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10 }}>
-        <label style={{ display:"flex", alignItems:"center", gap:6, cursor:"pointer" }}>
-          <input type="checkbox" checked={data.timeUnknown} onChange={e => patch({ timeUnknown: e.target.checked })} />
-          <span className="hindi-body" style={{ fontSize:11, color:"#6b7280" }}>समय अज्ञात</span>
-        </label>
-        <div>
-          <select
-            value={data.tz}
-            onChange={e => patch({ tz: Number(e.target.value) })}
-            style={{ ...inputStyle, padding:"6px 8px", fontSize:11, width:"auto" }}
-          >
-            {TZ_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </div>
-      </div>
-    </div>
-  );
 
   return (
     <div style={{ background:"#fff7ed", minHeight:"100vh", paddingBottom:40 }}>

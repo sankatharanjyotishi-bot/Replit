@@ -991,6 +991,7 @@ export default function Home() {
             <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:"14px 6px" }}>
               {[
                 { icon:"🔯", label:t("qs.kundli_ai"),    action:()=>navigate("/free-kundli") },
+                { icon:"💑", label:tx("कुंडली मिलान","Kundli Milan"), action:()=>navigate("/matching") },
                 { icon:"♈",  label:t("qs.horoscope"),   action:()=>navigate("/rashifal") },
                 { icon:"🃏", label:t("qs.tarot"),        action:()=>navigate("/tarot") },
                 { icon:"🔢", label:t("qs.numerology"),   action:()=>navigate("/numerology") },
