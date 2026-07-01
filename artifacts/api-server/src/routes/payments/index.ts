@@ -1,17 +1,23 @@
 import { Router } from "express";
 import Razorpay from "razorpay";
 import crypto from "node:crypto";
+import { db, orders } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { requireAuth, type JwtPayload } from "../../middleware/auth.js";
+import { type Request } from "express";
 
 const router = Router();
+type AuthRequest = Request & { user: JwtPayload };
 
 // ── Product catalogue ──────────────────────────────────────────────────────
-const PRODUCTS: Record<string, { amountPaise: number; description: string }> = {
-  day_pass:   { amountPaise: 2900,  description: "AI पंडित जी — 1 दिन Unlimited" },
-  month_pass: { amountPaise: 19900, description: "AI पंडित जी — 30 दिन Unlimited" },
-  kundli_pdf: { amountPaise: 4900,  description: "₹49 Kundli PDF Report" },
+const PRODUCTS: Record<string, { amountPaise: number; description: string; durationDays: number }> = {
+  day_pass:   { amountPaise: 2900,  description: "AI पंडित जी — 1 दिन Unlimited",   durationDays: 1   },
+  month_pass: { amountPaise: 19900, description: "AI पंडित जी — 30 दिन Unlimited",  durationDays: 30  },
+  year_pass:  { amountPaise: 99900, description: "AI पंडित जी — 365 दिन Unlimited", durationDays: 365 },
+  kundli_pdf: { amountPaise: 4900,  description: "₹49 Kundli PDF Report",             durationDays: 0   },
 };
 
-// ── Lazily build Razorpay client (returns null if keys missing) ────────────
+// ── Lazily build Razorpay client ───────────────────────────────────────────
 function getRzp(): { client: Razorpay; key_id: string; key_secret: string } | null {
   const key_id     = process.env.RAZORPAY_KEY_ID;
   const key_secret = process.env.RAZORPAY_KEY_SECRET;
@@ -19,8 +25,60 @@ function getRzp(): { client: Razorpay; key_id: string; key_secret: string } | nu
   return { client: new Razorpay({ key_id, key_secret }), key_id, key_secret };
 }
 
+// ── GET /api/payments/products — list available products ──────────────────
+router.get("/products", (_req, res) => {
+  const list = Object.entries(PRODUCTS).map(([id, p]) => ({
+    id,
+    description: p.description,
+    amountPaise: p.amountPaise,
+    amountRupees: p.amountPaise / 100,
+    durationDays: p.durationDays,
+  }));
+  res.json(list);
+});
+
+// ── GET /api/payments/subscription — check active subscription ────────────
+router.get("/subscription", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
+  const now = new Date();
+  const active = await db
+    .select({ id: orders.id, product: orders.product, expiresAt: orders.expiresAt })
+    .from(orders)
+    .where(eq(orders.userId, userId))
+    .then(rows =>
+      rows
+        .filter(r => r.expiresAt && r.expiresAt > now && r.product !== "kundli_pdf")
+        .sort((a, b) => (b.expiresAt?.getTime() ?? 0) - (a.expiresAt?.getTime() ?? 0))
+    );
+
+  if (active.length === 0) {
+    res.json({ active: false, expiresAt: null, product: null });
+    return;
+  }
+  res.json({ active: true, expiresAt: active[0].expiresAt, product: active[0].product });
+});
+
+// ── GET /api/payments/history — purchase history ──────────────────────────
+router.get("/history", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
+  const history = await db
+    .select({
+      id: orders.id,
+      product: orders.product,
+      amountPaise: orders.amountPaise,
+      status: orders.status,
+      createdAt: orders.createdAt,
+      expiresAt: orders.expiresAt,
+    })
+    .from(orders)
+    .where(eq(orders.userId, userId))
+    .then(rows => rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()));
+  res.json(history);
+});
+
 // ── POST /api/payments/create-order ───────────────────────────────────────
-router.post("/create-order", async (req, res) => {
+router.post("/create-order", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const { product, amount } = req.body as { product?: string; amount?: number };
 
   const rzp = getRzp();
@@ -42,14 +100,24 @@ router.post("/create-order", async (req, res) => {
       amount:   amountPaise,
       currency: "INR",
       receipt:  `sk_${product ?? "custom"}_${Date.now()}`,
-      notes:    { product: product ?? "custom" },
+      notes:    { product: product ?? "custom", userId: String(userId) },
     });
+
+    // Record order in DB with status "created"
+    await db.insert(orders).values({
+      userId,
+      razorpayOrderId: order.id as string,
+      product: product ?? "custom",
+      amountPaise,
+      currency: "INR",
+      status: "created",
+    }).onConflictDoNothing();
 
     req.log.info({ order_id: order.id, product, amountPaise }, "Razorpay order created");
 
     res.json({
       order_id: order.id,
-      amount:   order.amount,   // paise
+      amount:   order.amount,
       currency: order.currency,
       key_id:   rzp.key_id,
     });
@@ -60,7 +128,8 @@ router.post("/create-order", async (req, res) => {
 });
 
 // ── POST /api/payments/verify ─────────────────────────────────────────────
-router.post("/verify", (req, res) => {
+router.post("/verify", requireAuth, async (req, res) => {
+  const { userId } = (req as AuthRequest).user;
   const {
     razorpay_payment_id,
     razorpay_order_id,
@@ -87,14 +156,43 @@ router.post("/verify", (req, res) => {
   const body     = `${razorpay_order_id}|${razorpay_payment_id}`;
   const expected = crypto.createHmac("sha256", secret).update(body).digest("hex");
 
-  if (!crypto.timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(razorpay_signature, "hex"))) {
+  let sigBuffer: Buffer, expBuffer: Buffer;
+  try {
+    sigBuffer = Buffer.from(razorpay_signature, "hex");
+    expBuffer = Buffer.from(expected, "hex");
+    if (sigBuffer.length !== expBuffer.length) throw new Error("length mismatch");
+  } catch {
+    req.log.warn({ razorpay_payment_id, product }, "Razorpay signature parse failed");
+    res.status(400).json({ error: "Payment signature verification failed" });
+    return;
+  }
+
+  if (!crypto.timingSafeEqual(expBuffer, sigBuffer)) {
     req.log.warn({ razorpay_payment_id, product }, "Razorpay signature mismatch");
     res.status(400).json({ error: "Payment signature verification failed" });
     return;
   }
 
-  req.log.info({ razorpay_payment_id, product }, "Payment verified");
-  res.json({ success: true, product, payment_id: razorpay_payment_id });
+  // Compute expiry based on product duration
+  const cfg = product ? PRODUCTS[product] : null;
+  const durationDays = cfg?.durationDays ?? 0;
+  const expiresAt = durationDays > 0
+    ? new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000)
+    : null;
+
+  // Mark order as paid and record payment ID
+  await db
+    .update(orders)
+    .set({
+      status: "paid",
+      razorpayPaymentId: razorpay_payment_id,
+      expiresAt,
+      verifiedAt: new Date(),
+    })
+    .where(eq(orders.razorpayOrderId, razorpay_order_id));
+
+  req.log.info({ razorpay_payment_id, product, userId, expiresAt }, "Payment verified and recorded");
+  res.json({ success: true, product, payment_id: razorpay_payment_id, expiresAt });
 });
 
 export default router;

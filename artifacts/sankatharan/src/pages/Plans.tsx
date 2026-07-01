@@ -353,6 +353,47 @@ export default function Plans() {
             </div>
           )}
 
+          {/* Free trial banner */}
+          {!activePlan && (
+            <div style={{
+              marginBottom: 16,
+              background: "linear-gradient(135deg,#065f46,#047857)",
+              borderRadius: 16,
+              padding: "14px 18px",
+              color: "#fff",
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+            }}>
+              <span style={{ fontSize: 28, flexShrink: 0 }}>🎁</span>
+              <div>
+                <div className="hindi-title" style={{ fontSize: 13, fontWeight: 800, marginBottom: 3 }}>
+                  3 Free AI सवाल — बिना Plan के!
+                </div>
+                <div className="hindi-body" style={{ fontSize: 10, opacity: .9, lineHeight: 1.5 }}>
+                  पहले 3 सवाल बिल्कुल मुफ्त। उसके बाद Basic Plan से Unlimited।
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Annual saving callout */}
+          <div style={{
+            marginBottom: 16,
+            background: "#fffbeb",
+            borderRadius: 14,
+            padding: "10px 16px",
+            border: "1px solid #fde68a",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+          }}>
+            <span style={{ fontSize: 20 }}>💡</span>
+            <p className="hindi-body" style={{ fontSize: 11, color: "#92400e", margin: 0, lineHeight: 1.5 }}>
+              <strong>Annual Tip:</strong> Pro ₹999 = सिर्फ ₹83/माह — पूरे साल की AI guidance सबसे किफायती!
+            </p>
+          </div>
+
           {/* Comparison subtitle */}
           <p className="hindi-body" style={{ textAlign: "center", fontSize: 12, color: "#6b7280",
             marginBottom: 20, lineHeight: 1.6 }}>

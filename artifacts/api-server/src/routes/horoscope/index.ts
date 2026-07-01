@@ -3,6 +3,46 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router: IRouter = Router();
 
+// ─── In-memory cache for weekly/monthly horoscope readings ───────────────────
+// Key: `${rashi}:${period}:${periodKey}` — value: {text, cachedAt}
+// Daily readings are NOT cached (they change every day).
+// Weekly: cache key = ISO week (e.g. "2026-W27"). Monthly: ISO year-month.
+type CacheEntry = { text: string; cachedAt: number };
+const _horoscopeCache = new Map<string, CacheEntry>();
+const _CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+function _getPeriodKey(period: string): string {
+  const now = new Date();
+  if (period === "weekly") {
+    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const day = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - day);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+  }
+  if (period === "monthly") {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  }
+  return ""; // daily — no cache
+}
+
+function _getCached(key: string): string | null {
+  const entry = _horoscopeCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.cachedAt > _CACHE_TTL_MS) { _horoscopeCache.delete(key); return null; }
+  return entry.text;
+}
+
+function _setCached(key: string, text: string) {
+  _horoscopeCache.set(key, { text, cachedAt: Date.now() });
+  // Evict old entries (keep max 500)
+  if (_horoscopeCache.size > 500) {
+    const oldest = [..._horoscopeCache.entries()].sort((a, b) => a[1].cachedAt - b[1].cachedAt)[0];
+    if (oldest) _horoscopeCache.delete(oldest[0]);
+  }
+}
+
 // ─── Astronomical helpers (Meeus-based, no external library) ─────────────────
 function toJD(d: Date): number {
   const y = d.getUTCFullYear(), mo = d.getUTCMonth() + 1, day = d.getUTCDate();
@@ -76,6 +116,25 @@ router.post("/reading", async (req, res) => {
     return;
   }
 
+  // ── Check cache for non-daily periods ──────────────────────────────────────
+  const periodKey = _getPeriodKey(period ?? "daily");
+  const cacheKey  = periodKey ? `${rashi}:${period}:${periodKey}` : "";
+  if (cacheKey) {
+    const cached = _getCached(cacheKey);
+    if (cached) {
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.flushHeaders();
+      // Stream cached content in one chunk so client receives it normally
+      res.write(`data: ${JSON.stringify({ content: cached })}\n\n`);
+      res.write(`data: ${JSON.stringify({ done: true, cached: true })}\n\n`);
+      res.end();
+      return;
+    }
+  }
+
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
@@ -130,6 +189,7 @@ ${pInstr}
 शुभ रंग: (रंग)
 शुभ दिन: (दिन)`;
 
+  let fullText = "";
   try {
     const stream = await openai.chat.completions.create({
       model: "gpt-4o-mini",
@@ -147,7 +207,15 @@ ${pInstr}
 
     for await (const chunk of stream) {
       const content = chunk.choices[0]?.delta?.content;
-      if (content) res.write(`data: ${JSON.stringify({ content })}\n\n`);
+      if (content) {
+        fullText += content;
+        res.write(`data: ${JSON.stringify({ content })}\n\n`);
+      }
+    }
+
+    // Save to cache for weekly/monthly periods
+    if (cacheKey && fullText.length > 100) {
+      _setCached(cacheKey, fullText);
     }
   } catch {
     res.write(
