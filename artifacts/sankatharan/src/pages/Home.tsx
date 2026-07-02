@@ -655,7 +655,16 @@ export default function Home() {
     const rahuEnd   = rahuStart + rahuSlot;
     const rk = { s: _fmtAMPM(rahuStart, _tzDeltaH), e: _fmtAMPM(rahuEnd, _tzDeltaH) };
     const nowH = today.getHours() + today.getMinutes() / 60;
-    return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd };
+    // Detect Thursday-style overlap: amrit choghadiya slot === rahukaal slot
+    const _daySeqCheck: Record<number, number[]> = {
+      0:[0,1,2,3,4,5,6,0],1:[3,4,5,6,0,1,2,3],2:[6,0,1,2,3,4,5,6],3:[2,3,4,5,6,0,1,2],
+      4:[5,6,0,1,2,3,4,5],5:[1,2,3,4,5,6,0,1],6:[4,5,6,0,1,2,3,4],
+    };
+    const _seq = _daySeqCheck[p.vara] ?? _daySeqCheck[0];
+    const _amritIdx = _seq.length - 1 - [..._seq].reverse().findIndex(t => t === 3);
+    const _rahuIdx  = rahuOffsets[p.vara] - 1;
+    const rkAmritOverlap = _amritIdx === _rahuIdx;
+    return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd, rkAmritOverlap };
   }, [todayKey, userLat, userLon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Live nakshatra / yoga / karana — recomputes every minute at current JD ──
@@ -1181,7 +1190,7 @@ export default function Home() {
 
         {/* 7. Panchang Section — tithi/rahukaal from sunrise (Udayadi); nakshatra/yoga/karana live */}
         {(() => {
-          const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive } = panchangData;
+          const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive, rkAmritOverlap: _rkAmritOverlap } = panchangData;
           // Nakshatra / yoga / karana: use live values recomputed at current time
           const _lp = livePanchang;
           const _rows: Array<{ icon: string; label: string; value: ReactNode; sub?: string; flashKey?: string }> = [
@@ -1298,19 +1307,37 @@ export default function Home() {
                 </div>
 
                 {/* Shubh muhurta + Rahukaal */}
-                <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
-                  <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
-                    <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ {t("panchang.shubh")}</p>
-                    <p className="hindi-body text-sm font-bold text-green-800">{_shubh.time}</p>
-                    <p className="hindi-body text-[10px] text-green-600 mt-0.5">{_shubh.name}</p>
+                {_rkAmritOverlap ? (
+                  /* Thursday special case: Amrit Choghadiya and Rahukaal fall on the same slot */
+                  <div className="px-4 pb-4 pt-2 space-y-2">
+                    <div className="rounded-xl p-3 border-2 border-amber-200" style={{ background: "#fffbeb" }}>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">⚠ राहुकाल</p>
+                        <span className="text-[9px] text-amber-600">+</span>
+                        <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">✦ अमृत काल</p>
+                      </div>
+                      <p className="hindi-body text-sm font-bold text-amber-900">{_rk.s} – {_rk.e}</p>
+                      <p className="hindi-body text-[10px] text-amber-700 mt-1">
+                        आज गुरुवार को राहुकाल और अमृत चोघड़िया एक ही समय पर हैं — यह शास्त्रसम्मत संयोग है जो गुरुवार की राहु पीड़ा को कम करता है।
+                      </p>
+                      {_rkActive && <p className="text-[9px] font-bold text-amber-800 mt-1">अभी सक्रिय</p>}
+                    </div>
                   </div>
-                  <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
-                    <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ {t("panchang.rahukaal")}</p>
-                    <p className="hindi-body text-sm font-bold text-red-800">{_rk.s} – {_rk.e}</p>
-                    <p className="hindi-body text-[10px] text-red-600 mt-0.5">{t("panchang.avoid")}</p>
-                    {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">{t("panchang.active")}</p>}
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
+                    <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
+                      <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ {t("panchang.shubh")}</p>
+                      <p className="hindi-body text-sm font-bold text-green-800">{_shubh.time}</p>
+                      <p className="hindi-body text-[10px] text-green-600 mt-0.5">{_shubh.name}</p>
+                    </div>
+                    <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
+                      <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ {t("panchang.rahukaal")}</p>
+                      <p className="hindi-body text-sm font-bold text-red-800">{_rk.s} – {_rk.e}</p>
+                      <p className="hindi-body text-[10px] text-red-600 mt-0.5">{t("panchang.avoid")}</p>
+                      {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">{t("panchang.active")}</p>}
+                    </div>
                   </div>
-                </div>
+                )}
                 {/* Share buttons */}
                 <div style={{ padding: "12px 16px", borderTop: "1px solid rgba(249,115,22,0.08)", display: "flex", gap: "10px" }}>
                   {/* Image card share */}
