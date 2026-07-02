@@ -50,16 +50,6 @@ function _getDailyTip(date: Date) {
   return { day: _VARA[date.getDay()], ...tip };
 }
 
-// Fixed IST Rahukaal slots per weekday (standard)
-const _RAHU_IST = [
-  { s: "04:30 PM", e: "06:00 PM" }, // Sun
-  { s: "07:30 AM", e: "09:00 AM" }, // Mon
-  { s: "03:00 PM", e: "04:30 PM" }, // Tue
-  { s: "12:00 PM", e: "01:30 PM" }, // Wed
-  { s: "01:30 PM", e: "03:00 PM" }, // Thu
-  { s: "10:30 AM", e: "12:00 PM" }, // Fri
-  { s: "09:00 AM", e: "10:30 AM" }, // Sat
-];
 
 function _toHindi(n: number) {
   const d = ["०","१","२","३","४","५","६","७","८","९"];
@@ -93,32 +83,32 @@ const _localTzLabel = _isIST
       } catch { return "LT"; }
     })();
 
-// Parse IST time string "04:30 PM" → today's Date
-function _parseRahuDate(t: string): Date {
-  const [hm, ap] = t.split(" ");
-  const [hh, mm] = hm.split(":").map(Number);
-  let h = hh;
-  if (ap === "PM" && hh !== 12) h += 12;
-  if (ap === "AM" && hh === 12) h = 0;
-  const d = new Date();
-  d.setHours(h, mm, 0, 0);
-  return d;
-}
+// Dynamic Rahukaal countdown — computes from actual sunrise/sunset so it tracks
+// real solar times (±1 min) rather than a fixed 6 AM baseline.
 function _rahuLabel(en = false): string {
-  const now = new Date();
-  const rk  = _RAHU_IST[now.getDay()];
-  const s   = _parseRahuDate(rk.s).getTime();
-  const e   = _parseRahuDate(rk.e).getTime();
-  const ms  = now.getTime();
-  const hms = (diffMs: number) => {
-    const secs = Math.max(0, Math.floor(diffMs / 1000));
+  const now  = new Date();
+  const vara = now.getDay();
+  const nowH = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  // Current time in IST hours (rise/set are always in IST)
+  const nowIST = nowH - _tzDeltaH;
+
+  const sun  = _sunTimes(now, 28.6139, 77.209); // Delhi default; accurate to ±1 min
+  const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];    // Sun–Sat, Drik Panchang slot order
+  const rahuSlot    = (sun.set - sun.rise) / 8;
+  const rahuStartIST = sun.rise + (rahuOffsets[vara] - 1) * rahuSlot;
+  const rahuEndIST   = rahuStartIST + rahuSlot;
+
+  const hms = (diffH: number) => {
+    const secs = Math.max(0, Math.floor(diffH * 3600));
     const h  = Math.floor(secs / 3600);
     const m  = Math.floor((secs % 3600) / 60);
     const sc = secs % 60;
     return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sc).padStart(2,"0")}`;
   };
-  if (ms >= s && ms <= e) return `${en ? "Rahukaal ends in:" : "राहुकाल समाप्त होने में:"} ${hms(e - ms)}`;
-  if (ms < s)             return `${en ? "Rahukaal starts in:" : "आज राहुकाल शुरू होने में:"} ${hms(s - ms)}`;
+  if (nowIST >= rahuStartIST && nowIST < rahuEndIST)
+    return `${en ? "Rahukaal ends in:" : "राहुकाल समाप्त होने में:"} ${hms(rahuEndIST - nowIST)}`;
+  if (nowIST < rahuStartIST)
+    return `${en ? "Rahukaal starts in:" : "आज राहुकाल शुरू होने में:"} ${hms(rahuStartIST - nowIST)}`;
   return en ? "Today's Rahukaal is over ✓" : "आज राहुकाल समाप्त ✓";
 }
 
@@ -350,7 +340,10 @@ function _shubhMuhurat(vara: number, rise: number, set: number, tzDelta = 0) {
     6: [4,5,6,0,1,2,3,4], // Sat: काल→शुभ→रोग→उद्वेग→चर→लाभ→अमृत→काल
   };
   const slotLen = (set - rise) / 8;
-  const amritIdx = (daySeq[vara] ?? daySeq[0]).findIndex(t => t === 3); // 3 = अमृत
+  // Use the LAST Amrit slot — Drik Panchang convention: the evening Amrit slot is
+  // called "Amrit Kaal"; the morning one (Mon only) is "Amrit Choghadiya".
+  const seq      = daySeq[vara] ?? daySeq[0];
+  const amritIdx = seq.length - 1 - [...seq].reverse().findIndex(t => t === 3);
   const amritStart = rise + amritIdx * slotLen;
   const amritEnd   = amritStart + slotLen;
   return { time: _fmtRange(amritStart, amritEnd, tzDelta), name: "अमृत काल" };
