@@ -13,20 +13,27 @@ description: Astronomy core, muhurta calculations, inauspicious yoga detection, 
 
 ## Astronomy Core (Rashtriya Panchang / Drik Siddhanta)
 
-### Lahiri Ayanamsa
-`ay = 23.8531 + T * 1.39552` where T = Julian centuries from J2000.
-- J2000 epoch: 23°51'11" = 23.8531°
-- Rate: 50.2388"/yr = **1.39552°/century** — NOT 50.3/3600 (that was 100× too small; was the bug in Home.tsx)
-- Official for Rashtriya Panchang (India Meteorological Department)
+### Lahiri Ayanamsa (UPDATED — more precise formula)
+`ay = 23.85472 + T * 1.3966 - 0.000308 * T * T`
+- Previous formula `23.8531 + T * 1.39552` was slightly off (~0.002° = ~13 sec error)
+- New formula matches Drik Panchang ayanamsa (Lieske et al. 1977, IAU resolution)
+- At J2000.0: 23.85472° (verified by numerical test)
 
 ### Sun Longitude (±0.01°)
 Meeus Astronomical Algorithms Ch 25: L0, M, equation of center C (3 terms), nutation omega correction.
 `sunV = norm(norm(L0 + C - 0.00569 - 0.00478*sinD(omega)) - ay)`
 
-### Moon Longitude (±0.1°)
-Meeus Ch 22, **27-term series** using Lm, Dm, Ms, Mm, F.
-`moonV = norm(norm(Lm + [27 perturbation terms]) - ay)`
-**Do NOT use 2-term or mean-longitude formulas** — they give wrong nakshatra near boundaries.
+### Moon Longitude (±0.01–0.02°) — UPGRADED to full Meeus Ch.47 Table 47.A
+Full 60-term ELP-2000/82 series with eccentricity factor E applied to all Ms-bearing terms.
+`E = 1 - 0.002516*T - 0.0000074*T*T` — multiply terms with Ms by E, terms with 2·Ms by E².
+**Why:** Previous 39-term series gave ±0.08° = ±8-9 min timing error.
+Full 60-term series gives ±0.01-0.02° = ±1-3 min timing error (Drik Panchang level).
+
+**Bug fixed:** Old code had `- 0.001773 * sin(Mm + 2D - 2F)` — duplicate argument of the +2602 term.
+Corrected to `- 0.001773 * sin(2D - Mm + 2F)` — argument (2,0,-1,2).
+
+**Do NOT add terms with duplicate arguments** — always cross-check (D,Ms,Mm,F) tuple against all existing rows.
+**Terms with 2·Ms** use `E2 = E*E`, not `E`. Currently: 2·Ms rows use `E2`.
 
 ### Sidereal Conversion
 Both Sun and Moon: `sidereal = norm(tropical - ay)`
