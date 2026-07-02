@@ -628,8 +628,8 @@ export default function Panchang() {
 🪐 योग: *${yoga}*
 🌀 करण: *${karan}*
 
-✦ *शुभ मुहूर्त:* ${shubhStr}
-✨ ${shubhName}
+🌙 *अमृत काल (रात्रि):* ${fmtTime(nightAmritStart % 24)} – ${fmtTime(nightAmritEnd % 24)}
+✦ *अमृत चोघड़िया:* ${shubhStr}
 
 ⚠️ *राहुकाल:* ${fmtTime(rahukaal.start)} – ${fmtTime(rahukaal.end)}
 ❌ इस समय शुभ कार्य न करें

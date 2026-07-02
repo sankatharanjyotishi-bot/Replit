@@ -1426,9 +1426,11 @@ export default function Home() {
 🪐 योग: *${ld.YOGA[_lp.yogaIdx]}*
 🌀 करण: *${ld.KARAN[_lp.karanIdx]}*
 
-✦ *शुभ मुहूर्त*
+🌙 *अमृत काल (रात्रि)*
+⏰ ${_amritKaal.time}
+
+✦ *अमृत चोघड़िया (दिन)*
 ⏰ ${_shubh.time}
-✨ ${_shubh.name}
 
 ⚠️ *राहुकाल*
 ⏰ ${_rk.s} – ${_rk.e}

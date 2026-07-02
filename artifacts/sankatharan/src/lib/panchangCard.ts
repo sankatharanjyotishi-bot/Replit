@@ -415,7 +415,7 @@ export async function generatePanchangCard(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  drawText(ctx, "✦ शुभ मुहूर्त", 48 + boxW / 2, boxTop + 50, {
+  drawText(ctx, `✦ ${data.shubhName}`, 48 + boxW / 2, boxTop + 50, {
     font: "Noto Serif Devanagari",
     size: 28,
     color: "#15803d",
