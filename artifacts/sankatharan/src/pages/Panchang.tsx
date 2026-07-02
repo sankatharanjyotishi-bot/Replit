@@ -335,7 +335,7 @@ export default function Panchang() {
 
 
   const paksha = p.tithiIdx < 15 ? "शुक्ल" : "कृष्ण";
-  const lunarMonth = LUNAR_MONTHS[p.sunRashi];
+  const lunarMonth = LUNAR_MONTHS[p.masaIdx];
 
   // Ayana: Uttarayana when Sun sidereal < 90° or >= 270°
   const ayana = (p.sunV >= 90 && p.sunV < 270) ? "दक्षिणायन" : "उत्तरायण";

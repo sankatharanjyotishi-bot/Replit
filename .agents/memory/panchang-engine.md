@@ -65,9 +65,14 @@ Both Sun and Moon: `sidereal = norm(tropical - ay)`
 ### Shaka Samvat
 `year - (before Mar 22 ? 79 : 78)`
 
-### Lunar Month
-`lunarMonthIdx = floor(sunV / 30) % 12` (Amanta system, from Sun's sidereal rashi).
-**Not** `date.getMonth()` — gregorian month doesn't map to lunar month.
+### Lunar Month — Purnimanta (North Indian / Hindi users)
+`amantaIdx = floor(sunV / 30) % 12` (Sun's sidereal rashi = Amanta base).
+`masaIdx = isShukla ? amantaIdx : (amantaIdx + 1) % 12` (Purnimanta, used by app).
+- **Shukla paksha**: Purnimanta = Amanta (same month name)
+- **Krishna paksha**: Purnimanta = Amanta + 1 mod 12 (e.g. Jul 2 2026 = Jyeshta Amanta → Ashadha Purnimanta ✓)
+**Why:** Hindi-speaking North Indian users follow Purnimanta; Drik Panchang displays Purnimanta by default.
+Engine exposes `masaIdx` on `PanchangResult`; consumers use `LUNAR_MONTHS[p.masaIdx]`.
+**Not** `date.getMonth()` — Gregorian month doesn't map to lunar month.
 
 ## Sunrise/Sunset — NOAA iterative method
 Full NOAA algorithm with equation of time (EoT) + atmospheric refraction (zenith = 90.8333°).

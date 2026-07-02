@@ -244,8 +244,11 @@ function _calcPanchang(jd: number, calDate: Date) {
   else if (kNext >= 59)  nextKaranName = "नाग";
   else                   nextKaranName = _MOV[(kNext - 1) % 7];
 
-  // Lunar month from Sun's sidereal rashi (Amanta system)
-  const lunarMonthIdx = Math.floor(sunV / 30) % 12;
+  // Lunar month — Purnimanta system (used by North Indian / Hindi speakers).
+  // During Shukla paksha: same as Amanta (Sun's rashi).
+  // During Krishna paksha: one month ahead (+1 mod 12).
+  const amantaMonthIdx = Math.floor(sunV / 30) % 12;
+  const lunarMonthIdx = isShukla ? amantaMonthIdx : (amantaMonthIdx + 1) % 12;
 
   // Vikram Samvat — +57 after Chaitra Shukla Pratipada (~Mar 20), +56 before
   // Uses IST calendar date passed by caller (not derived from jd) to avoid UTC date shift

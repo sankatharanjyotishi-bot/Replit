@@ -24,7 +24,8 @@ export interface PanchangResult {
   karana: string;
   sunV: number;       // Sun sidereal longitude (degrees)
   moonV: number;      // Moon sidereal longitude (degrees)
-  sunRashi: number;   // 0-11
+  sunRashi: number;   // 0-11  (Amanta — Sun's rashi at new moon)
+  masaIdx: number;    // 0-11  (Purnimanta: +1 during Krishna paksha, matching North Indian usage)
   moonRashi: number;  // 0-11
   elongation: number; // Moon - Sun (mod 360)
   yogaAngle: number;  // Sun + Moon (mod 360)
@@ -376,6 +377,10 @@ function _panchangFromT(T: number, vara: number): PanchangResult {
 
   const sunRashi  = Math.floor(sunV  / 30);
   const moonRashi = Math.floor(moonV / 30);
+  // Purnimanta lunar month (North Indian system used by Hindi speakers):
+  // During Krishna paksha the month name is one ahead of the Amanta (Sun-rashi) month.
+  const isShukla = tithiIdx < 15;
+  const masaIdx  = isShukla ? sunRashi : (sunRashi + 1) % 12;
 
   const phase = elongation / 360;
   let moonIcon = "🌕";
@@ -390,7 +395,7 @@ function _panchangFromT(T: number, vara: number): PanchangResult {
 
   return {
     tithiIdx, nkIdx, yogaIdx, karanaK, karana,
-    sunV, moonV, sunRashi, moonRashi,
+    sunV, moonV, sunRashi, masaIdx, moonRashi,
     elongation, yogaAngle, vara, moonIcon,
   };
 }
