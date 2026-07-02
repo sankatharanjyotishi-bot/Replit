@@ -261,9 +261,10 @@ export default function Panchang() {
   // Udayadi Tithi rule: header chip values (tithi/nakshatra/yoga) reflect sunrise epoch
   const p = computePanchangAtSunrise(selectedDate, rise);
   // Binary-search end-times for selected date (absolute IST hours since midnight)
-  const tithiEndIST = findTithiEndIST(selectedDate, rise, p.tithiIdx);
+  const tithiEndIST    = findTithiEndIST(selectedDate, rise, p.tithiIdx);
   const nkEndIST_p     = findNakshatraEndIST(selectedDate, rise, p.nkIdx);
   const yogaEndIST_p   = findYogaEndIST(selectedDate, rise, p.yogaIdx);
+  const karanEndIST_p  = findKaranaEndIST(selectedDate, rise, p.karanaK);
   const slot = (set - rise) / 8;
   const rahukaal = getRahukaal(p.vara, rise, set);
   const yamaghanta = getYamagandaKaal(p.vara, rise, set);
@@ -311,8 +312,9 @@ export default function Panchang() {
   const _nkIdx    = liveP?.nkIdx    ?? p.nkIdx;
   const _yogaIdx  = liveP?.yogaIdx  ?? p.yogaIdx;
   const _karana   = liveP?.karana   ?? p.karana;
-  const _nkSub    = liveP ? endClock(liveP.nkEndAbsH)   : endClock(nkEndIST_p);
-  const _yogaSub  = liveP ? endClock(liveP.yogaEndAbsH) : endClock(yogaEndIST_p);
+  const _nkSub    = liveP ? endClock(liveP.nkEndAbsH)    : endClock(nkEndIST_p);
+  const _yogaSub  = liveP ? endClock(liveP.yogaEndAbsH)  : endClock(yogaEndIST_p);
+  const _karanSub = liveP ? endClock(liveP.karanEndAbsH) : endClock(karanEndIST_p);
 
   // Flash the nakshatra/yoga row briefly when its live value crosses a boundary.
   const [rowFlash, setRowFlash] = useState<Record<string, number>>({});
@@ -348,9 +350,9 @@ export default function Panchang() {
 
   function shareWA() {
     const tithi = _tithiName(p.tithiIdx);
-    const nakshatra = NAKSHATRA[_nkIdx];
-    const yoga = YOGA[_yogaIdx];
-    const karan = _karana;
+    const nakshatra = `${NAKSHATRA[_nkIdx]} (${_nkSub})`;
+    const yoga      = `${YOGA[_yogaIdx]} (${_yogaSub})`;
+    const karan     = `${_karana} (${_karanSub})`;
     const shubh = amritSlots[0];
     const shubhStr = shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—";
     const shubhName = shubh ? (amritSlots.length > 1 ? "अमृत चोघड़िया (प्रातः)" : "अमृत चोघड़िया") : "—";
@@ -370,7 +372,7 @@ export default function Panchang() {
 🌀 करण: *${karan}*
 
 🌙 *अमृत काल (रात्रि):* ${fmtTime(nightAmritStart % 24)} – ${fmtTime(nightAmritEnd % 24)}
-✦ *अमृत चोघड़िया:* ${shubhStr}
+✦ *${shubhName}:* ${shubhStr}
 
 ⚠️ *राहुकाल:* ${fmtTime(rahukaal.start)} – ${fmtTime(rahukaal.end)}
 ❌ इस समय शुभ कार्य न करें
@@ -830,7 +832,7 @@ export default function Panchang() {
                   sunset:  `${fmtTime(set,  _tzDeltaH)} ${_localTzLabel}`,
                   nakshatra: `${NAKSHATRA[_nkIdx]} (${_nkSub})`,
                   yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
-                  karan: _karana,
+                  karan: `${_karana} (${_karanSub})`,
                   shubhTime: shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—",
                   shubhName: shubh ? (amritSlots.length > 1 ? "अमृत चोघड़िया (प्रातः)" : "अमृत चोघड़िया") : "—",
                   rahuStart: fmtTime(rahukaal.start),
