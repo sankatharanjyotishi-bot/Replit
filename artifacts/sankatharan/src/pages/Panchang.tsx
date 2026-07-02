@@ -45,106 +45,21 @@ const VRAT_DB: Record<number, string[]> = {
   6: ["शनिवार व्रत — शनि शांति पाठ"],
 };
 
-// ── Astronomy — Indian National Panchang / Drik Siddhanta methodology ──────────
-// Accuracy: Sun ±0.01°, Moon ±0.1° (Meeus Ch 25 & Ch 22 series)
-// Ayanamsa: Lahiri (Chitrapaksha) — official for Rashtriya Panchang
+// ── Shared panchang engine ────────────────────────────────────────────────────
+import {
+  computeSunriseSunset, computePanchangAtSunrise, computePanchangAtIST,
+  findTithiEndIST, findNakshatraEndIST, findYogaEndIST, findKaranaEndIST,
+  getRahukaal, getGulikaKaal, getYamagandaKaal,
+  getChoghadiya, fmtIST, TITHI_LIST,
+} from "@/lib/panchangEngine";
 
-function toJD(d: Date) {
-  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
-  const h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
-  const a = Math.floor((14 - m) / 12);
-  const Y = y + 4800 - a, M = m + 12 * a - 3;
-  return day + Math.floor((153 * M + 2) / 5) + 365 * Y + Math.floor(Y / 4)
-    - Math.floor(Y / 100) + Math.floor(Y / 400) - 32045 + (h - 12) / 24;
-}
-
-const _D2R = Math.PI / 180;
-function _sin(deg: number) { return Math.sin(deg * _D2R); }
-function _norm(x: number)  { return ((x % 360) + 360) % 360; }
-
-// Lahiri ayanamsa: J2000 epoch = 23°51'11" = 23.8531°; rate 50.2388"/yr = 1.39552°/century
-function _ayanamsa(T: number) { return 23.8531 + T * 1.39552; }
-
-// Apparent Sun tropical longitude ±0.01° (Meeus Astronomical Algorithms Ch 25)
-function _sunTropical(T: number): number {
-  const L0 = _norm(280.46646 + 36000.76983*T + 0.0003032*T*T);
-  const M  = _norm(357.52911 + 35999.05029*T - 0.0001537*T*T);
-  const C  = (1.914602 - 0.004817*T - 0.000014*T*T)*_sin(M)
-           + (0.019993 - 0.000101*T)*_sin(2*M)
-           + 0.000289*_sin(3*M);
-  const omega = _norm(125.04 - 1934.136*T);
-  return _norm(L0 + C - 0.00569 - 0.00478*_sin(omega));
-}
-
-// Moon tropical longitude ±0.1° (Meeus Ch 22, 27-term series)
-function _moonTropical(T: number): number {
-  const Lm = _norm(218.3164477 + 481267.88123421*T - 0.0015786*T*T);
-  const Dm = _norm(297.8501921 + 445267.1114034 *T - 0.0018819*T*T);
-  const Ms = _norm(357.5291092 + 35999.0502909  *T - 0.0001536*T*T);
-  const Mm = _norm(134.9633964 + 477198.8675055 *T + 0.0087414*T*T);
-  const F  = _norm( 93.2720950 + 483202.0175233 *T - 0.0036539*T*T);
-  return _norm(Lm
-    + 6.288774*_sin(Mm)         + 1.274027*_sin(2*Dm - Mm)
-    + 0.658314*_sin(2*Dm)       + 0.213618*_sin(2*Mm)
-    - 0.185116*_sin(Ms)         - 0.114332*_sin(2*F)
-    + 0.058793*_sin(2*Dm - 2*Mm) + 0.057066*_sin(2*Dm - Ms - Mm)
-    + 0.053322*_sin(2*Dm + Mm)  + 0.045758*_sin(2*Dm - Ms)
-    - 0.040923*_sin(Ms - Mm)    - 0.034720*_sin(Dm)
-    - 0.030383*_sin(Ms + Mm)    + 0.015327*_sin(2*Dm - 2*F)
-    - 0.012528*_sin(Mm + 2*F)   + 0.010980*_sin(Mm - 2*F)
-    + 0.010675*_sin(4*Dm - Mm)  + 0.010034*_sin(3*Mm)
-    + 0.008548*_sin(4*Dm - 2*Mm) - 0.007888*_sin(2*Dm + Ms - Mm)
-    - 0.006766*_sin(2*Dm + Ms)  - 0.005163*_sin(Dm - Mm)
-    + 0.004987*_sin(Dm + Ms)    + 0.004036*_sin(2*Dm - Ms + Mm)
-    + 0.003994*_sin(2*Dm + 2*Mm) + 0.003861*_sin(4*Dm)
-    + 0.003665*_sin(2*Dm - 3*Mm));
-}
-
-// Karana name — correct Vedic sequence: 1 fixed start, 7×8 movable, 3 fixed end
-const _KARAN_MOV = ["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि"];
-function _karanaName(elong: number): string {
-  const k = Math.floor(elong / 6);
-  if (k === 0)  return "किंस्तुघ्न";   // 1st half of Shukla Pratipada
-  if (k === 57) return "शकुनि";          // 1st half of Krishna Amavasya
-  if (k === 58) return "चतुष्पाद";      // 2nd half of Krishna Amavasya
-  if (k === 59) return "नाग";            // next cycle start
-  return _KARAN_MOV[(k - 1) % 7];
-}
-
-// Tithi names: 30 entries — index 29 = Amavasya (avoids wrong "Purnima" display)
-const _TITHI30 = [
-  "प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी",
-  "नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा",
-  "प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी",
-  "नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","अमावस्या",
-];
-function _tithiName(idx: number): string { return _TITHI30[idx] ?? "प्रतिपदा"; }
-
-// Vikram Samvat: new year at Chaitra Shukla Pratipada (~Mar 20 – Apr 14)
-function _vikramSamvat(date: Date): number {
-  const m = date.getMonth() + 1, d = date.getDate();
-  return date.getFullYear() + ((m < 3 || (m === 3 && d < 20)) ? 56 : 57);
-}
-// Shaka Samvat: new year ~Mar 22
-function _shakaSamvat(date: Date): number {
-  const m = date.getMonth() + 1, d = date.getDate();
-  return date.getFullYear() - (m < 3 || (m === 3 && d < 22) ? 79 : 78);
-}
-// Hours until the angle crosses its next boundary at given step (linear approx)
-function _hoursToNext(angle: number, step: number, ratePerDay: number): number {
-  const boundary = (Math.floor(angle / step) + 1) * step;
-  return Math.max(0, ((boundary - angle) / ratePerDay) * 24);
-}
-
+// ── App-specific helpers (not in shared engine) ────────────────────────────────
 // Dur Muhurta (inauspicious periods) — muhurta number within the 15 day muhurtas (1-indexed)
 const DUR_MUHURTA: Record<number, number[]> = {
   0: [5], 1: [7, 8], 2: [6, 7], 3: [3], 4: [6], 5: [10, 11], 6: [6],
 };
-
 // Visha Ghati position within each nakshatra (1-indexed out of 60 ghatis per nakshatra)
 const VISHA_GHATI = [21,11,23,35,21,57,3,33,3,41,13,5,25,9,27,21,5,11,37,11,9,21,31,21,17,3,45];
-
-// Bhadra = Vishti Karana active check
 function isBhadra(elongation: number) {
   const k = Math.floor(elongation / 6);
   if (k === 0 || k >= 57) return false;
@@ -160,165 +75,18 @@ function isVishaghati(moonV: number) {
   const ghati = Math.floor(((moonV % nkSize) / nkSize) * 60) + 1;
   return ghati === VISHA_GHATI[nkIdx];
 }
-
-function _panchangFromT(T: number, vara: number) {
-  const ay  = _ayanamsa(T);
-  const sunV  = _norm(_sunTropical(T)  - ay);
-  const moonV = _norm(_moonTropical(T) - ay);
-  const elongation = _norm(moonV - sunV);
-  const yogaAngle  = _norm(sunV + moonV);
-
-  const tithiIdx = Math.floor(elongation   / 12);
-  const nkIdx    = Math.floor(moonV        / (360/27));
-  const yogaIdx  = Math.floor(yogaAngle    / (360/27));
-
-  const tithiPct = Number(((elongation    % 12)       / 12       * 100).toFixed(1));
-  const nkPct    = Number(((moonV         % (360/27)) / (360/27) * 100).toFixed(1));
-
-  const tithiEndH = _hoursToNext(elongation, 12,       12.19);
-  const nkEndH    = _hoursToNext(moonV,      360/27,   13.18);
-  const yogaEndH  = _hoursToNext(yogaAngle,  360/27,   14.17);
-  const karanEndH = _hoursToNext(elongation, 6,        12.19); // karana = half-tithi
-
-  const karana    = _karanaName(elongation);
-  const sunRashi  = Math.floor(sunV  / 30);
-  const moonRashi = Math.floor(moonV / 30);
-
-  const phase = elongation / 360;
-  let moonIcon = "🌕";
-  if      (phase < 0.0625 || phase > 0.9375) moonIcon = "🌑";
-  else if (phase < 0.1875) moonIcon = "🌒";
-  else if (phase < 0.3125) moonIcon = "🌓";
-  else if (phase < 0.4375) moonIcon = "🌔";
-  else if (phase < 0.5625) moonIcon = "🌕";
-  else if (phase < 0.6875) moonIcon = "🌖";
-  else if (phase < 0.8125) moonIcon = "🌗";
-  else                     moonIcon = "🌘";
-
-  return { tithiIdx, tithiPct, tithiEndH, nkIdx, nkPct, nkEndH, yogaIdx, yogaEndH, karanEndH, karana, vara, sunV, moonV, sunRashi, moonRashi, moonIcon, elongation, yogaAngle };
+// Tithi name — delegates to engine TITHI_LIST (30-element)
+function _tithiName(idx: number): string { return TITHI_LIST[idx] ?? TITHI_LIST[0]; }
+// Vikram/Shaka Samvat helpers kept local for rendering
+function _vikramSamvat(date: Date): number {
+  const m = date.getMonth() + 1, d = date.getDate();
+  return date.getFullYear() + ((m < 3 || (m === 3 && d < 20)) ? 56 : 57);
 }
-
-function calcPanchang(date: Date) {
-  const JD  = toJD(date);
-  const T   = (JD - 2451545.0) / 36525;
-  return _panchangFromT(T, date.getDay());
+function _shakaSamvat(date: Date): number {
+  const m = date.getMonth() + 1, d = date.getDate();
+  return date.getFullYear() - (m < 3 || (m === 3 && d < 22) ? 79 : 78);
 }
-
-// calcPanchangAtSunrise — Udayadi Tithi rule: panchang values determined at sunrise.
-// Uses Date.UTC-based JD (TZ-agnostic) with rise hours from getSunriseSunset.
-function calcPanchangAtSunrise(date: Date, rise: number): ReturnType<typeof calcPanchang> {
-  // IST noon JD: 06:30 UTC = 12:00 IST on the given date
-  const yr = date.getFullYear(), mo = date.getMonth() + 1, da = date.getDate();
-  const jdNoon = new Date(Date.UTC(yr, mo - 1, da, 6, 30, 0)).getTime() / 86400000 + 2440587.5;
-  const riseJD = jdNoon + (rise - 12) / 24;
-  const T = (riseJD - 2451545.0) / 36525;
-  return _panchangFromT(T, date.getDay());
-}
-
-// Meeus Ch 15 iterative sunrise/sunset — accurate to ±1 min
-// Iterates twice: first pass uses noon JD, second corrects for actual transit time
-function getSunriseSunset(date: Date, lat = 28.6139, lon = 77.209) {
-  const PI  = Math.PI;
-  const D2R = PI / 180;
-  const yr  = date.getFullYear(), mo = date.getMonth() + 1, da = date.getDate();
-
-  // Helper: sun apparent longitude, declination, equation-of-time at a JD
-  function sunApparent(jd: number): { lam: number; dec: number; eotH: number } {
-    const D = jd - 2451545.0;
-    const T = D / 36525;
-    const L0  = ((280.46646 + 36000.76983 * T + 0.0003032 * T * T) % 360 + 360) % 360;
-    const M   = ((357.52911 + 35999.05029 * T - 0.0001537 * T * T) % 360 + 360) % 360;
-    const Mrad = M * D2R;
-    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad)
-            + (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad)
-            +  0.000289 * Math.sin(3 * Mrad);
-    const sunTrue = L0 + C;
-    const omega  = ((125.04 - 1934.136 * T) % 360 + 360) % 360;
-    const lam    = sunTrue - 0.00569 - 0.00478 * Math.sin(omega * D2R); // apparent
-    const lamRad = lam * D2R;
-    const eps0   = 23.439291111 - 0.013004167 * T - 1.64e-7 * T * T;
-    const eps    = (eps0 + 0.00256 * Math.cos(omega * D2R)) * D2R;
-    const sinDec = Math.sin(eps) * Math.sin(lamRad);
-    const dec    = Math.asin(sinDec);
-    // Equation of time in hours (Meeus Ch 28 formula)
-    const e   = 0.016708634 - T * (0.000042037 + 0.0000001267 * T);
-    const y   = Math.tan(eps / 2) ** 2;
-    const L0r = L0 * D2R;
-    const eotH = (4 / 60) * (180 / PI) * (
-      y * Math.sin(2 * L0r)
-      - 2 * e * Math.sin(Mrad)
-      + 4 * e * y * Math.sin(Mrad) * Math.cos(2 * L0r)
-      - 0.5 * y * y * Math.sin(4 * L0r)
-      - 1.25 * e * e * Math.sin(2 * Mrad)
-    );
-    return { lam, dec, eotH };
-  }
-
-  // Pass 0: compute at local apparent noon JD (IST = UTC+5:30)
-  const jd0 = toJD(new Date(yr, mo - 1, da, 12, 0, 0)) - 5.5 / 24; // noon UTC
-  const s0  = sunApparent(jd0);
-
-  // Solar transit time in IST hours
-  const solarNoon0 = 12.0 + (82.5 - lon) / 15 - s0.eotH;
-
-  // Hour angle for standard zenith 90°50' = 90.8333° (refraction + solar radius)
-  const latR   = lat * D2R;
-  const cosHA0 = (Math.cos(90.8333 * D2R) - Math.sin(latR) * Math.sin(s0.dec))
-                 / (Math.cos(latR) * Math.cos(s0.dec));
-  if (cosHA0 < -1 || cosHA0 > 1) return { rise: 6, set: 18, solarNoon: solarNoon0 };
-  const HA0 = Math.acos(cosHA0) / D2R / 15; // hours
-
-  const rise0 = solarNoon0 - HA0;
-  const set0  = solarNoon0 + HA0;
-
-  // Pass 1: iterate with corrected JDs for rise and set
-  function refine(istH: number): number {
-    const utcH  = istH - 5.5;
-    const jdR   = toJD(new Date(yr, mo - 1, da, Math.floor(utcH), Math.round((utcH % 1) * 60), 0));
-    const sR    = sunApparent(jdR);
-    const noon1 = 12.0 + (82.5 - lon) / 15 - sR.eotH;
-    const cosHA = (Math.cos(90.8333 * D2R) - Math.sin(latR) * Math.sin(sR.dec))
-                  / (Math.cos(latR) * Math.cos(sR.dec));
-    if (cosHA < -1 || cosHA > 1) return istH;
-    const HA = Math.acos(cosHA) / D2R / 15;
-    return noon1 + (istH < 12 ? -HA : HA);
-  }
-
-  const rise = refine(rise0);
-  const set  = refine(set0);
-
-  return { rise, set, solarNoon: solarNoon0 };
-}
-
-function getRahukaal(vara: number, rise: number, set: number) {
-  const slot = (set - rise) / 8;
-  const offsets = [8, 2, 7, 5, 6, 4, 3];
-  const start = rise + (offsets[vara] - 1) * slot;
-  return { start, end: start + slot };
-}
-
-function getYamaghanta(vara: number, rise: number, set: number) {
-  const slot = (set - rise) / 8;
-  const offsets = [5, 4, 3, 2, 1, 7, 6];
-  const start = rise + (offsets[vara] - 1) * slot;
-  return { start, end: start + slot };
-}
-
-function getGulikKaal(vara: number, rise: number, set: number) {
-  const slot = (set - rise) / 8;
-  const offsets = [7, 6, 5, 4, 3, 2, 1];
-  const start = rise + (offsets[vara] - 1) * slot;
-  return { start, end: start + slot };
-}
-
-function fmtTime(h: number, tzDelta = 0) {
-  const adj = ((h + tzDelta) % 24 + 24) % 24;
-  const hh = Math.floor(adj), mm = Math.round((adj - hh) * 60);
-  const mmCapped = mm >= 60 ? 59 : mm;
-  return `${String(hh).padStart(2, "0")}:${String(mmCapped).padStart(2, "0")}`;
-}
-
-// ── Timezone helpers — computed once at module load ───────────────────────────
+// Timezone helpers — computed once at module load
 const _IST_OFFSET_H = 5.5;
 const _localOffsetH = -new Date().getTimezoneOffset() / 60;
 const _tzDeltaH     = _localOffsetH - _IST_OFFSET_H;
@@ -334,43 +102,8 @@ const _localTzLabel = _isIST
         );
       } catch { return "LT"; }
     })();
-
-function getChoghadiya(vara: number, rise: number, set: number, isDay: boolean) {
-  // Day Choghadiya: each weekday starts with the ruling planet's choghadiya
-  // Sun→उद्वेग(0)  Mon→अमृत(3)  Tue→रोग(6)  Wed→लाभ(2)  Thu→शुभ(5)  Fri→चर(1)  Sat→काल(4)
-  // Sequence cycles: उद्वेग→चर→लाभ→अमृत→काल→शुभ→रोग→उद्वेग (0→1→2→3→4→5→6→0)
-  const daySeq: Record<number, number[]> = {
-    0: [0,1,2,3,4,5,6,0], // Sun: उद्वेग चर लाभ अमृत काल शुभ रोग उद्वेग
-    1: [3,4,5,6,0,1,2,3], // Mon: अमृत काल शुभ रोग उद्वेग चर लाभ अमृत
-    2: [6,0,1,2,3,4,5,6], // Tue: रोग उद्वेग चर लाभ अमृत काल शुभ रोग
-    3: [2,3,4,5,6,0,1,2], // Wed: लाभ अमृत काल शुभ रोग उद्वेग चर लाभ
-    4: [5,6,0,1,2,3,4,5], // Thu: शुभ रोग उद्वेग चर लाभ अमृत काल शुभ
-    5: [1,2,3,4,5,6,0,1], // Fri: चर लाभ अमृत काल शुभ रोग उद्वेग चर
-    6: [4,5,6,0,1,2,3,4], // Sat: काल शुभ रोग उद्वेग चर लाभ अमृत काल
-  };
-  // Night Choghadiya: starts 4 slots ahead of the day sequence's first entry
-  // Sun→शुभ(5)  Mon→चर(1)  Tue→काल(4)  Wed→उद्वेग(0)  Thu→अमृत(3)  Fri→लाभ(2)  Sat→रोग(6)
-  const nightSeq: Record<number, number[]> = {
-    0: [5,3,1,6,4,2,0,5], // Sun night:  शुभ अमृत चर रोग काल लाभ उद्वेग शुभ
-    1: [1,6,4,2,0,5,3,1], // Mon night:  चर रोग काल लाभ उद्वेग शुभ अमृत चर
-    2: [4,2,0,5,3,1,6,4], // Tue night:  काल लाभ उद्वेग शुभ अमृत चर रोग काल
-    3: [0,5,3,1,6,4,2,0], // Wed night:  उद्वेग शुभ अमृत चर रोग काल लाभ उद्वेग
-    4: [3,1,6,4,2,0,5,3], // Thu night:  अमृत चर रोग काल लाभ उद्वेग शुभ अमृत
-    5: [2,0,5,3,1,6,4,2], // Fri night:  लाभ उद्वेग शुभ अमृत चर रोग काल लाभ
-    6: [6,4,2,0,5,3,1,6], // Sat night:  रोग काल लाभ उद्वेग शुभ अमृत चर रोग
-  };
-  const NAMES = ["उद्वेग","चर","लाभ","अमृत","काल","शुभ","रोग","उद्वेग"];
-  const TYPES = ["अशुभ","सामान्य","शुभ","अत्युत्तम","अशुभ","शुभ","अशुभ","अशुभ"];
-  const COLORS = ["#ef4444","#f97316","#16a34a","#EA580C","#dc2626","#2563eb","#ef4444","#ef4444"];
-  const seq = isDay ? daySeq[vara] : nightSeq[vara];
-  const start = isDay ? rise : set;
-  const end = isDay ? set : rise + 24;
-  const slotLen = (end - start) / 8;
-  return seq.map((idx, i) => ({
-    name: NAMES[idx], type: TYPES[idx], color: COLORS[idx],
-    start: start + i * slotLen, end: start + (i + 1) * slotLen,
-  }));
-}
+// fmtTime: 24-hour clock with optional TZ adjustment — wraps engine fmtIST
+function fmtTime(h: number, tzDelta = 0): string { return fmtIST(h + tzDelta); }
 
 function getHindiDate(date: Date) {
   const hindiNums = ["०","१","२","३","४","५","६","७","८","९"];
@@ -494,16 +227,23 @@ export default function Panchang() {
     void nowMinute; // dependency — ticks every minute
     if (!isSelectedToday) return null;
     const n = new Date();
-    const nowH = n.getHours() + n.getMinutes() / 60;
-    const lp = calcPanchang(n);
+    const localH = n.getHours() + n.getMinutes() / 60;
+    const nowIST = localH - _tzDeltaH; // convert local hours → IST hours
+    const lp = computePanchangAtIST(n, nowIST);
+    // Binary-search precise boundaries (replaces linear _hoursToNext)
+    const yr = n.getFullYear(), mo = n.getMonth() + 1, da = n.getDate();
+    const midnightIST_ms = Date.UTC(yr, mo - 1, da) - 5.5 * 3_600_000;
+    const nkEndIST    = findNakshatraEndIST(n, nowIST, lp.nkIdx);
+    const yogaEndIST  = findYogaEndIST(n, nowIST, lp.yogaIdx);
+    const karanEndIST = findKaranaEndIST(n, nowIST, lp.karanaK);
     return {
       ...lp,
-      nkEndAbsH:    nowH + lp.nkEndH,
-      yogaEndAbsH:  nowH + lp.yogaEndH,
-      karanEndAbsH: nowH + lp.karanEndH,
-      nkEndMs:      n.getTime() + lp.nkEndH    * 3_600_000,
-      yogaEndMs:    n.getTime() + lp.yogaEndH  * 3_600_000,
-      karanEndMs:   n.getTime() + lp.karanEndH * 3_600_000,
+      nkEndAbsH:    nkEndIST,
+      yogaEndAbsH:  yogaEndIST,
+      karanEndAbsH: karanEndIST,
+      nkEndMs:      midnightIST_ms + nkEndIST    * 3_600_000,
+      yogaEndMs:    midnightIST_ms + yogaEndIST  * 3_600_000,
+      karanEndMs:   midnightIST_ms + karanEndIST * 3_600_000,
     };
   }, [nowMinute, isSelectedToday]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -517,13 +257,17 @@ export default function Panchang() {
     return () => clearTimeout(tid);
   }, [liveP?.nkEndMs, liveP?.yogaEndMs, liveP?.karanEndMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { rise, set } = getSunriseSunset(selectedDate, lat, lon);
+  const { rise, set } = computeSunriseSunset(selectedDate, lat, lon);
   // Udayadi Tithi rule: header chip values (tithi/nakshatra/yoga) reflect sunrise epoch
-  const p = calcPanchangAtSunrise(selectedDate, rise);
+  const p = computePanchangAtSunrise(selectedDate, rise);
+  // Binary-search end-times for selected date (absolute IST hours since midnight)
+  const tithiEndIST = findTithiEndIST(selectedDate, rise, p.tithiIdx);
+  const nkEndIST_p     = findNakshatraEndIST(selectedDate, rise, p.nkIdx);
+  const yogaEndIST_p   = findYogaEndIST(selectedDate, rise, p.yogaIdx);
   const slot = (set - rise) / 8;
   const rahukaal = getRahukaal(p.vara, rise, set);
-  const yamaghanta = getYamaghanta(p.vara, rise, set);
-  const gulikStart = getGulikKaal(p.vara, rise, set);
+  const yamaghanta = getYamagandaKaal(p.vara, rise, set);
+  const gulikStart = getGulikaKaal(p.vara, rise, set);
 
   const mantra = MANTRAS[p.vara % MANTRAS.length];
   const chog = getChoghadiya(p.vara, rise, set, chogDay);
@@ -560,18 +304,15 @@ export default function Panchang() {
   const nightAmritEnd   = nightAmritStart + _daySlot; // hybrid: end uses day-slot (Drik convention)
 
 
-  // Format end-time as IST clock string — computed from sunrise so it's correct for any date
-  function endClock(hoursFromSunrise: number) {
-    const t = (rise + hoursFromSunrise) % 24;
-    return fmtTime(t) + " तक";
-  }
+  // Format end-time as IST clock string from absolute IST hours
+  function endClock(absIST: number) { return fmtTime(absIST % 24) + " तक"; }
 
   // Nakshatra/yoga/karana: use live values when viewing today, sunrise-based otherwise
   const _nkIdx    = liveP?.nkIdx    ?? p.nkIdx;
   const _yogaIdx  = liveP?.yogaIdx  ?? p.yogaIdx;
   const _karana   = liveP?.karana   ?? p.karana;
-  const _nkSub    = liveP ? fmtTime(liveP.nkEndAbsH   % 24) + " तक" : endClock(p.nkEndH);
-  const _yogaSub  = liveP ? fmtTime(liveP.yogaEndAbsH % 24) + " तक" : endClock(p.yogaEndH);
+  const _nkSub    = liveP ? endClock(liveP.nkEndAbsH)   : endClock(nkEndIST_p);
+  const _yogaSub  = liveP ? endClock(liveP.yogaEndAbsH) : endClock(yogaEndIST_p);
 
   // Flash the nakshatra/yoga row briefly when its live value crosses a boundary.
   const [rowFlash, setRowFlash] = useState<Record<string, number>>({});
@@ -847,7 +588,7 @@ export default function Panchang() {
                 <span className="w-28 flex-shrink-0 hindi-body text-[11px]" style={{ color: "#9ca3af" }}>तिथि</span>
                 <div className="flex-1">
                   <span className="hindi-title font-bold text-xs" style={{ color: "#3b1a08" }}>{_tithiName(p.tithiIdx)}</span>
-                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>{endClock(p.tithiEndH)}</span>
+                  <span className="hindi-body text-[10px] ml-2" style={{ color: "#9ca3af" }}>{endClock(tithiEndIST)}</span>
                 </div>
               </div>
 
@@ -1205,7 +946,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d, lat, lon);
+                  const { rise: r, set: s } = computeSunriseSunset(d, lat, lon);
                   const rk = getRahukaal(vara, r, s);
                   const isToday = isoDate(d) === todayIso;
                   const isNowActive = isToday && nowH >= rk.start && nowH < rk.end;
@@ -1236,8 +977,8 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d, lat, lon);
-                  const yk = getYamaghanta(vara, r, s);
+                  const { rise: r, set: s } = computeSunriseSunset(d, lat, lon);
+                  const yk = getYamagandaKaal(vara, r, s);
                   const isToday = isoDate(d) === todayIso;
                   return (
                     <div key={d.toISOString()} className="flex items-center gap-3 rounded-xl px-3 py-2.5" style={{ background: isToday ? "#ffedd5" : "#fff7ed", border: `1.5px solid ${isToday ? "#f97316" : "rgba(185,28,28,0.08)"}` }}>
@@ -1259,7 +1000,7 @@ export default function Panchang() {
               <div className="space-y-2">
                 {weekDays.map(d => {
                   const vara = d.getDay();
-                  const { rise: r, set: s } = getSunriseSunset(d, lat, lon);
+                  const { rise: r, set: s } = computeSunriseSunset(d, lat, lon);
                   const ml = (s - r) / 15;
                   const n = (r + s) / 2;
                   const aStart = n - ml / 2, aEnd = n + ml / 2;

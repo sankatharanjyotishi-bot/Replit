@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { findNakshatraEndIST, findYogaEndIST, findKaranaEndIST } from "@/lib/panchangEngine";
 
 // ── Panchang engine ───────────────────────────────────────────────────────────
 const _TITHI_LIST = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा","प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","अमावस्या"];
@@ -268,6 +269,7 @@ function _calcPanchang(jd: number, calDate: Date) {
     nextYoga:  _YOGA[nextYogaIdx],
     nextKaran: nextKaranName,
     tithiIdx, nakshatraIdx, yogaIdx, karanIdx, lunarMonthIdx, isShukla,
+    karanaK: k,
   };
 }
 function _sunTimes(date: Date, lat = 28.6139, lon = 77.209) {
@@ -677,20 +679,27 @@ export default function Home() {
   // Tithi and rahukaal stay sunrise-based (Udayadi rule) from panchangData above.
   const livePanchang = useMemo(() => {
     void nowMinute; // dependency — ticks every minute
-    const now  = new Date();
+    const now   = new Date();
     const nowJD = _toJD(now);
-    const lp   = _calcPanchang(nowJD, now);
-    const nowH = now.getHours() + now.getMinutes() / 60;
-    const nowMs = now.getTime();
-    // Convert "hours until next boundary from now" → absolute IST end-time + epoch ms
+    const lp    = _calcPanchang(nowJD, now);
+    // Convert local hours → IST hours for binary search
+    const nowLocalH = now.getHours() + now.getMinutes() / 60;
+    const nowIST    = nowLocalH - _tzDeltaH;
+    // Midnight IST epoch for converting IST hours to epoch ms
+    const yr = now.getFullYear(), mo = now.getMonth() + 1, da = now.getDate();
+    const midnightIST_ms = Date.UTC(yr, mo - 1, da) - 5.5 * 3_600_000;
+    // Binary-search precise end-times (replaces linear _hoursToNext)
+    const nkEndIST    = findNakshatraEndIST(now, nowIST, lp.nakshatraIdx);
+    const yogaEndIST  = findYogaEndIST(now, nowIST, lp.yogaIdx);
+    const karanEndIST = findKaranaEndIST(now, nowIST, lp.karanaK);
     return {
       ...lp,
-      nkEndAbsH:    nowH + lp.nkEndH,
-      yogaEndAbsH:  nowH + lp.yogaEndH,
-      karanEndAbsH: nowH + lp.karanEndH,
-      nkEndMs:      nowMs + lp.nkEndH    * 3_600_000,
-      yogaEndMs:    nowMs + lp.yogaEndH  * 3_600_000,
-      karanEndMs:   nowMs + lp.karanEndH * 3_600_000,
+      nkEndAbsH:    nkEndIST,
+      yogaEndAbsH:  yogaEndIST,
+      karanEndAbsH: karanEndIST,
+      nkEndMs:      midnightIST_ms + nkEndIST    * 3_600_000,
+      yogaEndMs:    midnightIST_ms + yogaEndIST  * 3_600_000,
+      karanEndMs:   midnightIST_ms + karanEndIST * 3_600_000,
     };
   }, [nowMinute]); // eslint-disable-line react-hooks/exhaustive-deps
 
