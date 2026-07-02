@@ -104,7 +104,8 @@ The old voice-agent.html had `[7,1,6,4,5,3,2]` (each value off by 1 — wrong fo
 - Day divided into 15 equal muhurtas: `muhurtaLen = (set - rise) / 15`
 - Solar noon: `noon = (rise + set) / 2`
 - **Brahma muhurta**: `rise - 1.6h` to `rise - 0.8h`
-- **Amrit Kaal**: extracted from daytime Choghadiya — filter `getChoghadiya(vara,rise,set,true)` for `name === "अमृत"` and spread into muhurtas array. Do NOT hardcode times. Verified vs Drik Panchang.
+- **Amrit Kaal (रात्रि)**: Night Ratri Choghadiya Amrit — matches what Drik Panchang calls "Amrit Kaal". Formula: `start = set + nightAmritIdx[vara] * nightSlot; end = start + daySlot` (hybrid: start uses actual night slot, end uses daytime slot — verified against source data). Night amrit indices (Sun–Sat): `[6,1,2,3,4,6,0]`. Night slot = `(24-(set-rise))/8`.
+- **अमृत चोघड़िया** (daytime): filter daytime Choghadiya for `name === "अमृत"` — this is the daytime slot, NOT the "Amrit Kaal". Label it "अमृत चोघड़िया" in UI. Do NOT call it "अमृत काल".
 - **Abhijit muhurta**: `noon ± muhurtaLen/2`. **Excluded on Wednesday (vara === 3)**.
 - **Vijay muhurta**: `set - 2×muhurtaLen` to `set - muhurtaLen` (14th of 15 day muhurtas — ~2 slots before sunset). **NOT** `noon + m to noon + 2m` (that was the old wrong formula placing it as the 9th muhurta).
 - **Godhuli**: `set ± 0.4h` (±24 min). **NOT** ±0.3h/±18 min.

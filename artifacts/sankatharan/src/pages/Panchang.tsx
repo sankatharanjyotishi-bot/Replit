@@ -548,9 +548,16 @@ export default function Panchang() {
     end:   rise + n * muhurtaLen,
   }));
 
-  // Amrit Kaal = the "अमृत" slot(s) in the daytime Choghadiya
+  // Daytime Amrit Choghadiya = "अमृत" slot(s) in day Choghadiya
   const dayChogFull = getChoghadiya(p.vara, rise, set, true);
   const amritSlots  = dayChogFull.filter(c => c.name === "अमृत");
+  // Night Amrit Kaal (Ratri Choghadiya) — Drik Panchang "Amrit Kaal" convention
+  // Night starters per weekday: Sun=काल(4), Mon=लाभ(2), Tue=चर(1), Wed=उद्वेग(0), Thu=रोग(6), Fri=काल(4), Sat=अमृत(3)
+  const _nightAmritIdx = [6, 1, 2, 3, 4, 6, 0]; // Amrit position in 8-slot night sequence
+  const _daySlot   = (set - rise) / 8;
+  const _nightSlot = (24 - (set - rise)) / 8;
+  const nightAmritStart = set + _nightAmritIdx[p.vara] * _nightSlot;
+  const nightAmritEnd   = nightAmritStart + _daySlot; // hybrid: end uses day-slot (Drik convention)
 
 
   // Format end-time as IST clock string — computed from sunrise so it's correct for any date
@@ -605,7 +612,7 @@ export default function Panchang() {
     const karan = _karana;
     const shubh = amritSlots[0];
     const shubhStr = shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—";
-    const shubhName = shubh ? (amritSlots.length > 1 ? "अमृत काल (प्रातः)" : "अमृत काल") : "—";
+    const shubhName = shubh ? (amritSlots.length > 1 ? "अमृत चोघड़िया (प्रातः)" : "अमृत चोघड़िया") : "—";
     const day = selectedDate.getDate();
     const monEn = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][selectedDate.getMonth()];
     const dateLabel = isSelectedToday ? "आज का पंचांग" : `${day} ${monEn} ${selectedDate.getFullYear()} का पंचांग`;
@@ -946,8 +953,9 @@ export default function Panchang() {
               </div>
               {([
                 { label: "ब्रह्म मुहूर्त",  start: rise - 1.6,             end: rise - 0.8 },
+                { label: "अमृत काल (रात्रि)", start: nightAmritStart % 24, end: nightAmritEnd % 24 },
                 ...amritSlots.map((s, i) => ({
-                  label: amritSlots.length > 1 ? `अमृत काल (${i === 0 ? "प्रातः" : "सायं"})` : "अमृत काल",
+                  label: amritSlots.length > 1 ? `अमृत चोघड़िया (${i === 0 ? "प्रातः" : "सायं"})` : "अमृत चोघड़िया",
                   start: s.start, end: s.end,
                 })),
                 ...(p.vara === 3 ? [] : [{ label: "अभिजित मुहूर्त", start: noon - muhurtaLen / 2, end: noon + muhurtaLen / 2 }]),
@@ -1086,7 +1094,7 @@ export default function Panchang() {
                     yoga: `${YOGA[_yogaIdx]} (${_yogaSub})`,
                     karan: _karana,
                     shubhTime: shubh ? `${fmtTime(shubh.start)} – ${fmtTime(shubh.end)}` : "—",
-                    shubhName: shubh ? (amritSlots.length > 1 ? "अमृत काल (प्रातः)" : "अमृत काल") : "—",
+                    shubhName: shubh ? (amritSlots.length > 1 ? "अमृत चोघड़िया (प्रातः)" : "अमृत चोघड़िया") : "—",
                     rahuStart: fmtTime(rahukaal.start),
                     rahuEnd: fmtTime(rahukaal.end),
                     title: isSelectedToday ? undefined : cardTitle,

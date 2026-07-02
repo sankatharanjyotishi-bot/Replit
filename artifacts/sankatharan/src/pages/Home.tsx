@@ -331,22 +331,32 @@ function _shubhMuhurat(vara: number, rise: number, set: number, tzDelta = 0) {
   // Day Choghadiya sequences — must stay identical to Panchang.tsx getChoghadiya daySeq.
   // Type indices: 0=उद्वेग, 1=चर, 2=लाभ, 3=अमृत, 4=काल, 5=शुभ, 6=रोग
   const daySeq: Record<number, number[]> = {
-    0: [0,1,2,3,4,5,6,0], // Sun: उद्वेग→चर→लाभ→अमृत→काल→शुभ→रोग→उद्वेग
-    1: [3,4,5,6,0,1,2,3], // Mon: अमृत→काल→शुभ→रोग→उद्वेग→चर→लाभ→अमृत
-    2: [6,0,1,2,3,4,5,6], // Tue: रोग→उद्वेग→चर→लाभ→अमृत→काल→शुभ→रोग
-    3: [2,3,4,5,6,0,1,2], // Wed: लाभ→अमृत→काल→शुभ→रोग→उद्वेग→चर→लाभ
-    4: [5,6,0,1,2,3,4,5], // Thu: शुभ→रोग→उद्वेग→चर→लाभ→अमृत→काल→शुभ
-    5: [1,2,3,4,5,6,0,1], // Fri: चर→लाभ→अमृत→काल→शुभ→रोग→उद्वेग→चर
-    6: [4,5,6,0,1,2,3,4], // Sat: काल→शुभ→रोग→उद्वेग→चर→लाभ→अमृत→काल
+    0: [0,1,2,3,4,5,6,0], // Sun
+    1: [3,4,5,6,0,1,2,3], // Mon
+    2: [6,0,1,2,3,4,5,6], // Tue
+    3: [2,3,4,5,6,0,1,2], // Wed
+    4: [5,6,0,1,2,3,4,5], // Thu
+    5: [1,2,3,4,5,6,0,1], // Fri
+    6: [4,5,6,0,1,2,3,4], // Sat
   };
-  const slotLen = (set - rise) / 8;
-  // Use the LAST Amrit slot — Drik Panchang convention: the evening Amrit slot is
-  // called "Amrit Kaal"; the morning one (Mon only) is "Amrit Choghadiya".
+  const slotLen  = (set - rise) / 8;
   const seq      = daySeq[vara] ?? daySeq[0];
   const amritIdx = seq.length - 1 - [...seq].reverse().findIndex(t => t === 3);
   const amritStart = rise + amritIdx * slotLen;
   const amritEnd   = amritStart + slotLen;
-  return { time: _fmtRange(amritStart, amritEnd, tzDelta), name: "अमृत काल" };
+  // Returns daytime Amrit Choghadiya — labeled correctly to distinguish from night Amrit Kaal
+  return { time: _fmtRange(amritStart, amritEnd, tzDelta), name: "अमृत चोघड़िया", idx: amritIdx };
+}
+function _amritKaalNight(vara: number, rise: number, set: number, tzDelta = 0) {
+  // Night (Ratri) Choghadiya Amrit Kaal — matches Drik Panchang "Amrit Kaal" display.
+  // Night starters: Sun=काल(4), Mon=लाभ(2), Tue=चर(1), Wed=उद्वेग(0), Thu=रोग(6), Fri=काल(4), Sat=अमृत(3)
+  // Amrit position in each night sequence (index 0-7):
+  const nightAmritIdx = [6, 1, 2, 3, 4, 6, 0]; // Sun Mon Tue Wed Thu Fri Sat
+  const daySlot   = (set - rise) / 8;  // daytime slot (used for end-time per Drik convention)
+  const nightSlot = (24 - (set - rise)) / 8;  // actual night slot (for start-time)
+  const start = set + nightAmritIdx[vara] * nightSlot;
+  const end   = start + daySlot;               // hybrid: Drik Panchang ends with day-slot length
+  return { time: _fmtRange(start % 24, end % 24, tzDelta), name: "अमृत काल" };
 }
 function _hindiDate(d: Date) {
   return `${_toHindi(d.getDate())} ${_MONTHS[d.getMonth()]} ${_toHindi(d.getFullYear())}`;
@@ -643,28 +653,22 @@ export default function Home() {
   const panchangData = useMemo(() => {
     void todayKey; // dependency — re-runs at midnight
     const today  = new Date();
-    // Compute sunrise first — Udayadi Tithi: panchang elements at sunrise, not now
     const sun    = _sunTimes(today, userLat, userLon);
-    // Use riseJD directly — bypasses UTC/IST timezone ambiguity completely
     const p      = _calcPanchang(sun.riseJD, today);
+    // Daytime Amrit Choghadiya (correctly labeled)
     const shubh  = _shubhMuhurat(p.vara, sun.rise, sun.set, _tzDeltaH);
-    // Dynamic rahukaal from actual sunrise/sunset (Drik Panchang slot order: Sun–Sat)
+    // Night Amrit Kaal — matches Drik Panchang "Amrit Kaal" (tonight, after sunset)
+    const amritKaal = _amritKaalNight(p.vara, sun.rise, sun.set, _tzDeltaH);
+    // Rahukaal from actual sunrise/sunset
     const rahuOffsets = [8, 2, 7, 5, 6, 4, 3];
     const rahuSlot  = (sun.set - sun.rise) / 8;
     const rahuStart = sun.rise + (rahuOffsets[p.vara] - 1) * rahuSlot;
     const rahuEnd   = rahuStart + rahuSlot;
     const rk = { s: _fmtAMPM(rahuStart, _tzDeltaH), e: _fmtAMPM(rahuEnd, _tzDeltaH) };
     const nowH = today.getHours() + today.getMinutes() / 60;
-    // Detect Thursday-style overlap: amrit choghadiya slot === rahukaal slot
-    const _daySeqCheck: Record<number, number[]> = {
-      0:[0,1,2,3,4,5,6,0],1:[3,4,5,6,0,1,2,3],2:[6,0,1,2,3,4,5,6],3:[2,3,4,5,6,0,1,2],
-      4:[5,6,0,1,2,3,4,5],5:[1,2,3,4,5,6,0,1],6:[4,5,6,0,1,2,3,4],
-    };
-    const _seq = _daySeqCheck[p.vara] ?? _daySeqCheck[0];
-    const _amritIdx = _seq.length - 1 - [..._seq].reverse().findIndex(t => t === 3);
-    const _rahuIdx  = rahuOffsets[p.vara] - 1;
-    const rkAmritOverlap = _amritIdx === _rahuIdx;
-    return { today, p, sun, shubh, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd, rkAmritOverlap };
+    // Daytime Amrit Choghadiya coincides with Rahukaal on certain weekdays (e.g. Thursday)
+    const rkAmritOverlap = shubh.idx === (rahuOffsets[p.vara] - 1);
+    return { today, p, sun, shubh, amritKaal, rk, rkActive: nowH >= rahuStart && nowH < rahuEnd, rkAmritOverlap };
   }, [todayKey, userLat, userLon]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Live nakshatra / yoga / karana — recomputes every minute at current JD ──
@@ -1190,7 +1194,7 @@ export default function Home() {
 
         {/* 7. Panchang Section — tithi/rahukaal from sunrise (Udayadi); nakshatra/yoga/karana live */}
         {(() => {
-          const { today: _today, p: _p, sun: _sun, shubh: _shubh, rk: _rk, rkActive: _rkActive, rkAmritOverlap: _rkAmritOverlap } = panchangData;
+          const { today: _today, p: _p, sun: _sun, shubh: _shubh, amritKaal: _amritKaal, rk: _rk, rkActive: _rkActive, rkAmritOverlap: _rkAmritOverlap } = panchangData;
           // Nakshatra / yoga / karana: use live values recomputed at current time
           const _lp = livePanchang;
           const _rows: Array<{ icon: string; label: string; value: ReactNode; sub?: string; flashKey?: string }> = [
@@ -1306,38 +1310,28 @@ export default function Home() {
                   )}
                 </div>
 
-                {/* Shubh muhurta + Rahukaal */}
-                {_rkAmritOverlap ? (
-                  /* Thursday special case: Amrit Choghadiya and Rahukaal fall on the same slot */
-                  <div className="px-4 pb-4 pt-2 space-y-2">
-                    <div className="rounded-xl p-3 border-2 border-amber-200" style={{ background: "#fffbeb" }}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">⚠ राहुकाल</p>
-                        <span className="text-[9px] text-amber-600">+</span>
-                        <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wide">✦ अमृत काल</p>
-                      </div>
-                      <p className="hindi-body text-sm font-bold text-amber-900">{_rk.s} – {_rk.e}</p>
-                      <p className="hindi-body text-[10px] text-amber-700 mt-1">
-                        आज गुरुवार को राहुकाल और अमृत चोघड़िया एक ही समय पर हैं — यह शास्त्रसम्मत संयोग है जो गुरुवार की राहु पीड़ा को कम करता है।
-                      </p>
-                      {_rkActive && <p className="text-[9px] font-bold text-amber-800 mt-1">अभी सक्रिय</p>}
-                    </div>
+                {/* Amrit Kaal (night) + Rahukaal */}
+                <div className="grid grid-cols-2 gap-3 px-4 pb-1 pt-2">
+                  <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
+                    <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ अमृत काल</p>
+                    <p className="hindi-body text-[11px] font-bold text-green-800">{_amritKaal.time}</p>
+                    <p className="hindi-body text-[9px] text-green-600 mt-0.5">रात्रि चोघड़िया</p>
                   </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-3 px-4 pb-4 pt-2">
-                    <div className="rounded-xl p-3 text-center border-2 border-green-100" style={{ background: "#f0fdf4" }}>
-                      <p className="text-[10px] font-bold text-green-700 uppercase tracking-wide mb-1">✦ {t("panchang.shubh")}</p>
-                      <p className="hindi-body text-sm font-bold text-green-800">{_shubh.time}</p>
-                      <p className="hindi-body text-[10px] text-green-600 mt-0.5">{_shubh.name}</p>
-                    </div>
-                    <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
-                      <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ {t("panchang.rahukaal")}</p>
-                      <p className="hindi-body text-sm font-bold text-red-800">{_rk.s} – {_rk.e}</p>
-                      <p className="hindi-body text-[10px] text-red-600 mt-0.5">{t("panchang.avoid")}</p>
-                      {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">{t("panchang.active")}</p>}
-                    </div>
+                  <div className="rounded-xl p-3 text-center border-2 border-red-100" style={{ background: _rkActive ? "#fee2e2" : "#fff5f5" }}>
+                    <p className="text-[10px] font-bold text-red-700 uppercase tracking-wide mb-1">⚠ {t("panchang.rahukaal")}</p>
+                    <p className="hindi-body text-[11px] font-bold text-red-800">{_rk.s} – {_rk.e}</p>
+                    <p className="hindi-body text-[9px] text-red-600 mt-0.5">{t("panchang.avoid")}</p>
+                    {_rkActive && <p className="text-[9px] font-bold text-red-700 mt-1">{t("panchang.active")}</p>}
                   </div>
-                )}
+                </div>
+                {/* Daytime Amrit Choghadiya note — separate from night Amrit Kaal */}
+                <div className={`mx-4 mb-3 rounded-lg px-3 py-2 border ${_rkAmritOverlap ? "border-amber-200 bg-amber-50" : "border-green-100 bg-green-50"}`}>
+                  <p className="hindi-body text-[10px] font-semibold" style={{ color: _rkAmritOverlap ? "#92400e" : "#166534" }}>
+                    {_rkAmritOverlap
+                      ? `⚠ अमृत चोघड़िया (${_shubh.time}) आज राहुकाल के साथ है — दिन में शुभ कार्य से बचें`
+                      : `✦ अमृत चोघड़िया (दिन): ${_shubh.time}`}
+                  </p>
+                </div>
                 {/* Share buttons */}
                 <div style={{ padding: "12px 16px", borderTop: "1px solid rgba(249,115,22,0.08)", display: "flex", gap: "10px" }}>
                   {/* Image card share */}
