@@ -24,13 +24,15 @@ html,body{min-height:100dvh;background:var(--cream);font-family:'Noto Sans Devan
 .page{max-width:480px;margin:0 auto;padding:0 0 32px}
 
 /* ── Upload zone ─────────────────────────────────────────────── */
-.upload-zone{margin:14px 16px 0;border:2.5px dashed #f5c085;border-radius:20px;background:#fff9f2;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
-.upload-zone.has-img{border-color:var(--orange);border-style:solid;background:#fff}
-.upload-zone:active{background:#fff3e0}
-.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-zone{margin:14px 16px 0;border:2.5px dashed #f5c085;border-radius:20px;background:#fff9f2;padding:22px 16px;text-align:center}
 .upload-icon{font-size:48px;margin-bottom:8px;line-height:1}
 .upload-title{font-family:'Noto Serif Devanagari',serif;font-size:16px;font-weight:700;color:var(--maroon);margin-bottom:4px}
-.upload-sub{font-size:12px;color:#9ca3af}
+.upload-sub{font-size:12px;color:#9ca3af;margin-bottom:14px}
+.upload-btns{display:flex;gap:10px;justify-content:center}
+.upload-btn{flex:1;max-width:160px;padding:11px 8px;border-radius:12px;border:none;font-size:13px;font-family:'Noto Sans Devanagari',sans-serif;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity .15s}
+.upload-btn.camera{background:linear-gradient(135deg,var(--maroon),#8B2525);color:#fff}
+.upload-btn.gallery{background:linear-gradient(135deg,var(--orange),#F97316);color:#fff}
+.upload-btn:active{opacity:.82}
 
 /* ── Preview ─────────────────────────────────────────────────── */
 #preview-wrap{display:none;margin:0 16px}
@@ -96,12 +98,21 @@ html,body{min-height:100dvh;background:var(--cream);font-family:'Noto Sans Devan
 
 <div class="page">
 
+  <!-- ── Hidden file inputs ──────────────────────────────── -->
+  <!-- camera: capture forces camera app -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFile(this)">
+  <!-- gallery: NO capture attribute → shows gallery/file picker -->
+  <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleFile(this)">
+
   <!-- ── Upload zone ─────────────────────────────────────── -->
   <div class="upload-zone" id="uploadZone">
-    <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleFile(this)">
     <div class="upload-icon">🤲</div>
     <div class="upload-title">हथेली की फोटो लें</div>
-    <div class="upload-sub">📷 कैमरे से खींचें या गैलरी से चुनें<br>अच्छी रोशनी में साफ फोटो लें</div>
+    <div class="upload-sub">नीचे से चुनें — कैमरा या गैलरी</div>
+    <div class="upload-btns">
+      <button class="upload-btn camera" onclick="document.getElementById('cameraInput').click()">📷 कैमरा</button>
+      <button class="upload-btn gallery" onclick="document.getElementById('galleryInput').click()">🖼️ गैलरी</button>
+    </div>
   </div>
 
   <!-- ── Preview ─────────────────────────────────────────── -->
@@ -214,7 +225,8 @@ function clearImage() {
   document.getElementById("preview-wrap").style.display = "none";
   document.getElementById("uploadZone").style.display = "block";
   document.getElementById("tipsBox").style.display = "block";
-  document.getElementById("fileInput").value = "";
+  document.getElementById("cameraInput").value = "";
+  document.getElementById("galleryInput").value = "";
   hideResults();
 }
 
