@@ -1,12 +1,9 @@
-import { Router, type IRouter, type Request, type Response, json } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth, type JwtPayload } from "../../middleware/auth.js";
 import { logger } from "../../lib/logger.js";
 
 const router: IRouter = Router();
-
-// Base64-encoded images can be several MB — override the global 64kb limit
-router.use(json({ limit: "12mb" }));
 
 type AuthRequest = Request & { user: JwtPayload };
 

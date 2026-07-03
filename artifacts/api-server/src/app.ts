@@ -71,6 +71,10 @@ app.use(
   }),
 );
 
+// Image-upload routes need a higher limit — register BEFORE the global parser
+// so body-parser marks req._body=true and the global 64kb parser skips them.
+app.use("/api/hastrekha", express.json({ limit: "12mb" }));
+
 app.use(express.json({ limit: "64kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 
