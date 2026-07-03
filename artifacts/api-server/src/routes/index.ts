@@ -8,6 +8,7 @@ import webhooksRouter from "./webhooks/index";
 import referralRouter from "./referral/index";
 import notificationsRouter from "./notifications/index";
 import paymentsRouter from "./payments/index";
+import socialRouter from "./social/index";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use("/webhooks", webhooksRouter);
 router.use("/referral", referralRouter);
 router.use("/notifications", notificationsRouter);
 router.use("/payments", paymentsRouter);
+router.use("/social", socialRouter);
 
 export default router;

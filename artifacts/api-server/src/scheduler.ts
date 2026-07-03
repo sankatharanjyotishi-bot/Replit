@@ -3,6 +3,10 @@ import webpush from "web-push";
 import { db, pushSubscriptions } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logger } from "./lib/logger.js";
+import { buildDailyContent } from "./social/contentBuilder.js";
+import { renderPoster } from "./social/posterRenderer.js";
+import { postToFacebook, postToInstagram, metaConfigured } from "./social/metaPublisher.js";
+import { cleanupOldPosters } from "./routes/social/index.js";
 
 // ── VAPID ─────────────────────────────────────────────────────────────────────
 export function initWebPush() {
@@ -179,6 +183,40 @@ export function startScheduler() {
     if (festival) {
       void broadcast({ ...festival, tag: "festival" });
     }
+  }, TZ);
+
+  // ── 7:00 AM IST — Daily social media post ────────────────────────────────
+  // Posts a branded Hindi panchang poster to Facebook + Instagram automatically.
+  // Requires META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID, SOCIAL_BASE_URL.
+  cron.schedule("0 7 * * *", () => {
+    if (!metaConfigured()) {
+      logger.warn("Social media post skipped — Meta API not configured (set META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID, SOCIAL_BASE_URL)");
+      return;
+    }
+    void (async () => {
+      try {
+        const content = buildDailyContent();
+        const buffer  = renderPoster(content);
+
+        const baseUrl = process.env["SOCIAL_BASE_URL"]!.replace(/\/$/, "");
+        const token   = Buffer.from(new Date(Date.now() + 5.5*60*60*1000).toISOString().slice(0,10)).toString("base64url");
+        const imageUrl = `${baseUrl}/api/social/poster/${token}`;
+
+        const [fb, ig] = await Promise.allSettled([
+          postToFacebook(buffer, content.caption),
+          postToInstagram(imageUrl, content.caption),
+        ]);
+
+        logger.info({
+          facebook: fb.status === "fulfilled" ? fb.value : String((fb as PromiseRejectedResult).reason),
+          instagram: ig.status === "fulfilled" ? ig.value : String((ig as PromiseRejectedResult).reason),
+        }, "📱 Daily social media post complete");
+
+        await cleanupOldPosters();
+      } catch (err) {
+        logger.error({ err }, "Daily social media post failed");
+      }
+    })();
   }, TZ);
 
   logger.info("📅 Notification scheduler started (IST)");
