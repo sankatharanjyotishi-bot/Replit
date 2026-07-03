@@ -6,6 +6,8 @@ import { logger } from "./lib/logger.js";
 import { buildDailyContent } from "./social/contentBuilder.js";
 import { renderPoster } from "./social/posterRenderer.js";
 import { postToFacebook, postToInstagram, metaConfigured, getSocialBaseUrl } from "./social/metaPublisher.js";
+import { postToX, xConfigured } from "./social/xPublisher.js";
+import { appendLog, type PostResult } from "./social/postLogger.js";
 import { cleanupOldPosters } from "./routes/social/index.js";
 
 // ── VAPID ─────────────────────────────────────────────────────────────────────
@@ -89,30 +91,68 @@ async function broadcast(payload: { title: string; body: string; url: string; ta
 export function startScheduler() {
   const TZ = { timezone: "Asia/Kolkata" };
 
-  // ── 7:00 AM IST — Daily social media post ────────────────────────────────
-  // Runs unconditionally — independent of push-notification VAPID setup.
+  // ── 7:00 AM IST — Daily social media post (FB + IG + X) ─────────────────
+  // Runs unconditionally. Each platform is tried independently so one failure
+  // doesn't stop the others. Results are logged to logs/YYYY-MM-DD.json.
   cron.schedule("0 7 * * *", () => {
-    if (!metaConfigured()) {
-      logger.warn("Social media post skipped — Meta API not configured (set META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID)");
-      return;
-    }
     void (async () => {
       try {
-        const content  = buildDailyContent();
-        const buffer   = renderPoster(content);
-        const baseUrl  = getSocialBaseUrl();
-        const token    = Buffer.from(new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)).toString("base64url");
-        const imageUrl = `${baseUrl}/api/social/poster/${token}`;
+        const content   = buildDailyContent();
+        const buffer    = renderPoster(content);
+        const baseUrl   = getSocialBaseUrl();
+        const token     = Buffer.from(new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10)).toString("base64url");
+        const imageUrl  = `${baseUrl}/api/social/poster/${token}`;
+        const timestamp = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString();
+        const logEntries: PostResult[] = [];
 
-        const [fb, ig] = await Promise.allSettled([
-          postToFacebook(buffer, content.caption),
-          postToInstagram(imageUrl, content.caption),
-        ]);
+        // ── Facebook + Instagram ────────────────────────────────────────────
+        if (metaConfigured()) {
+          const [fb, ig] = await Promise.allSettled([
+            postToFacebook(buffer, content.caption),
+            postToInstagram(imageUrl, content.caption),
+          ]);
+          logEntries.push(
+            {
+              timestamp, contentType: "panchang", platform: "facebook",
+              success: fb.status === "fulfilled",
+              id:    fb.status === "fulfilled" ? fb.value : undefined,
+              error: fb.status === "rejected"  ? String((fb as PromiseRejectedResult).reason) : undefined,
+            },
+            {
+              timestamp, contentType: "panchang", platform: "instagram",
+              success: ig.status === "fulfilled",
+              id:    ig.status === "fulfilled" ? ig.value : undefined,
+              error: ig.status === "rejected"  ? String((ig as PromiseRejectedResult).reason) : undefined,
+            },
+          );
+          logger.info({
+            facebook:  fb.status === "fulfilled" ? fb.value  : String((fb as PromiseRejectedResult).reason),
+            instagram: ig.status === "fulfilled" ? ig.value  : String((ig as PromiseRejectedResult).reason),
+          }, "Meta daily post complete");
+        } else {
+          logger.warn("Meta skipped — META_PAGE_ACCESS_TOKEN / META_PAGE_ID / META_IG_USER_ID not set");
+        }
 
-        logger.info({
-          facebook: fb.status === "fulfilled" ? fb.value : String((fb as PromiseRejectedResult).reason),
-          instagram: ig.status === "fulfilled" ? ig.value : String((ig as PromiseRejectedResult).reason),
-        }, "📱 Daily social media post complete");
+        // ── X (Twitter) ────────────────────────────────────────────────────
+        if (xConfigured()) {
+          // X has a 280-char limit — build a compact caption from the full one
+          const xCaption = content.caption.split("\n").slice(0, 6).join("\n").slice(0, 270) +
+            "\n🌐 sankatharan.in";
+          try {
+            const tweetId = await postToX(buffer, xCaption);
+            logEntries.push({ timestamp, contentType: "panchang", platform: "x", success: true, id: tweetId });
+            logger.info({ tweetId }, "X daily post complete");
+          } catch (xErr) {
+            logEntries.push({ timestamp, contentType: "panchang", platform: "x", success: false, error: String(xErr) });
+            logger.error({ err: xErr }, "X daily post failed");
+          }
+        } else {
+          logger.warn("X skipped — X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET not set");
+        }
+
+        // Write results to today's log file
+        if (logEntries.length > 0) await appendLog(logEntries);
+        logger.info({ posted: logEntries.length }, "📱 Daily social media post complete");
 
         await cleanupOldPosters();
       } catch (err) {

@@ -1,8 +1,11 @@
 // ─── routes/social/index.ts ───────────────────────────────────────────────────
 // Social media automation routes:
-//   GET  /api/social/preview        → returns today's poster as PNG
-//   POST /api/social/publish        → triggers immediate FB + IG publish (auth required)
-//   GET  /api/social/poster/:token  → serves the cached poster PNG for Instagram's media-create
+//   GET  /api/social/preview          → returns today's poster as PNG (no auth, for testing)
+//   POST /api/social/publish          → triggers FB + IG + X publish (auth required)
+//                                       add ?dryRun=true to preview without actually posting
+//   GET  /api/social/poster/:token    → serves the cached poster PNG for Instagram's media-create
+//   GET  /api/social/status           → shows which platforms are configured
+//   GET  /api/social/logs             → returns today's post log (pass ?date=YYYY-MM-DD for older)
 
 import { Router, type IRouter, type Request, type Response } from "express";
 import { readFile, writeFile, unlink } from "node:fs/promises";
@@ -11,6 +14,8 @@ import { join } from "node:path";
 import { buildDailyContent } from "../../social/contentBuilder.js";
 import { renderPoster } from "../../social/posterRenderer.js";
 import { postToFacebook, postToInstagram, metaConfigured, getSocialBaseUrl } from "../../social/metaPublisher.js";
+import { postToX, xConfigured } from "../../social/xPublisher.js";
+import { appendLog, readLog, type PostResult } from "../../social/postLogger.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { logger } from "../../lib/logger.js";
 
@@ -24,7 +29,6 @@ function todayIST(): string {
 }
 
 function getPosterToken(): string {
-  // Simple daily token — changes each day, not a security feature, just avoids stale URLs
   return Buffer.from(todayIST()).toString("base64url");
 }
 
@@ -45,7 +49,7 @@ async function getOrBuildPoster(): Promise<{ buffer: Buffer; token: string }> {
 }
 
 // ── GET /api/social/preview ───────────────────────────────────────────────────
-// Returns the PNG poster for today (no auth — for easy testing in browser)
+// Open this URL in your browser to see exactly what today's poster looks like.
 router.get("/preview", async (_req: Request, res: Response) => {
   try {
     const { buffer } = await getOrBuildPoster();
@@ -59,7 +63,6 @@ router.get("/preview", async (_req: Request, res: Response) => {
 
 // ── GET /api/social/poster/:token ─────────────────────────────────────────────
 // Public endpoint used by Instagram's media-create API to fetch the image.
-// The token is the base64url of today's IST date — changes daily.
 router.get("/poster/:token", async (req: Request, res: Response) => {
   try {
     const today = todayIST();
@@ -69,21 +72,18 @@ router.get("/poster/:token", async (req: Request, res: Response) => {
       return;
     }
 
-    // Try in-memory cache first
     if (posterCache?.date === today) {
       res.set({ "Content-Type": "image/png", "Cache-Control": "max-age=86400" });
       res.send(posterCache.buffer);
       return;
     }
 
-    // Fall back to tmp file
     const tmpPath = join(tmpdir(), `sankatharan-poster-${today}.png`);
     try {
       const buf = await readFile(tmpPath);
       res.set({ "Content-Type": "image/png", "Cache-Control": "max-age=86400" });
       res.send(buf);
     } catch {
-      // Not in cache — regenerate
       const { buffer } = await getOrBuildPoster();
       res.set({ "Content-Type": "image/png", "Cache-Control": "max-age=86400" });
       res.send(buffer);
@@ -95,32 +95,107 @@ router.get("/poster/:token", async (req: Request, res: Response) => {
 });
 
 // ── POST /api/social/publish ──────────────────────────────────────────────────
-// Manually triggers FB + IG publish. Protected by JWT auth.
-router.post("/publish", requireAuth, async (_req: Request, res: Response) => {
-  if (!metaConfigured()) {
-    res.status(503).json({
-      error: "Meta API not configured. Set META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID.",
-    });
-    return;
-  }
+// Manually triggers FB + IG + X publish. Protected by JWT auth.
+//
+// Add ?dryRun=true to generate the poster and caption without posting —
+// useful for reviewing before you go live. The poster is still saved so you
+// can preview it at GET /api/social/preview.
+router.post("/publish", requireAuth, async (req: Request, res: Response) => {
+  const isDryRun = req.query["dryRun"] === "true";
 
   try {
-    const content = buildDailyContent();
+    const content        = buildDailyContent();
     const { buffer, token } = await getOrBuildPoster();
-    const imageUrl = `${getSocialBaseUrl()}/api/social/poster/${token}`;
+    const imageUrl       = `${getSocialBaseUrl()}/api/social/poster/${token}`;
+    const timestamp      = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString();
+    const logEntries: PostResult[] = [];
 
-    const [fbId, igId] = await Promise.allSettled([
-      postToFacebook(buffer, content.caption),
-      postToInstagram(imageUrl, content.caption),
-    ]);
+    // ── DRY RUN ─────────────────────────────────────────────────────────────
+    // When dryRun=true we skip all real API calls and just return what WOULD
+    // be posted. The poster image is still generated — check it at /preview.
+    if (isDryRun) {
+      const dryEntry: PostResult = {
+        timestamp,
+        contentType: "panchang",
+        platform: "dry-run",
+        success: true,
+        caption: content.caption,
+      };
+      await appendLog([dryEntry]);
+      logger.info({ captionLength: content.caption.length, imageUrl }, "🧪 Dry run complete");
+      res.json({
+        dryRun: true,
+        message: "Dry run — no posts were made. Review the data below and call without ?dryRun=true to go live.",
+        caption: content.caption,
+        captionLength: content.caption.length,
+        posterUrl: `${getSocialBaseUrl()}/api/social/preview`,
+        xConfigured: xConfigured(),
+        metaConfigured: metaConfigured(),
+        content: {
+          date: content.dateHindi,
+          tithi: `${content.paksha} ${content.tithi}`,
+          nakshatra: content.nakshatra,
+          luckyNumber: content.luckyNumber,
+          luckyColor: content.luckyColor,
+          rashifal: content.rashifalHeadline,
+        },
+      });
+      return;
+    }
 
-    const result = {
-      facebook: fbId.status === "fulfilled" ? { success: true, id: fbId.value } : { success: false, error: String((fbId as PromiseRejectedResult).reason) },
-      instagram: igId.status === "fulfilled" ? { success: true, id: igId.value } : { success: false, error: String((igId as PromiseRejectedResult).reason) },
-    };
+    // ── LIVE POSTING ─────────────────────────────────────────────────────────
+    const results: Record<string, { success: boolean; id?: string; error?: string }> = {};
 
-    logger.info(result, "Social publish triggered manually");
-    res.json(result);
+    // Facebook + Instagram (only if Meta secrets are configured)
+    if (metaConfigured()) {
+      const [fb, ig] = await Promise.allSettled([
+        postToFacebook(buffer, content.caption),
+        postToInstagram(imageUrl, content.caption),
+      ]);
+
+      results["facebook"] = fb.status === "fulfilled"
+        ? { success: true, id: fb.value }
+        : { success: false, error: String((fb as PromiseRejectedResult).reason) };
+
+      results["instagram"] = ig.status === "fulfilled"
+        ? { success: true, id: ig.value }
+        : { success: false, error: String((ig as PromiseRejectedResult).reason) };
+
+      logEntries.push(
+        { timestamp, contentType: "panchang", platform: "facebook",  ...results["facebook"]! },
+        { timestamp, contentType: "panchang", platform: "instagram", ...results["instagram"]! },
+      );
+    } else {
+      results["facebook"] = results["instagram"] = {
+        success: false,
+        error: "Meta not configured — set META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID",
+      };
+    }
+
+    // X (Twitter) — only if X secrets are configured
+    if (xConfigured()) {
+      // X caption: strip extra lines to stay under 280 chars
+      const xCaption = content.caption.split("\n").slice(0, 6).join("\n").slice(0, 270) +
+        "\n🌐 sankatharan.in";
+      try {
+        const tweetId = await postToX(buffer, xCaption);
+        results["x"] = { success: true, id: tweetId };
+      } catch (err) {
+        results["x"] = { success: false, error: String(err) };
+      }
+      logEntries.push({ timestamp, contentType: "panchang", platform: "x", ...results["x"]! });
+    } else {
+      results["x"] = {
+        success: false,
+        error: "X not configured — set X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET",
+      };
+    }
+
+    // Write results to today's log file
+    if (logEntries.length > 0) await appendLog(logEntries);
+
+    logger.info(results, "Social publish triggered manually");
+    res.json(results);
   } catch (err) {
     logger.error({ err }, "Social publish failed");
     res.status(500).json({ error: String(err) });
@@ -128,16 +203,30 @@ router.post("/publish", requireAuth, async (_req: Request, res: Response) => {
 });
 
 // ── GET /api/social/status ────────────────────────────────────────────────────
-// Returns configuration status (no sensitive values)
+// Quick check: which platforms are ready, which secrets are missing.
 router.get("/status", (_req: Request, res: Response) => {
   res.json({
-    configured: metaConfigured(),
-    missingVars: [
-      "META_PAGE_ACCESS_TOKEN", "META_PAGE_ID", "META_IG_USER_ID",
-    ].filter(k => !process.env[k]),
-    socialBaseUrl: getSocialBaseUrl(),
+    platforms: {
+      facebook:  { configured: metaConfigured() },
+      instagram: { configured: metaConfigured() },
+      x:         { configured: xConfigured() },
+    },
+    missingSecrets: {
+      meta: ["META_PAGE_ACCESS_TOKEN", "META_PAGE_ID", "META_IG_USER_ID"].filter(k => !process.env[k]),
+      x:    ["X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET"].filter(k => !process.env[k]),
+    },
+    posterPreviewUrl: `${getSocialBaseUrl()}/api/social/preview`,
     nextPostIST: "07:00 AM daily",
   });
+});
+
+// ── GET /api/social/logs ──────────────────────────────────────────────────────
+// Returns the JSON log for today (or a specific date via ?date=YYYY-MM-DD).
+// Example: GET /api/social/logs?date=2026-07-03
+router.get("/logs", async (req: Request, res: Response) => {
+  const date = typeof req.query["date"] === "string" ? req.query["date"] : undefined;
+  const entries = await readLog(date);
+  res.json({ date: date ?? todayIST(), entries, count: entries.length });
 });
 
 // ── Cleanup old tmp files (called after publish) ──────────────────────────────
