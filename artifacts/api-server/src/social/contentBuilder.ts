@@ -177,6 +177,37 @@ const LUCKY_COLORS = ["लाल","सफेद","गुलाबी","हरा
 const HINDI_MONTHS = ["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितम्बर","अक्टूबर","नवम्बर","दिसम्बर"];
 const HINDI_DIGITS = ["०","१","२","३","४","५","६","७","८","९"];
 
+// Nakshatra-based rashifal headlines — short, 1-line, shareable (one per nakshatra)
+const NK_RASHIFAL = [
+  "आज नई शुरुआत के लिए शुभ दिन — हिम्मत रखें, सफलता पास है।",
+  "धैर्य आपकी सबसे बड़ी शक्ति है — रुकें नहीं, बढ़ते रहें।",
+  "परिवार और रिश्तों में आज विशेष मधुरता आएगी।",
+  "प्रेम और विश्वास से हर बाधा पार होती है।",
+  "बुद्धि और विवेक से आज के निर्णय सफल होंगे।",
+  "जीवन में नए बदलाव का स्वागत करें — राह खुलेगी।",
+  "दूसरों की मदद करने से आज आपको विशेष लाभ होगा।",
+  "शांत और स्थिर मन से लिया निर्णय सफल होगा।",
+  "पुराने विवाद छोड़ें, आज माफी में शक्ति है।",
+  "आत्मविश्वास से भरे रहें — आपकी मेहनत रंग लाएगी।",
+  "सृजन और कला में आज विशेष ऊर्जा मिलेगी।",
+  "सेवा का भाव ही आज का सबसे बड़ा धर्म है।",
+  "कार्यक्षेत्र में आज महत्वपूर्ण अवसर मिल सकता है।",
+  "रचनात्मक सोच से आज की समस्याओं का हल निकलेगा।",
+  "संतुलन बनाए रखें — मन और तन दोनों को सुकून मिलेगा।",
+  "ईमानदारी और स्पष्टता से संबंध मजबूत होंगे।",
+  "भक्ति में मन लगाएं — आज ईश्वर की विशेष कृपा है।",
+  "ज्ञान अर्जन आज आपके भविष्य की नींव रखेगा।",
+  "बदलाव से न डरें — यह नई शुरुआत की ओर इशारा है।",
+  "उत्साह और परिश्रम से आज हर काम में सफलता मिलेगी।",
+  "दृढ़ संकल्प ही आज आपकी सबसे बड़ी पूंजी है।",
+  "दूसरों की बात सुनें — आज संवाद में समाधान छुपा है।",
+  "ऊर्जा और उमंग से भरा रहे आपका पूरा दिन।",
+  "ध्यान और योग अपनाएं — मन की शांति मिलेगी।",
+  "समर्पण और त्याग से जीवन में सुख-समृद्धि आती है।",
+  "करुणा और दया ही आज आपका सबसे बड़ा रक्षक है।",
+  "सत्य और प्रेम के मार्ग पर चलें — मोक्ष निकट है।",
+];
+
 // Nakshatra-based daily affirmations (one per star)
 const NK_AFFIRMATION = [
   "आज का दिन नए आरंभ का है — साहस से कदम बढ़ाएं।",
@@ -223,6 +254,7 @@ export interface DailyContent {
   vara: string;
   luckyNumber: number;
   luckyColor: string;
+  rashifalHeadline: string;
   affirmation: string;
   caption: string;
   sunrise: string;
@@ -274,6 +306,7 @@ export function buildDailyContent(date?: Date): DailyContent {
   const masa = LUNAR_MONTHS[masaIdx];
   const paksha = isShukla ? "शुक्ल" : "कृष्ण";
   const vara = VARA_HI[dayOfWeek];
+  const rashifalHeadline = NK_RASHIFAL[nkIdx];
   const affirmation = NK_AFFIRMATION[nkIdx];
 
   const caption =
@@ -283,10 +316,11 @@ export function buildDailyContent(date?: Date): DailyContent {
     `⭐ नक्षत्र: ${nakshatra}\n` +
     `🧘 योग: ${yoga}\n` +
     `🌙 मास: ${masa}\n\n` +
+    `🔮 राशिफल: ${rashifalHeadline}\n\n` +
     `🍀 शुभ अंक: ${luckyNumber} | शुभ रंग: ${luckyColor}\n\n` +
     `💫 ${affirmation}\n\n` +
     `🌐 www.sankatharan.in\n` +
-    `#पंचांग #ज्योतिष #हिंदी #Sankatharan #DailyHoroscope #Panchang #Jyotish`;
+    `#पंचांग #ज्योतिष #राशिफल #हिंदी #Sankatharan #DailyHoroscope #Panchang #Jyotish`;
 
-  return { dateHindi, masa, paksha, tithi, nakshatra, yoga, karana, vara, luckyNumber, luckyColor, affirmation, caption, sunrise: rise, sunset: set };
+  return { dateHindi, masa, paksha, tithi, nakshatra, yoga, karana, vara, luckyNumber, luckyColor, rashifalHeadline, affirmation, caption, sunrise: rise, sunset: set };
 }

@@ -196,12 +196,22 @@ export function renderPoster(content: DailyContent): Buffer {
   ctx.textAlign = "center";
   ctx.fillText(`🍀 शुभ अंक: ${content.luckyNumber}   🎨 शुभ रंग: ${content.luckyColor}`, SIZE / 2, luckyY + 48);
 
-  // ── Affirmation ───────────────────────────────────────────────────────────
-  const affY = luckyY + 98;
+  // ── Rashifal headline ─────────────────────────────────────────────────────
+  const rashiY = luckyY + 98;
   ctx.fillStyle = MAROON;
-  ctx.font = "italic 26px serif";
+  ctx.font = "bold 24px sans-serif";
   ctx.textAlign = "center";
-  drawTextWrapped(ctx, `"${content.affirmation}"`, SIZE / 2, affY, SIZE - 140, 36);
+  ctx.fillText("🔮 आज का राशिफल", SIZE / 2, rashiY);
+  ctx.fillStyle = "#444";
+  ctx.font = "22px serif";
+  drawTextWrapped(ctx, content.rashifalHeadline, SIZE / 2, rashiY + 32, SIZE - 140, 30);
+
+  // ── Affirmation ───────────────────────────────────────────────────────────
+  const affY = rashiY + 100;
+  ctx.fillStyle = MAROON;
+  ctx.font = "italic 22px serif";
+  ctx.textAlign = "center";
+  drawTextWrapped(ctx, `"${content.affirmation}"`, SIZE / 2, affY, SIZE - 140, 30);
 
   // ── Footer ────────────────────────────────────────────────────────────────
   const footerGrad = ctx.createLinearGradient(0, SIZE - 85, SIZE, SIZE - 30);

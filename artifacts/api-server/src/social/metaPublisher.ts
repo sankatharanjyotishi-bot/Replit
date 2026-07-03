@@ -6,8 +6,11 @@
 //   META_PAGE_ACCESS_TOKEN — long-lived Page Access Token from Meta for Developers
 //   META_PAGE_ID           — numeric Facebook Page ID
 //   META_IG_USER_ID        — numeric Instagram Business User ID linked to the Page
-//   SOCIAL_BASE_URL        — public HTTPS base URL (e.g. https://www.sankatharan.in)
-//                            used to expose the poster image for Instagram's media-create call
+//
+// Optional env var:
+//   SOCIAL_BASE_URL        — public HTTPS base URL for poster image hosting.
+//                            Falls back to first domain in REPLIT_DOMAINS, then
+//                            https://www.sankatharan.in.
 
 import { logger } from "../lib/logger.js";
 
@@ -18,7 +21,16 @@ function cfg(key: string): string | undefined {
 }
 
 export function metaConfigured(): boolean {
-  return !!(cfg("META_PAGE_ACCESS_TOKEN") && cfg("META_PAGE_ID") && cfg("META_IG_USER_ID") && cfg("SOCIAL_BASE_URL"));
+  return !!(cfg("META_PAGE_ACCESS_TOKEN") && cfg("META_PAGE_ID") && cfg("META_IG_USER_ID"));
+}
+
+/** Derive a public-facing base URL for poster image hosting. */
+export function getSocialBaseUrl(): string {
+  const explicit = cfg("SOCIAL_BASE_URL");
+  if (explicit) return explicit.replace(/\/$/, "");
+  const domains = cfg("REPLIT_DOMAINS");
+  if (domains) return `https://${domains.split(",")[0].trim()}`;
+  return "https://www.sankatharan.in";
 }
 
 // ── Facebook ──────────────────────────────────────────────────────────────────

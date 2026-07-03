@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildDailyContent } from "../../social/contentBuilder.js";
 import { renderPoster } from "../../social/posterRenderer.js";
-import { postToFacebook, postToInstagram, metaConfigured } from "../../social/metaPublisher.js";
+import { postToFacebook, postToInstagram, metaConfigured, getSocialBaseUrl } from "../../social/metaPublisher.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { logger } from "../../lib/logger.js";
 
@@ -99,7 +99,7 @@ router.get("/poster/:token", async (req: Request, res: Response) => {
 router.post("/publish", requireAuth, async (_req: Request, res: Response) => {
   if (!metaConfigured()) {
     res.status(503).json({
-      error: "Meta API not configured. Set META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID, SOCIAL_BASE_URL.",
+      error: "Meta API not configured. Set META_PAGE_ACCESS_TOKEN, META_PAGE_ID, META_IG_USER_ID.",
     });
     return;
   }
@@ -107,8 +107,7 @@ router.post("/publish", requireAuth, async (_req: Request, res: Response) => {
   try {
     const content = buildDailyContent();
     const { buffer, token } = await getOrBuildPoster();
-    const baseUrl = process.env["SOCIAL_BASE_URL"]!.replace(/\/$/, "");
-    const imageUrl = `${baseUrl}/api/social/poster/${token}`;
+    const imageUrl = `${getSocialBaseUrl()}/api/social/poster/${token}`;
 
     const [fbId, igId] = await Promise.allSettled([
       postToFacebook(buffer, content.caption),
@@ -134,8 +133,9 @@ router.get("/status", (_req: Request, res: Response) => {
   res.json({
     configured: metaConfigured(),
     missingVars: [
-      "META_PAGE_ACCESS_TOKEN", "META_PAGE_ID", "META_IG_USER_ID", "SOCIAL_BASE_URL",
+      "META_PAGE_ACCESS_TOKEN", "META_PAGE_ID", "META_IG_USER_ID",
     ].filter(k => !process.env[k]),
+    socialBaseUrl: getSocialBaseUrl(),
     nextPostIST: "07:00 AM daily",
   });
 });
