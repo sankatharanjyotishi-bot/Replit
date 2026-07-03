@@ -1,26 +1,13 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { openai } from "@workspace/integrations-openai-ai-server";
+import { requireAuth, type JwtPayload } from "../../middleware/auth.js";
 import { logger } from "../../lib/logger.js";
 
 const router: IRouter = Router();
 
-router.post("/", async (req: Request, res: Response) => {
-  const apiKey = req.headers["x-claude-key"] as string | undefined;
-  if (!apiKey?.startsWith("sk-")) {
-    res.status(400).json({ error: "Missing or invalid x-claude-key header" });
-    return;
-  }
+type AuthRequest = Request & { user: JwtPayload };
 
-  const { image, mimeType = "image/jpeg" } = req.body as {
-    image?: string;
-    mimeType?: string;
-  };
-
-  if (!image) {
-    res.status(400).json({ error: "Missing image (base64)" });
-    return;
-  }
-
-  const prompt = `इस हथेली की तस्वीर को ध्यान से देखें और एक विस्तृत वैदिक हस्तरेखा विश्लेषण करें।
+const PALM_PROMPT = `इस हथेली की तस्वीर को ध्यान से देखें और एक विस्तृत वैदिक हस्तरेखा विश्लेषण करें।
 
 निम्नलिखित अनुभागों में उत्तर दें (प्रत्येक अनुभाग में इमोजी + बोल्ड शीर्षक + 2-3 वाक्य):
 
@@ -50,50 +37,45 @@ router.post("/", async (req: Request, res: Response) => {
 
 गर्मजोशी, सकारात्मक और प्रोत्साहक हिंदी में लिखें। अगर तस्वीर में हथेली साफ नहीं दिखती तो उसका उल्लेख करें।`;
 
+router.post("/", requireAuth, async (req: AuthRequest, res: Response) => {
+  const { image, mimeType = "image/jpeg" } = req.body as {
+    image?: string;
+    mimeType?: string;
+  };
+
+  if (!image) {
+    res.status(400).json({ error: "Missing image (base64)" });
+    return;
+  }
+
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "claude-opus-4-5",
-        max_tokens: 2048,
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "image",
-                source: {
-                  type: "base64",
-                  media_type: mimeType,
-                  data: image,
-                },
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      max_tokens: 2048,
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "image_url",
+              image_url: {
+                url: `data:${mimeType};base64,${image}`,
+                detail: "high",
               },
-              { type: "text", text: prompt },
-            ],
-          },
-        ],
-      }),
+            },
+            {
+              type: "text",
+              text: PALM_PROMPT,
+            },
+          ],
+        },
+      ],
     });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      logger.warn({ status: response.status, errText }, "Anthropic API error in hastrekha");
-      res.status(response.status).json({ error: errText });
-      return;
-    }
-
-    const data = await response.json() as {
-      content?: { type: string; text: string }[];
-    };
-    const reading = data.content?.find(c => c.type === "text")?.text ?? "";
+    const reading = response.choices[0]?.message?.content ?? "";
     res.json({ reading });
   } catch (err) {
-    logger.error({ err }, "Hastrekha proxy failed");
+    logger.error({ err }, "Hastrekha analysis failed");
     res.status(500).json({ error: String(err) });
   }
 });

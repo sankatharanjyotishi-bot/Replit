@@ -23,17 +23,6 @@ html,body{min-height:100dvh;background:var(--cream);font-family:'Noto Sans Devan
 /* ── Body ────────────────────────────────────────────────────── */
 .page{max-width:480px;margin:0 auto;padding:0 0 32px}
 
-/* ── API Key card ────────────────────────────────────────────── */
-.key-card{margin:14px 16px 0;background:#fff;border-radius:16px;padding:14px 16px;border:1px solid #fde7c8;box-shadow:0 2px 8px rgba(234,88,12,.08)}
-.key-label{font-size:12px;font-weight:700;color:var(--maroon);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.key-row{display:flex;gap:8px}
-.key-input{flex:1;border:1.5px solid #e5d5c5;border-radius:10px;padding:9px 12px;font-size:13px;font-family:monospace;outline:none;transition:border .15s;background:#fafaf8}
-.key-input:focus{border-color:var(--orange)}
-.key-btn{background:var(--maroon);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer;font-weight:700;white-space:nowrap}
-.key-btn:active{opacity:.85}
-.key-status{margin-top:6px;font-size:11.5px;color:#16a34a;display:none}
-.key-status.err{color:#dc2626}
-
 /* ── Upload zone ─────────────────────────────────────────────── */
 .upload-zone{margin:14px 16px 0;border:2.5px dashed #f5c085;border-radius:20px;background:#fff9f2;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative}
 .upload-zone.has-img{border-color:var(--orange);border-style:solid;background:#fff}
@@ -107,16 +96,6 @@ html,body{min-height:100dvh;background:var(--cream);font-family:'Noto Sans Devan
 
 <div class="page">
 
-  <!-- ── API Key ──────────────────────────────────────────── -->
-  <div class="key-card">
-    <div class="key-label">🔑 Claude API Key <span style="color:#9ca3af;font-weight:400">(Anthropic)</span></div>
-    <div class="key-row">
-      <input type="password" class="key-input" id="keyInput" placeholder="sk-ant-..." autocomplete="off">
-      <button class="key-btn" onclick="saveKey()">सेव करें</button>
-    </div>
-    <div class="key-status" id="keyStatus"></div>
-  </div>
-
   <!-- ── Upload zone ─────────────────────────────────────── -->
   <div class="upload-zone" id="uploadZone">
     <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleFile(this)">
@@ -185,43 +164,9 @@ html,body{min-height:100dvh;background:var(--cream);font-family:'Noto Sans Devan
 
 <script>
 /* ── State ─────────────────────────────────────────────── */
-const LS_KEY = "sk_acharya";
 let imageB64 = "";
 let imageMime = "image/jpeg";
 let lastReading = "";
-
-/* ── Init ──────────────────────────────────────────────── */
-(function init() {
-  const saved = localStorage.getItem(LS_KEY) || "";
-  const input = document.getElementById("keyInput");
-  if (saved) {
-    input.value = saved;
-    showKeyStatus("✅ API key लोड हो गई", false);
-  }
-})();
-
-/* ── Key management ────────────────────────────────────── */
-function saveKey() {
-  const val = document.getElementById("keyInput").value.trim();
-  if (!val.startsWith("sk-")) {
-    showKeyStatus("❌ key 'sk-' से शुरू होनी चाहिए", true);
-    return;
-  }
-  localStorage.setItem(LS_KEY, val);
-  showKeyStatus("✅ सफलतापूर्वक सेव हुई", false);
-}
-
-function showKeyStatus(msg, isErr) {
-  const el = document.getElementById("keyStatus");
-  el.textContent = msg;
-  el.className = "key-status" + (isErr ? " err" : "");
-  el.style.display = "block";
-  if (!isErr) setTimeout(() => { el.style.display = "none"; }, 3000);
-}
-
-function getKey() {
-  return (localStorage.getItem(LS_KEY) || document.getElementById("keyInput").value).trim();
-}
 
 /* ── File handling ─────────────────────────────────────── */
 function handleFile(input) {
@@ -275,13 +220,14 @@ function clearImage() {
 
 /* ── Analyze ───────────────────────────────────────────── */
 async function analyze() {
-  const key = getKey();
-  if (!key || !key.startsWith("sk-")) {
-    alert("पहले Claude API key डालें और सेव करें 🔑");
-    return;
-  }
   if (!imageB64) {
     alert("पहले हथेली की फोटो लें 📷");
+    return;
+  }
+
+  const token = localStorage.getItem("sk_token");
+  if (!token) {
+    showError("कृपया पहले ऐप में लॉगिन करें।");
     return;
   }
 
@@ -292,7 +238,7 @@ async function analyze() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-claude-key": key,
+        "Authorization": `Bearer ${token}`,
       },
       body: JSON.stringify({ image: imageB64, mimeType: "image/jpeg" }),
     });
@@ -338,8 +284,8 @@ function showError(msg) {
   document.getElementById("error-box").style.display = "block";
   document.getElementById("preview-wrap").style.display = "block";
   let display = msg;
-  if (msg.includes("401") || msg.toLowerCase().includes("unauthorized") || msg.toLowerCase().includes("invalid api key")) {
-    display = "❌ API key गलत है। कृपया सही Claude API key डालें।";
+  if (msg.includes("401") || msg.toLowerCase().includes("unauthorized")) {
+    display = "🔒 Session expired। कृपया ऐप में वापस जाकर लॉगिन करें।";
   } else if (msg.includes("429")) {
     display = "⏳ बहुत ज्यादा requests। कुछ देर बाद फिर कोशिश करें।";
   } else if (msg.includes("fetch") || msg.toLowerCase().includes("network")) {
