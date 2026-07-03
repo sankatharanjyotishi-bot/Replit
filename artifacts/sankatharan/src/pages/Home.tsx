@@ -1014,7 +1014,7 @@ export default function Home() {
                 { icon:"🃏", label:t("qs.tarot"),        action:()=>navigate("/tarot") },
                 { icon:"🔢", label:t("qs.numerology"),   action:()=>navigate("/numerology") },
                 { icon:"🏹", label:t("qs.ram_shalaka"),  action:()=>navigate("/ram-shalaka") },
-                { icon:"🖐️", label:t("qs.palmistry"),   action:()=>navigate("/palmistry") },
+                { icon:"🖐️", label:t("qs.palmistry"),   action:()=>{ window.location.href="/hastrekha.html"; } },
                 { icon:"🕐", label:t("qs.muhurat"),      action:()=>navigate("/muhurat") },
               ].map((s,i) => (
                 <button key={i} onClick={s.action}
@@ -2146,7 +2146,7 @@ export default function Home() {
                   { icon:"📿",label:"शनि साढ़ेसाती",sub:"2026 शनि प्रभाव",link:"/sade-sati-2026" },
                   { icon:"👶",label:"बेबी नाम",sub:"नक्षत्र अनुसार नाम",link:"/baby-names" },
                   { icon:"🌟",label:"टैरो",sub:"टैरो रीडिंग",link:"/tarot" },
-                  { icon:"✋",label:"हस्तरेखा",sub:"हथेली ज्योतिष",link:"/palmistry" },
+                  { icon:"✋",label:"हस्तरेखा",sub:"हथेली ज्योतिष",link:"/hastrekha.html" },
                   { icon:"🏠",label:"कैरियर ज्योतिष",sub:"करियर मार्गदर्शन",link:"/career-astrology" },
                 ];
                 const q = searchQuery.trim().toLowerCase();
@@ -2167,7 +2167,7 @@ export default function Home() {
                 return filtered.map(item=>(
                   <button
                     key={item.link}
-                    onClick={()=>{ setShowSearch(false); navigate(item.link); }}
+                    onClick={()=>{ setShowSearch(false); item.link.endsWith(".html") ? (window.location.href=item.link) : navigate(item.link); }}
                     style={{
                       width:"100%",background:"none",border:"none",cursor:"pointer",
                       display:"flex",alignItems:"center",gap:12,
