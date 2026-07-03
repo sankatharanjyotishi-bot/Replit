@@ -3,14 +3,14 @@
 // Uses @napi-rs/canvas for server-side rendering without a browser.
 
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
+import { join } from "node:path";
 import type { DailyContent } from "./contentBuilder.js";
 
-// Register Devanagari system font if available — falls back gracefully
-try {
-  GlobalFonts.registerFromPath("/usr/share/fonts/truetype/lato/Lato-Regular.ttf", "Lato");
-} catch {
-  // font not found — system default will be used
-}
+// ── Register Devanagari fonts bundled with the project ────────────────────────
+// process.cwd() is always artifacts/api-server/ — correct in both dev and prod.
+const FONTS = join(process.cwd(), "fonts");
+GlobalFonts.registerFromPath(join(FONTS, "NotoSansDevanagari.ttf"),  "NotoSans");
+GlobalFonts.registerFromPath(join(FONTS, "NotoSerifDevanagari.ttf"), "NotoSerif");
 
 // ── Colour palette (matches Sankatharan saffron/maroon theme) ─────────────────
 const SAFFRON  = "#E07B00"; // main saffron orange
@@ -94,19 +94,19 @@ export function renderPoster(content: DailyContent): Buffer {
 
   // OM symbol
   ctx.fillStyle = GOLD;
-  ctx.font = "bold 72px serif";
+  ctx.font = "bold 72px NotoSerif";
   ctx.textAlign = "left";
   ctx.fillText("ॐ", 72, 148);
 
   // Title
   ctx.fillStyle = WHITE;
-  ctx.font = "bold 46px serif";
+  ctx.font = "bold 46px NotoSerif";
   ctx.textAlign = "center";
   ctx.fillText("आज का दिव्य पंचांग", SIZE / 2 + 20, 130);
 
   // Date subtitle
   ctx.fillStyle = GOLD;
-  ctx.font = "28px sans-serif";
+  ctx.font = "28px NotoSans";
   ctx.fillText(content.dateHindi, SIZE / 2 + 20, 165);
 
   // ── Divider ───────────────────────────────────────────────────────────────
@@ -157,13 +157,13 @@ export function renderPoster(content: DailyContent): Buffer {
 
     // Label
     ctx.fillStyle = MAROON;
-    ctx.font = "bold 22px sans-serif";
+    ctx.font = "bold 22px NotoSans";
     ctx.textAlign = "left";
     ctx.fillText(item.label, cx + 26, cy + 38);
 
     // Value
     ctx.fillStyle = "#333";
-    ctx.font = "32px serif";
+    ctx.font = "32px NotoSerif";
     ctx.fillText(item.value.length > 22 ? item.value.slice(0, 20) + "…" : item.value, cx + 26, cy + 80);
   });
 
@@ -178,7 +178,7 @@ export function renderPoster(content: DailyContent): Buffer {
   ctx.stroke();
 
   ctx.fillStyle = MAROON;
-  ctx.font = "bold 28px sans-serif";
+  ctx.font = "bold 28px NotoSans";
   ctx.textAlign = "center";
   ctx.fillText(`🌅 उदय: ${content.sunrise}   🌇 अस्त: ${content.sunset}`, SIZE / 2, sunY + 40);
 
@@ -192,24 +192,24 @@ export function renderPoster(content: DailyContent): Buffer {
   ctx.fill();
 
   ctx.fillStyle = GOLD;
-  ctx.font = "bold 30px sans-serif";
+  ctx.font = "bold 30px NotoSans";
   ctx.textAlign = "center";
   ctx.fillText(`🍀 शुभ अंक: ${content.luckyNumber}   🎨 शुभ रंग: ${content.luckyColor}`, SIZE / 2, luckyY + 48);
 
   // ── Rashifal headline ─────────────────────────────────────────────────────
   const rashiY = luckyY + 98;
   ctx.fillStyle = MAROON;
-  ctx.font = "bold 24px sans-serif";
+  ctx.font = "bold 24px NotoSans";
   ctx.textAlign = "center";
   ctx.fillText("🔮 आज का राशिफल", SIZE / 2, rashiY);
   ctx.fillStyle = "#444";
-  ctx.font = "22px serif";
+  ctx.font = "22px NotoSerif";
   drawTextWrapped(ctx, content.rashifalHeadline, SIZE / 2, rashiY + 32, SIZE - 140, 30);
 
   // ── Affirmation ───────────────────────────────────────────────────────────
   const affY = rashiY + 100;
   ctx.fillStyle = MAROON;
-  ctx.font = "italic 22px serif";
+  ctx.font = "italic 22px NotoSerif";
   ctx.textAlign = "center";
   drawTextWrapped(ctx, `"${content.affirmation}"`, SIZE / 2, affY, SIZE - 140, 30);
 
@@ -222,12 +222,12 @@ export function renderPoster(content: DailyContent): Buffer {
   ctx.fill();
 
   ctx.fillStyle = WHITE;
-  ctx.font = "bold 26px sans-serif";
+  ctx.font = "bold 26px NotoSans";
   ctx.textAlign = "center";
   ctx.fillText("संकटहरण — ज्योतिष · पूजा · उपाय", SIZE / 2, SIZE - 58);
 
   ctx.fillStyle = GOLD;
-  ctx.font = "22px sans-serif";
+  ctx.font = "22px NotoSans";
   ctx.fillText("www.sankatharan.in", SIZE / 2, SIZE - 33);
 
   return canvas.toBuffer("image/png");
