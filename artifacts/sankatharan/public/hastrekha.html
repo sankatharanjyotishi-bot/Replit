@@ -243,7 +243,12 @@ async function analyze() {
       body: JSON.stringify({ image: imageB64, mimeType: "image/jpeg" }),
     });
 
-    const data = await res.json();
+    if (res.status === 413) {
+      throw new Error("413 payload too large");
+    }
+
+    let data;
+    try { data = await res.json(); } catch { throw new Error("API error " + res.status); }
 
     if (!res.ok) {
       throw new Error(data.error || "API error " + res.status);
@@ -286,6 +291,8 @@ function showError(msg) {
   let display = msg;
   if (msg.includes("401") || msg.toLowerCase().includes("unauthorized")) {
     display = "🔒 Session expired। कृपया ऐप में वापस जाकर लॉगिन करें।";
+  } else if (msg.includes("413") || msg.toLowerCase().includes("too large")) {
+    display = "📸 फोटो बहुत बड़ी है। कृपया थोड़ी छोटी या कम रिज़ॉल्यूशन की फोटो लें।";
   } else if (msg.includes("429")) {
     display = "⏳ बहुत ज्यादा requests। कुछ देर बाद फिर कोशिश करें।";
   } else if (msg.includes("fetch") || msg.toLowerCase().includes("network")) {
