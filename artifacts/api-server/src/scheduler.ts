@@ -6,9 +6,9 @@ import { logger } from "./lib/logger.js";
 import { buildDailyContent } from "./social/contentBuilder.js";
 import { renderPoster } from "./social/posterRenderer.js";
 import { postToFacebook, postToInstagram, metaConfigured, getSocialBaseUrl } from "./social/metaPublisher.js";
-import { postToX, xConfigured } from "./social/xPublisher.js";
-import { appendLog, type PostResult } from "./social/postLogger.js";
+import { appendLog, readLog, type PostResult } from "./social/postLogger.js";
 import { cleanupOldPosters } from "./routes/social/index.js";
+import { X_COST_PER_POST_USD } from "./social/scheduleConfig.js";
 
 // ── VAPID ─────────────────────────────────────────────────────────────────────
 export function initWebPush() {
@@ -91,11 +91,15 @@ async function broadcast(payload: { title: string; body: string; url: string; ta
 export function startScheduler() {
   const TZ = { timezone: "Asia/Kolkata" };
 
-  // ── 7:00 AM IST — Daily social media post (FB + IG + X) ─────────────────
-  // Runs unconditionally. Each platform is tried independently so one failure
-  // doesn't stop the others. Results are logged to logs/YYYY-MM-DD.json.
+  // ── 7:00 AM IST — Panchang post to Facebook + Instagram ─────────────────
+  // X is handled by cron-job.org (5 slots via /api/social/run-now).
+  // FB + IG still post from here for the panchang (7AM slot only).
   cron.schedule("0 7 * * *", () => {
     void (async () => {
+      if (!metaConfigured()) {
+        logger.warn("Meta skipped — META_PAGE_ACCESS_TOKEN / META_PAGE_ID / META_IG_USER_ID not set");
+        return;
+      }
       try {
         const content   = buildDailyContent();
         const buffer    = renderPoster(content);
@@ -105,58 +109,59 @@ export function startScheduler() {
         const timestamp = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString();
         const logEntries: PostResult[] = [];
 
-        // ── Facebook + Instagram ────────────────────────────────────────────
-        if (metaConfigured()) {
-          const [fb, ig] = await Promise.allSettled([
-            postToFacebook(buffer, content.caption),
-            postToInstagram(imageUrl, content.caption),
-          ]);
-          logEntries.push(
-            {
-              timestamp, contentType: "panchang", platform: "facebook",
-              success: fb.status === "fulfilled",
-              id:    fb.status === "fulfilled" ? fb.value : undefined,
-              error: fb.status === "rejected"  ? String((fb as PromiseRejectedResult).reason) : undefined,
-            },
-            {
-              timestamp, contentType: "panchang", platform: "instagram",
-              success: ig.status === "fulfilled",
-              id:    ig.status === "fulfilled" ? ig.value : undefined,
-              error: ig.status === "rejected"  ? String((ig as PromiseRejectedResult).reason) : undefined,
-            },
-          );
-          logger.info({
-            facebook:  fb.status === "fulfilled" ? fb.value  : String((fb as PromiseRejectedResult).reason),
-            instagram: ig.status === "fulfilled" ? ig.value  : String((ig as PromiseRejectedResult).reason),
-          }, "Meta daily post complete");
-        } else {
-          logger.warn("Meta skipped — META_PAGE_ACCESS_TOKEN / META_PAGE_ID / META_IG_USER_ID not set");
-        }
-
-        // ── X (Twitter) ────────────────────────────────────────────────────
-        if (xConfigured()) {
-          // X has a 280-char limit — build a compact caption from the full one
-          const xCaption = content.caption.split("\n").slice(0, 6).join("\n").slice(0, 270) +
-            "\n🌐 sankatharan.in";
-          try {
-            const tweetId = await postToX(buffer, xCaption);
-            logEntries.push({ timestamp, contentType: "panchang", platform: "x", success: true, id: tweetId });
-            logger.info({ tweetId }, "X daily post complete");
-          } catch (xErr) {
-            logEntries.push({ timestamp, contentType: "panchang", platform: "x", success: false, error: String(xErr) });
-            logger.error({ err: xErr }, "X daily post failed");
-          }
-        } else {
-          logger.warn("X skipped — X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET not set");
-        }
-
-        // Write results to today's log file
+        const [fb, ig] = await Promise.allSettled([
+          postToFacebook(buffer, content.caption),
+          postToInstagram(imageUrl, content.caption),
+        ]);
+        logEntries.push(
+          {
+            timestamp, contentType: "panchang", platform: "facebook",
+            success: fb.status === "fulfilled",
+            id:    fb.status === "fulfilled" ? fb.value : undefined,
+            error: fb.status === "rejected"  ? String((fb as PromiseRejectedResult).reason) : undefined,
+          },
+          {
+            timestamp, contentType: "panchang", platform: "instagram",
+            success: ig.status === "fulfilled",
+            id:    ig.status === "fulfilled" ? ig.value : undefined,
+            error: ig.status === "rejected"  ? String((ig as PromiseRejectedResult).reason) : undefined,
+          },
+        );
         if (logEntries.length > 0) await appendLog(logEntries);
-        logger.info({ posted: logEntries.length }, "📱 Daily social media post complete");
+        logger.info({
+          facebook:  fb.status === "fulfilled" ? fb.value : String((fb as PromiseRejectedResult).reason),
+          instagram: ig.status === "fulfilled" ? ig.value : String((ig as PromiseRejectedResult).reason),
+        }, "📱 Meta daily panchang post complete");
 
         await cleanupOldPosters();
       } catch (err) {
-        logger.error({ err }, "Daily social media post failed");
+        logger.error({ err }, "Meta daily post failed");
+      }
+    })();
+  }, TZ);
+
+  // ── 6:00 PM IST — Daily X posting summary (Step 8) ────────────────────
+  // Reads today's log, totals up successes, failures, and estimated cost,
+  // and prints a one-line summary to the server log. No API calls.
+  cron.schedule("0 18 * * *", () => {
+    void (async () => {
+      try {
+        const entries = await readLog();
+        const xEntries = entries.filter(e => e.platform === "x" || e.platform === "dry-run");
+        const successes = xEntries.filter(e => e.success).length;
+        const failures  = xEntries.filter(e => !e.success).length;
+        const totalCost = (successes * X_COST_PER_POST_USD).toFixed(4);
+
+        logger.info({
+          date: new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10),
+          xPostsTotal:   xEntries.length,
+          successes,
+          failures,
+          estimatedCostUSD: Number(totalCost),
+          slots: xEntries.map(e => ({ type: e.contentType, ok: e.success })),
+        }, `📊 Daily X summary — ${successes}/5 posted — $${totalCost} spent`);
+      } catch (err) {
+        logger.error({ err }, "Daily summary failed");
       }
     })();
   }, TZ);

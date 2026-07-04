@@ -67,6 +67,64 @@ export type ContentData =
   | KundliData
   | PredictionData;
 
+// ── Static fallback data (used when external API not yet configured) ──────────
+// These give realistic, rotate-by-day sample content so the posters look
+// good during testing before real API endpoints are wired up.
+
+const ALL_12_RASHIS: Array<{ name: string; prediction: string }> = [
+  { name: "मेष ♈",    prediction: "आज व्यापार में लाभ, स्वास्थ्य का ध्यान रखें।" },
+  { name: "वृषभ ♉",   prediction: "परिवार के साथ सुखद समय, खर्चों पर नियंत्रण रखें।" },
+  { name: "मिथुन ♊",  prediction: "नई योजनाएँ बनाने का उत्तम समय, मेहनत रंग लाएगी।" },
+  { name: "कर्क ♋",   prediction: "भावनात्मक संतुलन जरूरी, प्रियजनों का सहयोग मिलेगा।" },
+  { name: "सिंह ♌",   prediction: "आत्मविश्वास बढ़ेगा, कार्यक्षेत्र में सफलता के संकेत।" },
+  { name: "कन्या ♍",  prediction: "विवेक से निर्णय लें, वाद-विवाद से बचें।" },
+  { name: "तुला ♎",   prediction: "संबंधों में मधुरता, धन लाभ के अवसर मिलेंगे।" },
+  { name: "वृश्चिक ♏", prediction: "अंतर्ज्ञान पर भरोसा रखें, रहस्य उजागर होंगे।" },
+  { name: "धनु ♐",    prediction: "यात्रा का योग, शिक्षा व धर्म में रुचि बढ़ेगी।" },
+  { name: "मकर ♑",   prediction: "कठिन परिश्रम फल देगा, धैर्य बनाए रखें।" },
+  { name: "कुम्भ ♒",  prediction: "नई मित्रता बनेगी, सामाजिक प्रतिष्ठा में वृद्धि।" },
+  { name: "मीन ♓",   prediction: "आध्यात्मिकता में मन लगे, कला-संगीत में रुचि।" },
+];
+
+const SAMPLE_KUNDLIS: KundliData[] = [
+  { type: "kundli", name: "अमिताभ बच्चन", birthDate: "11 अक्टूबर 1942", rashi: "तुला", nakshatra: "स्वाती", personality: "महानायक — दृढ़ इच्छाशक्ति, कला में असाधारण प्रतिभा, जन-जन के प्रिय।" },
+  { type: "kundli", name: "लता मंगेशकर",   birthDate: "28 सितम्बर 1929", rashi: "वृश्चिक", nakshatra: "विशाखा", personality: "स्वर-कोकिला — संगीत की देवी, करोड़ों दिलों की धड़कन।" },
+  { type: "kundli", name: "विराट कोहली",    birthDate: "5 नवम्बर 1988",   rashi: "वृश्चिक", nakshatra: "अनुराधा", personality: "क्रिकेट के किंग — जुनून, दृढ़ता और नेतृत्व क्षमता के धनी।" },
+  { type: "kundli", name: "प्रियंका चोपड़ा", birthDate: "18 जुलाई 1982",  rashi: "कर्क", nakshatra: "पुष्य", personality: "वैश्विक आइकन — प्रतिभाशाली, साहसी और प्रेरणादायी व्यक्तित्व।" },
+  { type: "kundli", name: "सचिन तेंदुलकर",  birthDate: "24 अप्रैल 1973",  rashi: "वृषभ", nakshatra: "रोहिणी", personality: "क्रिकेट के भगवान — समर्पण, सादगी और महानता के प्रतीक।" },
+  { type: "kundli", name: "आर्यभट्ट",        birthDate: "476 ई॰ (पाटलिपुत्र)", rashi: "मेष", nakshatra: "अश्विनी", personality: "महान गणितज्ञ — शून्य के आविष्कारक, भारतीय विज्ञान के जनक।" },
+  { type: "kundli", name: "महात्मा गांधी",   birthDate: "2 अक्टूबर 1869",  rashi: "तुला", nakshatra: "विशाखा", personality: "राष्ट्रपिता — सत्य, अहिंसा और त्याग के अमर प्रतीक।" },
+];
+
+const SAMPLE_PREDICTIONS: PredictionData[] = [
+  { type: "prediction", year: 2026, headline: "गुरु-शनि का महासंयोग — बड़े बदलाव की घड़ी", body: "2026 में बृहस्पति और शनि का दुर्लभ संयोग होगा। यह वर्ष आर्थिक उन्नति, नए अवसरों और व्यापक परिवर्तन लेकर आएगा।" },
+  { type: "prediction", year: 2026, headline: "मेष राशि वालों के लिए सुनहरा वर्ष", body: "मेष राशि के जातकों को इस वर्ष करियर, धन और स्वास्थ्य में उल्लेखनीय सफलता मिलेगी। मंगल का बल आपके पक्ष में है।" },
+  { type: "prediction", year: 2026, headline: "राहु-केतु परिवर्तन — नए द्वार खुलेंगे", body: "राहु का मीन राशि में प्रवेश विदेश यात्रा, तकनीक और आध्यात्मिकता के नए द्वार खोलेगा। समझदारी से निर्णय लें।" },
+  { type: "prediction", year: 2026, headline: "कर्क लग्न — पारिवारिक सुख की वापसी", body: "इस वर्ष परिवार में खुशियाँ लौटेंगी। बच्चों की उन्नति और गृह निर्माण के शुभ योग बन रहे हैं।" },
+  { type: "prediction", year: 2026, headline: "शनि साढ़े साती — धैर्य ही सफलता है", body: "साढ़े साती के प्रभाव में धैर्य और परिश्रम ही सबसे बड़ा हथियार है। शनिदेव की उपासना अवश्य करें।" },
+  { type: "prediction", year: 2026, headline: "वृश्चिक राशि — छुपी शक्तियाँ जागेंगी", body: "आपकी आंतरिक शक्ति इस वर्ष प्रकट होगी। गुप्त शत्रुओं पर विजय और नए व्यापारिक अवसरों का योग है।" },
+  { type: "prediction", year: 2026, headline: "2026 — भारत के लिए ऐतिहासिक वर्ष", body: "ग्रहों की स्थिति के अनुसार भारत को इस वर्ष विश्व मंच पर नई पहचान मिलेगी। अर्थव्यवस्था में जबरदस्त उछाल के संकेत।" },
+];
+
+function buildFallbackRashifal(): RashifalData {
+  return {
+    type: "rashifal",
+    rashis: ALL_12_RASHIS,
+    headline: "आज का राशिफल",
+  };
+}
+
+function buildFallbackKundli(): KundliData {
+  // Rotate by day-of-year so a different celebrity shows each day
+  const doy = Math.floor((Date.now() - Date.UTC(new Date().getFullYear(), 0, 0)) / 86400000);
+  return SAMPLE_KUNDLIS[doy % SAMPLE_KUNDLIS.length]!;
+}
+
+function buildFallbackPrediction(): PredictionData {
+  const doy = Math.floor((Date.now() - Date.UTC(new Date().getFullYear(), 0, 0)) / 86400000);
+  return SAMPLE_PREDICTIONS[doy % SAMPLE_PREDICTIONS.length]!;
+}
+
 // ── Internal builders (always available, no network call) ─────────────────────
 
 function buildPanchang(): PanchangData {
@@ -180,21 +238,31 @@ export async function fetchContent(contentType: ContentType): Promise<ContentDat
 
     // ── External — call the sankatharan.in endpoint ──────────────────────────
     case "rashifal": {
+      // Try external API first; fall back to built-in data if not ready yet
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const raw = await fetchJSON<any>(slot.endpoint, contentType);
-      return normaliseRashifal(raw);
+      const rawR = await fetchJSON<any>(slot.endpoint, contentType);
+      const rasData = normaliseRashifal(rawR);
+      if (rasData) return rasData;
+      logger.info({ contentType }, "Using built-in fallback rashifal data");
+      return buildFallbackRashifal();
     }
 
     case "kundli": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const raw = await fetchJSON<any>(slot.endpoint, contentType);
-      return normaliseKundli(raw);
+      const rawK = await fetchJSON<any>(slot.endpoint, contentType);
+      const kunData = normaliseKundli(rawK);
+      if (kunData) return kunData;
+      logger.info({ contentType }, "Using built-in fallback kundli data");
+      return buildFallbackKundli();
     }
 
     case "prediction": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const raw = await fetchJSON<any>(slot.endpoint, contentType);
-      return normalisePrediction(raw);
+      const rawP = await fetchJSON<any>(slot.endpoint, contentType);
+      const predData = normalisePrediction(rawP);
+      if (predData) return predData;
+      logger.info({ contentType }, "Using built-in fallback prediction data");
+      return buildFallbackPrediction();
     }
   }
 }

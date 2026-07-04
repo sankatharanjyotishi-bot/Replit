@@ -71,3 +71,33 @@ id = "tu7TP77vAZs1j3v30Tasg"
 uri = "file://screenshots/08-free-features.jpg"
 type = "image"
 title = "Screen 8 — Pricing / Wallet"
+
+[[outputs]]
+id = "NG9-ztDQ0guWWX0gYE0qK"
+uri = "file://.local/poster-previews/panchang.png"
+type = "image"
+title = "🌅 पंचांग (7 AM)"
+
+[[outputs]]
+id = "q_chv_MpixJsaNakZxbzC"
+uri = "file://.local/poster-previews/rashifal.png"
+type = "image"
+title = "🔮 राशिफल (9 AM)"
+
+[[outputs]]
+id = "UHPbN7okGBaHr7sTy3P00"
+uri = "file://.local/poster-previews/lucky.png"
+type = "image"
+title = "🍀 शुभ अंक (11 AM)"
+
+[[outputs]]
+id = "XxTdVrpqae1r-W2fcxNSx"
+uri = "file://.local/poster-previews/kundli.png"
+type = "image"
+title = "✨ सेलेब्रिटी कुंडली (1 PM)"
+
+[[outputs]]
+id = "M_9NOJusx2nQdTo3O1CH_"
+uri = "file://.local/poster-previews/prediction.png"
+type = "image"
+title = "🔭 2026 भविष्यवाणी (3 PM)"

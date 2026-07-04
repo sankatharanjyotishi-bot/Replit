@@ -13,9 +13,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildDailyContent } from "../../social/contentBuilder.js";
 import { renderPoster } from "../../social/posterRenderer.js";
+import { renderContentPoster } from "../../social/posterTemplates.js";
+import { fetchContent } from "../../social/fetchContent.js";
+import { generateCaption } from "../../social/captionGenerator.js";
 import { postToFacebook, postToInstagram, metaConfigured, getSocialBaseUrl } from "../../social/metaPublisher.js";
 import { postToX, xConfigured } from "../../social/xPublisher.js";
 import { appendLog, readLog, type PostResult } from "../../social/postLogger.js";
+import { SLOTS, type ContentType } from "../../social/scheduleConfig.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { logger } from "../../lib/logger.js";
 
@@ -174,15 +178,10 @@ router.post("/publish", requireAuth, async (req: Request, res: Response) => {
 
     // X (Twitter) — only if X secrets are configured
     if (xConfigured()) {
-      // X caption: strip extra lines to stay under 280 chars
       const xCaption = content.caption.split("\n").slice(0, 6).join("\n").slice(0, 270) +
         "\n🌐 sankatharan.in";
-      try {
-        const tweetId = await postToX(buffer, xCaption);
-        results["x"] = { success: true, id: tweetId };
-      } catch (err) {
-        results["x"] = { success: false, error: String(err) };
-      }
+      const xResult = await postToX(buffer, xCaption, "panchang");
+      results["x"] = { success: xResult.success, id: xResult.id, error: xResult.error };
       logEntries.push({ timestamp, contentType: "panchang", platform: "x", ...results["x"]! });
     } else {
       results["x"] = {
@@ -227,6 +226,113 @@ router.get("/logs", async (req: Request, res: Response) => {
   const date = typeof req.query["date"] === "string" ? req.query["date"] : undefined;
   const entries = await readLog(date);
   res.json({ date: date ?? todayIST(), entries, count: entries.length });
+});
+
+// ── GET /api/social/preview/:type ─────────────────────────────────────────────
+// Open in browser to see any poster type. No auth required — for testing only.
+// Types: panchang | rashifal | lucky | kundli | prediction
+router.get("/preview/:type", async (req: Request, res: Response) => {
+  const type = req.params["type"] as ContentType;
+  const validTypes: ContentType[] = ["panchang", "rashifal", "lucky", "kundli", "prediction"];
+  if (!validTypes.includes(type)) {
+    res.status(400).json({ error: `Unknown type. Use one of: ${validTypes.join(", ")}` });
+    return;
+  }
+  try {
+    const data = await fetchContent(type);
+    if (!data) { res.status(503).json({ error: "Content fetch returned null" }); return; }
+    const buffer = renderContentPoster(data);
+    res.set({ "Content-Type": "image/png", "Cache-Control": "no-store" });
+    res.send(buffer);
+  } catch (err) {
+    logger.error({ err, type }, "Preview render failed");
+    res.status(500).json({ error: String(err) });
+  }
+});
+
+// ── POST /api/social/run-now ──────────────────────────────────────────────────
+// Secured endpoint called by cron-job.org (or manually) to trigger one slot.
+// Auth: ?secret=<CRON_SECRET> query param (set CRON_SECRET in Replit Secrets).
+// Params:
+//   slot=panchang|rashifal|lucky|kundli|prediction  (required)
+//   dryRun=true                                      (optional — no X API call)
+//
+// cron-job.org setup (5 jobs, one per slot):
+//   URL: https://your-app.replit.app/api/social/run-now?slot=panchang&secret=YOUR_SECRET
+//   Times (IST = UTC+5:30):
+//     panchang   → 01:30 UTC  (07:00 IST)
+//     rashifal   → 03:30 UTC  (09:00 IST)
+//     lucky      → 05:30 UTC  (11:00 IST)
+//     kundli     → 07:30 UTC  (13:00 IST)
+//     prediction → 09:30 UTC  (15:00 IST)
+router.post("/run-now", async (req: Request, res: Response) => {
+  // ── Auth: check CRON_SECRET ────────────────────────────────────────────────
+  const cronSecret = process.env["CRON_SECRET"];
+  if (!cronSecret) {
+    res.status(503).json({ error: "CRON_SECRET not set — add it to Replit Secrets" });
+    return;
+  }
+  if (req.query["secret"] !== cronSecret) {
+    res.status(401).json({ error: "Invalid secret" });
+    return;
+  }
+
+  const slot     = req.query["slot"] as ContentType | undefined;
+  const isDryRun = req.query["dryRun"] === "true";
+  const validTypes: ContentType[] = ["panchang", "rashifal", "lucky", "kundli", "prediction"];
+
+  if (!slot || !validTypes.includes(slot)) {
+    res.status(400).json({ error: `slot param required. Use one of: ${validTypes.join(", ")}` });
+    return;
+  }
+
+  const slotLabel = SLOTS.find(s => s.contentType === slot)?.label ?? slot;
+  const timestamp = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString();
+
+  try {
+    // Step 1: fetch content
+    const data = await fetchContent(slot);
+    if (!data) {
+      await appendLog([{ timestamp, contentType: slot, platform: "x", success: false, error: "Content fetch returned null" }]);
+      res.status(503).json({ error: "Content unavailable — slot skipped, check logs" });
+      return;
+    }
+
+    // Step 2: render poster + generate caption
+    const buffer  = renderContentPoster(data);
+    const caption = generateCaption(data);
+
+    // Step 3: dry run — return preview data without calling X API
+    if (isDryRun) {
+      await appendLog([{ timestamp, contentType: slot, platform: "dry-run", success: true, caption }]);
+      logger.info({ slot, captionLength: caption.length }, "🧪 Dry run complete");
+      res.json({
+        dryRun: true,
+        slot,
+        label: slotLabel,
+        caption,
+        captionLength: caption.length,
+        posterPreviewUrl: `${getSocialBaseUrl()}/api/social/preview/${slot}`,
+        message: "Dry run — nothing posted. Remove ?dryRun=true to go live.",
+      });
+      return;
+    }
+
+    // Step 4: post to X (with retry built into postToX)
+    if (!xConfigured()) {
+      res.status(503).json({ error: "X not configured — set X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET" });
+      return;
+    }
+
+    const result = await postToX(buffer, caption, slot);
+    await appendLog([{ timestamp, contentType: slot, platform: "x", ...result }]);
+    logger.info({ slot, ...result }, `📱 ${slotLabel} post complete`);
+    res.json({ slot, label: slotLabel, ...result });
+
+  } catch (err) {
+    logger.error({ err, slot }, "run-now failed");
+    res.status(500).json({ error: String(err) });
+  }
 });
 
 // ── Cleanup old tmp files (called after publish) ──────────────────────────────
