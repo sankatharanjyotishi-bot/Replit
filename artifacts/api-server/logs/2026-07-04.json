@@ -47,5 +47,50 @@
     "platform": "dry-run",
     "success": true,
     "caption": "✨ आज की सेलेब्रिटी कुंडली\n👤 प्रियंका चोपड़ा\n♈ राशि: कर्क | ⭐ नक्षत्र: पुष्य\nवैश्विक आइकन — प्रतिभाशाली, साहसी और प्रेरणादायी व्यक्तित्व।\n\n🌐 sankatharan.in\n#कुंडली #Kundli #CelebrityAstrology #ज्योतिष #Sankatharan"
+  },
+  {
+    "timestamp": "2026-07-04T16:22:58.090Z",
+    "contentType": "kundli",
+    "platform": "x",
+    "success": true,
+    "id": "2073359413327565267",
+    "estimatedCost": 0.015,
+    "attempts": 1
+  },
+  {
+    "timestamp": "2026-07-04T16:24:17.743Z",
+    "contentType": "lucky",
+    "platform": "x",
+    "success": true,
+    "id": "2073359745571016727",
+    "estimatedCost": 0.015,
+    "attempts": 1
+  },
+  {
+    "timestamp": "2026-07-04T16:24:56.949Z",
+    "contentType": "panchang",
+    "platform": "x",
+    "success": true,
+    "id": "2073359910004490435",
+    "estimatedCost": 0.015,
+    "attempts": 1
+  },
+  {
+    "timestamp": "2026-07-04T16:25:45.592Z",
+    "contentType": "rashifal",
+    "platform": "x",
+    "success": true,
+    "id": "2073360116137808310",
+    "estimatedCost": 0.015,
+    "attempts": 1
+  },
+  {
+    "timestamp": "2026-07-04T16:26:18.790Z",
+    "contentType": "prediction",
+    "platform": "x",
+    "success": true,
+    "id": "2073360255325802778",
+    "estimatedCost": 0.015,
+    "attempts": 1
   }
 ]
