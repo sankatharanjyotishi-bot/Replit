@@ -30,15 +30,20 @@ const NAKSHATRAS_HI = [
   "मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाति","विशाखा","अनुराधा","ज्येष्ठा",
   "मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती",
 ];
+const NAKSHATRAS_EN = [
+  "Ashwini","Bharani","Krittika","Rohini","Mrigashira","Ardra","Punarvasu","Pushya","Ashlesha",
+  "Magha","Purva Phalguni","Uttara Phalguni","Hasta","Chitra","Swati","Vishakha","Anuradha","Jyeshtha",
+  "Mula","Purva Ashadha","Uttara Ashadha","Shravana","Dhanishtha","Shatabhisha","Purva Bhadrapada","Uttara Bhadrapada","Revati",
+];
 // Ruling planet per nakshatra (maps to PLANETS index 0-8)
 const NAK_RULER = [8,5,0,1,2,7,4,6,3, 8,5,0,1,2,7,4,6,3, 8,5,0,1,2,7,4,6,3];
 const NAK_SPAN  = 360 / 27;   // 13.3333…°
 
 // ─── Vimshottari Dasha ────────────────────────────────────────────────────────
-const DASHA_SEQ: {pi:number; hi:string; years:number}[] = [
-  {pi:8, hi:"केतु",  years:7  }, {pi:5, hi:"शुक्र", years:20 }, {pi:0, hi:"सूर्य", years:6  },
-  {pi:1, hi:"चंद्र", years:10 }, {pi:2, hi:"मंगल",  years:7  }, {pi:7, hi:"राहु",  years:18 },
-  {pi:4, hi:"गुरु",  years:16 }, {pi:6, hi:"शनि",   years:19 }, {pi:3, hi:"बुध",   years:17 },
+const DASHA_SEQ: {pi:number; hi:string; en:string; years:number}[] = [
+  {pi:8, hi:"केतु",  en:"Ketu",    years:7  }, {pi:5, hi:"शुक्र", en:"Venus",   years:20 }, {pi:0, hi:"सूर्य", en:"Sun",     years:6  },
+  {pi:1, hi:"चंद्र", en:"Moon",    years:10 }, {pi:2, hi:"मंगल",  en:"Mars",    years:7  }, {pi:7, hi:"राहु",  en:"Rahu",    years:18 },
+  {pi:4, hi:"गुरु",  en:"Jupiter", years:16 }, {pi:6, hi:"शनि",   en:"Saturn",  years:19 }, {pi:3, hi:"बुध",   en:"Mercury", years:17 },
 ];
 
 // ─── Lucky attributes by lagna (0=मेष … 11=मीन) ─────────────────────────────
@@ -641,7 +646,7 @@ function getNakshatra(sidLon: number): { idx: number; pada: number; frac: number
 
 // fullYears = full mahadasha duration (for antardasha calc)
 // actualStart = actual mahadasha start, may be before birth for balance dasha
-interface DashaEntry { hi: string; startDate: Date; endDate: Date; years: number; fullYears: number; actualStart: Date; current: boolean; }
+interface DashaEntry { hi: string; en: string; startDate: Date; endDate: Date; years: number; fullYears: number; actualStart: Date; current: boolean; }
 function calcDasha(moonSidLon: number, dob: string): DashaEntry[] {
   const { idx, frac } = getNakshatra(moonSidLon);
   const seqStart      = DASHA_SEQ.findIndex(d => d.pi === NAK_RULER[idx]);
@@ -660,7 +665,7 @@ function calcDasha(moonSidLon: number, dob: string): DashaEntry[] {
       : new Date(cursor);
     const endMs = cursor + yrs * MS;
     const entry: DashaEntry = {
-      hi: seq.hi, startDate: new Date(cursor), endDate: new Date(endMs),
+      hi: seq.hi, en: seq.en, startDate: new Date(cursor), endDate: new Date(endMs),
       years: yrs, fullYears, actualStart,
       current: now >= cursor && now < endMs,
     };
@@ -669,7 +674,7 @@ function calcDasha(moonSidLon: number, dob: string): DashaEntry[] {
   });
 }
 
-interface AntarEntry { hi: string; startDate: Date; endDate: Date; yrs: number; current: boolean; }
+interface AntarEntry { hi: string; en: string; startDate: Date; endDate: Date; yrs: number; current: boolean; }
 function calcAntardasha(maha: DashaEntry): AntarEntry[] {
   const si   = DASHA_SEQ.findIndex(d => d.hi === maha.hi);
   const MS   = 365.25 * 86400 * 1000;
@@ -680,7 +685,7 @@ function calcAntardasha(maha: DashaEntry): AntarEntry[] {
     const yrs  = (maha.fullYears * seq.years) / 120;
     const endMs = cursor + yrs * MS;
     const entry: AntarEntry = {
-      hi: seq.hi, startDate: new Date(cursor), endDate: new Date(endMs),
+      hi: seq.hi, en: seq.en, startDate: new Date(cursor), endDate: new Date(endMs),
       yrs, current: now >= cursor && now < endMs,
     };
     cursor = endMs;
@@ -688,11 +693,11 @@ function calcAntardasha(maha: DashaEntry): AntarEntry[] {
   });
 }
 
-function fmtYMD(yrs: number): string {
+function fmtYMD(yrs: number, en = false): string {
   const y = Math.floor(yrs);
   const m = Math.floor((yrs - y) * 12);
   const d = Math.round(((yrs - y) * 12 - m) * 30.44);
-  return `${y} वर्ष ${m} माह ${d} दिन`;
+  return en ? `${y}y ${m}m ${d}d` : `${y} वर्ष ${m} माह ${d} दिन`;
 }
 
 function fmtDate(d: Date): string {
@@ -707,6 +712,11 @@ export default function Horoscope() {
   );
   const [, navigate] = useLocation();
   const { tx, isHindi } = useLang();
+  const RASHIS = isHindi ? RASHIS_HI : RASHIS_EN;
+  const PLN    = (i: number) => isHindi ? PLANETS[i].hi : PLANETS[i].en;
+  const NAKS   = isHindi ? NAKSHATRAS_HI : NAKSHATRAS_EN;
+  const stLbl  = (s: string) => isHindi ? s : s === "उच्च" ? "Exalted" : s === "नीच" ? "Debilitated" : "Normal";
+  const dName  = (d: { hi: string; en: string }) => isHindi ? d.hi : d.en;
   const { user, token } = useAuth();
   const [form, setForm] = useState({ name: "", dob: "", tob: "", pob: "", gender: "पुरुष" });
   const [loc, setLoc] = useState<{ lat: number | null; lon: number | null; verified: boolean }>({ lat: null, lon: null, verified: false });
@@ -1275,9 +1285,9 @@ export default function Horoscope() {
                   </div>
                   <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
                     {[
-                      `⬆️ ${RASHIS_HI[result.lagnaSign]} लग्न`,
-                      `🌙 ${RASHIS_HI[result.planets[1].sign]} चंद्र`,
-                      `☀️ ${RASHIS_HI[result.planets[0].sign]} सूर्य`,
+                      `⬆️ ${RASHIS[result.lagnaSign]} ${tx("लग्न","Lagna")}`,
+                      `🌙 ${RASHIS[result.planets[1].sign]} ${tx("चंद्र","Moon")}`,
+                      `☀️ ${RASHIS[result.planets[0].sign]} ${tx("सूर्य","Sun")}`,
                     ].map(tag => (
                       <span key={tag} style={{ background: "rgba(255,255,255,0.2)", borderRadius: 99,
                         padding: "2px 10px", fontSize: 10, color: "#fff", fontWeight: 600 }}>{tag}</span>
@@ -1318,7 +1328,16 @@ export default function Horoscope() {
 
             {/* Tabs */}
             <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, marginBottom: 16, scrollbarWidth: "none" }}>
-              {([["chart","🔯 कुंडली"],["planets","🪐 ग्रह"],["navamsa","🌸 नवांश"],["dasha","⏳ दशा"],["transit","🔭 गोचर"],["dosha","⚠️ दोष"],["reading","📖 विवरण"],["share","📱 शेयर"]] as [Tab,string][]).map(([id, label]) => (
+              {(([
+                ["chart",   isHindi ? "🔯 कुंडली"  : "🔯 Chart"],
+                ["planets", isHindi ? "🪐 ग्रह"    : "🪐 Planets"],
+                ["navamsa", isHindi ? "🌸 नवांश"   : "🌸 Navamsa"],
+                ["dasha",   isHindi ? "⏳ दशा"     : "⏳ Dasha"],
+                ["transit", isHindi ? "🔭 गोचर"    : "🔭 Transit"],
+                ["dosha",   isHindi ? "⚠️ दोष"     : "⚠️ Dosha"],
+                ["reading", isHindi ? "📖 विवरण"   : "📖 Reading"],
+                ["share",   isHindi ? "📱 शेयर"    : "📱 Share"],
+              ]) as [Tab,string][]).map(([id, label]) => (
                 <button key={id} onClick={() => setActiveTab(id)}
                   className="hindi-body"
                   style={{ padding: "8px 16px", borderRadius: 99, fontSize: 12, fontWeight: 600,
@@ -1352,9 +1371,9 @@ export default function Horoscope() {
                   {/* Lagna info */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 14 }}>
                     {[
-                      ["⬆️ लग्न", RASHIS_HI[result.lagnaSign], RASHIS_ICO[result.lagnaSign]],
-                      ["🌙 चंद्र राशि", RASHIS_HI[result.planets[1].sign], RASHIS_ICO[result.planets[1].sign]],
-                      ["☀️ सूर्य राशि", RASHIS_HI[result.planets[0].sign], RASHIS_ICO[result.planets[0].sign]],
+                      [tx("⬆️ लग्न","⬆️ Lagna"),         RASHIS[result.lagnaSign],          RASHIS_ICO[result.lagnaSign]],
+                      [tx("🌙 चंद्र राशि","🌙 Moon Sign"), RASHIS[result.planets[1].sign],    RASHIS_ICO[result.planets[1].sign]],
+                      [tx("☀️ सूर्य राशि","☀️ Sun Sign"),  RASHIS[result.planets[0].sign],    RASHIS_ICO[result.planets[0].sign]],
                     ].map(([label, val, ico]) => (
                       <div key={label} style={{ background: "#fff7ed", borderRadius: 12, padding: "10px 8px",
                         textAlign: "center", border: "1px solid rgba(185,28,28,0.1)" }}>
@@ -1392,29 +1411,29 @@ export default function Horoscope() {
                     {/* Avkahada Chakra */}
                     <div style={{ background:"#fff", borderRadius:20, padding:14,
                       boxShadow:"0 4px 24px rgba(180,60,0,0.10)", border:"1px solid rgba(185,28,28,0.08)", marginBottom:12 }}>
-                      {secHead("अवकहड़ा चक्र")}
+                      {secHead(tx("अवकहड़ा चक्र","Avkahada Chakra"))}
                       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 18px" }}>
                         <div>
-                          {kv("पाय (नक्षत्र)", PAYA_HI[moonNak.pada])}
-                          {kv("वर्ण", VARNA_HI[result.planets[1].sign])}
-                          {kv("योनि", YONI_HI[moonNak.idx])}
-                          {kv("गण", GANA_HI[GANA_N[moonNak.idx]])}
-                          {kv("वश्य", VASYA_HI[result.planets[1].sign])}
-                          {kv("नाड़ी", NADI_HI[NADI_N[moonNak.idx]])}
-                          {kv("दशा शेष", `${dashas[0].hi} ${fmtYMD(dashas[0].years)}`)}
-                          {kv("लग्न", RASHIS_HI[result.lagnaSign])}
-                          {kv("लग्न स्वामी", LAGNA_LORD_HI[result.lagnaSign])}
+                          {kv(tx("पाय (नक्षत्र)","Paya (Nak)"), PAYA_HI[moonNak.pada])}
+                          {kv(tx("वर्ण","Varna"), VARNA_HI[result.planets[1].sign])}
+                          {kv(tx("योनि","Yoni"), YONI_HI[moonNak.idx])}
+                          {kv(tx("गण","Gana"), GANA_HI[GANA_N[moonNak.idx]])}
+                          {kv(tx("वश्य","Vasya"), VASYA_HI[result.planets[1].sign])}
+                          {kv(tx("नाड़ी","Nadi"), NADI_HI[NADI_N[moonNak.idx]])}
+                          {kv(tx("दशा शेष","Dasha Bal"), `${dName(dashas[0])} ${fmtYMD(dashas[0].years, !isHindi)}`)}
+                          {kv(tx("लग्न","Lagna"), RASHIS[result.lagnaSign])}
+                          {kv(tx("लग्न स्वामी","Lagna Lord"), LAGNA_LORD_HI[result.lagnaSign])}
                         </div>
                         <div>
-                          {kv("राशि", RASHIS_HI[result.planets[1].sign])}
-                          {kv("राशि स्वामी", LAGNA_LORD_HI[result.planets[1].sign])}
-                          {kv("नक्षत्र-पाद", `${NAKSHATRAS_HI[moonNak.idx]} ${moonNak.pada}`)}
-                          {kv("नक्षत्र स्वामी", PLANETS[NAK_RULER[moonNak.idx]].hi)}
-                          {kv("तिथि", `${panch.paksha} ${panch.tithiHi}`)}
-                          {kv("योग", panch.yogaHi)}
-                          {kv("करण", panch.karanaHi)}
-                          {kv("अयनांश (लाहिरी)", `${result.ayanamsha.toFixed(4)}°`)}
-                          {kv("वार", getWeekday(form.dob))}
+                          {kv(tx("राशि","Rashi"), RASHIS[result.planets[1].sign])}
+                          {kv(tx("राशि स्वामी","Rashi Lord"), LAGNA_LORD_HI[result.planets[1].sign])}
+                          {kv(tx("नक्षत्र-पाद","Nak-Pada"), `${NAKS[moonNak.idx]} ${moonNak.pada}`)}
+                          {kv(tx("नक्षत्र स्वामी","Nak Lord"), PLN(NAK_RULER[moonNak.idx]))}
+                          {kv(tx("तिथि","Tithi"), `${panch.paksha} ${panch.tithiHi}`)}
+                          {kv(tx("योग","Yoga"), panch.yogaHi)}
+                          {kv(tx("करण","Karana"), panch.karanaHi)}
+                          {kv(tx("अयनांश (लाहिरी)","Ayanamsha (Lahiri)"), `${result.ayanamsha.toFixed(4)}°`)}
+                          {kv(tx("वार","Weekday"), getWeekday(form.dob))}
                         </div>
                       </div>
                     </div>
@@ -1423,31 +1442,31 @@ export default function Horoscope() {
                     <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:12 }}>
                       <div style={{ background:"#fff", borderRadius:16, padding:12,
                         boxShadow:"0 4px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)" }}>
-                        {secHead("शुभ विवरण")}
-                        {kv("शुभ अंक", fav.luckyNum)}
-                        {kv("उत्तम अंक", fav.goodNums)}
-                        {kv("अशुभ अंक", fav.evilNum)}
-                        {kv("शुभ वर्ष", fav.goodYears)}
-                        {kv("शुभ वार", fav.luckyDays)}
-                        {kv("शुभ ग्रह", fav.goodPlanets)}
-                        {kv("मित्र राशि", fav.friendlySigns)}
-                        {kv("शुभ लग्न", fav.goodLagna)}
-                        {kv("शुभ धातु", fav.metal)}
-                        {kv("शुभ रत्न", MOON_STONE[result.planets[1].sign])}
+                        {secHead(tx("शुभ विवरण","Lucky Details"))}
+                        {kv(tx("शुभ अंक","Lucky No."), fav.luckyNum)}
+                        {kv(tx("उत्तम अंक","Good Nos."), fav.goodNums)}
+                        {kv(tx("अशुभ अंक","Avoid No."), fav.evilNum)}
+                        {kv(tx("शुभ वर्ष","Good Years"), fav.goodYears)}
+                        {kv(tx("शुभ वार","Lucky Days"), fav.luckyDays)}
+                        {kv(tx("शुभ ग्रह","Good Planets"), fav.goodPlanets)}
+                        {kv(tx("मित्र राशि","Friend Signs"), fav.friendlySigns)}
+                        {kv(tx("शुभ लग्न","Good Lagna"), fav.goodLagna)}
+                        {kv(tx("शुभ धातु","Lucky Metal"), fav.metal)}
+                        {kv(tx("शुभ रत्न","Lucky Gem"), MOON_STONE[result.planets[1].sign])}
                       </div>
                       <div style={{ background:"#fff", borderRadius:16, padding:12,
                         boxShadow:"0 4px 16px rgba(180,60,0,0.08)", border:"1px solid rgba(185,28,28,0.08)" }}>
-                        {secHead("घातक (अशुभ)")}
-                        {kv("अशुभ वार", ghat.day)}
-                        {kv("अशुभ करण", ghat.karan)}
-                        {kv("अशुभ लग्न", ghat.lagna)}
-                        {kv("अशुभ माह", ghat.month)}
-                        {kv("अशुभ नक्षत्र", ghat.nak)}
-                        {kv("अशुभ प्रहर", ghat.prahar)}
-                        {kv("अशुभ राशि", ghat.rasi)}
-                        {kv("अशुभ तिथि", ghat.tithi)}
-                        {kv("अशुभ योग", ghat.yoga)}
-                        {kv("अशुभ ग्रह", ghat.planets)}
+                        {secHead(tx("घातक (अशुभ)","Ghatak (Inauspicious)"))}
+                        {kv(tx("अशुभ वार","Avoid Day"), ghat.day)}
+                        {kv(tx("अशुभ करण","Avoid Karana"), ghat.karan)}
+                        {kv(tx("अशुभ लग्न","Avoid Lagna"), ghat.lagna)}
+                        {kv(tx("अशुभ माह","Avoid Month"), ghat.month)}
+                        {kv(tx("अशुभ नक्षत्र","Avoid Nak"), ghat.nak)}
+                        {kv(tx("अशुभ प्रहर","Avoid Prahar"), ghat.prahar)}
+                        {kv(tx("अशुभ राशि","Avoid Rashi"), ghat.rasi)}
+                        {kv(tx("अशुभ तिथि","Avoid Tithi"), ghat.tithi)}
+                        {kv(tx("अशुभ योग","Avoid Yoga"), ghat.yoga)}
+                        {kv(tx("अशुभ ग्रह","Avoid Planets"), ghat.planets)}
                       </div>
                     </div>
                   </>);
@@ -1474,13 +1493,13 @@ export default function Horoscope() {
                 boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
                 marginBottom: 16 }}>
                 <div style={{ padding: "14px 16px", borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
-                  <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>🪐 नवग्रह स्थिति</h3>
+                  <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 14, fontWeight: 700 }}>{tx("🪐 नवग्रह स्थिति","🪐 Planet Positions")}</h3>
                 </div>
                 <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 420 }}>
                   <thead>
                     <tr style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
-                      {["ग्रह","राशि","नक्षत्र/पाद","भाव","स्थिति","वक्री/अस्त"].map((h, hi) => (
+                      {(isHindi ? ["ग्रह","राशि","नक्षत्र/पाद","भाव","स्थिति","वक्री/अस्त"] : ["Planet","Sign","Nakshatra/Pada","House","Status","Retro/Comb"]).map((h, hi) => (
                         <th key={h} className="hindi-body" style={{ padding: "10px 8px", fontSize: 11,
                           color: "#fff", fontWeight: 600, textAlign: "left",
                           borderRadius: hi === 0 ? "10px 0 0 0" : hi === 5 ? "0 10px 0 0" : 0 }}>{h}</th>
@@ -1494,15 +1513,15 @@ export default function Horoscope() {
                         <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fff7ed" }}>
                           <td style={{ padding: "9px 8px" }}>
                             <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
-                              {PLANETS[i].hi}
+                              {PLN(i)}
                             </span>
                           </td>
                           <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 11, color: "#3b1a08" }}>
-                            {RASHIS_ICO[p.sign]} {RASHIS_HI[p.sign]}
+                            {RASHIS_ICO[p.sign]} {RASHIS[p.sign]}
                           </td>
                           <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 10, color: "#7f1d1d" }}>
-                            {NAKSHATRAS_HI[nak.idx]}<br/>
-                            <span style={{ color: "#9ca3af", fontSize: 9 }}>पाद {nak.pada} · {p.deg.toFixed(1)}°</span>
+                            {NAKS[nak.idx]}<br/>
+                            <span style={{ color: "#9ca3af", fontSize: 9 }}>{tx("पाद","Pada")} {nak.pada} · {p.deg.toFixed(1)}°</span>
                           </td>
                           <td style={{ padding: "9px 8px", fontSize: 12, color: "#3b1a08", fontWeight: 600 }}>{p.house}</td>
                           <td style={{ padding: "9px 8px" }}>
@@ -1510,7 +1529,7 @@ export default function Horoscope() {
                               background: p.status === "उच्च" ? "#f0fdf4" : p.status === "नीच" ? "#fff5f5" : "#fff7ed",
                               color: p.status === "उच्च" ? "#15803d" : p.status === "नीच" ? "#b91c1c" : "#92400e",
                               border: `1px solid ${p.status === "उच्च" ? "#86efac" : p.status === "नीच" ? "#fca5a5" : "#fde68a"}` }}>
-                              {p.status}
+                              {stLbl(p.status)}
                             </span>
                           </td>
                           <td style={{ padding: "9px 8px" }}>
@@ -1518,13 +1537,13 @@ export default function Horoscope() {
                               {p.retrograde && (
                                 <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 99,
                                   background: "#eff6ff", color: "#1d4ed8", border: "1px solid #bfdbfe" }}>
-                                  वक्री R
+                                  {tx("वक्री","Retro")} R
                                 </span>
                               )}
                               {p.combust && (
                                 <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 6px", borderRadius: 99,
                                   background: "#fff7ed", color: "#c2410c", border: "1px solid #fed7aa" }}>
-                                  अस्त
+                                  {tx("अस्त","Comb")}
                                 </span>
                               )}
                               {!p.retrograde && !p.combust && (
@@ -1562,13 +1581,13 @@ export default function Horoscope() {
                 <div style={{ background: "#fff", borderRadius: 20, overflow: "hidden",
                   boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)", marginBottom: 14 }}>
                   <div style={{ padding: "12px 16px", borderBottom: "1px solid rgba(185,28,28,0.08)" }}>
-                    <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700 }}>🌸 नवांश ग्रह स्थिति</h3>
+                    <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 13, fontWeight: 700 }}>{tx("🌸 नवांश ग्रह स्थिति","🌸 Navamsa Positions")}</h3>
                   </div>
                   <div style={{ overflowX: "auto" }}>
                   <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 340 }}>
                     <thead>
                       <tr style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c)" }}>
-                        {["ग्रह","D-1 राशि","D-9 नवांश","D-10 दशांश"].map((h,hi) => (
+                        {(isHindi ? ["ग्रह","D-1 राशि","D-9 नवांश","D-10 दशांश"] : ["Planet","D-1 Sign","D-9 Navamsa","D-10 Dashamsa"]).map((h,hi) => (
                           <th key={h} className="hindi-body" style={{ padding: "10px 10px", fontSize: 11,
                             color: "#fff", fontWeight: 600, textAlign: "left",
                             borderRadius: hi === 0 ? "10px 0 0 0" : hi === 3 ? "0 10px 0 0" : 0 }}>{h}</th>
@@ -1583,22 +1602,22 @@ export default function Horoscope() {
                           <tr key={i} style={{ background: i % 2 === 0 ? "#fff" : "#fff7ed" }}>
                             <td style={{ padding: "9px 10px" }}>
                               <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
-                                {PLANETS[i].hi}
+                                {PLN(i)}
                               </span>
                             </td>
                             <td className="hindi-body" style={{ padding: "9px 10px", fontSize: 11, color: "#3b1a08" }}>
-                              {RASHIS_ICO[p.sign]} {RASHIS_HI[p.sign]}
+                              {RASHIS_ICO[p.sign]} {RASHIS[p.sign]}
                             </td>
                             <td className="hindi-body" style={{ padding: "9px 10px", fontSize: 11 }}>
                               <span style={{ background: "#fef3c7", color: "#92400e",
                                 padding: "2px 8px", borderRadius: 99, fontWeight: 600, fontSize: 10 }}>
-                                {RASHIS_ICO[nav]} {RASHIS_HI[nav]}
+                                {RASHIS_ICO[nav]} {RASHIS[nav]}
                               </span>
                             </td>
                             <td className="hindi-body" style={{ padding: "9px 10px", fontSize: 11 }}>
                               <span style={{ background: "#f0f9ff", color: "#0369a1",
                                 padding: "2px 8px", borderRadius: 99, fontWeight: 600, fontSize: 10 }}>
-                                {RASHIS_ICO[d10]} {RASHIS_HI[d10]}
+                                {RASHIS_ICO[d10]} {RASHIS[d10]}
                               </span>
                             </td>
                           </tr>
@@ -1621,17 +1640,17 @@ export default function Horoscope() {
                     const moonNav  = calcNavamsa(result.planets[1].lon);
                     const venNav   = calcNavamsa(result.planets[5].lon);
                     const vargottama = result.planets
-                      .map((p, i) => ({ name: PLANETS[i].hi, same: Math.floor(p.lon/30) === calcNavamsa(p.lon) }))
+                      .map((p, i) => ({ name: PLN(i), same: Math.floor(p.lon/30) === calcNavamsa(p.lon) }))
                       .filter(x => x.same).map(x => x.name);
                     return (
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 18px" }}>
                         {[
-                          ["नवांश लग्न", `${RASHIS_ICO[navLagna]} ${RASHIS_HI[navLagna]}`],
-                          ["नवांश सूर्य", `${RASHIS_ICO[sunNav]} ${RASHIS_HI[sunNav]}`],
-                          ["नवांश चंद्र", `${RASHIS_ICO[moonNav]} ${RASHIS_HI[moonNav]}`],
-                          ["नवांश शुक्र", `${RASHIS_ICO[venNav]} ${RASHIS_HI[venNav]}`],
-                          ["वर्गोत्तम ग्रह", vargottama.length ? vargottama.join(", ") : "—"],
-                          ["D-9 विश्लेषण", vargottama.length ? "बलशाली ग्रह" : "सामान्य"],
+                          [tx("नवांश लग्न","Navamsa Lagna"), `${RASHIS_ICO[navLagna]} ${RASHIS[navLagna]}`],
+                          [tx("नवांश सूर्य","Navamsa Sun"),  `${RASHIS_ICO[sunNav]} ${RASHIS[sunNav]}`],
+                          [tx("नवांश चंद्र","Navamsa Moon"), `${RASHIS_ICO[moonNav]} ${RASHIS[moonNav]}`],
+                          [tx("नवांश शुक्र","Navamsa Venus"),`${RASHIS_ICO[venNav]} ${RASHIS[venNav]}`],
+                          [tx("वर्गोत्तम ग्रह","Vargottama"), vargottama.length ? vargottama.join(", ") : "—"],
+                          [tx("D-9 विश्लेषण","D-9 Analysis"), vargottama.length ? tx("बलशाली ग्रह","Strong planets") : tx("सामान्य","Normal")],
                         ].map(([k, v]) => (
                           <div key={k} style={{ display:"flex", justifyContent:"space-between",
                             borderBottom:"1px solid rgba(185,28,28,0.06)", padding:"5px 0" }}>
@@ -1664,7 +1683,7 @@ export default function Horoscope() {
                       गोचर विश्लेषण
                     </p>
                     <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 }}>
-                      आपकी जन्म कुंडली लग्न ({RASHIS_HI[natalLagna]}) के सापेक्ष
+                      {tx(`आपकी जन्म कुंडली लग्न (${RASHIS_HI[natalLagna]}) के सापेक्ष`, `Relative to natal lagna (${RASHIS_EN[natalLagna]})`)}
                     </p>
                   </div>
 
@@ -1675,7 +1694,7 @@ export default function Horoscope() {
                     <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 360 }}>
                       <thead>
                         <tr style={{ background: "linear-gradient(135deg,#1e3a5f,#1d4ed8)" }}>
-                          {["ग्रह","गोचर राशि","भाव","°","वक्री"].map((h, hi) => (
+                          {(isHindi ? ["ग्रह","गोचर राशि","भाव","°","वक्री"] : ["Planet","Transit Sign","House","°","Retro"]).map((h, hi) => (
                             <th key={h} className="hindi-body" style={{ padding: "10px 8px", fontSize: 11,
                               color: "#fff", fontWeight: 600, textAlign: "left",
                               borderRadius: hi === 0 ? "10px 0 0 0" : hi === 4 ? "0 10px 0 0" : 0 }}>{h}</th>
@@ -1693,13 +1712,13 @@ export default function Horoscope() {
                             <tr key={i} style={{ background: same ? "rgba(219,234,254,0.5)" : i % 2 === 0 ? "#fff" : "#f8faff" }}>
                               <td style={{ padding: "9px 8px" }}>
                                 <span style={{ color: PLANETS[i].color, fontWeight: 700, fontSize: 12 }}>
-                                  {PLANETS[i].hi}
+                                  {PLN(i)}
                                 </span>
                               </td>
                               <td className="hindi-body" style={{ padding: "9px 8px", fontSize: 11, color: "#1e3a5f" }}>
-                                {RASHIS_ICO[tSign]} {RASHIS_HI[tSign]}
+                                {RASHIS_ICO[tSign]} {RASHIS[tSign]}
                                 {same && <span style={{ fontSize: 9, marginLeft: 4, background: "#dbeafe",
-                                  color: "#1d4ed8", padding: "1px 5px", borderRadius: 99, fontWeight: 700 }}>जन्म</span>}
+                                  color: "#1d4ed8", padding: "1px 5px", borderRadius: 99, fontWeight: 700 }}>{tx("जन्म","Natal")}</span>}
                               </td>
                               <td style={{ padding: "9px 8px", fontSize: 12, color: "#1e3a5f", fontWeight: 700 }}>{tHouse}</td>
                               <td style={{ padding: "9px 8px", fontSize: 10, color: "#6b7280" }}>{tDeg}°</td>
@@ -1769,13 +1788,13 @@ export default function Horoscope() {
                       <div style={{ background: "linear-gradient(135deg,#7f1d1d,#b91c1c,#ea580c)",
                         borderRadius: 16, padding: 14, marginBottom: 14 }}>
                         <p style={{ color: "rgba(255,255,255,0.7)", fontSize: 10, marginBottom: 4 }}>
-                          चंद्र नक्षत्र — विंशोत्तरी दशा आधार
+                          {tx("चंद्र नक्षत्र — विंशोत्तरी दशा आधार","Moon Nakshatra — Vimshottari Dasha Base")}
                         </p>
                         <p className="hindi-title" style={{ color: "#fff", fontSize: 17, fontWeight: 800 }}>
-                          {NAKSHATRAS_HI[moonNak.idx]}
+                          {NAKS[moonNak.idx]}
                         </p>
                         <p style={{ color: "rgba(255,255,255,0.8)", fontSize: 12, marginTop: 2 }}>
-                          पाद {moonNak.pada} · {RASHIS_HI[result.planets[1].sign]} · {result.planets[1].deg.toFixed(2)}°
+                          {tx("पाद","Pada")} {moonNak.pada} · {RASHIS[result.planets[1].sign]} · {result.planets[1].deg.toFixed(2)}°
                         </p>
                       </div>
 
@@ -1788,7 +1807,7 @@ export default function Horoscope() {
                           {d.current && (
                             <span style={{ position: "absolute", top: 10, right: 10, fontSize: 9,
                               background: "linear-gradient(90deg,#7f1d1d,#b91c1c)", color: "#fff",
-                              padding: "2px 8px", borderRadius: 99, fontWeight: 700 }}>चालू</span>
+                              padding: "2px 8px", borderRadius: 99, fontWeight: 700 }}>{tx("चालू","Active")}</span>
                           )}
                           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                             <div style={{ width: 36, height: 36, borderRadius: "50%",
@@ -1798,14 +1817,14 @@ export default function Horoscope() {
                               flexShrink: 0 }}>
                               <span className="hindi-title" style={{ fontSize: 11,
                                 color: d.current ? "#fff" : "#7f1d1d", fontWeight: 700 }}>
-                                {d.hi.slice(0, 2)}
+                                {isHindi ? d.hi.slice(0, 2) : d.en.slice(0, 3)}
                               </span>
                             </div>
                             <div style={{ flex: 1 }}>
                               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                 <span className="hindi-title" style={{ fontSize: 14, fontWeight: 700,
-                                  color: d.current ? "#7f1d1d" : "#374151" }}>{d.hi} महादशा</span>
-                                <span style={{ fontSize: 10, color: "#9ca3af" }}>{d.fullYears} वर्ष</span>
+                                  color: d.current ? "#7f1d1d" : "#374151" }}>{dName(d)} {tx("महादशा","Mahadasha")}</span>
+                                <span style={{ fontSize: 10, color: "#9ca3af" }}>{d.fullYears} {tx("वर्ष","yrs")}</span>
                               </div>
                               <div className="hindi-body" style={{ fontSize: 11, color: "#6b7280", marginTop: 2 }}>
                                 {fmtDate(d.startDate)} — {fmtDate(d.endDate)}
@@ -1825,15 +1844,15 @@ export default function Horoscope() {
                                     </div>
                                     {/* Remaining time */}
                                     <div className="hindi-body" style={{ marginTop: 4, fontSize: 10, color: "#b91c1c", fontWeight: 600 }}>
-                                      ⏱ शेष: {fmtYMD(remYrs)}
+                                      ⏱ {tx("शेष:","Remaining:")} {fmtYMD(remYrs, !isHindi)}
                                     </div>
                                     {/* Antardasha */}
                                     <div style={{ marginTop: 8, padding: "8px 10px", background: "rgba(127,29,29,0.04)",
                                       borderRadius: 10, border: "1px solid rgba(185,28,28,0.12)" }}>
-                                      <div style={{ fontSize: 10, color: "#9ca3af", marginBottom: 4 }}>अंतर्दशा (भुक्ति)</div>
+                                      <div style={{ fontSize: 10, color: "#9ca3af", marginBottom: 4 }}>{tx("अंतर्दशा (भुक्ति)","Antardasha (Bhukti)")}</div>
                                       {curAntar && (
                                         <div className="hindi-title" style={{ fontSize: 12, color: "#7f1d1d", fontWeight: 700, marginBottom: 4 }}>
-                                          {d.hi}–{curAntar.hi} · शेष {fmtYMD((curAntar.endDate.getTime() - Date.now()) / (365.25 * 86400 * 1000))}
+                                          {dName(d)}–{dName(curAntar)} · {tx("शेष","Rem")} {fmtYMD((curAntar.endDate.getTime() - Date.now()) / (365.25 * 86400 * 1000), !isHindi)}
                                         </div>
                                       )}
                                       <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
@@ -1843,7 +1862,7 @@ export default function Horoscope() {
                                             background: a.current ? "#b91c1c" : "rgba(185,28,28,0.08)",
                                             color: a.current ? "#fff" : "#7f1d1d",
                                             fontWeight: a.current ? 700 : 400,
-                                          }}>{a.hi}</span>
+                                          }}>{dName(a)}</span>
                                         ))}
                                       </div>
                                     </div>
@@ -1865,44 +1884,44 @@ export default function Horoscope() {
               <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 16 }}>
                 {[
                   {
-                    name: "मंगल दोष", present: doshas.mangalDosha,
+                    name: tx("मंगल दोष","Mangal Dosha"), present: doshas.mangalDosha,
                     desc: doshas.mangalDosha
-                      ? `मंगल भाव ${result.planets[2].house} में है — विवाह संबंधी सावधानी आवश्यक है।`
-                      : "मंगल दोष नहीं है। विवाह के लिए शुभ।",
-                    remedy: "मंगलवार को हनुमान चालीसा पाठ करें।",
+                      ? tx(`मंगल भाव ${result.planets[2].house} में है — विवाह संबंधी सावधानी आवश्यक है।`, `Mars in house ${result.planets[2].house} — caution advised for marriage.`)
+                      : tx("मंगल दोष नहीं है। विवाह के लिए शुभ।","No Mangal Dosha. Auspicious for marriage."),
+                    remedy: tx("मंगलवार को हनुमान चालीसा पाठ करें।","Recite Hanuman Chalisa every Tuesday."),
                   },
                   {
-                    name: "काल सर्प दोष", present: doshas.kaalsarpDosha,
+                    name: tx("काल सर्प दोष","Kaal Sarp Dosha"), present: doshas.kaalsarpDosha,
                     desc: doshas.kaalsarpDosha
-                      ? "सभी ग्रह राहु-केतु के बीच हैं — विशेष पूजा आवश्यक है।"
-                      : "काल सर्प दोष नहीं है।",
-                    remedy: "नाग पंचमी पर नागदेव की पूजा करें।",
+                      ? tx("सभी ग्रह राहु-केतु के बीच हैं — विशेष पूजा आवश्यक है।","All planets hemmed between Rahu-Ketu — special puja recommended.")
+                      : tx("काल सर्प दोष नहीं है।","No Kaal Sarp Dosha."),
+                    remedy: tx("नाग पंचमी पर नागदेव की पूजा करें।","Worship Nagdev on Nag Panchami."),
                   },
                   {
-                    name: "शनि साढ़े साती", present: doshas.sadesati,
+                    name: tx("शनि साढ़े साती","Shani Sade Sati"), present: doshas.sadesati,
                     desc: doshas.sadesati
-                      ? `गोचर शनि (${RASHIS_HI[transitSaturnSign]}) आपकी जन्म राशि (${RASHIS_HI[result.planets[1].sign]}) के निकट है — साढ़े साती सक्रिय।`
-                      : `गोचर शनि (${RASHIS_HI[transitSaturnSign]}) — साढ़े साती का प्रभाव अभी नहीं है।`,
-                    remedy: "शनिवार को तेल दान करें, शनि स्तोत्र पढ़ें।",
+                      ? tx(`गोचर शनि (${RASHIS_HI[transitSaturnSign]}) आपकी जन्म राशि (${RASHIS_HI[result.planets[1].sign]}) के निकट है — साढ़े साती सक्रिय।`, `Transit Saturn (${RASHIS_EN[transitSaturnSign]}) near natal moon sign (${RASHIS_EN[result.planets[1].sign]}) — Sade Sati active.`)
+                      : tx(`गोचर शनि (${RASHIS_HI[transitSaturnSign]}) — साढ़े साती का प्रभाव अभी नहीं है।`, `Transit Saturn (${RASHIS_EN[transitSaturnSign]}) — Sade Sati not active.`),
+                    remedy: tx("शनिवार को तेल दान करें, शनि स्तोत्र पढ़ें।","Donate oil on Saturday, recite Shani Stotra."),
                   },
                   {
-                    name: "पितृ दोष", present: doshas.pitruDosha,
+                    name: tx("पितृ दोष","Pitru Dosha"), present: doshas.pitruDosha,
                     desc: doshas.pitruDosha
                       ? (() => {
-                          if (result.planets[7].house === 9) return `राहु नवम भाव में — पितृ दोष है।`;
-                          if (result.planets[8].house === 9) return `केतु नवम भाव में — पितृ दोष है।`;
-                          if (result.planets[0].sign === result.planets[7].sign) return `सूर्य-राहु एक ही राशि में — पितृ दोष है।`;
-                          return `सूर्य-केतु एक ही राशि में — पितृ दोष है।`;
+                          if (result.planets[7].house === 9) return tx("राहु नवम भाव में — पितृ दोष है।","Rahu in 9th house — Pitru Dosha present.");
+                          if (result.planets[8].house === 9) return tx("केतु नवम भाव में — पितृ दोष है।","Ketu in 9th house — Pitru Dosha present.");
+                          if (result.planets[0].sign === result.planets[7].sign) return tx("सूर्य-राहु एक ही राशि में — पितृ दोष है।","Sun-Rahu in same sign — Pitru Dosha present.");
+                          return tx("सूर्य-केतु एक ही राशि में — पितृ दोष है।","Sun-Ketu in same sign — Pitru Dosha present.");
                         })()
-                      : "पितृ दोष नहीं है।",
-                    remedy: "अमावस्या पर पितरों को तर्पण अर्पित करें।",
+                      : tx("पितृ दोष नहीं है।","No Pitru Dosha."),
+                    remedy: tx("अमावस्या पर पितरों को तर्पण अर्पित करें।","Offer tarpan to ancestors on Amavasya."),
                   },
                   {
-                    name: "गुरु चांडाल दोष", present: doshas.guruChandalDosha,
+                    name: tx("गुरु चांडाल दोष","Guru Chandal Dosha"), present: doshas.guruChandalDosha,
                     desc: doshas.guruChandalDosha
-                      ? `गुरु ${result.planets[4].sign === result.planets[7].sign ? "राहु" : "केतु"} के साथ ${RASHIS_HI[result.planets[4].sign]} राशि में — ज्ञान व विवेक पर प्रभाव।`
-                      : "गुरु चांडाल दोष नहीं है।",
-                    remedy: "गुरुवार को पीले वस्त्र पहनें, गुरु स्तोत्र पढ़ें।",
+                      ? tx(`गुरु ${result.planets[4].sign === result.planets[7].sign ? "राहु" : "केतु"} के साथ ${RASHIS_HI[result.planets[4].sign]} राशि में — ज्ञान व विवेक पर प्रभाव।`, `Jupiter conjunct ${result.planets[4].sign === result.planets[7].sign ? "Rahu" : "Ketu"} in ${RASHIS_EN[result.planets[4].sign]} — affects wisdom & judgment.`)
+                      : tx("गुरु चांडाल दोष नहीं है।","No Guru Chandal Dosha."),
+                    remedy: tx("गुरुवार को पीले वस्त्र पहनें, गुरु स्तोत्र पढ़ें।","Wear yellow on Thursday, recite Guru Stotra."),
                   },
                 ].map(({ name, present, desc, remedy }) => (
                   <div key={name} style={{ borderRadius: 14, padding: 16,
@@ -1916,7 +1935,7 @@ export default function Horoscope() {
                         padding: "2px 8px", borderRadius: 99,
                         background: present ? "#fca5a5" : "#86efac",
                         color: present ? "#7f1d1d" : "#14532d" }}>
-                        {present ? "है" : "नहीं है"}
+                        {present ? tx("है","Yes") : tx("नहीं है","No")}
                       </span>
                     </div>
                     <p className="hindi-body" style={{ fontSize: 12, color: "#374151", lineHeight: 1.6, marginBottom: 6 }}>
@@ -1924,7 +1943,7 @@ export default function Horoscope() {
                     </p>
                     {present && (
                       <p className="hindi-body" style={{ fontSize: 11, color: present ? "#b91c1c" : "#15803d",
-                        fontWeight: 600 }}>💡 उपाय: {remedy}</p>
+                        fontWeight: 600 }}>💡 {tx("उपाय:","Remedy:")} {remedy}</p>
                     )}
                   </div>
                 ))}
@@ -1948,13 +1967,13 @@ export default function Horoscope() {
                       {form.name ? `${form.name} का` : "आपका"} राशिफल
                     </div>
                     <div className="hindi-body" style={{ color: "#ea580c", fontSize: 12 }}>
-                      {RASHIS_HI[result.planets[1].sign]} राशि • {RASHIS_HI[result.lagnaSign]} लग्न
+                      {RASHIS[result.planets[1].sign]} {tx("राशि","Moon Sign")} • {RASHIS[result.lagnaSign]} {tx("लग्न","Lagna")}
                     </div>
                   </div>
                   {readingDone && (
                     <span style={{ marginLeft: "auto", fontSize: 10, fontWeight: 700, color: "#15803d",
                       padding: "3px 10px", borderRadius: 99,
-                      background: "#f0fdf4", border: "1px solid #bbf7d0" }}>✓ पूर्ण</span>
+                      background: "#f0fdf4", border: "1px solid #bbf7d0" }}>✓ {tx("पूर्ण","Done")}</span>
                   )}
                 </div>
                 {!reading && !readingDone && (
@@ -1991,10 +2010,10 @@ export default function Horoscope() {
                 boxShadow: "0 4px 24px rgba(180,60,0,0.10)", border: "1px solid rgba(185,28,28,0.08)",
                 marginBottom: 16 }}>
                 <h3 className="hindi-title" style={{ color: "#7f1d1d", fontSize: 15, fontWeight: 700, marginBottom: 6 }}>
-                  📱 कुंडली शेयर करें
+                  {tx("📱 कुंडली शेयर करें","📱 Share Kundli")}
                 </h3>
                 <p className="hindi-body" style={{ fontSize: 12, color: "#6b7280", marginBottom: 16, lineHeight: 1.6 }}>
-                  अपनी जन्म कुंडली का सारांश WhatsApp पर शेयर करें — परिवार और मित्रों को भेजें।
+                  {tx("अपनी जन्म कुंडली का सारांश WhatsApp पर शेयर करें — परिवार और मित्रों को भेजें।","Share your birth chart summary on WhatsApp — send to family and friends.")}
                 </p>
                 <button onClick={() => shareKundliWA(form, result)}
                   style={{ width: "100%", padding: 14, border: "none", borderRadius: 14,

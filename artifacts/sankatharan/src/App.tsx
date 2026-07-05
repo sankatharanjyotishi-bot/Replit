@@ -19,7 +19,7 @@ import OfflineBanner from "@/components/OfflineBanner";
 import WhatsAppOptIn from "@/components/WhatsAppOptIn";
 import NotifOptIn from "@/components/NotifOptIn";
 import ExitIntent from "@/components/ExitIntent";
-import WhatsAppFAB from "@/components/WhatsAppFAB";
+
 import SplashScreen from "@/components/SplashScreen";
 
 // ── Lazy — loaded only when route is visited ──────────────────────────────────
@@ -323,7 +323,6 @@ function App() {
           <WelcomeOverlay />
           <PWAInstallBanner />
           <BackToTop />
-          <WhatsAppFAB />
           <WhatsAppOptIn />
           <NotifOptIn />
           <ExitIntent />
