@@ -8,7 +8,11 @@ import { renderPoster } from "./social/posterRenderer.js";
 import { postToFacebook, postToInstagram, metaConfigured, getSocialBaseUrl } from "./social/metaPublisher.js";
 import { appendLog, readLog, type PostResult } from "./social/postLogger.js";
 import { cleanupOldPosters } from "./routes/social/index.js";
-import { X_COST_PER_POST_USD } from "./social/scheduleConfig.js";
+import { X_COST_PER_POST_USD, SLOTS, type ContentType } from "./social/scheduleConfig.js";
+import { fetchContent } from "./social/fetchContent.js";
+import { renderContentPoster } from "./social/posterTemplates.js";
+import { generateCaption } from "./social/captionGenerator.js";
+import { postToX, xConfigured } from "./social/xPublisher.js";
 
 // ── VAPID ─────────────────────────────────────────────────────────────────────
 export function initWebPush() {
@@ -139,6 +143,47 @@ export function startScheduler() {
       }
     })();
   }, TZ);
+
+  // ── X posting helper — shared by all 5 slots ─────────────────────────────
+  async function runXSlot(contentType: ContentType) {
+    const slot = SLOTS.find(s => s.contentType === contentType);
+    const label = slot?.label ?? contentType;
+    const timestamp = new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString();
+    if (!xConfigured()) {
+      logger.warn({ contentType }, "X slot skipped — X secrets not set");
+      return;
+    }
+    try {
+      const data = await fetchContent(contentType);
+      if (!data) {
+        logger.warn({ contentType }, "X slot skipped — content fetch returned null");
+        await appendLog([{ timestamp, contentType, platform: "x", success: false, error: "Content fetch returned null" }]);
+        return;
+      }
+      const buffer  = renderContentPoster(data);
+      const caption = generateCaption(data);
+      const result  = await postToX(buffer, caption, contentType);
+      await appendLog([{ timestamp, contentType, platform: "x", ...result }]);
+      logger.info({ contentType: label, ...result }, `📱 X slot posted`);
+    } catch (err) {
+      logger.error({ err, contentType }, "X slot failed");
+    }
+  }
+
+  // ── 7:00 AM IST — X panchang post ─────────────────────────────────────
+  cron.schedule("0 7 * * *", () => { void runXSlot("panchang"); }, TZ);
+
+  // ── 9:00 AM IST — X rashifal post ──────────────────────────────────────
+  cron.schedule("0 9 * * *", () => { void runXSlot("rashifal"); }, TZ);
+
+  // ── 11:00 AM IST — X lucky post ────────────────────────────────────────
+  cron.schedule("0 11 * * *", () => { void runXSlot("lucky"); }, TZ);
+
+  // ── 1:00 PM IST — X kundli post ────────────────────────────────────────
+  cron.schedule("0 13 * * *", () => { void runXSlot("kundli"); }, TZ);
+
+  // ── 3:00 PM IST — X prediction post ────────────────────────────────────
+  cron.schedule("0 15 * * *", () => { void runXSlot("prediction"); }, TZ);
 
   // ── 6:00 PM IST — Daily X posting summary (Step 8) ────────────────────
   // Reads today's log, totals up successes, failures, and estimated cost,
