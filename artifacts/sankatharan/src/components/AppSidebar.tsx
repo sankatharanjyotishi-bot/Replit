@@ -3,9 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, ChevronRight, ChevronDown } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import i18next from "i18next";
-import { useTranslation } from "react-i18next";
 import { LANG_OPTIONS, type LangCode } from "@/i18n";
+import { useLang } from "@/hooks/useLang";
 import { WA_CHANNEL } from "@/lib/whatsapp";
 
 interface Props {
@@ -125,11 +124,8 @@ function Divider() {
 export default function AppSidebar({ open, onClose }: Props) {
   const [, navigate] = useLocation();
   const { user, logout } = useAuth();
-  const { t } = useTranslation();
+  const { t, lang, setLang } = useLang();
   const [langOpen, setLangOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState<LangCode>(
-    (i18next.language as LangCode) || "hi"
-  );
 
   function go(path: string) {
     onClose();
@@ -137,9 +133,7 @@ export default function AppSidebar({ open, onClose }: Props) {
   }
 
   function handleLangSelect(code: LangCode) {
-    setCurrentLang(code);
-    i18next.changeLanguage(code);
-    if (typeof localStorage !== "undefined") localStorage.setItem("sk_lang", code);
+    setLang(code);
     setLangOpen(false);
   }
 
@@ -300,7 +294,7 @@ export default function AppSidebar({ open, onClose }: Props) {
                     {t("sb.language")}
                   </span>
                   <span style={{ display: "block", fontSize: 11.5, color: "#EA580C", marginTop: 1, fontFamily: "'Calibri','Carlito', sans-serif" }}>
-                    {LANG_OPTIONS.find(l => l.code === currentLang)?.label ?? "हिन्दी"}
+                    {LANG_OPTIONS.find(l => l.code === lang)?.label ?? "हिन्दी"}
                   </span>
                 </span>
                 {langOpen
@@ -318,10 +312,10 @@ export default function AppSidebar({ open, onClose }: Props) {
                     transition={{ duration: 0.18 }}
                     style={{ overflow: "hidden", background: "#fafafa" }}
                   >
-                    {LANG_OPTIONS.map(lang => (
+                    {LANG_OPTIONS.map(opt => (
                       <button
-                        key={lang.code}
-                        onClick={() => handleLangSelect(lang.code)}
+                        key={opt.code}
+                        onClick={() => handleLangSelect(opt.code)}
                         style={{
                           display: "flex", alignItems: "center", gap: 12,
                           width: "100%", background: "none", border: "none",
@@ -330,22 +324,22 @@ export default function AppSidebar({ open, onClose }: Props) {
                       >
                         <span style={{
                           width: 28, height: 28, borderRadius: "50%",
-                          background: currentLang === lang.code ? "#EA580C" : "#f3f4f6",
+                          background: lang === opt.code ? "#EA580C" : "#f3f4f6",
                           display: "flex", alignItems: "center", justifyContent: "center",
                           fontSize: 11, fontWeight: 700, flexShrink: 0,
-                          color: currentLang === lang.code ? "#fff" : "#6b7280",
+                          color: lang === opt.code ? "#fff" : "#6b7280",
                           fontFamily: "'Calibri','Carlito', sans-serif",
                         }}>
-                          {lang.script}
+                          {opt.script}
                         </span>
                         <span style={{
                           fontSize: 13.5, fontFamily: "'Calibri','Carlito', 'Noto Sans Devanagari', sans-serif",
-                          color: currentLang === lang.code ? "#EA580C" : "#374151",
-                          fontWeight: currentLang === lang.code ? 600 : 400,
+                          color: lang === opt.code ? "#EA580C" : "#374151",
+                          fontWeight: lang === opt.code ? 600 : 400,
                         }}>
-                          {lang.label}
+                          {opt.label}
                         </span>
-                        {currentLang === lang.code && (
+                        {lang === opt.code && (
                           <span style={{ marginLeft: "auto", color: "#EA580C", fontSize: 14, fontWeight: 800 }}>✓</span>
                         )}
                       </button>

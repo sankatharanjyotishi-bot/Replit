@@ -1,29 +1,27 @@
-import { useTranslation } from "react-i18next";
+// ── useLang.ts ────────────────────────────────────────────────────────────────
+// Single import for all language needs.
+//
+//   const { t, tx, lang, isHindi, setLang } = useLang();
+//
+// t("nav.home")          — dictionary lookup (en/hi)
+// tx("पंचांग", "Panchang") — inline translation without a key
+// isHindi                — boolean shortcut for lang === "hi"
+// setLang("en")          — change the active language
+//
+// MANTRA EXCEPTION — do NOT pass mantra/shloka/doha text through tx().
+// Those strings must remain in their original Sanskrit/Hindi script at all times.
+
+import { useLangContext } from "@/lib/LangContext";
 import type { LangCode } from "@/i18n";
 
-/**
- * useLang — single import for all i18n needs.
- *
- *   const { t, lang, tx, isHindi } = useLang();
- *
- * tx(hi, en, others?)
- *   Returns `en` for English, `hi` for Hindi, and the matching `others` entry
- *   for every other language code — falling back to `en` if not provided.
- *   Use this to inline-translate any hardcoded Hindi string without adding keys
- *   to the i18n dictionary.
- *
- * MANTRA EXCEPTION — do NOT pass mantra/shloka/doha text through tx().
- * Those strings must remain in their original Sanskrit/Hindi script at all times.
- */
 export function useLang() {
-  const { t, i18n } = useTranslation();
-  const lang = i18n.language as LangCode;
+  const { lang, setLang, t } = useLangContext();
 
   function tx(hi: string, en: string, others?: Partial<Record<LangCode, string>>): string {
     if (lang === "hi") return hi;
-    if (others && others[lang]) return others[lang]!;
+    if (others?.[lang]) return others[lang]!;
     return en;
   }
 
-  return { t, lang, tx, isHindi: lang === "hi" };
+  return { t, tx, lang, isHindi: lang === "hi", setLang };
 }

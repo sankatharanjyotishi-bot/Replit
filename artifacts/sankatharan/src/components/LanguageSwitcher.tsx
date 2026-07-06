@@ -1,19 +1,17 @@
 import { useState, useRef, useEffect } from "react";
-import { useTranslation } from "react-i18next";
 import { LANG_OPTIONS, type LangCode } from "@/i18n";
+import { useLangContext } from "@/lib/LangContext";
 import { ChevronDown } from "lucide-react";
 
 export default function LanguageSwitcher() {
-  const { i18n } = useTranslation();
-  const current = i18n.language as LangCode;
+  const { lang, setLang } = useLangContext();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  const currentOpt = LANG_OPTIONS.find(o => o.code === current) ?? LANG_OPTIONS[0];
+  const currentOpt = LANG_OPTIONS.find(o => o.code === lang) ?? LANG_OPTIONS[0];
 
   const handleChange = (code: LangCode) => {
-    i18n.changeLanguage(code);
-    localStorage.setItem("sk_lang", code);
+    setLang(code);
     setOpen(false);
   };
 
@@ -58,7 +56,7 @@ export default function LanguageSwitcher() {
           border: "1px solid rgba(0,0,0,0.07)", minWidth: 148, overflow: "hidden",
         }}>
           {LANG_OPTIONS.map(opt => {
-            const active = current === opt.code;
+            const active = lang === opt.code;
             return (
               <button
                 key={opt.code}

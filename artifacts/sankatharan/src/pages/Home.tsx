@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { useLang } from "../hooks/useLang";
 import { generatePanchangCard, type PanchangCardData } from "@/lib/panchangCard";
@@ -7,7 +6,7 @@ import SharePreviewModal from "@/components/SharePreviewModal";
 import { useAuth } from "@/context/AuthContext";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import LocationChangeSheet from "@/components/LocationChangeSheet";
-import i18nSingleton, { getLangData } from "@/i18n";
+import { getLangData } from "@/i18n";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import AppSidebar from "@/components/AppSidebar";
@@ -494,7 +493,7 @@ async function* streamMessage(
 
 export default function Home() {
   const [, navigate] = useLocation();
-  const { tx, isHindi } = useLang();
+  const { tx, isHindi, t, lang } = useLang();
   const { user, token } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("home");
@@ -505,7 +504,7 @@ export default function Home() {
     {
       id: "welcome",
       role: "assistant",
-      content: i18nSingleton.language === "en"
+      content: lang === "en"
         ? "🙏 Hello! I am AI Pandit Ji. Puja, horoscope, remedies — ask me anything! 🙏"
         : "🙏 नमस्ते! मैं AI पंडित जी हूँ। पूजा, राशिफल, उपाय — जो मन में आए, बेझिझक पूछें। 🙏",
     },
@@ -516,8 +515,8 @@ export default function Home() {
   const [sessionMemory, setSessionMemory] = useState<SessionMemory>(loadMemory);
   const [todayKey, setTodayKey] = useState(() => new Date().toDateString());
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
-  const [rahuLabel,     setRahuLabel]     = useState(() => _rahuLabel(i18nSingleton.language === "en"));
-  const [ekadashiLabel, setEkadashiLabel] = useState(() => _ekadashiLabel(i18nSingleton.language === "en"));
+  const [rahuLabel,     setRahuLabel]     = useState(() => _rahuLabel(lang === "en"));
+  const [ekadashiLabel, setEkadashiLabel] = useState(() => _ekadashiLabel(lang === "en"));
   const [liveUsers,     setLiveUsers]     = useState(() => _liveUsers());
   // Ticks every minute so nakshatra/yoga/karana recompute at each boundary
   const [nowMinute, setNowMinute] = useState(0);
@@ -546,8 +545,7 @@ export default function Home() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { t, i18n: i18nInst } = useTranslation();
-  const ld = getLangData(i18nInst.language);
+  const ld = getLangData(lang);
   const { isDark, toggle: toggleDark } = useDarkMode();
   const { lat: userLat, lon: userLon, city: userCity, setManualLocation, redetect } = useUserLocation();
   const [showLocationSheet, setShowLocationSheet] = useState(false);
@@ -599,10 +597,10 @@ export default function Home() {
 
 
   // Sync rahu/ekadashi labels + chat welcome message whenever UI language changes
-  const langRef = useRef(i18nInst.language);
-  useEffect(() => { langRef.current = i18nInst.language; }, [i18nInst.language]);
+  const langRef = useRef(lang);
+  useEffect(() => { langRef.current = lang; }, [lang]);
   useEffect(() => {
-    const en = i18nInst.language === "en";
+    const en = lang === "en";
     setRahuLabel(_rahuLabel(en));
     setEkadashiLabel(_ekadashiLabel(en));
     // Update welcome message if it hasn't been replaced by real chat
@@ -617,7 +615,7 @@ export default function Home() {
       }
       return prev;
     });
-  }, [i18nInst.language]);
+  }, [lang]);
 
   // Live tickers: rahukaal (60 s) + concurrent users (60 s) + nakshatra/yoga/karana (60 s)
   useEffect(() => {
@@ -855,7 +853,7 @@ export default function Home() {
 
     let fullResponse = "";
     try {
-      for await (const chunk of streamMessage(convId, messageContent, token, i18nInst.language)) {
+      for await (const chunk of streamMessage(convId, messageContent, token, lang)) {
         fullResponse += chunk;
         setChatMessages((prev) =>
           prev.map((m) =>
@@ -988,7 +986,7 @@ export default function Home() {
                   {onboarding?.name ? `${t("g.namaste")}, ${onboarding.name.split(" ")[0]}${t("g.ji")}! 🙏` : `${t("g.namaste")}! 🙏`}
                 </div>
                 <div className="hindi-body" style={{ fontSize:12, color:"#9ca3af", marginBottom:10 }}>
-                  {i18nInst.language === "en"
+                  {lang === "en"
                     ? new Date().toLocaleDateString("en-IN", { weekday:"long", day:"numeric", month:"long" })
                     : `${_VARA[new Date().getDay()]} · ${_hindiDate(new Date())}`}
                 </div>

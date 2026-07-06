@@ -4,11 +4,9 @@ import { getRouteMeta, getCanonical } from "@/lib/pageMeta";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { I18nextProvider } from "react-i18next";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/context/AuthContext";
-import i18n from "@/i18n";
 
 // ── Eager — app shell & landing page ──────────────────────────────────────────
 import Home from "@/pages/Home";
@@ -308,7 +306,6 @@ function App() {
   useEffect(() => {}, []);
 
   return (
-    <I18nextProvider i18n={i18n}>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <TooltipProvider>
@@ -330,7 +327,6 @@ function App() {
         </TooltipProvider>
       </AuthProvider>
     </QueryClientProvider>
-    </I18nextProvider>
   );
 }
 
