@@ -12,7 +12,8 @@
 //   const buf = renderContentPoster(contentData);   // returns a PNG Buffer
 
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type {
   ContentData, PanchangData, RashifalData,
   LuckyData, KundliData, PredictionData,
@@ -21,7 +22,9 @@ import { renderPoster } from "./posterRenderer.js";   // reuse existing panchang
 import { buildDailyContent }  from "./contentBuilder.js";
 
 // ── Register fonts (safe to call multiple times — @napi-rs deduplicates) ──────
-const FONTS = join(process.cwd(), "fonts");
+// Resolve relative to the compiled bundle file, not process.cwd().
+const _tplBundleDir = dirname(fileURLToPath(import.meta.url));
+const FONTS = join(_tplBundleDir, "..", "fonts");
 try {
   GlobalFonts.registerFromPath(join(FONTS, "NotoSansDevanagari.ttf"),  "NotoSans");
   GlobalFonts.registerFromPath(join(FONTS, "NotoSerifDevanagari.ttf"), "NotoSerif");

@@ -3,12 +3,15 @@
 // Uses @napi-rs/canvas for server-side rendering without a browser.
 
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { DailyContent } from "./contentBuilder.js";
 
 // ── Register Devanagari fonts bundled with the project ────────────────────────
-// process.cwd() is always artifacts/api-server/ — correct in both dev and prod.
-const FONTS = join(process.cwd(), "fonts");
+// Use import.meta.url so the path is always relative to the compiled bundle
+// (dist/index.mjs → ../fonts), regardless of process.cwd() at startup.
+const _bundleDir = dirname(fileURLToPath(import.meta.url)); // .../dist/
+const FONTS = join(_bundleDir, "..", "fonts");              // .../fonts/
 GlobalFonts.registerFromPath(join(FONTS, "NotoSansDevanagari.ttf"),  "NotoSans");
 GlobalFonts.registerFromPath(join(FONTS, "NotoSerifDevanagari.ttf"), "NotoSerif");
 
